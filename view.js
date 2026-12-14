@@ -444,7 +444,8 @@ class Arena{
     this.box(21,18,187,48,ink+'db','#506389',12);
     this.text('PILOT',47,42,19,aqua,'left',true);
     this.heart(122,30,p.hp>0);this.heart(160,30,p.hp>1);
-    this.text('ONI-9',338,30,26,'#fff','left',true,4);
+    this.text(BOSSES[d.boss].name.toUpperCase(),338,30,26,'#fff','left',true,4);
+    if(d.practice)this.text(d.invulnerable?'DEV   /   INVULNERABLE':'DEV   /   PRACTICE',42,85,15,gold,'left',false,3);
     this.text('PHASE 0'+(d.phase+1)+' / 02',947,30,17,'#ffdad2','right',false,3);
     this.box(332,48,608,15,ink,'#ffb0ac');
     const width=602*b.hp/b.max;

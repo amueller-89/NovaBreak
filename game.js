@@ -7,6 +7,22 @@ const audioEngine=new Soundtrack(config);
 const view=new Arena($('screen'),config,coarse);
 const board=new Scoreboard(()=>localStorage);
 let result=null,saved=null,letter=0,initials='AAA';
+let developer=false,invulnerable=false,run={};
+function developerMode(on){
+  developer=on;
+  $('devBadge').hidden=!on;
+  $('hilt').setAttribute('aria-pressed',String(on));
+  if(!on)invulnerable=false;
+  try{sessionStorage.novaDev=on?'1':'0'}catch{}
+}
+try{developerMode(sessionStorage.novaDev==='1')}catch{}
+$('hilt').onclick=()=>{
+  if(ui!=='title')return;
+  developerMode(!developer);
+  $('hilt').blur();
+  audioEngine.unlock();
+  audioEngine.effect(developer?'record':'select');
+};
 const keys=new Set();
 let ui='title',backTo='title',duel,attempt=0,selected=0,choices=[],endDelay=0;
 let buffer=null;
@@ -102,12 +118,19 @@ function show(next,index=0){
   $('halt').hidden=title;
   $('sfx').hidden=!title;
   $('overlay').hidden=!modal;
-  $('title').inert=$('field').inert=modal;
+  $('cover').inert=$('title').inert=$('field').inert=modal;
   audioEngine.playing=next==='fight';
   document.activeElement?.blur();
   let heading='',sub='',body='',buttons='',wide=false;
-  if(next==='pause'){
-    heading='Paused';sub='Oni-9  /  Phase 0'+(duel.phase+1);
+  if(next==='practice'){
+    heading='Start battle';sub='Developer mode  /  Unranked';
+    body='<label class="practice"><input type="checkbox" id="invulnerable" '+(invulnerable?'checked':'')+'>Invulnerability</label>';
+    for(const [id,boss] of Object.entries(BOSSES)){
+      boss.hp.forEach((_,i)=>buttons+=menuButton('play/'+id+'/'+i,boss.name+'  /  Phase '+pad(i+1),'play'));
+    }
+    buttons+=menuButton('title','Back','back');
+  } else if(next==='pause'){
+    heading='Paused';sub=BOSSES[duel.boss].name+'  /  Phase 0'+(duel.phase+1);
     buttons=menuButton('resume','Resume','play')+retryButton+guideButton+settingsButton+homeButton;
   } else if(next==='settings'){
     heading='Settings';sub='Nova Break';
@@ -131,6 +154,10 @@ function show(next,index=0){
     sub=saved&&backTo==='won'?'Score recorded  /  '+saved.name:'Oni-9  /  Local top 10';
     body=leaderTable();
     buttons=menuButton('back','Back','back');
+  } else if(next==='won'&&duel.practice){
+    heading='Clear';sub='Developer mode  /  Unranked';
+    body='<p>'+BOSSES[duel.boss].name+' defeated in '+clockText(duel.elapsed)+'.</p>';
+    buttons=menuButton('retry','Fight again','retry')+menuButton('practice','Select phase','play')+homeButton;
   } else if(next==='won'){
     const enter=!saved&&board.qualifies(result);
     heading='Victory';
@@ -152,14 +179,16 @@ function show(next,index=0){
   $('panel').classList.toggle('wide',wide);
   $('panel').dataset.screen=next;
   $('panel').innerHTML=modal?
-    ((next==='guide'||next==='settings'||next==='scores')?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
+    ((next==='guide'||next==='settings'||next==='scores'||next==='practice')?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
     '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
   if(next!=='settings') $('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button')];
   if(choices.length)select(index);
+  if(next==='practice')$('invulnerable').onchange=e=>{invulnerable=e.target.checked};
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
-function begin(){
+function begin(options=run){
+  run=options;
   attempt++;
   result=saved=null;
   view.reset();
@@ -167,15 +196,25 @@ function begin(){
   duel=new Duel((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
-  });
+  },run);
   audioEngine.restart();
   show('fight');
 }
 function command(cmd){
   audioEngine.unlock();
   audioEngine.effect('confirm');
+  if(cmd.startsWith('play/')){
+    const [,boss,phase]=cmd.split('/');
+    begin({boss,phase:Number(phase),practice:developer,invulnerable:developer&&invulnerable});
+    return;
+  }
   switch(cmd){
-    case 'start': case 'retry':begin();break;
+    case 'start':
+      if(!developer){begin({});break}
+      // Developer sessions can launch any phase directly.
+    case 'practice':
+      duel=result=saved=null;backTo='title';backIndex=0;show('practice');break;
+    case 'retry':begin();break;
     case 'resume':show('fight');break;
     case 'title':duel=result=saved=null;show('title');break;
     case 'back':show(backTo,backIndex);break;
@@ -199,7 +238,7 @@ let backIndex=0;
 function pause(){
   if(ui==='fight'&&!endDelay) show('pause');
   else if(ui==='pause') show('fight');
-  else if(ui==='guide'||ui==='settings'||ui==='scores')command('back');
+  else if(ui==='guide'||ui==='settings'||ui==='scores'||ui==='practice')command('back');
 }
 function mute(){
   config.sound=!config.sound;audioEngine.unlock();options();
@@ -238,6 +277,7 @@ const bindings={KeyJ:'parry',Space:'roll',KeyK:'redirect',KeyL:'vault'};
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
   const key=e.code;
+  if(key==='Space'&&document.activeElement?.type==='checkbox')return;
   if(['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(key))e.preventDefault();
   if(e.repeat)return;
   if(ui==='won'&&document.querySelector('.entry')){

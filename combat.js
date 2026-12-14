@@ -9,6 +9,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const TAU = Math.PI * 2;
 const EIGHTH = 30 / 132;
 const BEAT_LEAD = 4 * EIGHTH;
+const BOSSES={oni:{name:'Oni-9',hp:RULES.hp,score}};
 
 // Each score repeats identically. Aimed volleys sample the pilot at release.
 function score(phase) {
@@ -93,12 +94,15 @@ function score(phase) {
 }
 
 class Duel {
-  constructor(emit=()=>{}) {
+  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,invulnerable=false}={}) {
     this.emit=emit;
+    this.boss=boss;
+    this.practice=practice||phase!==0||invulnerable;
+    this.invulnerable=invulnerable;
     this.elapsed=0;
     this.stats={parries:0,perfect:0,counters:0,rolls:0,hits:0};
     this.freeze=0;
-    this.phaseStart(0);
+    this.phaseStart(phase);
   }
   phaseStart(phase) {
     this.phase=phase;
@@ -106,16 +110,17 @@ class Duel {
     this.intro=phase?2:1.55;
     this.p={x:640,y:546,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
-    this.b={x:640,y:167,hp:RULES.hp[phase],max:RULES.hp[phase],flash:0};
+    const hp=BOSSES[this.boss].hp[phase];
+    this.b={x:640,y:167,hp,max:hp,flash:0};
     this.special=null;
     this.rhythm=null;
     this.lanes=null;
     this.shots=[];
     this.returns=[];
-    this.events=score(phase);
+    this.events=BOSSES[this.boss].score(phase);
     this.index=0;
     this.t=0;
-    this.emit('intro', {phase});
+    this.emit('intro', {phase,boss:this.boss});
   }
   act(action) {
     const p=this.p;
@@ -178,7 +183,7 @@ class Duel {
   hurt(cause) {
     const p=this.p;
     const beat=cause==='beat';
-    if(p.guard>0||(!beat&&p.action==='roll')) return;
+    if(this.invulnerable||p.guard>0||(!beat&&p.action==='roll')) return;
     p.guard=beat?.32:1.38;
     p.hp--;
     this.stats.hits++;

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#080e22">
 <title>Nova Break</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/nova.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="image" href="assets/hero.png">
 </head>
@@ -27,7 +28,10 @@
 <symbol id="save" viewBox="0 0 24 24"><path d="M3 12L9 18L21 5" stroke-width="3"/></symbol>
 </svg>
 <main id="game">
-  <div id="cover"></div>
+  <div id="cover">
+    <div id="illustration"><button id="hilt" aria-label="Toggle developer mode" aria-pressed="false"></button></div>
+    <span id="devBadge" hidden>DEV MODE</span>
+  </div>
   <div id="stars" aria-hidden="true"></div>
   <section id="title">
     <h1><img src="assets/title.svg" alt="Nova Break" draggable="false"></h1>

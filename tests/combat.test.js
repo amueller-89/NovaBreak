@@ -195,3 +195,17 @@ test('a moving pilot can clear both phases with perfect or ordinary parries',()=
     if(timing===61)assert.ok(d.stats.perfect<d.stats.parries/2);
   }
 });
+test('developer phase jumps are unranked and invulnerability survives a full pattern loop',()=>{
+  const {scoreRun}=require('../scores.js');
+  const d=new Duel(undefined,{phase:1,invulnerable:true});
+  assert.equal(d.phase,1);
+  advance(d,36);
+  assert.equal(d.state,'fight');
+  assert.equal(d.p.hp,2);
+  assert.equal(d.stats.hits,0);
+  d.state='won';assert.equal(scoreRun(d),null);
+  const practice=new Duel(undefined,{practice:true});
+  practice.hurt('shot');
+  assert.equal(practice.p.hp,1);
+  practice.state='won';assert.equal(scoreRun(practice),null);
+});
