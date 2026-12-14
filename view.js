@@ -149,7 +149,7 @@ class Arena{
     if(moth){
       if(d.rhythm){
         const t=d.rhythm.time;
-        const eclipse=easePose(t/.36)*(1-easePose((t-2.2)/.48));
+        const eclipse=easePose(t/.36)*(1-easePose((t-VESPER_ECHO+.2)/.48));
         this.glow(640,165,310,'#03031c'+Math.round(244*eclipse).toString(16).padStart(2,'0'));
       }
       for(const [x,y,r] of this.stars){
@@ -209,7 +209,7 @@ class Arena{
     const c=this.c,b=d.b,r=d.rhythm,img=this.vesper;
     if(!img.naturalWidth)return;
     const t=r?.time||0;
-    const fold=easePose((t-1.98)/.28)*(1-easePose((t-2.27)/.19));
+    const fold=easePose((t-VESPER_REST)/.28)*(1-easePose((t-VESPER_ECHO+.13)/.19));
     const entry=d.state==='intro'?easePose(d.intro/1.7):0;
     c.save();c.translate(b.x,b.y+14+fold*9-entry*100);
     this.glow(0,0,194,d.phase?'#f055994d':'#92ffe538');
@@ -217,14 +217,13 @@ class Arena{
     for(const side of [-1,1]){
       c.save();
       if(side===1){c.translate(1672,0);c.scale(-1,1)}
-      const goldWing=d.phase&&side===(r?.side||1);
+      const goldWing=side===d.goldSide;
       const entrance=r?1-easePose((t-(side===r.side?.24:.04))/.32):0;
       const open=1-.73*fold-.34*entrance;
       const col=goldWing?gold:'#ff3e87';
-      let pulse=0;
-      if(r)r.slots.forEach(({i,key},j)=>{
-        const wing=d.phase?(key==='K'?r.side:-r.side):(j%2?r.side:-r.side);
-        if(wing!==side)return;
+      let pulse=goldWing&&d.special?.volley?1-d.special.left/d.special.duration:0;
+      if(r)r.slots.forEach(({i,key})=>{
+        if((key==='K')!==goldWing)return;
         const age=t-(t>=VESPER_ECHO?VESPER_ECHO:VESPER_CALL)-i*VESPER_STEP;
         if(age>=0)pulse=Math.max(pulse,1-age/.23);
       });
@@ -360,9 +359,9 @@ class Arena{
   }
   melody(d){
     const r=d.rhythm;
-    const listen=r.time<VESPER_ECHO-VESPER_STEP;
+    const listen=r.time<VESPER_REST,ready=!listen&&r.time<VESPER_ECHO;
     const cursor=(r.time-(listen?VESPER_CALL:VESPER_ECHO))/VESPER_STEP;
-    const label=r.index===r.beats.length?(d.cleanEcho?'CLEAR':'MISS'):listen?'LISTEN':'ECHO';
+    const label=r.index===r.beats.length?(d.cleanEcho?'CLEAR':'MISS'):listen?'LISTEN':ready?'READY':'ECHO';
     this.box(366,71,544,41,ink+'f2',listen?purple:aqua);
     this.text(label,440,92,20,listen?purple:aqua,'center',true);
     for(let i=0;i<8;i++){
@@ -375,7 +374,7 @@ class Arena{
       else this.circle(x,91,13,color);
       this.text(done==='miss'?'×':this.touch?(key==='K'?'R':'P'):key,x,92,17,ink,'center',true);
     }
-    const marker=537+48*clamp(cursor,-.6,7.6);
+    const marker=537+48*clamp(cursor,-2,7.6);
     this.path([[marker-6,109],[marker,102],[marker+6,109]],'#fff');
     const next=r.slots[r.index];
     if(!listen&&next&&r.beats[r.index]-r.time<.54&&this.config.hints){
@@ -388,6 +387,7 @@ class Arena{
   rhythm(d){
     const r=d.rhythm;
     if(!r)return;
+    if(r.slots&&r.time<VESPER_REST)return this.melody(d);
     const c=this.c,{x,y}=d.p;
     const radius=52;
     // The entire wave follows the pilot. Spacing on screen is proportional
@@ -509,8 +509,10 @@ class Arena{
     if(this.config.hints){
       const label=(this.touch?'':laser?'K  ':'L  ')+(laser?'REDIRECT':'VAULT');
       const left=clamp(p.x,110,1170);
-      this.box(left-88,p.y-98,170,31,s.cued?color:ink,color);
-      this.text(label,left,p.y-83,19,s.cued?ink:color,'center',true);
+      // Leave the incoming scales visible directly above the pilot.
+      const y=s.volley&&p.y<560?p.y+78:p.y-83;
+      this.box(left-88,y-15,170,31,s.cued?color:ink,color);
+      this.text(label,left,y,19,s.cued?ink:color,'center',true);
     }
   }
   fx(layer){
@@ -587,7 +589,8 @@ class Arena{
       const [name,key,label]=actions[i],x=267+i*190,y=656;
       const charge=1-p.cd[name]/RULES.cooldown[name],color=accents[name];
       const next=d.rhythm?.slots?.[d.rhythm.index];
-      const active=d.special?.kind===name||(d.rhythm&&(next?key===next.key:name==='parry'));
+      const active=d.special?.kind===name||(d.rhythm?.slots?
+        d.rhythm.time>=VESPER_REST&&key===next?.key:d.rhythm&&name==='parry');
       this.box(x,y,164,43,active?color:ink+'ee',active?'white':'#647597',9);
       this.box(x+3,y+40,158*charge,3,color,null,1);
       const w=i===1?61:31;
@@ -612,7 +615,7 @@ class Arena{
       this.text('PHASE 0'+(d.phase+1),640,356,19,aqua);
       const vesper=d.boss==='vesper';
       this.text(vesper?(d.phase?'COUNTERPOINT':'VESPER'):d.phase?'CORE OVERDRIVE':'ONI-9',640,396,47,'white','center',true);
-      const prompt=vesper?(d.phase?'PINK  /  PARRY      GOLD  /  REDIRECT':'LISTEN FIRST, THEN ECHO THE RINGS'):
+      const prompt=vesper?'PINK  /  PARRY      GOLD  /  REDIRECT':
         d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN PINK SHOTS':'TAP  J  TO RETURN PINK SHOTS';
       this.text(prompt,640,461,18,aqua,'center',false,5);
       c.restore();

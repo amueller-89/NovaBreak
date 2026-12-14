@@ -186,7 +186,7 @@ function show(next,index=0){
     const s=duel.stats;
     heading='Defeated';
     sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
-    const hints={duet:'Listen for eight counts, then echo the melody. Parry the pink rings and redirect the gold notes.',
+    const hints={duet:'Listen for eight counts, rest for two, then echo the melody. Parry pink rings and redirect gold notes.',
       shot:'One tap returns one bullet. Move into a gap before you parry a dense volley.',
       beat:'Tap once per pink ring as it reaches the marks. The rings follow you through rolls.',
       lanes:'Roll sideways out of the striped lanes. Stay in the gap until the red light fades.',

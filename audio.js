@@ -43,7 +43,7 @@ class Soundtrack {
         case 'chime':case 'echo':{
           // Keep the call audible with music disabled. Pan toward the lit wing.
           const gold=data.key==='K';
-          const pan=.6*data.side*(this.phase?gold?1:-1:data.index%2?1:-1);
+          const pan=.6*data.side*(gold?1:-1);
           const hz=gold?293.66:[587.33,698.46,880,659.26,587.33,523.25,659.26,587.33][data.i];
           const level=name==='chime'?.28:.17;
           this.voice(hz,now,.005,gold?1.2:.69,level,pan,this.out);

@@ -16,9 +16,9 @@ When Oni-9 draws his gauntlets together and his visor glints, listen for two cou
 
 ## Vesper, the Mourning Bell
 
-Listen for eight counts while Vesper's wing lenses play a melody. When her wings close, echo the pattern on the next eight counts. Every count lasts a quarter of a second. Pink circles take a parry (J). Gold diamonds in phase two take a redirect (K). Dots mark rests. Her first phase-two phrase goes **J J · K · · J J**.
+Listen for eight counts while Vesper's wing lenses play a melody. Her wings close for a two-count break. Echo the pattern as they reopen. Each count lasts a quarter of a second. In both phases, parry pink circles (J) and redirect gold diamonds (K). Dots mark rests. Phase one opens with **J · J · K · J ·**. Phase two opens with **J J · K · · J J**.
 
-Hit every note to crack a lens and cancel the next shower of falling scales. If you miss, steer through the gaps. Watch for crossing fans and descending spikes between melodies. In the last duet, the wings swap roles.
+Hit every note to crack a lens and cancel the next shower of falling scales and gold beams. If you miss, steer through the gaps and watch for three beams, three counts apart. Tap K as each circle flashes white. Watch for crossing fans and descending spikes between melodies. In the last duet, the wings swap roles.
 
 Vesper's score layers slow synth chords, stereo bells and a bass pulse that quickens in phase two. Turning Music off keeps the wing cues audible. The visual track works with all sound muted.
 

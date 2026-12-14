@@ -211,50 +211,73 @@ test('developer phase jumps are unranked and invulnerability survives a full pat
   practice.state='won';assert.equal(scoreRun(practice),null);
 });
 
-test('Vesper plays the eight-count preview safely and repeats it exactly two seconds later',()=>{
-  const calls=[],answers=[];
-  const d=new Duel((event,data)=>{
-    if(event==='chime')calls.push([data.key,d.elapsed]);
-    if(event==='echo')answers.push([data.key,d.elapsed]);
-  },{boss:'vesper',phase:1});
-  advance(d,4.5);
-  assert.equal(d.p.hp,2);
-  assert.equal(d.shots.length,0);
-  assert.deepEqual(calls.map(([key])=>key),['J','J','K','J','J']);
-  const r=d.rhythm;
-  for(const [i,key] of [...'JJ-K--JJ'].entries()){
-    while(r.time<2.39+i*.25)d.step(tick);
-    if(key!=='-')assert.ok(d.act(key==='J'?'parry':'redirect'));
-  }
-  advance(d,1.5);
-  assert.equal(answers.length,calls.length);
-  answers.forEach(([key,t],i)=>{
-    assert.equal(key,calls[i][0]);
-    assert.ok(Math.abs(t-calls[i][1]-2)<tick*1.1);
+for(const phase of [0,1]){
+  test(`Vesper phase ${phase+1} rests for two counts before echoing the mixed preview`,()=>{
+    const calls=[],answers=[],warnings=[];
+    const d=new Duel((event,data)=>{
+      if(event==='chime')calls.push([data.key,d.elapsed]);
+      if(event==='echo')answers.push([data.key,d.elapsed]);
+      if(event==='warn'||event==='scales')warnings.push(event);
+    },{boss:'vesper',phase});
+    const phrase=phase?'JJ-K--JJ':'J-J-K-J-';
+    advance(d,d.intro+3);
+    assert.equal(d.p.hp,2);
+    assert.equal(d.shots.length,0);
+    assert.deepEqual(calls.map(([key])=>key),[...phrase.replaceAll('-','')]);
+    assert.deepEqual(answers,[]);
+    const r=d.rhythm;
+    for(const [i,key] of [...phrase].entries()){
+      while(r.time<2.89+i*.25)d.step(tick);
+      if(key!=='-')assert.ok(d.act(key==='J'?'parry':'redirect'));
+    }
+    advance(d,2.7);
+    assert.equal(answers.length,calls.length);
+    answers.forEach(([key,t],i)=>{
+      assert.equal(key,calls[i][0]);
+      assert.ok(Math.abs(t-calls[i][1]-2.5)<tick*1.1);
+    });
+    assert.equal(d.stats.perfect,phase?4:3);
+    assert.equal(d.stats.counters,1);
+    assert.equal(d.lensBreak,1);
+    assert.deepEqual(warnings,[]);
   });
-  assert.equal(d.stats.perfect,4);
-  assert.equal(d.stats.counters,1);
-  assert.equal(d.lensBreak,1);
-  assert.equal(d.shots.length,0);
-});
-test('parrying a gold note costs a heart and leaves the scale shower intact',()=>{
-  const d=new Duel(undefined,{boss:'vesper',phase:1});
-  advance(d,4.5);
-  const r=d.rhythm;
-  for(const due of r.beats){
-    while(r.time<due-.01)d.step(tick);
-    assert.ok(d.act('parry'));
-  }
-  advance(d,1.5);
-  assert.deepEqual(r.results,['perfect','perfect','miss','perfect','perfect']);
-  assert.equal(d.p.hp,1);
-  assert.equal(d.lensBreak,0);
-  assert.ok(d.shots.some(s=>s.scale));
-});
+  test(`Vesper phase ${phase+1} punishes a missed gold note with three counterable beams among scales`,()=>{
+    const impacts=[];
+    const d=new Duel((event,data)=>{
+      if(event==='impact'){
+        assert.equal(data.kind,'redirect');
+        assert.ok(data.success);
+        assert.ok(d.shots.some(s=>s.scale));
+        impacts.push(d.t);
+      }
+    },{boss:'vesper',phase});
+    advance(d,d.intro+3);
+    const r=d.rhythm;
+    for(const due of r.beats){
+      while(r.time<due-.01)d.step(tick);
+      assert.ok(d.act('parry'));
+    }
+    // Step into the gap, then tap once per white flash.
+    for(let i=0;i<360&&d.t<7.5;i++){
+      if(d.special?.cued&&!d.p.action)assert.ok(d.act('redirect'));
+      d.step(tick,d.t>=4.95&&d.t<5.2?-1:0);
+    }
+    assert.deepEqual(r.results,phase?['perfect','perfect','miss','perfect','perfect']:['perfect','perfect','miss','perfect']);
+    assert.equal(d.p.hp,1);
+    assert.equal(d.lensBreak,0);
+    assert.equal(impacts.length,3);
+    for(let i=1;i<3;i++)assert.ok(Math.abs(impacts[i]-impacts[i-1]-.75)<tick*1.1);
+  });
+}
 test('Vesper loops both scores, swaps the lead wing and keeps practice unranked',()=>{
   for(const phase of [0,1]){
     const calls=[];
-    const d=new Duel((e,r)=>{if(e==='duet')calls.push(r.side)},{boss:'vesper',phase,invulnerable:true});
+    const d=new Duel((e,r)=>{
+      if(e!=='duet')return;
+      calls.push(r.side);
+      assert.ok(r.slots.some(n=>n.key==='K'));
+      assert.ok(r.slots.some(n=>n.key==='J'));
+    },{boss:'vesper',phase,invulnerable:true});
     advance(d,46);
     assert.deepEqual(calls,[1,1,1,-1,1]);
     assert.equal(d.p.hp,2);

@@ -18,29 +18,35 @@ const BOSSES={
 // full subdivision. Gold notes are separated by at least one K cooldown.
 const VESPER_STEP=.25;
 const VESPER_CALL=.4;
-const VESPER_ECHO=VESPER_CALL+8*VESPER_STEP;
+const VESPER_REST=VESPER_CALL+8*VESPER_STEP;
+const VESPER_ECHO=VESPER_REST+2*VESPER_STEP;
+const VESPER_END=VESPER_ECHO+8*VESPER_STEP;
 function vesperScore(phase){
   const phrases=phase?
     ['JJ-K--JJ','J-K-JJK-','K-JJK-JJ','JJK-J-KJ']:
-    ['J-J-J-J-','JJ--J-JJ','J-JJ--JJ','JJ-J-J-J'];
+    ['J-J-K-J-','JJ--J-KJ','J-KJ--JJ','KJ-J-K-J'];
   const events=[];
   const at=(time,type,...args)=>events.push({time,type,args});
+  const length=VESPER_END+5.6;
   phrases.forEach((notes,i)=>{
-    const t=i*10+.2,side=i===3?-1:1;
+    const t=i*length+.2,side=i===3?-1:1,end=t+VESPER_END;
     at(t,'duet',notes,side);
-    at(t+4.49,'move',640+side*(phase?228:160),1.85);
-    for(let j=0;j<3;j++)at(t+4.55+j*.33,'scales',side,j);
+    at(end+.09,'move',640+side*(phase?228:160),1.85);
+    for(let j=0;j<3;j++){
+      at(end+.15+j*2*VESPER_STEP,'scales',side,j);
+      at(end+.15+j*3*VESPER_STEP,'special','redirect',.65,'scales');
+    }
     // Alternate sweeping fans with the downward vault attack.
     if(i%2===1){
-      at(t+6.6,'special','vault',phase?1.05:1.28);
-      at(t+8.13,'silk',side,0);
+      at(end+2.5,'special','vault',phase?1.05:1.28);
+      at(end+4,'silk',side,0);
     }else{
-      for(let j=0;j<(phase?5:4);j++)at(t+6.06+j*.42,'silk',j%2?-side:side,j);
+      for(let j=0;j<(phase?5:4);j++)at(end+1.66+j*.42,'silk',j%2?-side:side,j);
     }
-    at(t+8.24,'move',640,1.5);
+    at(end+3.84,'move',640,1.5);
   });
-  at(40,'loop');
-  return events;
+  at(length*phrases.length,'loop');
+  return events.sort((a,b)=>a.time-b.time);
 }
 
 // Each score repeats identically. Aimed volleys sample the pilot at release.
@@ -147,6 +153,7 @@ class Duel {
     this.special=null;
     this.rhythm=null;
     this.lensBreak=0;
+    this.goldSide=1;
     this.cleanEcho=false;
     this.lanes=null;
     this.shots=[];
@@ -186,6 +193,7 @@ class Duel {
       this.shots=[];
       this.cleanEcho=false;
       this.lensBreak=0;
+      this.goldSide=speed;
       this.rhythm={time:0,beats:slots.map(note=>VESPER_ECHO+note.i*VESPER_STEP),
         slots,side:speed,call:0,index:0,results:[],count:0};
       this.emit('duet',this.rhythm);
@@ -222,7 +230,9 @@ class Duel {
         left:n,duration:n};
       this.emit('lanes',this.lanes);
     } else if(type==='special') {
-      this.special={kind:n,left:speed,duration:speed,angle:0};
+      const volley=offset==='scales';
+      if(volley&&this.cleanEcho)return;
+      this.special={kind:n,left:speed,duration:speed,angle:0,volley};
       this.emit('warn',this.special);
     } else if(type==='fan') {
       const aim=Math.atan2(p.y-y,p.x-x);
@@ -277,7 +287,8 @@ class Duel {
     }
     p.action=null;
     p.left=0;
-    this.freeze=this.rhythm?0:kind==='parry'?.038:.065;
+    const timed=this.rhythm||(this.special?.volley&&kind==='redirect');
+    this.freeze=timed?0:kind==='parry'?.038:.065;
     this.returns.push({x:p.x,y:p.y,kind,damage});
     this.emit('counter',{x:p.x,y:p.y,kind,beat:!!this.rhythm});
   }
@@ -295,7 +306,7 @@ class Duel {
     }
     const due=r.beats[r.index];
     if(due===undefined){
-      if(r.time>=(r.slots?4.43:r.beats.at(-1)+.26))this.rhythm=null;
+      if(r.time>=(r.slots?VESPER_END:r.beats.at(-1)+.26))this.rhythm=null;
       return;
     }
     const late=r.time-due;
@@ -342,7 +353,12 @@ class Duel {
     const {p,b,special:s}=this;
     if(!s) return;
     s.left-=dt;
-    if(s.left>.29) s.angle=Math.atan2(p.y-b.y,p.x-b.x);
+    if(s.volley){
+      // Vesper moves during the warning. Lock the target point so the
+      // beam doesn't drift off a stationary pilot as she crosses the sky.
+      if(s.left>.29){s.tx=p.x;s.ty=p.y}
+      s.angle=Math.atan2(s.ty-b.y,s.tx-b.x);
+    }else if(s.left>.29) s.angle=Math.atan2(p.y-b.y,p.x-b.x);
     if(s.left<=.22&&!s.cued) {
       s.cued=true;
       this.emit('cue',s);
@@ -425,7 +441,7 @@ class Duel {
     b.y=167+Math.sin(this.elapsed*2.7)*10;
     if(this.rhythm?.slots){
       const t=this.rhythm.time;
-      b.y+=36*clamp(Math.min(t,4.43-t)/.36,0,1);
+      b.y+=36*clamp(Math.min(t,VESPER_END-t)/.36,0,1);
     }
     if(b.move) {
       const m=b.move;
