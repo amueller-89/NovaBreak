@@ -78,3 +78,10 @@ test('blocked storage keeps a temporary leaderboard',()=>{
   assert.equal(b.temporary,true);
   assert.equal(b.rows[0].name,'ACE');
 });
+test('the original Oni-9 board and Vesper board persist independently',()=>{
+  const db=memory(),key='novaBreak.vesper.v1';
+  new Scoreboard(()=>db).add(tally(49000,0,20),'ONI');
+  new Scoreboard(()=>db,key).add(tally(61000,1,11),'VES');
+  assert.deepEqual(new Scoreboard(()=>db).rows.map(r=>r.name),['ONI']);
+  assert.deepEqual(new Scoreboard(()=>db,key).rows.map(r=>r.name),['VES']);
+});

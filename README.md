@@ -1,10 +1,10 @@
 # Nova Break
 
-**[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a two-phase bullet hell duel where every parry sends a shot back at Oni-9.
+**[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a bullet hell boss rush where every parry sends a shot back. Beat Oni-9 to unlock Vesper. Start Battle then lets you pick either two-phase duel.
 
 To play locally, open **index.html** from a copy of the repository. No server or dependencies are required. For a single portable file, run `node build.js` and open **Nova Break.html**. High scores stay in the browser, with separate records for the hosted and offline games.
 
-## The duel
+## Oni-9
 
 Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, roll sideways into a gap and stay there until the lanes fade.
 
@@ -14,12 +14,22 @@ Each parry catches the single closest bullet within reach. The others keep flyin
 
 When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each pink ring reaches the four markers around your pilot. The dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
 
+## Vesper, the Mourning Bell
+
+Listen for eight counts while Vesper's wing lenses play a melody. When her wings close, echo the pattern on the next eight counts. Every count lasts a quarter of a second. Pink circles take a parry (J). Gold diamonds in phase two take a redirect (K). Dots mark rests. Her first phase-two phrase goes **J J · K · · J J**.
+
+Hit every note to crack a lens and cancel the next shower of falling scales. If you miss, steer through the gaps. Watch for crossing fans and descending spikes between melodies. In the last duet, the wings swap roles.
+
+Vesper's score layers slow synth chords, stereo bells and a bass pulse that quickens in phase two. Turning Music off keeps the wing cues audible. The visual track works with all sound muted.
+
+## Controls
+
 | Control | Action |
 | --- | --- |
 | WASD or arrows | Move |
 | J or click in arena | Parry one pink shot or one closing ring per press. |
 | Space | Roll in the current movement direction, or horizontally when stationary |
-| K | Stay in the gold beam and redirect it when the ring flashes white |
+| K | Redirect Oni-9's gold beam or answer a gold note from Vesper when the marks flash white |
 | L | Clear the descending violet spikes when the arrows flash white |
 | Esc or P | Pause or resume |
 | R | Retry from pause or results |
@@ -30,7 +40,7 @@ Touch controls support drag steering and four action buttons. The arena is desig
 
 ## Scoring and initials
 
-Only victories earn a score. A clear is worth 10,000 points plus three bonuses.
+Only regular victories earn a score. Each boss has a separate local top ten. Vesper unlocks on your first Oni-9 win, even if you skip initials. Existing Oni-9 scores also unlock her. Developer practice runs skip both scoring and unlocks. A clear is worth 10,000 points plus three bonuses.
 
 | Bonus | Points |
 | --- | --- |
@@ -46,13 +56,13 @@ For a top-ten clear, type three letters and press Enter to save. You can also mo
 
 - Run `node --test` to check collisions, counters, recovery, phase changes, full simulated clears, scoring and high score storage.
 - Run `node build.js` to refresh the portable **Nova Break.html** after editing the source.
-- `combat.js` contains the fixed 120 Hz simulation. Edit `RULES` to tune health and timing, and `score(phase)` to change attack patterns.
+- `combat.js` contains the fixed 120 Hz simulation. Edit `RULES` and `BOSSES` to tune health and timing, and `score(phase)` or `vesperScore(phase)` to change attack patterns.
 - `scores.js` contains the scoring formula, rank thresholds and local leaderboard.
 - `game.js` handles inputs, menus, pause, and the frame loop. `view.js` draws the arena. `audio.js` generates the synth track and effects using Web Audio.
 - [Artwork and prompts](ART.md) document the generated art. The title mark is an original SVG. Exo 2 and Chakra Petch are bundled with their licenses under `assets/`.
 
 ## Starting balance
 
-The boss has 260 HP in phase one and 360 in phase two. Parry is active for 170 ms. A miss takes 460 ms from the initial press to recover. Returns deal 7 damage, perfect returns deal 11, and special counters deal 20. Both specials have a 220 ms window. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
+Oni-9 has 260 HP in phase one and 360 in phase two. Vesper has 215 and 515. Parry is active for 170 ms. A miss takes 460 ms from the initial press to recover. Returns deal 7 damage, perfect returns deal 11, and special counters deal 20. Both specials have a 220 ms window. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
 
-The four ring patterns use eighth notes at 132 BPM. Tap within 85 ms of the beat for a parry or within 38 ms for a perfect. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.
+Oni-9's four ring patterns use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. Tap within 85 ms of the beat for a parry or within 38 ms for a perfect. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.

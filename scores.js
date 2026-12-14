@@ -38,8 +38,9 @@ function readBoard(raw){
 }
 
 class Scoreboard{
-  constructor(storage){
+  constructor(storage,key=SCORE_KEY){
     this.storage=storage;
+    this.key=key;
     this.rows=[];
     this.temporary=false;
     this.load();
@@ -47,7 +48,7 @@ class Scoreboard{
   load(){
     if(this.temporary)return;
     try{
-      this.rows=readBoard(this.storage().getItem(SCORE_KEY));
+      this.rows=readBoard(this.storage().getItem(this.key));
     }catch(error){
       if(!(error instanceof SyntaxError))this.temporary=true;
     }
@@ -61,7 +62,7 @@ class Scoreboard{
     const entry={...score,name};
     this.rows=[...this.rows,entry].sort(compareScores).slice(0,BOARD_SIZE);
     try{
-      this.storage().setItem(SCORE_KEY,JSON.stringify(this.rows,['name','ms','hits','perfect']));
+      this.storage().setItem(this.key,JSON.stringify(this.rows,['name','ms','hits','perfect']));
     }catch{this.temporary=true}
     return entry;
   }

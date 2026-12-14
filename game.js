@@ -5,7 +5,16 @@ const config={sound:true,music:true,shake:true,scanlines:true,hints:true};
 try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
 const audioEngine=new Soundtrack(config);
 const view=new Arena($('screen'),config,coarse);
-const board=new Scoreboard(()=>localStorage);
+const boards={oni:new Scoreboard(()=>localStorage),vesper:new Scoreboard(()=>localStorage,'novaBreak.vesper.v1')};
+let board=boards.oni;
+let unlocked=boards.oni.rows.length>0||boards.vesper.rows.length>0,justUnlocked=false;
+try{unlocked=unlocked||localStorage.novaVesperUnlocked==='1'}catch{}
+function unlockVesper(){
+  if(duel.practice||duel.state!=='won'||duel.boss!=='oni')return;
+  justUnlocked=!unlocked;
+  unlocked=true;
+  try{localStorage.novaVesperUnlocked='1'}catch{}
+}
 let result=null,saved=null,letter=0,initials='AAA';
 let developer=false,invulnerable=false,run={};
 function developerMode(on){
@@ -49,7 +58,7 @@ function leaderTable(){
   const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+rank+'</b> '+(min?min/1000+'K+':'&lt;40K')+'</span>').join('');
   return '<div class="targets" aria-label="Rank thresholds">'+targets+'</div><table class="board"><thead><tr><th>No.</th><th>Name</th><th>Rank</th><th>Time</th><th>Score</th></tr></thead><tbody>'+
     rows+'</tbody></table><div class="notice">'+(board.temporary?'Browser storage unavailable. Scores last until reload.':
-      board.rows.length?'Saved in this browser':'Defeat Oni-9 to set the first score.')+'</div>';
+      board.rows.length?'Saved in this browser':'Defeat '+(board===boards.oni?'Oni-9':'Vesper')+' to set the first score.')+'</div>';
 }
 function initialsPanel(){
   const slots=[...initials].map((ch,i)=>{
@@ -122,7 +131,14 @@ function show(next,index=0){
   audioEngine.playing=next==='fight';
   document.activeElement?.blur();
   let heading='',sub='',body='',buttons='',wide=false;
-  if(next==='practice'){
+  if(next==='bosses'){
+    heading='Select boss';sub='Nova Break  /  Duel';
+    for(const [id,boss] of Object.entries(BOSSES)){
+      const img=id==='oni'?view.boss:view.vesper;
+      buttons+='<button class="opponent" data-cmd="play/'+id+'/0"><img alt="" src="'+img.src+'"><span>'+boss.name+'<small>'+boss.title+'</small></span></button>';
+    }
+    buttons+=menuButton('title','Back','back');
+  } else if(next==='practice'){
     heading='Start battle';sub='Developer mode  /  Unranked';
     body='<label class="practice"><input type="checkbox" id="invulnerable" '+(invulnerable?'checked':'')+'>Invulnerability</label>';
     for(const [id,boss] of Object.entries(BOSSES)){
@@ -140,7 +156,7 @@ function show(next,index=0){
   } else if(next==='guide'){
     wide=true;heading='How to play';sub='Combat manual';
     const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
-    body='<p>Turn Oni-9’s attacks against him. <strong>Two hits kill you.</strong> Both hearts refill when you break his first phase.</p><div class="guide">'+
+    body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(unlocked||developer?'Echo Vesper’s melody with pink parries and gold redirects.':'Beat Oni-9 to unlock Vesper.')+'</p><div class="guide">'+
       row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' Only the bright dot on your back takes hits.','white')+
       row('J','Parry','One tap per pink bullet. For closing pink rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
       row('Space','Roll','Dodge in your movement direction. Get out of striped red lanes before they ignite.','white')+
@@ -151,9 +167,11 @@ function show(next,index=0){
   } else if(next==='scores'){
     wide=true;
     heading='High scores';
-    sub=saved&&backTo==='won'?'Score recorded  /  '+saved.name:'Oni-9  /  Local top 10';
+    const viewing=board===boards.oni?'oni':'vesper';
+    sub=BOSSES[viewing].name+'  /  '+(saved&&board.rows.includes(saved)?'Score recorded  /  '+saved.name:'Local top 10');
     body=leaderTable();
     buttons=menuButton('back','Back','back');
+    if(unlocked)buttons+=menuButton('swap',viewing==='oni'?'Vesper scores':'Oni-9 scores','trophy');
   } else if(next==='won'&&duel.practice){
     heading='Clear';sub='Developer mode  /  Unranked';
     body='<p>'+BOSSES[duel.boss].name+' defeated in '+clockText(duel.elapsed)+'.</p>';
@@ -161,14 +179,15 @@ function show(next,index=0){
   } else if(next==='won'){
     const enter=!saved&&board.qualifies(result);
     heading='Victory';
-    sub=enter?'Top 10  /  Attempt '+pad(attempt):'Oni-9 destroyed  /  Attempt '+pad(attempt);
+    sub=justUnlocked?'Vesper unlocked':BOSSES[duel.boss].name+'  /  Attempt '+pad(attempt);
     body=scoreCard(enter);
     buttons=(enter?menuButton('save','Save score','save'):boardButton)+menuButton('retry','Fight again','retry')+homeButton;
   } else if(next==='lost'){
     const s=duel.stats;
     heading='Defeated';
     sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
-    const hints={shot:'One tap returns one bullet. Move into a gap before you parry a dense volley.',
+    const hints={duet:'Listen for eight counts, then echo the melody. Parry the pink rings and redirect the gold notes.',
+      shot:'One tap returns one bullet. Move into a gap before you parry a dense volley.',
       beat:'Tap once per pink ring as it reaches the marks. The rings follow you through rolls.',
       lanes:'Roll sideways out of the striped lanes. Stay in the gap until the red light fades.',
       redirect:'Redirect the gold beam when the ring flashes white, or roll out of its path.',
@@ -179,7 +198,7 @@ function show(next,index=0){
   $('panel').classList.toggle('wide',wide);
   $('panel').dataset.screen=next;
   $('panel').innerHTML=modal?
-    ((next==='guide'||next==='settings'||next==='scores'||next==='practice')?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
+    ((next==='guide'||next==='settings'||next==='scores'||next==='practice'||next==='bosses')?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
     '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
   if(next!=='settings') $('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button')];
@@ -189,15 +208,17 @@ function show(next,index=0){
 }
 function begin(options=run){
   run=options;
+  board=boards[run.boss||'oni'];
+  justUnlocked=false;
   attempt++;
   result=saved=null;
   view.reset();
   endDelay=0;
+  audioEngine.restart(run.boss||'oni');
   duel=new Duel((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
   },run);
-  audioEngine.restart();
   show('fight');
 }
 function command(cmd){
@@ -205,19 +226,26 @@ function command(cmd){
   audioEngine.effect('confirm');
   if(cmd.startsWith('play/')){
     const [,boss,phase]=cmd.split('/');
+    if(!developer&&(!unlocked||phase!=='0'))return;
     begin({boss,phase:Number(phase),practice:developer,invulnerable:developer&&invulnerable});
     return;
   }
   switch(cmd){
     case 'start':
-      if(!developer){begin({});break}
+      if(!developer){
+        if(unlocked){backTo='title';backIndex=0;show('bosses')}
+        else begin({});
+        break;
+      }
       // Developer sessions can launch any phase directly.
     case 'practice':
       duel=result=saved=null;backTo='title';backIndex=0;show('practice');break;
     case 'retry':begin();break;
     case 'resume':show('fight');break;
     case 'title':duel=result=saved=null;show('title');break;
-    case 'back':show(backTo,backIndex);break;
+    case 'back':
+      if(ui==='scores'&&duel)board=boards[duel.boss];
+      show(backTo,backIndex);break;
     case 'save':
       if(ui!=='won'||saved||!result)break;
       saved=board.add(result,initials);
@@ -225,8 +253,12 @@ function command(cmd){
       audioEngine.effect('record');
       backTo='won';backIndex=1;show('scores');break;
     case 'scores':
-      if(ui==='title')board.load();
+      if(ui==='title'){board=boards.oni;board.load()}
       backTo=ui;backIndex=selected;show(cmd);break;
+    case 'swap':
+      board=board===boards.oni?boards.vesper:boards.oni;
+      if(!board.rows.includes(saved))board.load();
+      show('scores',1);break;
     case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
     default:if(Object.hasOwn(config,cmd)) {
       config[cmd]=!config[cmd];options();
@@ -238,7 +270,7 @@ let backIndex=0;
 function pause(){
   if(ui==='fight'&&!endDelay) show('pause');
   else if(ui==='pause') show('fight');
-  else if(ui==='guide'||ui==='settings'||ui==='scores'||ui==='practice')command('back');
+  else if(ui==='guide'||ui==='settings'||ui==='scores'||ui==='practice'||ui==='bosses')command('back');
 }
 function mute(){
   config.sound=!config.sound;audioEngine.unlock();options();
@@ -379,6 +411,7 @@ function frame(now){
       endDelay+=delta;
       if(endDelay>.64){
         result=scoreRun(duel);
+        unlockVesper();
         if(result)board.load();
         show(duel.state);
       }

@@ -1,6 +1,11 @@
 'use strict';
 const aqua='#61fff1',gold='#ffd352',purple='#db8cff',pink='#ff4560',ink='#070c24';
 const accents={parry:aqua,perfect:gold,redirect:gold,vault:purple,roll:'#afd9ff'};
+const mothWing=new Path2D('M0 0H613L672 208L731 244L786 302L727 389L710 483L692 941H0Z');
+const mothBody=new Path2D();
+mothBody.rect(0,0,1672,941);
+mothBody.addPath(mothWing);
+mothBody.addPath(mothWing,new DOMMatrix([-1,0,0,1,1672,0]));
 const clockText=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 function sprite(name){
   const img=new Image();
@@ -30,6 +35,8 @@ class Arena{
     this.touch=touch;
     this.bg=sprite('arena');
     this.boss=sprite('boss');
+    this.vesper=sprite('vesper');
+    this.observatory=sprite('observatory');
     this.pilot=sprite('pilot');
     this.motion=new PilotMotion(this.pilot);
     this.ball=orb();
@@ -61,6 +68,10 @@ class Arena{
     this.motion.event(name,e,this.time);
     const {x,y,kind}=e;
     switch(name){
+      case 'crack':
+        this.burst(x,y,aqua,28);
+        this.effect('text',1.25,{label:'LENS BREAK',x,y:y+146,color:aqua});
+        break;
       case 'shatter':this.shake=15;this.white=.46;this.burst(x,y,gold,70);break;
       case 'hurt':this.red=.7;this.shake=13;this.burst(x,y,pink,31);break;
       case 'hit':this.burst(x,y,aqua);this.shake=4;break;
@@ -132,8 +143,20 @@ class Arena{
   sky(d){
     const c=this.c;
     c.fillStyle=ink;c.fillRect(-20,-20,1320,760);
-    if(this.bg.naturalWidth)c.drawImage(this.bg,-20-d.p.x*.014,-21-d.p.y*.012,1340,770);
-    c.fillStyle=d.phase?'#22082983':'#050c2555';c.fillRect(-20,-20,1320,760);
+    const moth=d.boss==='vesper',bg=moth?this.observatory:this.bg;
+    if(bg.naturalWidth)c.drawImage(bg,-20-d.p.x*.014,-21-d.p.y*.012,1340,770);
+    c.fillStyle=moth?(d.phase?'#24052255':'#09042122'):d.phase?'#22082983':'#050c2555';c.fillRect(-20,-20,1320,760);
+    if(moth){
+      if(d.rhythm){
+        const t=d.rhythm.time;
+        const eclipse=easePose(t/.36)*(1-easePose((t-2.2)/.48));
+        this.glow(640,165,310,'#03031c'+Math.round(244*eclipse).toString(16).padStart(2,'0'));
+      }
+      for(const [x,y,r] of this.stars){
+        const px=x+Math.sin(y+this.time)*24,py=(y+this.time*18*(r+1))%720;
+        this.path([[px,py-3*r],[px+r,py],[px-r,py+3*r],[px-r,py]],'#aafff985');
+      }
+    }
     for(const [x,y,r] of this.stars)this.circle(x,(y+this.time*r*19)%730,r*.85,'#c7e7ff99');
     const shade=c.createLinearGradient(0,0,0,720);
     shade.addColorStop(0,'#05061be8');shade.addColorStop(.16,'#05062300');
@@ -182,8 +205,61 @@ class Arena{
     this.path([[0,-3],[25+35*pulse,0],[0,3]],'#fff4dc');
     c.restore();
   }
+  moth(d){
+    const c=this.c,b=d.b,r=d.rhythm,img=this.vesper;
+    if(!img.naturalWidth)return;
+    const t=r?.time||0;
+    const fold=easePose((t-1.98)/.28)*(1-easePose((t-2.27)/.19));
+    const entry=d.state==='intro'?easePose(d.intro/1.7):0;
+    c.save();c.translate(b.x,b.y+14+fold*9-entry*100);
+    this.glow(0,0,194,d.phase?'#f055994d':'#92ffe538');
+    c.scale(.277,.277);c.translate(-836,-350);
+    for(const side of [-1,1]){
+      c.save();
+      if(side===1){c.translate(1672,0);c.scale(-1,1)}
+      const goldWing=d.phase&&side===(r?.side||1);
+      const entrance=r?1-easePose((t-(side===r.side?.24:.04))/.32):0;
+      const open=1-.73*fold-.34*entrance;
+      const col=goldWing?gold:'#ff3e87';
+      let pulse=0;
+      if(r)r.slots.forEach(({i,key},j)=>{
+        const wing=d.phase?(key==='K'?r.side:-r.side):(j%2?r.side:-r.side);
+        if(wing!==side)return;
+        const age=t-(t>=VESPER_ECHO?VESPER_ECHO:VESPER_CALL)-i*VESPER_STEP;
+        if(age>=0)pulse=Math.max(pulse,1-age/.23);
+      });
+      c.translate(785,305);
+      c.rotate(.067*Math.sin(this.time*3.6)+fold*.23+pulse*.06);
+      c.scale(open,1);c.translate(-785,-305);
+      c.save();c.clip(mothWing);
+      c.drawImage(img,0,0);c.restore();
+      this.glow(430,231,140+185*pulse,col+(pulse>.1?'e6':'66'));
+      this.circle(430,231,65+30*pulse,col,16);
+      if(goldWing)this.circle(430,231,60,'#ffb023');
+      this.circle(430,231,19+pulse*45,'#fff6dc');
+      if(pulse>0){
+        c.save();c.globalAlpha=pulse;
+        this.path([[170,231],[415,215],[430,106],[450,215],[690,231],[450,247],[430,354],[415,247]],'#fff');
+        c.restore();
+      }
+      if(d.lensBreak===side){
+        this.circle(430,231,78,'#0e163bce');
+        for(let i=0;i<5;i++){
+          c.save();c.translate(430,231);c.rotate(i*TAU/5);
+          this.path([[0,0],[32,-12],[44,6],[91,-5]],null,aqua,7);c.restore();
+        }
+      }
+      c.restore();
+    }
+    c.save();c.clip(mothBody,'evenodd');
+    if(b.flash>0)c.filter='brightness(1.9)';
+    c.drawImage(img,0,0);c.restore();
+    this.glow(836,350,b.flash>0?215:112,b.flash>0?'#ffffff':'#ff5386aa');
+    c.restore();
+  }
   enemy(d){
     if(d.state==='won')return;
+    if(d.boss==='vesper')return this.moth(d);
     const c=this.c,{x,y,flash}=d.b;
     const col=d.rhythm?pink:d.special?accents[d.special.kind]:d.phase?purple:pink;
     const intro=d.state==='intro'?Math.max(0,d.intro-.99)*145:0;
@@ -282,6 +358,33 @@ class Arena{
       this.text(this.touch?'ROLL OUT':'SPACE   ROLL OUT',clamp(l.origin,110,1170),375,19,'#fff','center',true,6);
     }
   }
+  melody(d){
+    const r=d.rhythm;
+    const listen=r.time<VESPER_ECHO-VESPER_STEP;
+    const cursor=(r.time-(listen?VESPER_CALL:VESPER_ECHO))/VESPER_STEP;
+    const label=r.index===r.beats.length?(d.cleanEcho?'CLEAR':'MISS'):listen?'LISTEN':'ECHO';
+    this.box(366,71,544,41,ink+'f2',listen?purple:aqua);
+    this.text(label,440,92,20,listen?purple:aqua,'center',true);
+    for(let i=0;i<8;i++){
+      const x=537+48*i;
+      const j=r.slots.findIndex(n=>n.i===i);
+      if(j<0||j>=r.call){this.circle(x,91,3,'#66749b');continue}
+      const key=r.slots[j].key,done=r.results[j];
+      const color=done?(done==='miss'?pink:aqua):key==='K'?gold:'#ff73a1';
+      if(key==='K')this.path([[x-17,91],[x,76],[x+17,91],[x,106]],color);
+      else this.circle(x,91,13,color);
+      this.text(done==='miss'?'×':this.touch?(key==='K'?'R':'P'):key,x,92,17,ink,'center',true);
+    }
+    const marker=537+48*clamp(cursor,-.6,7.6);
+    this.path([[marker-6,109],[marker,102],[marker+6,109]],'#fff');
+    const next=r.slots[r.index];
+    if(!listen&&next&&r.beats[r.index]-r.time<.54&&this.config.hints){
+      const redirect=next.key==='K',col=redirect?gold:aqua;
+      const x=clamp(d.p.x,94,1186);
+      this.box(x-76,d.p.y-109,146,26,ink,col);
+      this.text((this.touch?'':next.key+'  ')+(redirect?'REDIRECT':'PARRY'),x,d.p.y-96,16,col,'center',true);
+    }
+  }
   rhythm(d){
     const r=d.rhythm;
     if(!r)return;
@@ -292,6 +395,20 @@ class Arena{
     for(let i=r.beats.length-1;i>=r.index;i--){
       const left=r.beats[i]-r.time;
       if(left>BEAT_LEAD)continue;
+      if(r.slots?.[i].key==='K'){
+        if(left>.53)continue;
+        const width=clamp(1-left/.53,0,1);
+        const start=[d.b.x+112*r.side,d.b.y-18];
+        this.path([start,[x,y]],null,'#ffbb313f',7+26*width);
+        this.path([start,[x,y]],null,gold,2+width*5);
+        if(left<=.11)this.path([start,[x,y]],null,'#fff',4);
+        const gap=52+left*230;
+        for(const side of [-1,1]){
+          const xx=x+gap*side;
+          this.path([[xx+side*12,y-17],[xx,y],[xx+side*12,y+17]],null,left<=.11?'white':gold,5);
+        }
+        continue;
+      }
       const size=radius+left*340;
       const ready=left<=RULES.duration.parry/2;
       c.save();c.globalAlpha=clamp((BEAT_LEAD-left)*9,0,1);
@@ -308,15 +425,18 @@ class Arena{
     }
     if(r.index<r.beats.length){
       c.save();c.translate(x,y);
-      const cue=r.beats[r.index]-r.time<=RULES.duration.parry/2;
+      const redirect=r.slots?.[r.index].key==='K';
+      const cue=r.beats[r.index]-r.time<=RULES.duration[redirect?'redirect':'parry']/2;
+      const col=redirect?gold:aqua;
       for(let i=0;i<4;i++){
         c.rotate(Math.PI/2);
-        this.path([[radius,0],[radius+13,-7],[radius+13,7]],cue?'white':aqua,ink,1.5);
+        this.path([[radius,0],[radius+13,-7],[radius+13,7]],cue?'white':col,ink,1.5);
         this.circle(0,0,radius,ink,5,-.35,.35);
-        this.circle(0,0,radius,cue?'white':aqua,2.5,-.35,.35);
+        this.circle(0,0,radius,cue?'white':col,2.5,-.35,.35);
       }
       c.restore();
     }
+    if(r.slots)return this.melody(d);
     const start=624,space=34;
     this.box(338,72,597,38,ink+'ee','#fd6995');
     this.text(this.config.hints?(this.touch?'PARRY':'J   PARRY'):'PULSE',413,91,20,aqua,'center',true);
@@ -422,6 +542,12 @@ class Arena{
   projectiles(d){
     const c=this.c;
     for(const a of d.shots){
+      if(a.scale){
+        const {x,y}=a;
+        this.path([[x,y-14],[x+8,y-3],[x,y+13],[x-8,y-3]],'#ee327e','#fff0e2',2);
+        this.path([[x,y-9],[x+5,y-3],[x,y+8]],'#ffc7f3');
+        continue;
+      }
       const r=a.r*2.28;
       c.drawImage(this.ball,a.x-r,a.y-r,r*2,r*2);
     }
@@ -460,7 +586,8 @@ class Arena{
     for(let i=0;i<4;i++){
       const [name,key,label]=actions[i],x=267+i*190,y=656;
       const charge=1-p.cd[name]/RULES.cooldown[name],color=accents[name];
-      const active=d.special?.kind===name||(name==='parry'&&d.rhythm);
+      const next=d.rhythm?.slots?.[d.rhythm.index];
+      const active=d.special?.kind===name||(d.rhythm&&(next?key===next.key:name==='parry'));
       this.box(x,y,164,43,active?color:ink+'ee',active?'white':'#647597',9);
       this.box(x+3,y+40,158*charge,3,color,null,1);
       const w=i===1?61:31;
@@ -483,8 +610,11 @@ class Arena{
       c.save();c.globalAlpha=clamp(d.intro*4,0,1);
       this.box(346,326,566,108,ink+'ec',aqua,24);
       this.text('PHASE 0'+(d.phase+1),640,356,19,aqua);
-      this.text(d.phase?'CORE OVERDRIVE':'ONI-9',640,396,47,'white','center',true);
-      this.text(d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN PINK SHOTS':'TAP  J  TO RETURN PINK SHOTS',640,461,18,aqua,'center',false,5);
+      const vesper=d.boss==='vesper';
+      this.text(vesper?(d.phase?'COUNTERPOINT':'VESPER'):d.phase?'CORE OVERDRIVE':'ONI-9',640,396,47,'white','center',true);
+      const prompt=vesper?(d.phase?'PINK  /  PARRY      GOLD  /  REDIRECT':'LISTEN FIRST, THEN ECHO THE RINGS'):
+        d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN PINK SHOTS':'TAP  J  TO RETURN PINK SHOTS';
+      this.text(prompt,640,461,18,aqua,'center',false,5);
       c.restore();
     }
     if(this.red||this.white){

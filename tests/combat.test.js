@@ -164,15 +164,16 @@ test('attack scores loop with bounded live shot counts',()=>{
   }
 });
 // Use only ordinary movement and action inputs, sampled at 30 Hz.
-function play(roll,threshold){
-  const d=new Duel();
+function play(roll,threshold,boss='oni'){
+  const d=new Duel(undefined,{boss});
   for(let i=0;i<120*100;i++){
     const {p,special:s,lanes:l,rhythm:r}=d;
     if(i%4===0){
       const nearest=Math.min(...d.shots.map(a=>Math.hypot(a.x-p.x,a.y-p.y)-a.r));
       if(roll&&l&&l.left<.65&&l.left>.25&&Math.abs(p.x-l.origin)<75)d.act('roll');
       else if(s&&s.left<.15)d.act(s.kind);
-      else if(r&&r.beats[r.index]-r.time<=(threshold>50?.08:.03))d.act('parry');
+      else if(r&&r.beats[r.index]-r.time<=(threshold>50?.08:.03))
+        d.act(r.slots?.[r.index].key==='K'?'redirect':'parry');
       else if(nearest<=threshold)d.act('parry');
     }
     const moving=roll&&l&&l.left<.7&&l.left>.5;
@@ -208,4 +209,64 @@ test('developer phase jumps are unranked and invulnerability survives a full pat
   practice.hurt('shot');
   assert.equal(practice.p.hp,1);
   practice.state='won';assert.equal(scoreRun(practice),null);
+});
+
+test('Vesper plays the eight-count preview safely and repeats it exactly two seconds later',()=>{
+  const calls=[],answers=[];
+  const d=new Duel((event,data)=>{
+    if(event==='chime')calls.push([data.key,d.elapsed]);
+    if(event==='echo')answers.push([data.key,d.elapsed]);
+  },{boss:'vesper',phase:1});
+  advance(d,4.5);
+  assert.equal(d.p.hp,2);
+  assert.equal(d.shots.length,0);
+  assert.deepEqual(calls.map(([key])=>key),['J','J','K','J','J']);
+  const r=d.rhythm;
+  for(const [i,key] of [...'JJ-K--JJ'].entries()){
+    while(r.time<2.39+i*.25)d.step(tick);
+    if(key!=='-')assert.ok(d.act(key==='J'?'parry':'redirect'));
+  }
+  advance(d,1.5);
+  assert.equal(answers.length,calls.length);
+  answers.forEach(([key,t],i)=>{
+    assert.equal(key,calls[i][0]);
+    assert.ok(Math.abs(t-calls[i][1]-2)<tick*1.1);
+  });
+  assert.equal(d.stats.perfect,4);
+  assert.equal(d.stats.counters,1);
+  assert.equal(d.lensBreak,1);
+  assert.equal(d.shots.length,0);
+});
+test('parrying a gold note costs a heart and leaves the scale shower intact',()=>{
+  const d=new Duel(undefined,{boss:'vesper',phase:1});
+  advance(d,4.5);
+  const r=d.rhythm;
+  for(const due of r.beats){
+    while(r.time<due-.01)d.step(tick);
+    assert.ok(d.act('parry'));
+  }
+  advance(d,1.5);
+  assert.deepEqual(r.results,['perfect','perfect','miss','perfect','perfect']);
+  assert.equal(d.p.hp,1);
+  assert.equal(d.lensBreak,0);
+  assert.ok(d.shots.some(s=>s.scale));
+});
+test('Vesper loops both scores, swaps the lead wing and keeps practice unranked',()=>{
+  for(const phase of [0,1]){
+    const calls=[];
+    const d=new Duel((e,r)=>{if(e==='duet')calls.push(r.side)},{boss:'vesper',phase,invulnerable:true});
+    advance(d,46);
+    assert.deepEqual(calls,[1,1,1,-1,1]);
+    assert.equal(d.p.hp,2);
+    assert.ok(d.practice);
+  }
+});
+test('both Vesper phases can be cleared with perfect or ordinary timing',()=>{
+  for(const timing of [25,61]){
+    const d=play(false,timing,'vesper');
+    assert.equal(d.state,'won');
+    assert.equal(d.phase,1);
+    assert.ok(d.stats.counters>=6);
+    if(timing===61)assert.ok(d.stats.perfect<d.stats.parries/2);
+  }
 });

@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const data=(name,mime)=>'data:'+mime+';base64,'+fs.readFileSync(path.join(__dirname,'assets',name)).toString('base64');
-const art=Object.fromEntries(['arena','boss','pilot'].map(k=>[k,data(k+'.png','image/png')]));
+const art=Object.fromEntries(['arena','boss','pilot','observatory','vesper'].map(k=>[k,data(k+'.png','image/png')]));
 const css=read('style.css')
   .replace('assets/hero.png',data('hero.png','image/png'))
   .replace(/assets\/(\w+\.woff2)/g,(_,name)=>data(name,'font/woff2'));

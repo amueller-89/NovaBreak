@@ -144,3 +144,8 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
  .board{font-size:14px}
  .letters{gap:3px}
 }
+
+#panel nav .opponent{height:clamp(94px,15vh,143px);padding-left:3%;gap:5%;font-size:clamp(20px,3.8vh,34px)}
+.opponent img{width:37%;height:90%;object-fit:contain;filter:drop-shadow(0 3px 4px #0408248c)}
+.opponent small{display:block;font:700 clamp(10px,1.7vh,15px) Console;letter-spacing:.04em}
+#panel nav .opponent:after{display:none}

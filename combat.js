@@ -9,7 +9,39 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const TAU = Math.PI * 2;
 const EIGHTH = 30 / 132;
 const BEAT_LEAD = 4 * EIGHTH;
-const BOSSES={oni:{name:'Oni-9',hp:RULES.hp,score}};
+const BOSSES={
+  oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score},
+  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[215,515],score:vesperScore}
+};
+
+// One bar to hear the melody, one to answer it. A rest always occupies a
+// full subdivision. Gold notes are separated by at least one K cooldown.
+const VESPER_STEP=.25;
+const VESPER_CALL=.4;
+const VESPER_ECHO=VESPER_CALL+8*VESPER_STEP;
+function vesperScore(phase){
+  const phrases=phase?
+    ['JJ-K--JJ','J-K-JJK-','K-JJK-JJ','JJK-J-KJ']:
+    ['J-J-J-J-','JJ--J-JJ','J-JJ--JJ','JJ-J-J-J'];
+  const events=[];
+  const at=(time,type,...args)=>events.push({time,type,args});
+  phrases.forEach((notes,i)=>{
+    const t=i*10+.2,side=i===3?-1:1;
+    at(t,'duet',notes,side);
+    at(t+4.49,'move',640+side*(phase?228:160),1.85);
+    for(let j=0;j<3;j++)at(t+4.55+j*.33,'scales',side,j);
+    // Alternate sweeping fans with the downward vault attack.
+    if(i%2===1){
+      at(t+6.6,'special','vault',phase?1.05:1.28);
+      at(t+8.13,'silk',side,0);
+    }else{
+      for(let j=0;j<(phase?5:4);j++)at(t+6.06+j*.42,'silk',j%2?-side:side,j);
+    }
+    at(t+8.24,'move',640,1.5);
+  });
+  at(40,'loop');
+  return events;
+}
 
 // Each score repeats identically. Aimed volleys sample the pilot at release.
 function score(phase) {
@@ -114,6 +146,8 @@ class Duel {
     this.b={x:640,y:167,hp,max:hp,flash:0};
     this.special=null;
     this.rhythm=null;
+    this.lensBreak=0;
+    this.cleanEcho=false;
     this.lanes=null;
     this.shots=[];
     this.returns=[];
@@ -147,6 +181,35 @@ class Duel {
       this.index=0;
     } else if(type==='move') {
       b.move={from:b.x,to:n,duration:speed,age:0};
+    } else if(type==='duet'){
+      const slots=[...n].map((key,i)=>({key,i})).filter(note=>note.key!=='-');
+      this.shots=[];
+      this.cleanEcho=false;
+      this.lensBreak=0;
+      this.rhythm={time:0,beats:slots.map(note=>VESPER_ECHO+note.i*VESPER_STEP),
+        slots,side:speed,call:0,index:0,results:[],count:0};
+      this.emit('duet',this.rhythm);
+    } else if(type==='scales'){
+      if(this.cleanEcho)return;
+      const gap=this.phase?37:46;
+      for(let j=-1;j<1280/gap+2;j++){
+        if((j+speed)%6<2)continue;
+        const px=j*gap+speed*n*12;
+        this.fire(px,136+32*Math.sin(px/95),Math.PI/2+n*.095,285+speed*18,9);
+        this.shots.at(-1).scale=true;
+      }
+      this.emit('scales',{x:b.x,y:b.y});
+    } else if(type==='silk'){
+      for(const wing of [-1,1]){
+        const px=b.x+wing*112,py=b.y-30;
+        const aim=Math.atan2(p.y-py,p.x-px);
+        const count=wing===n?6:4;
+        for(let j=-count;j<=count;j++){
+          const angle=wing===n?aim+j*.155:Math.PI/2+wing*(.18+speed*.16)+j*.176;
+          this.fire(px,py,angle,wing===n?328:237,wing===n&&j===0?11:7,wing===n?0:-wing*.42);
+        }
+        this.emit('ring',{x:px,y:py});
+      }
     } else if(type==='rhythm') {
       // Separate positioning tests from timing tests. The boss recalls any
       // stragglers once, before the count-in, never on a successful parry.
@@ -182,7 +245,7 @@ class Duel {
   }
   hurt(cause) {
     const p=this.p;
-    const beat=cause==='beat';
+    const beat=cause==='beat'||cause==='duet';
     if(this.invulnerable||p.guard>0||(!beat&&p.action==='roll')) return;
     p.guard=beat?.32:1.38;
     p.hp--;
@@ -209,7 +272,7 @@ class Duel {
       p.cd.parry=0;
     } else {
       this.stats.counters++;
-      p.guard=Math.max(kind==='vault'?.56:.3,p.guard);
+      if(!this.rhythm)p.guard=Math.max(kind==='vault'?.56:.3,p.guard);
       this.clearNear(kind==='vault'?300:140);
     }
     p.action=null;
@@ -222,33 +285,47 @@ class Duel {
     const {p,rhythm:r}=this;
     if(!r)return;
     r.time+=dt;
-    if(r.count<2&&r.time>=r.count*2*EIGHTH){
+    if(r.slots){
+      const note=r.slots[r.call];
+      if(note&&r.time>=VESPER_CALL+note.i*VESPER_STEP){
+        this.emit('chime',{...note,side:r.side,index:r.call++});
+      }
+    }else if(r.count<2&&r.time>=r.count*2*EIGHTH){
       this.emit('count',{index:r.count++});
     }
     const due=r.beats[r.index];
     if(due===undefined){
-      if(r.time>=r.beats.at(-1)+.26)this.rhythm=null;
+      if(r.time>=(r.slots?4.43:r.beats.at(-1)+.26))this.rhythm=null;
       return;
     }
     const late=r.time-due;
     if(late<0)return;
+    const note=r.slots?.[r.index];
+    const action=note?.key==='K'?'redirect':'parry';
     if(!r.sounded){
-      this.emit('beat',{index:r.index});
+      this.emit(note?'echo':'beat',{...note,index:r.index,side:r.side});
       r.sounded=true;
     }
     // Center the usual 170 ms window on the beat. A held key cannot
     // retrigger, and the next note keeps its original deadline on a miss.
-    const offset=late-dt-(RULES.duration.parry-p.left);
-    if(p.action==='parry'&&Math.abs(offset)<=RULES.duration.parry/2){
+    const window=RULES.duration[action];
+    const offset=late-dt-(window-p.left);
+    if(p.action===action&&Math.abs(offset)<=window/2){
       const perfect=Math.abs(offset)<=.038;
-      r.results.push(perfect?'perfect':'parry');
-      this.counter(perfect?'perfect':'parry',perfect?11:7);
-    } else if(late>=RULES.duration.parry/2) {
+      const kind=action==='redirect'?'redirect':perfect?'perfect':'parry';
+      r.results.push(kind);
+      this.counter(kind,action==='redirect'?20:perfect?11:7);
+    } else if(late>=window/2) {
       r.results.push('miss');
-      this.hurt('beat');
+      this.hurt(note?'duet':'beat');
     } else return;
     r.index++;
     r.sounded=false;
+    if(note&&r.index===r.beats.length&&!r.results.includes('miss')){
+      this.cleanEcho=true;
+      this.lensBreak=r.side;
+      this.emit('crack',{x:this.b.x+112*r.side,y:this.b.y-30});
+    }
   }
   updateLanes(dt) {
     const l=this.lanes;
@@ -346,6 +423,10 @@ class Duel {
     const {p,b}=this;
     b.flash=Math.max(0,b.flash-dt);
     b.y=167+Math.sin(this.elapsed*2.7)*10;
+    if(this.rhythm?.slots){
+      const t=this.rhythm.time;
+      b.y+=36*clamp(Math.min(t,4.43-t)/.36,0,1);
+    }
     if(b.move) {
       const m=b.move;
       m.age+=dt;
