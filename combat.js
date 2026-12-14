@@ -16,6 +16,24 @@ const BOSSES={
   redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true},
   deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
 };
+// All intervals on the practice panel are in milliseconds. Tuning is
+// copied into a duel so an experiment never mutates the ranked rules.
+const TUNING={
+  dodge:['Dodge-only orbs',15,0,100,1,'%'],
+  miss:['Missed parry lockout',RULES.cooldown.parry*1000,0,1000,10,'ms'],
+  window:['Parry window',RULES.duration.parry*1000,80,240,10,'ms'],
+  reach:['Parry reach',RULES.reach,26,80,1,'px'],
+  roll:['Roll cooldown',RULES.cooldown.roll*1000,250,1500,10,'ms'],
+  move:['Movement speed',100,50,175,5,'%'],
+  speed:['Orb speed',100,50,175,5,'%'],
+  damage:['Return damage',100,25,300,5,'%']
+};
+function tuneValues(values={}){
+  return Object.fromEntries(Object.entries(TUNING).map(([key,[,base,min,max,step]])=>{
+    const raw=values?.[key];
+    return [key,Number.isFinite(raw)?clamp(Math.round(raw/step)*step,min,max):base];
+  }));
+}
 
 // One bar to hear the melody, one to answer it. A rest always occupies a
 // full subdivision. Gold notes are separated by at least one K cooldown.
@@ -138,15 +156,21 @@ function score(phase) {
 }
 
 class Duel {
-  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,invulnerable=false}={}) {
+  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,invulnerable=false,tuning}={}) {
     this.emit=emit;
     this.boss=boss;
     this.practice=practice||phase!==0||invulnerable||!!BOSSES[boss].devOnly;
     this.invulnerable=invulnerable;
+    this.tune(tuning);
     this.elapsed=0;
     this.stats={parries:0,perfect:0,counters:0,rolls:0,hits:0};
     this.freeze=0;
     this.phaseStart(phase);
+  }
+  tune(values){
+    const t=this.tuning=tuneValues(this.practice?values:undefined);
+    this.duration={...RULES.duration,parry:t.window/1000};
+    this.cooldown={...RULES.cooldown,parry:Math.max(t.miss,t.window)/1000,roll:t.roll/1000};
   }
   phaseStart(phase) {
     this.phase=phase;
@@ -163,6 +187,7 @@ class Duel {
     this.cleanEcho=false;
     this.lanes=null;
     this.shots=[];
+    this.orbShare=0;
     this.returns=[];
     const boss=BOSSES[this.boss];
     this.stage=boss.stage?new boss.stage(this.boss,phase):null;
@@ -175,8 +200,8 @@ class Duel {
     const p=this.p;
     if(this.state!=='fight'||p.cd[action]!==0||p.action||this.freeze>0) return false;
     p.action=action;
-    p.left=RULES.duration[action];
-    p.cd[action]=RULES.cooldown[action];
+    p.left=p.duration=this.duration[action];
+    p.cd[action]=this.cooldown[action];
     if(action==='roll') {
       p.dx=p.vx||(!p.vy?p.face:0);
       p.dy=p.vy;
@@ -187,8 +212,16 @@ class Duel {
     this.emit(action,p);
     return true;
   }
-  fire(x,y,angle,speed,r=8,curve=0) {
-    this.shots.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r,curve,age:0});
+  fire(x,y,angle,speed,r=8,curve=0,scale=false) {
+    // Distribute the requested share across each phase without random
+    // rerolls. Scales and Dead Air's scripted notes keep their timing.
+    let dodge=false;
+    if(!scale){
+      this.orbShare+=this.tuning.dodge;
+      if(this.orbShare>=100){dodge=true;this.orbShare-=100}
+      speed*=this.tuning.speed/100;
+    }
+    this.shots.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r,curve,age:0,dodge,scale});
   }
   event({type,args:[n,speed,offset,hand=0]}) {
     const {b,p}=this;
@@ -212,8 +245,7 @@ class Duel {
       for(let j=-1;j<1280/gap+2;j++){
         if((j+speed)%6<2)continue;
         const px=j*gap+speed*n*12;
-        this.fire(px,136+32*Math.sin(px/95),Math.PI/2+n*.095,285+speed*18,9);
-        this.shots.at(-1).scale=true;
+        this.fire(px,136+32*Math.sin(px/95),Math.PI/2+n*.095,285+speed*18,9,0,true);
       }
       this.emit('scales',{x:b.x,y:b.y});
     } else if(type==='silk'){
@@ -304,7 +336,7 @@ class Duel {
       this.stage.combo++;
     }
     this.freeze=timed?0:kind==='parry'?.038:.065;
-    this.returns.push({x:p.x,y:p.y,kind,damage});
+    this.returns.push({x:p.x,y:p.y,kind,damage:Math.round(damage*this.tuning.damage/100)});
     this.emit('counter',{x:p.x,y:p.y,kind,beat:!!(this.rhythm||this.stage),combo:this.stage?.combo,back:shot?.back});
   }
   updateRhythm(dt) {
@@ -334,7 +366,7 @@ class Duel {
     }
     // Center the usual 170 ms window on the beat. A held key cannot
     // retrigger, and the next note keeps its original deadline on a miss.
-    const window=RULES.duration[action];
+    const window=p.action===action?p.duration:this.duration[action];
     const offset=late-dt-(window-p.left);
     if(p.action===action&&Math.abs(offset)<=window/2){
       const perfect=Math.abs(offset)<=.038;
@@ -412,7 +444,7 @@ class Duel {
       a.y+=a.vy*dt;
       if(a.x < -18||a.x>1298||a.y<0||a.y>746) {a.dead=true;continue;}
       const gap=Math.hypot(a.x-p.x,a.y-p.y)-a.r;
-      if(p.action==='parry'&&gap<=RULES.reach&&gap<nearest){
+      if(!a.dodge&&p.action==='parry'&&gap<=this.tuning.reach&&gap<nearest){
         nearest=gap;
         target=a;
       }
@@ -426,7 +458,7 @@ class Duel {
     // Other bullets can still strike on the same tick, even inside reach.
     for(const a of this.shots){
       if(!a.dead&&!(a.wait>0)&&(a.x-p.x)**2+(a.y-p.y)**2<=(RULES.core+a.r)**2){
-        this.hurt('shot');
+        this.hurt(a.dodge?'dodge':'shot');
         break;
       }
     }
@@ -483,7 +515,7 @@ class Duel {
     p.vx=dx/scale;p.vy=dy/scale;
     if(dx) p.face=Math.sign(dx);
     const roll=p.action==='roll';
-    const speed=roll?720:284;
+    const speed=roll?720:284*this.tuning.move/100;
     p.x=clamp(p.x+dt*speed*(roll?p.dx:p.vx),38,1242);
     p.y=clamp(p.y+dt*speed*(roll?p.dy:p.vy),304,618);
     if(roll&&p.railTarget!=null){
@@ -513,4 +545,4 @@ class Duel {
     if(this.state==='fight') this.updateReturns(dt);
   }
 }
-if(typeof module!=='undefined') module.exports={Duel,RULES,score};
+if(typeof module!=='undefined') module.exports={Duel,RULES,score,TUNING,tuneValues};

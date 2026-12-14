@@ -13,7 +13,10 @@ html,body,#game{width:100%;height:100%;margin:0;overflow:hidden;background:#0509
 #menu{pointer-events:auto}
 #devBadge{position:absolute;top:3.8vh;left:2.6vw;background:#09152edd;padding:.35em 1em;color:var(--gold);border-left:3px solid;letter-spacing:.13em;font-size:clamp(11px,1vw,18px)}
 @media(min-aspect-ratio:2/1){#illustration{top:80%;transform:translate(-54%,-80%)}}
-.practice{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 18px;font-size:18px;cursor:pointer}
+.practice,.practice label{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(14px,2vh,18px)}
+.practice{margin:0 auto 16px;flex-wrap:wrap;gap:12px 26px}
+.practice button{padding:7px 14px;border:1px solid #65ceda99;background:#122d48;color:var(--aqua);border-radius:4px}
+.practice label{cursor:pointer}
 .practice input{width:24px;height:24px;accent-color:var(--aqua);cursor:pointer}
 #stars{overflow:hidden;pointer-events:none}
 #stars i{display:block;position:absolute;animation:twinkle 3s ease-in-out infinite;background:white;box-shadow:0 0 6px 1px #56cfff;border-radius:100%}
@@ -48,6 +51,21 @@ kbd{font:inherit;border-radius:4px;padding:.05em .4em;border:1px solid #d6e0ffab
 #tools button:hover,.close:hover{background:#10294f;color:var(--aqua);border-color:var(--aqua)}
 #field{position:absolute;inset:0;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);margin:auto}
 #screen{width:100%;height:100%;display:block}
+#transport{position:absolute;left:1.75%;top:10.4%;display:flex;align-items:center;border:1px solid #53688b;background:#070c24ed;color:var(--aqua);font-size:clamp(12px,min(1.23vw,2.18vh),23px);border-radius:4px;overflow:hidden}
+#modeLabel{padding:0 .72em;font-size:.92em;letter-spacing:.07em;color:var(--gold)}
+#transport button{width:2.45em;height:2.25em;display:grid;place-items:center;border-left:1px solid #526984}
+#transport svg{width:1.15em;height:1.15em}
+#transport #rate{width:3.85em;font-variant-numeric:tabular-nums}
+#transport button:hover,#transport button:focus-visible,#transport.frozen #freeze{color:var(--ink);background:var(--aqua)}
+#transport.frozen{border-color:var(--aqua)}
+@media(max-height:415px) and (min-aspect-ratio:6/5), (max-width:740px) and (min-aspect-ratio:6/5){
+ #modeLabel{display:none}
+ #transport button{width:2.1em}
+ #transport #rate{width:3.3em}
+}
+@media(max-aspect-ratio: 6/5){
+ #transport{top:auto;bottom:104%;font-size:16px}
+}
 #overlay{display:grid;place-items:center;background:#02061bc2;backdrop-filter:blur(6px);z-index:3;overflow:auto;touch-action:pan-y;padding:12px}
 #panel{position:relative;width:min(92vw,480px);background:linear-gradient(135deg,#151f40,#060a1ff7 75%);box-shadow:inset 0 3px var(--aqua),0 0 0 1px #48618a,0 16px 70px #0007;padding:clamp(20px,4vh,46px) clamp(24px,4vw,48px);text-align:center;animation:appear .16s ease-out}
 @keyframes appear{from{transform:translateY(12px);opacity:.5}}
@@ -56,6 +74,25 @@ kbd{font:inherit;border-radius:4px;padding:.05em .4em;border:1px solid #d6e0ffab
 h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margin:0 0 .58em;letter-spacing:-.03em;text-transform:uppercase}
 .eyebrow{display:block;color:var(--aqua);font-size:clamp(11px,1.7vh,16px);text-transform:uppercase;letter-spacing:.22em;margin:0 0 10px}
 #panel nav{gap:10px}
+#panel[data-screen="tuning"]{width:min(94vw,730px);padding-block:clamp(22px,3.8vh,38px)}
+#panel[data-screen="tuning"] h2{margin-bottom:.25em}
+#panel[data-screen="tuning"] nav{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#panel[data-screen="tuning"] nav button{font-size:clamp(14px,2.25vh,19px)}
+#panel[data-screen="tuning"] p{font-size:clamp(13px,1.9vh,16px);text-align:left;margin:1em 0 1.4em}
+.tune{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,1.15vh,12px) 6%;text-align:left}
+.tune h3{margin:6px 0 2px;grid-column:1/-1;color:var(--aqua);font-size:14px;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid #415376;padding-bottom:7px}
+.tune small{float:right;color:#ffa45a;font-size:inherit}
+.dial{display:grid;grid-template-columns:auto auto;align-content:center;align-items:center;font-size:clamp(14px,2vh,18px)}
+.dial output,.dial select{justify-self:end;color:var(--gold)}
+.dial select{font:inherit;background:var(--ink);border:1px solid #677b9b;border-radius:4px;padding:.3em .6em}
+.dial input{accent-color:var(--aqua);grid-column:1/-1;width:100%;margin:0;cursor:pointer;min-height:22px;touch-action:pan-y}
+@media(max-width:540px){
+ .tune{grid-template-columns:1fr}
+ .tune h3{font-size:12px}
+ #panel[data-screen="tuning"] nav button:after{display:none}
+ #panel[data-screen="tuning"] nav{gap:12px}
+ #panel[data-screen="tuning"] nav button{padding-left:6%}
+}
 #panel nav button,.setting{font-size:clamp(16px,2.55vh,22px);height:clamp(40px,6.6vh,60px)}
 .setting{justify-content:space-between;padding:0 7%}
 .setting b{font:700 .86em Console}

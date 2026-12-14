@@ -1,6 +1,6 @@
 'use strict';
 class Soundtrack {
-  constructor(config){this.config=config}
+  constructor(config){this.config=config;this.rate=1}
   unlock(){
     if(!this.ctx){
       if(!window.AudioContext)return;
@@ -152,7 +152,7 @@ class Soundtrack {
       const i=this.beat++,delay=this.next-now;
       if(this.boss==='vesper'){
         this.nocturne(i,this.next);
-        this.next+=VESPER_STEP;
+        this.next+=VESPER_STEP/this.rate;
         continue;
       }
       const root=[55,55,43.65,49,55,65.41,43.65,49][(i>>4)%8];
@@ -165,7 +165,7 @@ class Soundtrack {
       }
       const note=root*[4,6,8,12,8,6,9,8][i%8];
       this.tone(note,note,.27,.078,'triangle',delay);
-      this.next+=EIGHTH/2;
+      this.next+=EIGHTH/(2*this.rate);
     }
   }
 }

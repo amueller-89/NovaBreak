@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080e22">
 <title>Nova Break</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="assets/nova.svg">
-<link rel="stylesheet" href="style.css?v=c8d5f331">
+<link rel="stylesheet" href="style.css?v=0e317dca">
 <link rel="preload" as="image" href="assets/hero.png">
 </head>
 <body>
@@ -19,6 +19,8 @@
 <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></symbol>
 <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9H9V3M15 3V9H21M21 15H15V21M9 21V15H3"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M7 4V20M17 4V20" stroke-width="5"/></symbol>
+<symbol id="step" viewBox="0 0 24 24"><path d="M4 5L15 12 4 19Z" fill="currentColor"/><path d="M19 4V20" stroke-width="3"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M3 5H21M3 12H21M3 19H21" stroke-width="3"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
 <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3M12 3L3 12L12 21"/></symbol>
 <symbol id="retry" viewBox="0 0 24 24"><path d="M3 4V11H10M3 10A9 9 0 1 1 4 17"/></symbol>
@@ -41,6 +43,13 @@
   </section>
   <div id="field" hidden>
     <canvas id="screen" width="1280" height="720" aria-label="Nova Break combat arena"></canvas>
+    <aside id="transport" aria-label="Practice controls" hidden>
+      <span id="modeLabel">DEV</span>
+      <button id="freeze" aria-label="Freeze" title="Freeze (P)"></button>
+      <button id="advance" aria-label="Step forward" title="Step 1/60 s (.)"><svg><use href="#step"/></svg></button>
+      <button id="rate" title="Change speed ([ and ])">1×</button>
+      <button id="tweak" aria-label="Tuning" title="Tuning (T)"><svg><use href="#cog"/></svg></button>
+    </aside>
     <div id="stick" hidden><div></div></div>
     <div id="touch">
       <button data-action="roll">Roll</button><button data-action="parry">Parry</button>
@@ -55,13 +64,13 @@
   <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
   <div id="crt"></div>
 </main>
-<script src="encounters.js?v=e2cb1b5e"></script>
-<script src="combat.js?v=ceb3e69e"></script>
+<script src="encounters.js?v=84d060c7"></script>
+<script src="combat.js?v=c90162f2"></script>
 <script src="scores.js?v=b4a3461f"></script>
-<script src="audio.js?v=89225cc0"></script>
-<script src="stage-audio.js?v=db7d7a9a"></script>
-<script src="pilot-motion.js?v=cc33cd9b"></script>
-<script src="view.js?v=f9d870af"></script>
-<script src="stage-view.js?v=5d47d762"></script>
-<script src="game.js?v=c400e184"></script>
+<script src="audio.js?v=9d4802ed"></script>
+<script src="stage-audio.js?v=9e13c65d"></script>
+<script src="pilot-motion.js?v=08666913"></script>
+<script src="view.js?v=d760cdb1"></script>
+<script src="stage-view.js?v=ef8dce03"></script>
+<script src="game.js?v=269947fc"></script>
 </body></html>

@@ -76,7 +76,6 @@ class Encounter {
       this.safe=[1,0,1,2,1,0][i];
       this.track=this.phase?(this.safe+i%2+1)%3:lane;
       this.tail=this.phase?3-this.track-this.safe:null;
-      d.emit('crossing',{dir:this.dir});
     }else{
       const i=(bar-Math.floor(bar/4))%6;
       if(bar%4===0)this.off.clear();
@@ -124,6 +123,7 @@ class Encounter {
   }
   crossing(d,step){
     this.warn(step);
+    if(step===0||step===2)d.emit('crossing',{dir:this.dir});
     if(step===4){
       const taps=[];
       for(let j=0;j<8;j++)if(this.notes[j]==='J')taps.push(j);

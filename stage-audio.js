@@ -129,10 +129,8 @@ class ArcadeSound extends Soundtrack{
         return;
       case 'pulse':this.pulse(e);return;
       case 'crossing':
-        for(const dt of [0,.6]){
-          note(880,.54,.157,-e.dir*.5,dt);note(1319,.41,.09,e.dir*.5,dt);
-          note(2346,.19,.04,0,dt);
-        }
+        note(880,.54,.157,-e.dir*.5);note(1319,.41,.09,e.dir*.5);
+        note(2346,.19,.04);
         return;
       case 'depart':
         for(const f of [146.83,220,277.18])note(f,.84,.105,e.dir*.42,0,.052,'triangle');

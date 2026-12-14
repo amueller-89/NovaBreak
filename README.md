@@ -12,6 +12,8 @@ Every point of damage comes from returning an attack. Your only vulnerable point
 
 Each parry catches the single closest bullet within reach. The others keep flying, so choose a gap before you counter a dense volley. A successful parry resets immediately and grants no invulnerability.
 
+**Orange × orbs cannot be parried.** Move around them or roll through them. They make up 15% of ordinary shots, distributed in a repeatable pattern each phase. Pink timing rings, Vesper's scales and melody, special counters and Dead Air's scripted broadcasts keep their original defenses.
+
 When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each pink ring reaches the four markers around your pilot. The dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
 
 ## Vesper, the Mourning Bell
@@ -27,6 +29,12 @@ Vesper's score layers slow synth chords, stereo bells and a bass pulse that quic
 ## Developer practice
 
 Redline and Dead Air are experimental. Both phases are available only in the unranked developer menu. Their earlier high scores stay in browser storage.
+
+Use the controls below the hearts to study a fight. **P** freezes the arena without covering it. Press **.** to advance 1/60 of a second and stay frozen. **[** and **]** adjust game speed between ¼, ½, ¾ and full speed. Esc still opens the pause menu.
+
+Open **Tuning** from phase selection, the pause menu or with **T** during practice. Set the dodge-only percentage per boss and adjust parry timing and reach, roll cooldown, movement speed, ordinary orb speed and return damage across all practice fights. The missed parry lockout counts from the press and cannot end before the active window. Set it to zero for no extra recovery. A successful parry always resets immediately.
+
+Changes apply to new shots and actions. Settings persist in this browser and never affect scored play. Reset All restores the practice defaults.
 
 ### Redline, the Last Express
 

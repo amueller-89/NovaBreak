@@ -3,6 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {Duel,RULES}=require('../combat.js');
 const {scoreRun}=require('../scores.js');
+const {sidestep,defend}=require('./pilot.js');
 
 function fight(boss,phase=0,emit){
   const d=new Duel(emit,{boss,phase});
@@ -59,13 +60,16 @@ for(const boss of ['redline','deadair']){
     for(const early of [false,true]){
       const d=fight(boss);
       for(let i=0;i<120*100&&d.state!=='won'&&d.state!=='lost';i++){
-        const {p,special:s,rhythm:r,shots}=d;
-        if(!p.action&&i%2===0){
+        const {p,special:s,rhythm:r}=d;
+        if(!p.action&&i%4===0){
           if(s&&s.left<.15)d.act(s.kind);
-          else if(r&&r.beats[r.index]-r.time<(early?.064:.016))d.act('parry');
-          else if(shots.some(a=>!(a.wait>0)&&Math.hypot(a.x-p.x,a.y-p.y)-a.r<(early?60:26)))d.act('parry');
+          else if(r&&r.beats[r.index]-r.time<=(early?.08:.03))d.act('parry');
+          else {
+            const action=defend(d,early?61:25);
+            if(action)d.act(action);
+          }
         }
-        d.step(RULES.step,0,steer(d));
+        d.step(RULES.step,sidestep(d),steer(d));
       }
       assert.equal(d.state,'won');
       assert.equal(d.phase,1);

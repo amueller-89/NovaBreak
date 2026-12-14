@@ -299,8 +299,8 @@ class Arena{
     const pose=this.motion.pose(this.time);
     this.glow(x,y,57,a+'23');
     if(action&&action!=='roll'){
-      this.circle(x,y,RULES.reach,a+'0a');
-      this.circle(x,y,RULES.reach,a+'40',1.5);
+      this.circle(x,y,d.tuning.reach,a+'0a');
+      this.circle(x,y,d.tuning.reach,a+'40',1.5);
     }
     if(pose.lift>12){
       for(const side of [-1,1]){
@@ -326,7 +326,7 @@ class Arena{
     this.circle(x,y,5,a);
     c.restore();
     if(p.guard>.14)this.circle(x,y,40,'#fff2',1.5);
-    if(p.cd.parry>.001&&!action)this.circle(x,y,31,'#8eb6bf4d',1.5,-Math.PI/2,TAU*(1-p.cd.parry/RULES.cooldown.parry)-Math.PI/2);
+    if(p.cd.parry>.001&&!action)this.circle(x,y,31,'#8eb6bf4d',1.5,-Math.PI/2,TAU*Math.max(0,1-p.cd.parry/d.cooldown.parry)-Math.PI/2);
   }
   danger(d){
     const l=d.lanes;
@@ -410,7 +410,7 @@ class Arena{
         continue;
       }
       const size=radius+left*340;
-      const ready=left<=RULES.duration.parry/2;
+      const ready=left<=d.duration.parry/2;
       c.save();c.globalAlpha=clamp((BEAT_LEAD-left)*9,0,1);
       this.circle(x,y,size,'#ff154433',18);
       this.circle(x,y,size,'#60052b',9);
@@ -426,7 +426,7 @@ class Arena{
     if(r.index<r.beats.length){
       c.save();c.translate(x,y);
       const redirect=r.slots?.[r.index].key==='K';
-      const cue=r.beats[r.index]-r.time<=RULES.duration[redirect?'redirect':'parry']/2;
+      const cue=r.beats[r.index]-r.time<=d.duration[redirect?'redirect':'parry']/2;
       const col=redirect?gold:aqua;
       for(let i=0;i<4;i++){
         c.rotate(Math.PI/2);
@@ -545,6 +545,15 @@ class Arena{
     const c=this.c;
     for(const a of d.shots){
       if(a.wait>0)continue;
+      if(a.dodge){
+        const {x,y}=a,r=a.r+3,h=r*.47;
+        this.glow(x,y,r*2.35,'#ff6303b0');
+        this.circle(x,y,r+1,'#461712');
+        this.circle(x,y,r,'#ff941b',3);
+        this.circle(x,y,r-2,'#170f28');
+        for(const sign of [-1,1])this.path([[x-h,y-h*sign],[x+h,y+h*sign]],null,'#fff2bb',3);
+        continue;
+      }
       if(a.column){
         const k=a.back?-1:1;
         this.path([[a.x-7,a.y],[a.x,a.y-k*29],[a.x+7,a.y]],a.back?'#fa6de998':'#fd365e8c');
@@ -579,7 +588,9 @@ class Arena{
     this.text('PILOT',47,42,19,aqua,'left',true);
     this.heart(122,30,p.hp>0);this.heart(160,30,p.hp>1);
     this.text(BOSSES[d.boss].name.toUpperCase(),338,30,26,'#fff','left',true,4);
-    if(d.practice)this.text(d.invulnerable?'DEV   /   INVULNERABLE':'DEV   /   PRACTICE',42,85,15,gold,'left',false,3);
+    if(this.config.hints&&d.shots.some(a=>a.dodge)){
+      this.text('×  DODGE ONLY',1110,92,17,'#ffac49','center',true,4);
+    }
     this.text('PHASE 0'+(d.phase+1)+' / 02',947,30,17,'#ffdad2','right',false,3);
     this.box(332,48,608,15,ink,'#ffb0ac');
     const width=602*b.hp/b.max;
@@ -593,7 +604,7 @@ class Arena{
     const actions=[['parry','J','PARRY'],['roll','SPACE','ROLL'],['redirect','K','REDIRECT'],['vault','L','VAULT']];
     for(let i=0;i<4;i++){
       const [name,key,label]=actions[i],x=267+i*190,y=656;
-      const charge=1-p.cd[name]/RULES.cooldown[name],color=accents[name];
+      const charge=Math.max(0,1-p.cd[name]/d.cooldown[name]),color=accents[name];
       const next=d.rhythm?.slots?.[d.rhythm.index];
       const active=d.stage?d.stage.prompt(d)===name:d.special?.kind===name||(d.rhythm?.slots?
         d.rhythm.time>=VESPER_REST&&key===next?.key:d.rhythm&&name==='parry');

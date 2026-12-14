@@ -27,7 +27,7 @@ class PilotMotion{
   event(name,e,now){
     if(name==='roll'||name==='hurt'||name==='intro')this.reset();
     if(name==='parry'||name==='redirect'){
-      this.swing={start:now,kind:name};
+      this.swing={start:now,kind:name,duration:e.duration};
     }
     if(name==='vault'){
       this.swing=null;
@@ -45,7 +45,7 @@ class PilotMotion{
       const t=now-s.start,redirect=s.kind==='redirect';
       // A point-blank parry can succeed on its first tick. Preserve the
       // windup in that case, then release the blade through the counter.
-      const release=s.hit===undefined?(redirect?.22:.17):Math.max(.085,s.hit-s.start+.035);
+      const release=s.hit===undefined?(s.duration??(redirect?.22:.17)):Math.max(.085,s.hit-s.start+.035);
       const follow=t-release;
       raise=easePose(t/.075)*(1-easePose(follow/(s.hit===undefined?.15:.1)));
       if(s.hit!==undefined)slash=easePose(follow/.095)*(1-easePose((follow-.095)/.105));

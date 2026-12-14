@@ -330,6 +330,6 @@ class ConcertArena extends Arena{
       const marker=545+48*clamp(pos,-.6,7.6);
       this.path([[marker-6,108],[marker,102],[marker+6,108]],'white');
     }
-    if(s.combo>1)this.text(s.combo+'  CHAIN',1110,92,18,aqua,'center',true,4);
+    if(s.combo>1&&!(this.config.hints&&d.shots.some(a=>a.dodge)))this.text(s.combo+'  CHAIN',1110,92,18,aqua,'center',true,4);
   }
 }

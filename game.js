@@ -21,6 +21,54 @@ function unlockRoster(){
 }
 let result=null,saved=null,letter=0,initials='AAA';
 let developer=false,invulnerable=false,run={};
+const rates=[.25,.5,.75,1];
+const tuningKey='novaBreak.practice.v1';
+let frozen=false,stepFrames=0,tuningReturn='practice';
+let preferences={};
+try{preferences=JSON.parse(localStorage[tuningKey]||'{}')||{}}catch{}
+let rate=rates.includes(preferences.rate)?preferences.rate:1;
+const settings=tuneValues(preferences.settings);
+const shares=Object.fromEntries(Object.keys(BOSSES).map(id=>[id,tuneValues({dodge:preferences.shares?.[id]}).dodge]));
+function bossTuning(id){
+  return {...settings,dodge:shares[id]};
+}
+function persistTuning(){
+  try{localStorage[tuningKey]=JSON.stringify({settings,shares,rate})}catch{}
+  if(duel?.practice)duel.tune(bossTuning(duel.boss));
+  transport();
+}
+function transport(){
+  const practice=duel?.practice&&developer;
+  $('transport').hidden=!practice;
+  audioEngine.rate=practice?rate:1;
+  $('halt').innerHTML=icon(practice?'bars':'pause');
+  $('halt').title=practice?'Pause menu (Esc)':'Pause (Esc)';
+  $('halt').ariaLabel=practice?'Pause menu':'Pause';
+  if(!practice)return;
+  $('modeLabel').textContent=duel.invulnerable?'INV':'DEV';
+  $('modeLabel').title=duel.invulnerable?'Invulnerable':'Practice';
+  $('freeze').innerHTML=icon(frozen?'play':'pause');
+  $('freeze').title=frozen?'Resume (P)':'Freeze (P)';
+  $('freeze').ariaLabel=frozen?'Resume':'Freeze';
+  $('transport').classList.toggle('frozen',frozen);
+  $('rate').textContent=rate+'×';
+}
+function practiceControl(cmd){
+  if(ui!=='fight'||!duel.practice||endDelay)return;
+  if(cmd==='tweak'){command('tuning');return}
+  if(cmd==='rate'||cmd==='faster'||cmd==='slower'){
+    const index=rates.indexOf(rate);
+    const next=cmd==='rate'&&index===0?rates.length-1:index+(cmd==='faster'?1:-1);
+    rate=rates[clamp(next,0,rates.length-1)];
+    persistTuning();
+    return;
+  }
+  frozen=cmd==='advance'||!frozen;
+  stepFrames=cmd==='advance'?stepFrames+1:0;
+  resetInput();
+  audioEngine.playing=!frozen;
+  transport();
+}
 function developerMode(on){
   developer=on;
   $('devBadge').hidden=!on;
@@ -47,6 +95,7 @@ const settingsButton=menuButton('settings','Settings','cog');
 const homeButton=menuButton('title','Main menu','home');
 const retryButton=menuButton('retry','Retry','retry');
 const boardButton=menuButton('scores','High scores','trophy');
+const tuningButton=menuButton('tuning','Tuning','cog');
 $('menu').innerHTML=menuButton('start','Start battle','play')+guideButton+boardButton+settingsButton;
 const points=value=>value.toLocaleString('en-US');
 const runTime=ms=>clockText(ms/1000)+'.'+String(ms%1000).padStart(3,'0').slice(0,2);
@@ -108,6 +157,31 @@ function options(){
   audioEngine.volume();
   try{localStorage.novaBreakOptions=JSON.stringify(config);}catch{}
 }
+function tuningPanel(){
+  const slider=(key,boss)=>{
+    const [label,,min,max,step,unit]=TUNING[key];
+    const value=boss?shares[boss]:settings[key];
+    return '<label class="dial"><span>'+(boss?BOSSES[boss].name:label)+'</span><output>'+value+' '+unit+'</output>'+
+      '<input type="range" aria-label="'+(boss?BOSSES[boss].name+' dodge-only orbs':label)+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-key="'+key+'" data-boss="'+(boss||'')+'"></label>';
+  };
+  return '<div class="tune"><h3>Dodge-only orbs <small>Orange ×</small></h3>'+
+    Object.keys(BOSSES).map(id=>slider('dodge',id)).join('')+
+    '<h3>All practice fights</h3>'+Object.keys(TUNING).filter(key=>key!=='dodge').map(key=>slider(key)).join('')+
+    '<label class="dial"><span>Game speed</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+n+'×</option>').join('')+'</select></label></div>'+
+    '<p>Changes apply to new shots and actions. Lockout starts on press and lasts at least the parry window. Successful parries reset immediately.</p>';
+}
+function bindTuning(){
+  for(const slider of document.querySelectorAll('.dial input')){
+    slider.oninput=()=>{
+      const {key,boss}=slider.dataset;
+      if(boss)shares[boss]=slider.valueAsNumber;
+      else settings[key]=slider.valueAsNumber;
+      slider.previousElementSibling.value=slider.value+' '+TUNING[key][5];
+      persistTuning();
+    };
+  }
+  $('timeScale').onchange=e=>{rate=Number(e.target.value);persistTuning()};
+}
 options();
 function select(i,beep=false){
   const next=(i+choices.length)%choices.length;
@@ -132,7 +206,8 @@ function show(next,index=0){
   $('sfx').hidden=!title;
   $('overlay').hidden=!modal;
   $('cover').inert=$('title').inert=$('field').inert=modal;
-  audioEngine.playing=next==='fight';
+  audioEngine.playing=next==='fight'&&!frozen;
+  transport();
   document.activeElement?.blur();
   let heading='',sub='',body='',buttons='',wide=false;
   if(next==='bosses'){
@@ -146,14 +221,18 @@ function show(next,index=0){
   } else if(next==='practice'){
     view.loadPracticeArt();
     wide=true;heading='Start battle';sub='Developer mode  /  Unranked';
-    body='<label class="practice"><input type="checkbox" id="invulnerable" '+(invulnerable?'checked':'')+'>Invulnerability</label>';
+    body='<div class="practice"><label><input type="checkbox" id="invulnerable" '+(invulnerable?'checked':'')+'> Invulnerability</label><button data-cmd="tuning">Tuning · '+rate+'×</button></div>';
     for(const [id,boss] of Object.entries(BOSSES)){
       boss.hp.forEach((_,i)=>buttons+=menuButton('play/'+id+'/'+i,boss.name+'  /  Phase '+pad(i+1),'play'));
     }
     buttons+=menuButton('title','Back','back');
   } else if(next==='pause'){
     heading='Paused';sub=BOSSES[duel.boss].name+'  /  Phase 0'+(duel.phase+1);
-    buttons=menuButton('resume','Resume','play')+retryButton+guideButton+settingsButton+homeButton;
+    buttons=menuButton('resume','Resume','play')+retryButton+(duel.practice?tuningButton:'')+guideButton+settingsButton+homeButton;
+  } else if(next==='tuning'){
+    wide=true;heading='Tuning';sub='Practice only';
+    body=tuningPanel();
+    buttons=menuButton('back','Done','back')+menuButton('defaults','Reset all','retry');
   } else if(next==='settings'){
     heading='Settings';sub='Nova Break';
     for(const [k,name] of Object.entries({sound:'Sound',music:'Music',hints:'Counter prompts',shake:'Screen shake',scanlines:'Scanlines'}))
@@ -166,7 +245,7 @@ function show(next,index=0){
     body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock Vesper.'))+'</p><div class="guide">'+
       row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' Only the bright dot on your back takes hits.','white')+
       row('J','Parry','One tap per pink bullet. For closing pink rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
-      row('Space','Roll','Dodge in your movement direction. Get out of striped red lanes before they ignite.','white')+
+      row('Space','Roll','Roll through orange × orbs or move around them. They cannot be parried. Leave striped lanes before they ignite.','white')+
       row('K','Redirect','Stay in the gold beam’s path. Tap when the closing ring flashes white to reflect it.','var(--gold)')+
       row('L','Vault','Tap when the violet arrows flash white to clear the descending wall of spikes.','var(--purple)')+
       '</div>';
@@ -194,6 +273,7 @@ function show(next,index=0){
     heading='Defeated';
     sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
     const hints={duet:'Listen for eight counts, rest for two, then echo the melody. Parry pink rings and redirect gold notes.',
+      dodge:'Orange × orbs cannot be parried. Move into a gap or roll through them. Keep parrying the pink shots.',
       rail:'Roll up or down into a clear track before the crossing. Stay off every red rail until the stripes disappear.',
       spark:'Stay on the clear track. Tap parry once per pink ring as it reaches the cyan circle. Dark slots are rests.',
       shot:duel.boss==='deadair'?'Hollow shots are safe. Stay in place after the snap. Parry the first pink shot two beats later, when the arrows meet the marks.':'One tap returns one bullet. Move into a gap before you parry a dense volley.',
@@ -207,17 +287,19 @@ function show(next,index=0){
   $('panel').classList.toggle('wide',wide);
   $('panel').dataset.screen=next;
   $('panel').innerHTML=modal?
-    ((next==='guide'||next==='settings'||next==='scores'||next==='practice'||next==='bosses')?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
+    (['guide','settings','scores','practice','bosses','tuning'].includes(next)?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
     '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
   if(next!=='settings') $('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button')];
   if(choices.length)select(index);
   if(next==='practice')$('invulnerable').onchange=e=>{invulnerable=e.target.checked};
+  if(next==='tuning')bindTuning();
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
 function begin(options=run){
   if(!developer&&(options.practice||!roster.includes(options.boss||'oni')))return;
   run=options;
+  frozen=false;stepFrames=0;bank=0;
   board=boards[run.boss]||boards.oni;
   justUnlocked=false;
   attempt++;
@@ -228,7 +310,7 @@ function begin(options=run){
   duel=new Duel((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
-  },run);
+  },{...run,tuning:bossTuning(run.boss)});
   show('fight');
 }
 function command(cmd){
@@ -252,9 +334,18 @@ function command(cmd){
       if(!developer)return;
       duel=result=saved=null;backTo='title';backIndex=0;show('practice');break;
     case 'retry':begin();break;
-    case 'resume':show('fight');break;
+    case 'resume':frozen=false;show('fight');break;
+    case 'tuning':
+      if(!developer||!['practice','pause','fight'].includes(ui))return;
+      tuningReturn=ui;show('tuning');break;
+    case 'defaults':
+      if(ui!=='tuning')return;
+      Object.assign(settings,tuneValues());
+      for(const id in shares)shares[id]=settings.dodge;
+      rate=1;persistTuning();show('tuning');break;
     case 'title':duel=result=saved=null;show('title');break;
     case 'back':
+      if(ui==='tuning'){show(tuningReturn);break}
       if(ui==='scores'&&duel)board=boards[duel.boss];
       show(backTo,backIndex);break;
     case 'save':
@@ -281,7 +372,7 @@ let backIndex=0;
 function pause(){
   if(ui==='fight'&&!endDelay) show('pause');
   else if(ui==='pause') show('fight');
-  else if(ui==='guide'||ui==='settings'||ui==='scores'||ui==='practice'||ui==='bosses')command('back');
+  else if(['guide','settings','scores','practice','bosses','tuning'].includes(ui))command('back');
 }
 function mute(){
   config.sound=!config.sound;audioEngine.unlock();options();
@@ -301,6 +392,7 @@ document.addEventListener('fullscreenchange',()=>{
 $('sfx').onclick=mute;
 $('full').onclick=fullscreen;
 $('halt').onclick=pause;
+for(const id of ['freeze','advance','rate','tweak'])$(id).onclick=()=>{$(id).blur();practiceControl(id)};
 document.addEventListener('click',event=>{
   const slot=event.target.closest('button[data-slot]');
   if(slot){
@@ -320,6 +412,12 @@ const bindings={KeyJ:'parry',Space:'roll',KeyK:'redirect',KeyL:'vault'};
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
   const key=e.code;
+  if(ui==='tuning'&&key!=='Escape'&&key!=='KeyT'&&e.target.matches?.('input,select'))return;
+  if((key==='Space'||key==='Enter')&&e.target.closest?.('#transport'))return;
+  if(key==='KeyT'&&developer&&['tuning','practice','pause','fight'].includes(ui)){
+    if(!e.repeat)command(ui==='tuning'?'back':'tuning');
+    return;
+  }
   if(key==='Space'&&document.activeElement?.type==='checkbox')return;
   if(['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(key))e.preventDefault();
   if(e.repeat)return;
@@ -341,6 +439,11 @@ document.addEventListener('keydown',e=>{
   }
   if(key==='KeyM')return mute();
   if(key==='KeyF')return fullscreen();
+  if(ui==='fight'&&duel.practice){
+    const cmd={KeyP:'freeze',Period:'advance',BracketLeft:'slower',BracketRight:'faster'}[key];
+    if(cmd)return practiceControl(cmd);
+    if(frozen&&key!=='Escape')return;
+  }
   if(key==='Escape'||key==='KeyP')return pause();
   if(ui==='fight') {
     if(endDelay)return;
@@ -368,9 +471,9 @@ document.addEventListener('keydown',e=>{
   } else if(key==='KeyR'&&['pause','lost','won'].includes(ui))command('retry');
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{resetInput();if(ui==='fight')pause()});
+window.addEventListener('blur',()=>{resetInput();if(ui==='fight'&&!frozen)pause()});
 window.addEventListener('resize',()=>{if(duel)view.paint(duel)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui==='fight')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui==='fight'&&!frozen)pause()});
 function move(){
   const held=(a,b)=>Number(keys.has(a)||keys.has(b));
   return [ax+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),ay+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')];
@@ -390,7 +493,7 @@ function consumeInput(){
   if(duel.act(name))buffer=null;
 }
 $('field').addEventListener('pointerdown',e=>{
-  if(ui!=='fight')return;
+  if(ui!=='fight'||frozen||e.target.closest('#transport'))return;
   if(e.target.dataset.action){action(e.target.dataset.action);return}
   if(e.pointerType==='mouse') {action('parry');return}
   moveId=e.pointerId;
@@ -414,8 +517,10 @@ let prev=0,bank=0;
 function frame(now){
   const delta=Math.min(.075,(now-prev)/1000);
   prev=now;
-  if(ui==='fight'){
-    bank+=delta;
+  if(ui==='fight'&&(!frozen||stepFrames)){
+    if(frozen)stepFrames--;
+    const dt=frozen?2*RULES.step:delta*(duel.practice?rate:1);
+    bank+=dt;
     const [mx,my]=move();
     while(bank>=RULES.step) {
       bank-=RULES.step;
@@ -430,7 +535,8 @@ function frame(now){
     audioEngine.rhythm=!!duel.rhythm;
     view.paint(duel);
     if(duel.state==='lost'||duel.state==='won'){
-      endDelay+=delta;
+      endDelay+=dt;
+      if(frozen){frozen=false;transport()}
       if(endDelay>.64){
         result=scoreRun(duel);
         unlockRoster();

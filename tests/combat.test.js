@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {Duel,RULES}=require('../combat.js');
+const {sidestep,defend}=require('./pilot.js');
 const tick=RULES.step;
 function advance(d,seconds){
   for(let i=0;i<Math.round(seconds/tick);i++) d.step(tick);
@@ -169,15 +170,15 @@ function play(roll,threshold,boss='oni'){
   for(let i=0;i<120*100;i++){
     const {p,special:s,lanes:l,rhythm:r}=d;
     if(i%4===0){
-      const nearest=Math.min(...d.shots.map(a=>Math.hypot(a.x-p.x,a.y-p.y)-a.r));
+      const action=defend(d,threshold);
       if(roll&&l&&l.left<.65&&l.left>.25&&Math.abs(p.x-l.origin)<75)d.act('roll');
       else if(s&&s.left<.15)d.act(s.kind);
       else if(r&&r.beats[r.index]-r.time<=(threshold>50?.08:.03))
         d.act(r.slots?.[r.index].key==='K'?'redirect':'parry');
-      else if(nearest<=threshold)d.act('parry');
+      else if(action&&(action!=='roll'||roll||boss==='vesper'))d.act(action);
     }
     const moving=roll&&l&&l.left<.7&&l.left>.5;
-    d.step(tick,moving?(l.origin>640?-1:1):0,0);
+    d.step(tick,moving?(l.origin>640?-1:1):roll||boss==='vesper'?sidestep(d):0,0);
     if(['won','lost'].includes(d.state))break;
   }
   return d;
