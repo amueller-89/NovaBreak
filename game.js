@@ -1,0 +1,350 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const coarse=matchMedia('(pointer:coarse)').matches;
+const config={sound:true,music:true,shake:true,scanlines:true,hints:true};
+try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
+const audioEngine=new Soundtrack(config);
+const view=new Arena($('screen'),config,coarse);
+const board=new Scoreboard(()=>localStorage);
+let result=null,saved=null,letter=0,initials='AAA';
+const keys=new Set();
+let ui='title',backTo='title',duel,attempt=0,selected=0,choices=[],endDelay=0;
+let buffer=null;
+let moveId=null,ox=0,oy=0,ax=0,ay=0;
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const menuButton=(id,label,symbol)=>'<button data-cmd="'+id+'">'+icon(symbol)+label+'</button>';
+const guideButton=menuButton('guide','How to play','book');
+const settingsButton=menuButton('settings','Settings','cog');
+const homeButton=menuButton('title','Main menu','home');
+const retryButton=menuButton('retry','Retry','retry');
+const boardButton=menuButton('scores','High scores','trophy');
+$('menu').innerHTML=menuButton('start','Start battle','play')+guideButton+boardButton+settingsButton;
+const points=value=>value.toLocaleString('en-US');
+const runTime=ms=>clockText(ms/1000)+'.'+String(ms%1000).padStart(3,'0').slice(0,2);
+const pad=n=>String(n).padStart(2,'0');
+function leaderTable(){
+  const rows=Array.from({length:BOARD_SIZE},(_,i)=>{
+    const row=board.rows[i];
+    const pos='<td>'+pad(i+1)+'</td>';
+    if(!row)return '<tr class="vacant">'+pos+'<td>---</td><td>—</td><td>—</td><td>—</td></tr>';
+    return '<tr class="'+(row===saved?'record':'')+'">'+pos+'<td>'+row.name+'</td><td class="rank '+row.rank+'">'+row.rank+
+      '</td><td>'+runTime(row.ms)+'</td><td>'+points(row.total)+'</td></tr>';
+  }).join('');
+  const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+rank+'</b> '+(min?min/1000+'K+':'&lt;40K')+'</span>').join('');
+  return '<div class="targets" aria-label="Rank thresholds">'+targets+'</div><table class="board"><thead><tr><th>No.</th><th>Name</th><th>Rank</th><th>Time</th><th>Score</th></tr></thead><tbody>'+
+    rows+'</tbody></table><div class="notice">'+(board.temporary?'Browser storage unavailable. Scores last until reload.':
+      board.rows.length?'Saved in this browser':'Defeat Oni-9 to set the first score.')+'</div>';
+}
+function initialsPanel(){
+  const slots=[...initials].map((ch,i)=>{
+    const button=(dir,desc)=>'<button data-slot="'+i+'" data-step="'+dir+'" aria-label="'+desc+' letter '+(i+1)+'">'+icon('up')+'</button>';
+    return '<div class="slot">'+button(1,'Next')+'<button data-slot="'+i+'" data-step="0">'+ch+'</button>'+button(-1,'Previous')+'</div>';
+  }).join('');
+  return '<div class="entry"><div><strong>Enter initials</strong><small>'+(coarse?'Tap the arrows':'Type A–Z or use arrows')+
+    '</small></div><div class="letters">'+slots+'</div></div>';
+}
+function editLetter(index,step=0,ch){
+  letter=(index+3)%3;
+  const chars=[...initials];
+  chars[letter]=ch||String.fromCharCode(65+(chars[letter].charCodeAt(0)-65+step+26)%26);
+  initials=chars.join('');
+  if(ch)letter=(letter+1)%3;
+  document.querySelectorAll('.slot').forEach((el,i)=>{
+    el.classList.toggle('current',i===letter);
+    el.children[1].textContent=initials[i];
+  });
+  select(0);
+}
+function scoreCard(enter){
+  const r=result;
+  const line=(label,amount)=>'<div><span>'+label+'</span><b>+'+points(amount)+'</b></div>';
+  return '<div class="scoreline"><div class="badge rank '+r.rank+'">'+r.rank+'</div><div><small>Total score</small><b>'+
+    points(r.total)+'</b></div></div><div class="breakdown">'+
+    line('Victory',r.victory)+line(r.hits?r.hits+' hit'+(r.hits===1?'':'s')+' taken':'No hits taken',r.survival)+
+    line('Time · '+runTime(r.ms),r.speed)+line(r.perfect+' perfect parries',r.precision)+
+    '</div><div class="summary">'+duel.stats.parries+' parries  ·  '+duel.stats.counters+' specials  ·  '+duel.stats.rolls+' rolls</div>'+
+    (enter?initialsPanel():'<div class="notice">'+(saved?'Score recorded for '+saved.name:'Top 10 cutoff · '+points(board.rows.at(-1).total))+'</div>');
+}
+for(let i=0;i<75;i++){
+  const star=document.createElement('i');
+  const s=i%9===0?2.3:1.2;
+  star.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*52+'%;top:'+Math.random()*73+'%;animation-delay:-'+Math.random()*4+'s';
+  $('stars').append(star);
+}
+function options(){
+  $('sfx').innerHTML=icon(config.sound?'sound':'mute');
+  $('sfx').ariaLabel=config.sound?'Mute':'Unmute';
+  $('sfx').title=$('sfx').ariaLabel+' (M)';
+  $('crt').hidden=!config.scanlines;
+  audioEngine.volume();
+  try{localStorage.novaBreakOptions=JSON.stringify(config);}catch{}
+}
+options();
+function select(i,beep=false){
+  const next=(i+choices.length)%choices.length;
+  if(beep&&next!==selected) audioEngine.effect('select');
+  selected=next;
+  choices.forEach((b,j)=>b.classList.toggle('chosen',j===next));
+}
+function resetInput(){
+  keys.clear();moveId=null;ax=ay=0;buffer=null;
+  $('stick').hidden=true;
+}
+function show(next,index=0){
+  resetInput();
+  ui=next;
+  const title=duel==null;
+  const modal=next!=='title'&&next!=='fight';
+  $('title').hidden=$('stars').hidden=$('cover').hidden=!title;
+  $('field').hidden=title;
+  $('tools').hidden=modal;
+  $('full').hidden=!document.fullscreenEnabled||!title;
+  $('halt').hidden=title;
+  $('sfx').hidden=!title;
+  $('overlay').hidden=!modal;
+  $('title').inert=$('field').inert=modal;
+  audioEngine.playing=next==='fight';
+  document.activeElement?.blur();
+  let heading='',sub='',body='',buttons='',wide=false;
+  if(next==='pause'){
+    heading='Paused';sub='Oni-9  /  Phase 0'+(duel.phase+1);
+    buttons=menuButton('resume','Resume','play')+retryButton+guideButton+settingsButton+homeButton;
+  } else if(next==='settings'){
+    heading='Settings';sub='Nova Break';
+    for(const [k,name] of Object.entries({sound:'Sound',music:'Music',hints:'Counter prompts',shake:'Screen shake',scanlines:'Scanlines'}))
+      buttons+='<button class="setting" aria-pressed="'+config[k]+'" data-cmd="'+k+'">'+name+'<b>'+(config[k]?'ON':'OFF')+'</b></button>';
+    buttons+=menuButton('back','Back','back');
+  } else if(next==='guide'){
+    wide=true;heading='How to play';sub='Combat manual';
+    const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
+    body='<p>Turn Oni-9’s attacks against him. <strong>Two hits kill you.</strong> Both hearts refill when you break his first phase.</p><div class="guide">'+
+      row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' Only the bright dot on your back takes hits.','white')+
+      row('J','Parry','One tap per pink bullet. For closing pink rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
+      row('Space','Roll','Dodge in your movement direction. Get out of striped red lanes before they ignite.','white')+
+      row('K','Redirect','Stay in the gold beam’s path. Tap when the closing ring flashes white to reflect it.','var(--gold)')+
+      row('L','Vault','Tap when the violet arrows flash white to clear the descending wall of spikes.','var(--purple)')+
+      '</div>';
+    buttons=menuButton('back','Back','back');
+  } else if(next==='scores'){
+    wide=true;
+    heading='High scores';
+    sub=saved&&backTo==='won'?'Score recorded  /  '+saved.name:'Oni-9  /  Local top 10';
+    body=leaderTable();
+    buttons=menuButton('back','Back','back');
+  } else if(next==='won'){
+    const enter=!saved&&board.qualifies(result);
+    heading='Victory';
+    sub=enter?'Top 10  /  Attempt '+pad(attempt):'Oni-9 destroyed  /  Attempt '+pad(attempt);
+    body=scoreCard(enter);
+    buttons=(enter?menuButton('save','Save score','save'):boardButton)+menuButton('retry','Fight again','retry')+homeButton;
+  } else if(next==='lost'){
+    const s=duel.stats;
+    heading='Defeated';
+    sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
+    const hints={shot:'One tap returns one bullet. Move into a gap before you parry a dense volley.',
+      beat:'Tap once per pink ring as it reaches the marks. The rings follow you through rolls.',
+      lanes:'Roll sideways out of the striped lanes. Stay in the gap until the red light fades.',
+      redirect:'Redirect the gold beam when the ring flashes white, or roll out of its path.',
+      vault:'Vault when the violet arrows flash white, or roll through the falling spikes.'};
+    body='<p>'+hints[duel.cause]+'</p><div class="stats"><div><b>'+clockText(duel.elapsed)+'</b>Time</div><div><b>'+s.parries+'</b>Parries</div><div><b>'+s.perfect+'</b>Perfect</div><div><b>'+s.counters+'</b>Specials</div></div>';
+    buttons=retryButton+guideButton+homeButton;
+  }
+  $('panel').classList.toggle('wide',wide);
+  $('panel').dataset.screen=next;
+  $('panel').innerHTML=modal?
+    ((next==='guide'||next==='settings'||next==='scores')?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
+    '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
+  if(next!=='settings') $('overlay').scrollTop=0;
+  choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button')];
+  if(choices.length)select(index);
+  if(next==='won'&&document.querySelector('.entry'))editLetter(0);
+}
+function begin(){
+  attempt++;
+  result=saved=null;
+  view.reset();
+  endDelay=0;
+  duel=new Duel((type,info)=>{
+    view.event(type,info);
+    audioEngine.effect(type,info);
+  });
+  audioEngine.restart();
+  show('fight');
+}
+function command(cmd){
+  audioEngine.unlock();
+  audioEngine.effect('confirm');
+  switch(cmd){
+    case 'start': case 'retry':begin();break;
+    case 'resume':show('fight');break;
+    case 'title':duel=result=saved=null;show('title');break;
+    case 'back':show(backTo,backIndex);break;
+    case 'save':
+      if(ui!=='won'||saved||!result)break;
+      saved=board.add(result,initials);
+      if(!saved){show('won');break}
+      audioEngine.effect('record');
+      backTo='won';backIndex=1;show('scores');break;
+    case 'scores':
+      if(ui==='title')board.load();
+      backTo=ui;backIndex=selected;show(cmd);break;
+    case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
+    default:if(Object.hasOwn(config,cmd)) {
+      config[cmd]=!config[cmd];options();
+      show('settings',selected);
+    }
+  }
+}
+let backIndex=0;
+function pause(){
+  if(ui==='fight'&&!endDelay) show('pause');
+  else if(ui==='pause') show('fight');
+  else if(ui==='guide'||ui==='settings'||ui==='scores')command('back');
+}
+function mute(){
+  config.sound=!config.sound;audioEngine.unlock();options();
+  if(ui==='settings')show('settings',selected);
+}
+async function fullscreen(){
+  if(!document.fullscreenEnabled)return;
+  try {
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{}
+}
+document.addEventListener('fullscreenchange',()=>{
+  $('full').innerHTML=icon(document.fullscreenElement?'shrink':'expand');
+  $('full').ariaLabel=document.fullscreenElement?'Exit fullscreen':'Fullscreen';
+});
+$('sfx').onclick=mute;
+$('full').onclick=fullscreen;
+$('halt').onclick=pause;
+document.addEventListener('click',event=>{
+  const slot=event.target.closest('button[data-slot]');
+  if(slot){
+    editLetter(Number(slot.dataset.slot),Number(slot.dataset.step));
+    slot.blur();audioEngine.effect('select');return;
+  }
+  const b=event.target.closest('button[data-cmd]');
+  if(b)command(b.dataset.cmd);
+});
+function trackChoice(event){
+  const i=choices.indexOf(event.target.closest('button'));
+  if(i>=0)select(i,true);
+}
+document.addEventListener('pointermove',trackChoice);
+document.addEventListener('focusin',trackChoice);
+const bindings={KeyJ:'parry',Space:'roll',KeyK:'redirect',KeyL:'vault'};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
+  const key=e.code;
+  if(['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(key))e.preventDefault();
+  if(e.repeat)return;
+  if(ui==='won'&&document.querySelector('.entry')){
+    const ch=e.key.toUpperCase();
+    if(/^[A-Z]$/.test(ch)){
+      e.preventDefault();document.activeElement.blur();
+      editLetter(letter,0,ch);audioEngine.effect('select');return;
+    }
+    if(selected===0){
+      if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace'].includes(key)){
+        e.preventDefault();document.activeElement.blur();
+        const change=key==='ArrowUp'?1:key==='ArrowDown'?-1:0;
+        editLetter(letter+(change?0:key==='ArrowRight'?1:-1),change);
+        audioEngine.effect('select');return;
+      }
+      if(key==='Escape'){select(1);return}
+    }
+  }
+  if(key==='KeyM')return mute();
+  if(key==='KeyF')return fullscreen();
+  if(key==='Escape'||key==='KeyP')return pause();
+  if(ui==='fight') {
+    if(endDelay)return;
+    keys.add(key);
+    if(bindings[key])action(bindings[key]);
+  } else if(key==='Enter'||key==='Space'){
+    const focused=document.activeElement;
+    if(focused.tagName==='BUTTON'&&!choices.includes(focused))focused.click();
+    else choices[selected]?.click();
+  } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)){
+    document.activeElement.blur();
+    select(selected+(['ArrowUp','KeyW'].includes(key)?-1:1),true);
+    choices[selected].scrollIntoView({block:'nearest'});
+  } else if(key==='KeyR'&&['pause','lost','won'].includes(ui))command('retry');
+});
+document.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>{resetInput();if(ui==='fight')pause()});
+window.addEventListener('resize',()=>{if(duel)view.paint(duel)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui==='fight')pause()});
+function move(){
+  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
+  return [ax+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),ay+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')];
+}
+function action(name){
+  if(duel.state!=='fight')return;
+  // Keep one tap made during the short impact freeze or end of recovery.
+  buffer={name,life:.078};
+  consumeInput();
+}
+function consumeInput(){
+  const {name}=buffer;
+  if(name==='roll'){
+    const [x,y]=move(),scale=Math.max(1,Math.hypot(x,y));
+    duel.p.vx=x/scale;duel.p.vy=y/scale;
+  }
+  if(duel.act(name))buffer=null;
+}
+$('field').addEventListener('pointerdown',e=>{
+  if(ui!=='fight')return;
+  if(e.target.dataset.action){action(e.target.dataset.action);return}
+  if(e.pointerType==='mouse') {action('parry');return}
+  moveId=e.pointerId;
+  $('field').setPointerCapture(moveId);
+  ox=e.clientX;oy=e.clientY;
+  const r=$('field').getBoundingClientRect();
+  const stick=$('stick');
+  stick.hidden=false;stick.style.left=ox-r.left+'px';stick.style.top=oy-r.top+'px';
+  stick.firstChild.style.transform='';
+});
+$('field').addEventListener('pointermove',e=>{
+  if(e.pointerId!==moveId)return;
+  const dx=e.clientX-ox,dy=e.clientY-oy,s=Math.max(26,Math.hypot(dx,dy));
+  ax=dx/s;ay=dy/s;
+  $('stick').firstChild.style.transform='translate('+ax*26+'px,'+ay*26+'px)';
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('field').addEventListener(event,e=>{
+  if(e.pointerId===moveId)resetInput();
+});
+let prev=0,bank=0;
+function frame(now){
+  const delta=Math.min(.075,(now-prev)/1000);
+  prev=now;
+  if(ui==='fight'){
+    bank+=delta;
+    const [mx,my]=move();
+    while(bank>=RULES.step) {
+      bank-=RULES.step;
+      if(buffer){
+        buffer.life-=RULES.step;
+        if(buffer.life<=0)buffer=null;
+        else consumeInput();
+      }
+      if(!endDelay)duel.step(RULES.step,mx,my);
+      view.advance(RULES.step,duel);
+    }
+    audioEngine.rhythm=!!duel.rhythm;
+    view.paint(duel);
+    if(duel.state==='lost'||duel.state==='won'){
+      endDelay+=delta;
+      if(endDelay>.64){
+        result=scoreRun(duel);
+        if(result)board.load();
+        show(duel.state);
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+show('title');
+requestAnimationFrame(frame);

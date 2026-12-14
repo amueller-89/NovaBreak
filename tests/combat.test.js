@@ -1,0 +1,197 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {Duel,RULES}=require('../combat.js');
+const tick=RULES.step;
+function advance(d,seconds){
+  for(let i=0;i<Math.round(seconds/tick);i++) d.step(tick);
+}
+function start(){
+  const d=new Duel();
+  while(d.state==='intro')d.step(tick);
+  return d;
+}
+
+test('two hits kill, a burst cannot take both hearts at once',()=>{
+  const d=start();
+  const bullet=()=>d.fire(d.p.x,d.p.y,0,0);
+  bullet();bullet();d.step(tick);
+  assert.equal(d.p.hp,1);
+  bullet();d.step(tick);
+  assert.equal(d.state,'fight');
+  advance(d,1.5);
+  assert.equal(d.state,'lost');
+});
+test('successful deflections reset immediately and closer ones hit harder',()=>{
+  for(const [range,expected] of [[48,7],[30,11]]){
+    const d=start();
+    d.fire(d.p.x,d.p.y-range,Math.PI/2,120);
+    assert.ok(d.act('parry'));
+    d.step(tick);
+    assert.equal(d.p.cd.parry,0);
+    assert.equal(d.stats.parries,1);
+    assert.equal(d.shots.length,0);
+    advance(d,.4);
+    assert.equal(d.b.max-d.b.hp,expected);
+    assert.equal(d.p.hp,2);
+  }
+});
+test('whiffing a parry commits the pilot to recovery',()=>{
+  const d=start();
+  d.act('parry');advance(d,.22);
+  assert.equal(d.act('parry'),false);
+  advance(d,.26);
+  assert.ok(d.act('parry'));
+});
+test('one tap returns only the nearest bullet, and the next one can hit',()=>{
+  const d=start(),{x,y}=d.p;
+  d.fire(x,y-38,Math.PI/2,360);
+  d.fire(x,y-22,Math.PI/2,360);
+  const trailing=d.shots[0];
+  d.act('parry');d.step(tick);
+  assert.deepEqual(d.shots,[trailing]);
+  assert.equal(d.returns.length,1);
+  assert.equal(d.p.guard,0);
+  advance(d,.16);
+  assert.equal(d.p.hp,1);
+  assert.equal(d.stats.parries,1);
+});
+test('a second tap can reflect the trailing shot immediately after hit stop',()=>{
+  const d=start(),{x,y}=d.p;
+  for(const distance of [30,39])d.fire(x,y-distance,Math.PI/2,180);
+  d.act('parry');d.step(tick);
+  while(d.freeze>0)d.step(tick);
+  assert.ok(d.act('parry'));
+  d.step(tick);
+  assert.equal(d.stats.parries,2);
+  assert.equal(d.shots.length,0);
+  assert.equal(d.returns.length,2);
+});
+test('two simultaneous hits still need two defenses',()=>{
+  const d=start();
+  for(const dx of [-10,10])d.fire(d.p.x+dx,d.p.y,0,0);
+  d.act('parry');d.step(tick);
+  assert.equal(d.p.hp,1);
+  assert.equal(d.stats.parries,1);
+});
+function rhythmTest(){
+  const d=start();
+  d.events=[{time:10,type:'loop',args:[]}];
+  d.event({type:'rhythm',args:[[0,1,2,5]]});
+  return d;
+}
+test('movement and a perfectly timed roll cannot evade a pink ring',()=>{
+  const d=rhythmTest();
+  while(d.rhythm.time<d.rhythm.beats[0]-.1)d.step(tick,1,0);
+  d.act('roll');
+  advance(d,.2);
+  assert.equal(d.p.hp,1);
+  assert.equal(d.cause,'beat');
+  assert.equal(d.p.action,'roll');
+});
+test('one press only catches the first beat and a miss never stops the clock',()=>{
+  const d=rhythmTest();
+  advance(d,.88);
+  d.act('parry');
+  advance(d,.36);
+  assert.deepEqual(d.rhythm.results,['perfect','miss']);
+  assert.ok(Math.abs(d.rhythm.time-1.24)<tick);
+  assert.equal(d.p.hp,1);
+});
+test('early, on-beat and late taps all chain without drifting',()=>{
+  const d=rhythmTest(),r=d.rhythm;
+  for(const [i,offset] of [-.068,0,.056,-.02].entries()){
+    while(r.time<r.beats[i]+offset)d.step(tick,-1,0);
+    assert.ok(d.act('parry'));
+  }
+  advance(d,.1);
+  assert.deepEqual(r.results,['parry','perfect','parry','perfect']);
+  assert.equal(d.p.hp,2);
+  assert.equal(d.stats.parries,4);
+});
+test('roll avoids damage but cannot reflect, and respects movement bounds',()=>{
+  const d=start();
+  d.step(tick,-1,0);
+  d.fire(d.p.x,d.p.y,0,0);
+  d.act('roll');advance(d,.25);
+  assert.equal(d.p.hp,2);
+  assert.equal(d.returns.length,0);
+  assert.ok(d.p.x<480);
+  assert.equal(d.act('roll'),false);
+  for(let i=0;i<300;i++)d.step(tick,-1,1);
+  assert.equal(d.p.x,38);
+  assert.equal(d.p.y,618);
+});
+for(const kind of ['redirect','vault']){
+  test(kind+' only counters the matching attack at impact',()=>{
+    for(const [action,early] of [[kind,false],[kind,true],['parry',false],[kind==='vault'?'redirect':'vault',false],['roll',false]]){
+      const d=start();
+      d.event({type:'special',args:[kind,.4]});
+      if(!early)advance(d,.26);
+      d.act(action);advance(d,.85);
+      const success=action===kind&&!early;
+      assert.equal(d.stats.counters,Number(success));
+      assert.equal(d.p.hp,success||action==='roll'?2:1);
+      assert.equal(d.b.max-d.b.hp,success?20:0);
+    }
+  });
+}
+test('phase transition clears hazards and heals exactly to two',()=>{
+  const d=start();
+  d.hurt('shot');
+  d.fire(200,200,0,30);
+  d.event({type:'lanes',args:[1]});
+  d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp});
+  advance(d,.2);
+  assert.equal(d.phase,1);
+  assert.equal(d.state,'intro');
+  assert.equal(d.p.hp,2);
+  assert.equal(d.b.hp,RULES.hp[1]);
+  assert.equal(d.shots.length,0);
+  assert.equal(d.returns.length,0);
+  assert.equal(d.lanes,null);
+});
+test('attack scores loop with bounded live shot counts',()=>{
+  for(const phase of [0,1]){
+    const d=new Duel();
+    d.phaseStart(phase);
+    d.p.guard=90;
+    const length=d.events.at(-1).time;
+    advance(d,d.intro+length*2+10);
+    assert.equal(d.state,'fight');
+    assert.ok(Math.abs(d.t-10)<.05);
+    assert.ok(d.shots.length<500);
+  }
+});
+// Use only ordinary movement and action inputs, sampled at 30 Hz.
+function play(roll,threshold){
+  const d=new Duel();
+  for(let i=0;i<120*100;i++){
+    const {p,special:s,lanes:l,rhythm:r}=d;
+    if(i%4===0){
+      const nearest=Math.min(...d.shots.map(a=>Math.hypot(a.x-p.x,a.y-p.y)-a.r));
+      if(roll&&l&&l.left<.65&&l.left>.25&&Math.abs(p.x-l.origin)<75)d.act('roll');
+      else if(s&&s.left<.15)d.act(s.kind);
+      else if(r&&r.beats[r.index]-r.time<=(threshold>50?.08:.03))d.act('parry');
+      else if(nearest<=threshold)d.act('parry');
+    }
+    const moving=roll&&l&&l.left<.7&&l.left>.5;
+    d.step(tick,moving?(l.origin>640?-1:1):0,0);
+    if(['won','lost'].includes(d.state))break;
+  }
+  return d;
+}
+test('even perfect stationary parries fail against lanes',()=>{
+  const d=play(false,25);
+  assert.equal(d.state,'lost');
+  assert.equal(d.cause,'lanes');
+});
+test('a moving pilot can clear both phases with perfect or ordinary parries',()=>{
+  for(const timing of [25,61]){
+    const d=play(true,timing);
+    assert.equal(d.phase,1);
+    assert.equal(d.state,'won');
+    assert.ok(d.stats.counters>=4&&d.stats.rolls>=3&&d.stats.parries>10);
+    if(timing===61)assert.ok(d.stats.perfect<d.stats.parries/2);
+  }
+});

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#080e22">
+<title>Nova Break</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="assets/hero.png">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 2L22 12 5 22Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 4Q7 3 12 6Q17 3 22 4V20Q17 19 12 22Q7 19 2 20ZM12 6V22"/></symbol>
+<symbol id="cog" viewBox="0 0 24 24"><path d="M10 2H14L15 5L17 6L20 5L22 9L20 11V13L22 15L20 19L17 18L15 19L14 22H10L9 19L7 18L4 19L2 15L4 13V11L2 9L4 5L7 6L9 5Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path d="M16 8Q20 12 16 16M19 4Q26 12 19 20"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path d="M16 9L22 15M22 9L16 15"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9H9V3M15 3V9H21M21 15H15V21M9 21V15H3"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M7 4V20M17 4V20" stroke-width="5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3M12 3L3 12L12 21"/></symbol>
+<symbol id="retry" viewBox="0 0 24 24"><path d="M3 4V11H10M3 10A9 9 0 1 1 4 17"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M2 11L12 2L22 11M5 9V21H19V9"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3H18V8C18 18 6 18 6 8ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 16V21M7 21H17"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 16L12 9L19 16"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M3 12L9 18L21 5" stroke-width="3"/></symbol>
+</svg>
+<main id="game">
+  <div id="cover"></div>
+  <div id="stars" aria-hidden="true"></div>
+  <section id="title">
+    <h1><img src="assets/title.svg" alt="Nova Break" draggable="false"></h1>
+    <div class="subtitle" lang="ja">ノヴァブレイク</div>
+    <nav id="menu" aria-label="Main menu"></nav>
+    <div class="hints"><kbd>↑</kbd><kbd>↓</kbd> Select <kbd>Enter</kbd> Confirm</div>
+  </section>
+  <div id="field" hidden>
+    <canvas id="screen" width="1280" height="720" aria-label="Nova Break combat arena"></canvas>
+    <div id="stick" hidden><div></div></div>
+    <div id="touch">
+      <button data-action="roll">Roll</button><button data-action="parry">Parry</button>
+      <button data-action="redirect">Redirect</button><button data-action="vault">Vault</button>
+    </div>
+  </div>
+  <aside id="tools">
+    <button id="sfx" aria-label="Mute" title="Mute (M)"><svg><use href="#sound"/></svg></button>
+    <button id="full" aria-label="Fullscreen" title="Fullscreen (F)"><svg><use href="#expand"/></svg></button>
+    <button id="halt" aria-label="Pause" title="Pause (Esc)" hidden><svg><use href="#pause"/></svg></button>
+  </aside>
+  <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
+  <div id="crt"></div>
+</main>
+<script src="combat.js"></script>
+<script src="scores.js"></script>
+<script src="audio.js"></script>
+<script src="pilot-motion.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+</body></html>
