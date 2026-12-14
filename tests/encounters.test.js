@@ -35,7 +35,7 @@ for(const boss of ['redline','deadair']){
         for(let i=0;i<end;i++){
           const s=d.stage;
           if(i>0&&(i-offset)%36===0){
-            const key=s.notes[(i-offset)/36%16-4];
+            const key=s.notes[(i-offset)/36%16-s.first];
             if(actions[key])assert.ok(d.act(actions[key]),key+' on tick '+i);
           }
           d.step(RULES.step,0,steer(d));
@@ -55,7 +55,7 @@ for(const boss of ['redline','deadair']){
       }
     });
   }
-  test(boss+' can be cleared with ordinary inputs and scored across two phases',()=>{
+  test(boss+' can be cleared with ordinary inputs but stays unranked across both phases',()=>{
     for(const early of [false,true]){
       const d=fight(boss);
       for(let i=0;i<120*100&&d.state!=='won'&&d.state!=='lost';i++){
@@ -69,7 +69,8 @@ for(const boss of ['redline','deadair']){
       }
       assert.equal(d.state,'won');
       assert.equal(d.phase,1);
-      assert.ok(scoreRun(d));
+      assert.equal(d.practice,true);
+      assert.equal(scoreRun(d),null);
       assert.ok(d.stats.parries>20&&d.stats.counters>=5);
       if(early)assert.ok(d.stats.perfect<d.stats.parries/2);
     }
@@ -107,24 +108,22 @@ test('a roll can reach the open track but cannot replace a spark parry',()=>{
 });
 test('Dead Air freezes harmless hollow shots and releases only the featured TV',()=>{
   const d=fight('deadair');
-  step(d,37);
-  assert.ok(d.stage.frozen&&d.stage.muted);
+  step(d,73);
+  assert.ok(d.stage.frozen&&d.stage.drop);
   assert.equal(d.shots.length,0);
   assert.equal(new Set(d.stage.holds.map(a=>a.channel)).size,3);
   const a=d.stage.holds.find(a=>a.y>=304);
   d.p.x=a.x;d.p.y=a.y;
-  step(d,35);
+  step(d,71);
   assert.equal(d.p.hp,2);
   step(d,1);
   assert.ok(d.shots.length>0);
   assert.ok(d.stage.holds.every(a=>a.channel!==d.stage.channel));
-  assert.equal(d.stage.muted,true);
-  step(d,36);
-  assert.equal(d.stage.muted,false);
+  assert.equal(d.stage.drop,false);
 });
 test('a replay retraces a recorded column even if the pilot moves',()=>{
   const d=fight('deadair',1);
-  step(d,73);
+  step(d,145);
   const first=d.shots.find(a=>a.column==='0/0');
   d.p.x=800;
   step(d,144);
@@ -134,4 +133,48 @@ test('a replay retraces a recorded column even if the pilot moves',()=>{
   assert.equal(copy.vy,-first.vy);
   assert.equal(copy.x,640);
   assert.equal(d.stage.off.size,0);
+});
+test('Redline stops asking for a roll as soon as the player is clear',()=>{
+  const d=fight('redline');
+  step(d,1);
+  const s=d.stage;
+  assert.equal(s.prompt(d),'roll');
+  d.p.y=330+s.safeLane(d.p)*130;
+  assert.equal(s.prompt(d),null);
+  step(d,144);
+  assert.equal(s.prompt(d),'parry');
+  assert.equal(d.p.hp,2);
+});
+test('Redline never visibly crosses a clear lane while changing tracks',()=>{
+  const d=new Duel(undefined,{boss:'redline',phase:1,invulnerable:true});
+  while(d.state==='intro')d.step(RULES.step);
+  for(let i=0;i<36*16*3;i++){
+    step(d,1);
+    const {stage:s,b}=d;
+    if(s.break||s.opacity===0||b.y<200)continue;
+    assert.equal(b.y,330+130*s.track);
+  }
+});
+test('Dead Air locks the target at the snap and gives two counts each to hold and track',()=>{
+  const events=[],pulses=[];
+  const d=fight('deadair',0,(event,e)=>{
+    if(event==='pulse')pulses.push(e);
+    if(['snap','station','broadcast'].includes(event))events.push([event,pulses.length]);
+  });
+  step(d,72);
+  assert.equal(d.stage.anchor,null);
+  d.p.x=580;
+  step(d,1);
+  assert.equal(d.stage.anchor.x,580);
+  step(d,72);
+  assert.equal(d.stage.prompt(d),'parry');
+  const a=d.shots.find(a=>a.column==='0/0');
+  assert.equal(a.beatTick,216);
+  step(d,71);
+  assert.ok(d.act('parry'));
+  step(d,1);
+  assert.equal(d.stats.perfect,1);
+  assert.deepEqual(events,[['snap',2],['station',3],['broadcast',4],['broadcast',6]]);
+  assert.deepEqual(pulses.filter(p=>p.drop).map(p=>p.step),[2,3]);
+  assert.equal(pulses[6].key,'J');
 });

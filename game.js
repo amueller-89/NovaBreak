@@ -5,7 +5,7 @@ const config={sound:true,music:true,shake:true,scanlines:true,hints:true};
 try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
 const audioEngine=new ArcadeSound(config);
 const view=new ConcertArena($('screen'),config,coarse);
-const roster=Object.keys(BOSSES);
+const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
 const boards=Object.fromEntries(roster.map(id=>[id,new Scoreboard(()=>localStorage,
   id==='oni'?SCORE_KEY:'novaBreak.'+id+'.v1')]));
 const boardId=()=>roster.find(id=>board===boards[id]);
@@ -137,12 +137,14 @@ function show(next,index=0){
   let heading='',sub='',body='',buttons='',wide=false;
   if(next==='bosses'){
     wide=true;heading='Select boss';sub='Nova Break  /  Duel';
-    for(const [id,boss] of Object.entries(BOSSES)){
+    for(const id of roster){
+      const boss=BOSSES[id];
       const img=id==='oni'?view.boss:view[id];
       buttons+='<button class="opponent '+id+'" data-cmd="play/'+id+'/0"><div class="portrait"><img alt="" src="'+img.src+'"></div><span>'+boss.name+'<small>'+boss.title+'</small></span></button>';
     }
     buttons+=menuButton('title','Back','back');
   } else if(next==='practice'){
+    view.loadPracticeArt();
     wide=true;heading='Start battle';sub='Developer mode  /  Unranked';
     body='<label class="practice"><input type="checkbox" id="invulnerable" '+(invulnerable?'checked':'')+'>Invulnerability</label>';
     for(const [id,boss] of Object.entries(BOSSES)){
@@ -160,8 +162,8 @@ function show(next,index=0){
   } else if(next==='guide'){
     wide=true;heading='How to play';sub='Combat manual';
     const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
-    const tip={vesper:'Echo the melody after two counts of rest.',redline:'Move vertically onto a clear rail. Parry the sparks on the lit counts. Redirect the gold headlight for double damage in phase two.',deadair:'Hollow shots are safe. Follow the live TV. Parry the same column from above and below to take its TV off air.'};
-    body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock the other three bosses.'))+'</p><div class="guide">'+
+    const tip={vesper:'Echo the melody after two counts of rest.',redline:'Move up or down to cyan before the countdown ends. Stay there and parry each closing ring.',deadair:'At the snap, stay between the marks. Parry pink shots as the arrows close. Catch the replay from below to shut off a TV.'};
+    body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock Vesper.'))+'</p><div class="guide">'+
       row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' Only the bright dot on your back takes hits.','white')+
       row('J','Parry','One tap per pink bullet. For closing pink rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
       row('Space','Roll','Dodge in your movement direction. Get out of striped red lanes before they ignite.','white')+
@@ -184,7 +186,7 @@ function show(next,index=0){
   } else if(next==='won'){
     const enter=!saved&&board.qualifies(result);
     heading='Victory';
-    sub=justUnlocked?'Three new bosses unlocked':BOSSES[duel.boss].name+'  /  Attempt '+pad(attempt);
+    sub=justUnlocked?'Vesper unlocked':BOSSES[duel.boss].name+'  /  Attempt '+pad(attempt);
     body=scoreCard(enter);
     buttons=(enter?menuButton('save','Save score','save'):boardButton)+menuButton('retry','Fight again','retry')+homeButton;
   } else if(next==='lost'){
@@ -193,8 +195,8 @@ function show(next,index=0){
     sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
     const hints={duet:'Listen for eight counts, rest for two, then echo the melody. Parry pink rings and redirect gold notes.',
       rail:'Roll up or down into a clear track before the crossing. Stay off every red rail until the stripes disappear.',
-      spark:'Dark windows are rests. Tap parry once per pink spark as the ring reaches the cyan circle.',
-      shot:duel.boss==='deadair'?'Walk through hollow shots. The live fan is solid pink. After the rewind cue, watch for the same shots rising from below.':'One tap returns one bullet. Move into a gap before you parry a dense volley.',
+      spark:'Stay on the clear track. Tap parry once per pink ring as it reaches the cyan circle. Dark slots are rests.',
+      shot:duel.boss==='deadair'?'Hollow shots are safe. Stay in place after the snap. Parry the first pink shot two beats later, when the arrows meet the marks.':'One tap returns one bullet. Move into a gap before you parry a dense volley.',
       beat:'Tap once per pink ring as it reaches the marks. The rings follow you through rolls.',
       lanes:'Roll sideways out of the striped lanes. Stay in the gap until the red light fades.',
       redirect:'Redirect the gold beam when the ring flashes white, or roll out of its path.',
@@ -214,8 +216,9 @@ function show(next,index=0){
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
 function begin(options=run){
+  if(!developer&&(options.practice||!roster.includes(options.boss||'oni')))return;
   run=options;
-  board=boards[run.boss||'oni'];
+  board=boards[run.boss]||boards.oni;
   justUnlocked=false;
   attempt++;
   result=saved=null;
@@ -233,7 +236,7 @@ function command(cmd){
   audioEngine.effect('confirm');
   if(cmd.startsWith('play/')){
     const [,boss,phase]=cmd.split('/');
-    if(!developer&&(!unlocked||phase!=='0'))return;
+    if(!developer&&(!unlocked||phase!=='0'||!roster.includes(boss)))return;
     begin({boss,phase:Number(phase),practice:developer,invulnerable:developer&&invulnerable});
     return;
   }
@@ -246,6 +249,7 @@ function command(cmd){
       }
       // Developer sessions can launch any phase directly.
     case 'practice':
+      if(!developer)return;
       duel=result=saved=null;backTo='title';backIndex=0;show('practice');break;
     case 'retry':begin();break;
     case 'resume':show('fight');break;

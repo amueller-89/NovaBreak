@@ -26,21 +26,22 @@ class ArcadeSound extends Soundtrack{
     src.connect(filter).connect(env).connect(dest);
     src.start(at);src.stop(at+duration);
   }
-  pulse({n,step,key,rest,break:solo}){
+  pulse({n,step,key,drop,rewind,break:solo}){
     const t=this.ctx.currentTime;
     const rail=this.boss==='redline';
     // The metrical cues remain available with the backing music off.
-    if(!rest){
-      if(rail){
-        this.voice(step%2?485:312,t,.002,.094,.095,step%2?.33:-.33,this.out,'triangle');
-        this.hiss(2430,.07,.092,t+.026);
-      }else if(key==='J'||key==='R'){
-        this.voice(key==='R'?932:698,t,.003,.17,.115,.1,this.out);
-      }
+    if(rail){
+      this.voice(step%2?485:312,t,.002,.094,.095,step%2?.33:-.33,this.out,'triangle');
+      this.hiss(2430,.07,.092,t+.026);
+    }else if(key==='J'||key==='R'){
+      this.voice(key==='R'?932:698,t,.003,.17,.115,.1,this.out);
+    }else if(!solo&&(step===4||step===5)){
+      // The release and its upbeat count the player in, even with music off.
+      this.voice(step===4?392:523.25,t,.006,.21,.128,0,this.out);
     }
     const gain=this.bed.gain;
-    gain.setTargetAtTime(rest||!this.config.music?0:1.55,t,.009);
-    if(!this.config.music||rest)return;
+    gain.setTargetAtTime(!this.config.music?0:drop?1.12:1.55,t,.06);
+    if(!this.config.music)return;
     const play=(hz,delay,length,level,pan=0,wave='sine',attack=.006)=>
       this.voice(hz,t+delay,attack,length,level,pan,this.bed,wave);
     const root=(rail?[55,55,43.65,49,55,65.41,58.27,49]:[65.41,49,58.27,51.91,65.41,77.78,51.91,49])[Math.floor(n/8)%8];
@@ -49,7 +50,7 @@ class ArcadeSound extends Soundtrack{
       this.tone(138,37,.32,.4,'sine',0,this.bed);
       this.hiss(1760,.04,.12,t,this.bed);
     }
-    if(n%4===2){
+    if(n%4===2&&!drop){
       play(183,0,.24,.18);
       this.hiss(1960,.25,.25,t,this.bed);
       this.hiss(4320,.24,.1,t+.026,this.bed);
@@ -79,14 +80,18 @@ class ArcadeSound extends Soundtrack{
         play(brass*1.006,.17,.73,.041,.44,'triangle',.12);
       }
     }else{
-      // Offbeat electric piano over a rubbery bass. Reverse the arpeggio
-      // on replay and let the snap hard-mute the music bus.
+      // Let the snap take the snare's place. The bass and hats keep
+      // playing under the held chord, then the keys return on release.
       const bass=root*[1,1,1.5,2,1,1.5,1,2][n%8];
       play(bass,0,.58,.235,0,'triangle');
       play(bass*2,.013,.26,.092);
+      if(drop){
+        if(step===2)for(const v of [3,4,4.757,6])play(root*v,0,.81,.083,v/4-1,'sine',.42);
+        return;
+      }
       if(n%2===1){
         const chord=[4,4.757,6,7.127];
-        if(this.phase&&step>=6)chord.reverse();
+        if(rewind)chord.reverse();
         chord.forEach((v,i)=>{
           const pan=(i-1.5)*.39;
           play(root*v,.014*i,.95,.092,pan);
@@ -98,7 +103,7 @@ class ArcadeSound extends Soundtrack{
         play(f,.15,.4,.077,-.32,'triangle');
         play(f*1.003,.45,.47,.031,.45);
       }
-      if(this.phase&&step===6){
+      if(rewind&&step===8){
         // A backwards swell leads into the first returning column.
         for(const pan of [-.7,.7])play(root*6+pan,0,.79,.095,pan,'sine',.57);
       }
@@ -134,10 +139,12 @@ class ArcadeSound extends Soundtrack{
         this.hiss(495,.86,.27,now);return;
       case 'brake':this.hiss(1850,.94,.18,now);sweep(392,103,.5,.089);return;
       case 'snap':
-        this.hiss(2640,.086,.52,now);this.hiss(1210,.12,.27,now+.017);
-        sweep(1250,227,.083,.32,'triangle');note(396,.17,.21);return;
+        this.hiss(2640,.089,.29,now);this.hiss(1210,.14,.18,now+.017);
+        sweep(1100,220,.079,.225,'triangle');note(392,.24,.155);
+        note(784,.26,.071,-.42,.15);
+        return;
       case 'station':
-        note([440,554.37,659.25][e.channel],.22,.17,(e.channel-1)*.66);return;
+        note([261.63,311.13,392][e.channel],.29,.135,(e.channel-1)*.66);return;
       case 'broadcast':this.hiss(e.back?3400:1740,.13,.115,now);return;
       case 'rewind':
         for(let i=0;i<4;i++)sweep(1760-i*250,315,.12,.105,'triangle',i*.066);

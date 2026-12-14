@@ -13,8 +13,8 @@ const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js')
 const BOSSES={
   oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score},
   vesper:{name:'Vesper',title:'The Mourning Bell',hp:[215,515],score:vesperScore},
-  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight},
-  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight}
+  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true},
+  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
 };
 
 // One bar to hear the melody, one to answer it. A rest always occupies a
@@ -141,7 +141,7 @@ class Duel {
   constructor(emit=()=>{},{boss='oni',phase=0,practice=false,invulnerable=false}={}) {
     this.emit=emit;
     this.boss=boss;
-    this.practice=practice||phase!==0||invulnerable;
+    this.practice=practice||phase!==0||invulnerable||!!BOSSES[boss].devOnly;
     this.invulnerable=invulnerable;
     this.elapsed=0;
     this.stats={parries:0,perfect:0,counters:0,rolls:0,hits:0};
@@ -345,7 +345,7 @@ class Duel {
       r.results.push('miss');
       this.hurt(r.train?'spark':note?'duet':'beat');
     } else return;
-    if(r.train)this.stage.results[4+r.taps[r.index]]=r.results.at(-1)!=='miss';
+    if(r.train)this.stage.results[this.stage.first+r.taps[r.index]]=r.results.at(-1)!=='miss';
     r.index++;
     r.sounded=false;
     if(note&&r.index===r.beats.length&&!r.results.includes('miss')){

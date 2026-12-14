@@ -624,8 +624,8 @@ class Arena{
       const prompt={
         oni:d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN PINK SHOTS':'TAP  J  TO RETURN PINK SHOTS',
         vesper:'PINK  /  PARRY      GOLD  /  REDIRECT',
-        redline:d.phase?'ONE CLEAR TRACK   /   GOLD REDIRECT ×2':'ROLL UP OR DOWN   /   PARRY THE SPARKS',
-        deadair:d.phase?'PARRY THE REPLAY FROM BELOW':'HOLLOW IS SAFE   /   PARRY SOLID PINK'
+        redline:d.phase?'ONE CLEAR TRACK   /   GOLD REDIRECT ×2':'MOVE TO CYAN   /   STAY AND PARRY RINGS',
+        deadair:d.phase?'PARRY THE REPLAY FROM BELOW':'STAY STILL AT THE SNAP   /   PARRY PINK'
       }[d.boss];
       this.text(prompt,640,461,18,aqua,'center',false,5);
       c.restore();

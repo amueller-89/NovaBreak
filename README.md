@@ -1,6 +1,6 @@
 # Nova Break
 
-**[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a bullet hell boss rush where every parry sends a shot back. Beat Oni-9 to unlock Vesper, Redline and Dead Air. Start Battle then lets you pick any of the four two-phase duels.
+**[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a bullet hell boss rush where every parry sends a shot back. Beat Oni-9 to unlock Vesper. Start Battle then lets you pick either two-phase duel.
 
 To play locally, open **index.html** from a copy of the repository. No server or dependencies are required. For a single portable file, run `node build.js` and open **Nova Break.html**. High scores stay in the browser, with separate records for the hosted and offline games.
 
@@ -24,15 +24,19 @@ Vesper fires a fast fan just as you vault the spikes. From the center, expect th
 
 Vesper's score layers slow synth chords, stereo bells and a bass pulse that quickens in phase two. Turning Music off keeps the wing cues audible. The visual track works with all sound muted.
 
-## Redline, the Last Express
+## Developer practice
 
-The crossing bells give you four counts to get off the striped tracks. Move vertically or roll one rail up or down. Stay on a clear track until the train passes. Watch the windows above the action. Each pink window means one parry as the sparks close, and dark windows are rests. The first train plays **· · J J · · J J**.
+Redline and Dead Air are experimental. Both phases are available only in the unranked developer menu. Their earlier high scores stay in browser storage.
+
+### Redline, the Last Express
+
+The crossing bells give you four counts to get off the striped tracks. Move up or down into cyan and stay there until the train passes. Parry as each pink ring reaches the cyan circle. Dark slots are rests. The first two trains play **· · J J · · J J**.
 
 In Switchback, the tail uncouples and takes a second track. Stay in the path of the headlight and redirect it into the coupler for 40 damage, or roll out of its path. The first split train plays **· · J J · K · L**. Listen for the wheel clacks between crossings and look out for the open fans on the overpass.
 
-## Dead Air, the Pirate Broadcaster
+### Dead Air, the Pirate Broadcaster
 
-When the host snaps, the music drops out. You can fly through hollow shots. The TV in the spotlight releases a solid pink fan. Hold your position to meet the center of the fan on the beat or move into a gap. Each arrow on the rhythm strip points up when a shot comes from below.
+The host snaps in place of the snare. Stay between the marks and listen to the bass. One beat after the snap, the lit TV releases pink shots. One beat later, parry as the arrows meet the marks. The first two phrases play **J · J · J · J ·**. Hollow shots are always safe. You can also move into a gap.
 
 Instant Replay records the original trajectories. The first phrase plays **J J · · ↑J ↑J · L**. Catch the same shot on both passes to take a TV off air, add 12 damage to the return, and silence that channel during intermission. If you knock out all three TVs, the host takes over with a pair of gold beams. The screens reset after intermission.
 
@@ -56,7 +60,7 @@ Touch controls support drag steering and four action buttons. The arena is desig
 
 ## Scoring and initials
 
-Only regular victories earn a score. Each boss has a separate local top ten. The full roster unlocks on your first Oni-9 win, even if you skip initials. Existing clears also count. Developer practice runs skip both scoring and unlocks. A clear is worth 10,000 points plus three bonuses.
+Only regular victories earn a score. Oni-9 and Vesper have separate local top tens. Vesper unlocks on your first Oni-9 win, even if you skip initials. Existing clears also count. Developer practice runs skip both scoring and unlocks. A clear is worth 10,000 points plus three bonuses.
 
 | Bonus | Points |
 | --- | --- |

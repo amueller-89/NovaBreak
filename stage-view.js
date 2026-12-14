@@ -10,8 +10,8 @@ hostBody.addPath(rightGlove);
 const lime='#baff54',amber='#ff9f3c';
 
 class ConcertArena extends Arena{
-  constructor(...args){
-    super(...args);
+  loadPracticeArt(){
+    if(this.redline)return;
     this.redline=sprite('redline');
     this.deadair=sprite('deadair');
     this.crossing=sprite('crossing');
@@ -43,18 +43,18 @@ class ConcertArena extends Arena{
         this.path([[px,y],[px-z*(s.hot?100:20)*dir,y]],null,'#ffd7af54',1);
       }
     }else{
-      const fade=s.muted?.23:.07;
+      const freeze=s.frozen?smooth((s.pos-2)*3)*(1-smooth(s.pos-3)) : 0;
       for(const [i,x] of SCREENS.entries()){
         if(s.off.has(i))continue;
-        const live=s.channel===i&&s.pos>=1&&s.pos<12&&!s.break;
+        const live=s.channel===i&&s.pos<14&&!s.break;
         const g=c.createLinearGradient(0,0,0,416);
         g.addColorStop(0,live?'#fff9feaf':'#a51fff75');g.addColorStop(1,'#930df900');
         const origin=x+(i-1)*142+Math.sin(d.elapsed*2+i)*42;
-        c.save();c.globalAlpha=live?.75:fade*3;
+        c.save();c.globalAlpha=live?.57+.26*freeze:.18-.13*freeze;
         this.path([[origin-25,0],[origin+25,0],[x+134,400],[x-134,400]],g);
         c.restore();
       }
-      if(s.muted){c.fillStyle='#06132d48';c.fillRect(0,0,1280,720)}
+      if(freeze){c.save();c.globalAlpha=freeze;c.fillStyle='#06132d55';c.fillRect(0,0,1280,720);c.restore()}
     }
     const shade=c.createLinearGradient(0,0,0,720);
     shade.addColorStop(0,'#03051cec');shade.addColorStop(.24,'#05062300');
@@ -67,19 +67,21 @@ class ConcertArena extends Arena{
     if(s.bar<0||s.break)return;
     const c=this.c;
     if(!s.rail){
+      c.save();
+      c.globalAlpha=1-smooth((s.pos-4)/1.8);
       for(const a of s.holds){
-        const f=smooth(s.pos),i=a.channel;
+        const f=smooth(s.pos/2),i=a.channel;
         const x=i===undefined?a.x:SCREENS[i]*(1-f)+a.x*f;
         const y=i===undefined?a.y:220*(1-f)+a.y*f;
-        if(!s.frozen)c.drawImage(this.ball,x-16,y-16,32,32);
-        else{
-          this.circle(x,y,7,ink+'88');
-          this.circle(x,y,7,i===s.channel?'#ffebff':'#83dfff80',1.8);
-          this.path([[x-2,y-2],[x-2,y+2]],null,'#e1faffaf',1);
-          this.path([[x+2,y-2],[x+2,y+2]],null,'#e1faffaf',1);
+        const live=i===s.channel;
+        this.circle(x,y,7,ink+'88');
+        this.circle(x,y,7,live?(s.frozen?lime:'#f9ffff'):'#83dfff66',live?2.3:1.5);
+        if(s.frozen){
+          for(const j of [-2,2])this.path([[x+j,y-2],[x+j,y+2]],null,live?lime:'#e1faff85',1.5);
         }
       }
-      if(s.rewind&&s.pos<11){
+      c.restore();
+      if(s.rewind&&s.pos<=12){
         const f=1-s.pos%1;
         for(const lane of s.paths){
           const x=lane.tx+lane.dx*(640-lane.y)/lane.dy;
@@ -95,7 +97,7 @@ class ConcertArena extends Arena{
     for(const [i,y] of RAILS.entries()){
       const blocked=i===s.track||i===s.tail,dir=i===s.track?s.dir:-s.dir;
       const col=blocked?'#ff5362':aqua;
-      c.fillStyle=blocked?(s.hot?'#c3052975':'#e1123548'):'#00314336';
+      c.fillStyle=blocked?(s.hot?'#c3052975':'#e1123548'):s.hot?'#00314336':'#00edcf33';
       c.fillRect(-20,y-64,1320,128);
       for(const side of [-1,1]){
         const edge=y+side*62;
@@ -112,18 +114,25 @@ class ConcertArena extends Arena{
           this.text(blocked?'DANGER':'CLEAR',x,y,16,col,'center',true);
         }
       }
-      if(blocked&&!s.hot){
-        for(let x=175;x<1140;x+=110){
-          this.path([[x,y-16],[x+dir*15,y],[x,y+16]],null,'#ff656ba9',5);
+    }
+  }
+  crossingGuide(d){
+    const {stage:s,p}=d;
+    const unsafe=s.unsafe(p),y=RAILS[s.safeLane(p)],dir=Math.sign(y-p.y);
+    const x=clamp(p.x,113,1167);
+    if(unsafe){
+      for(const side of [-1,1]){
+        const dx=side*81+x;
+        for(let i=0;i<2;i++){
+          const cy=y-dir*(14*i+10*(1-s.pos%1));
+          this.path([[dx-11,cy-dir*8],[dx,cy],[dx+11,cy-dir*8]],null,aqua,4);
         }
       }
     }
-    if(!s.hot&&this.config.hints){
-      const unsafe=[s.track,s.tail].some(i=>i!=null&&Math.abs(p.y-RAILS[i])<=65);
-      const target=s.phase?s.safe:s.track===1?(p.y<460?0:2):1;
-      const txt=unsafe?(p.y>RAILS[target]?'↑  ROLL UP':'↓  ROLL DOWN'):'HOLD TRACK';
-      this.text(txt,clamp(p.x,116,1164),p.y-64,21,unsafe?gold:aqua,'center',true,6);
-    }
+    const label=unsafe?(dir<0?'↑  MOVE UP':'↓  MOVE DOWN'):'SAFE   /   STAY';
+    const cy=unsafe?y:p.y-64;
+    this.box(x-76,cy-16,146,32,unsafe?aqua:ink,aqua);
+    this.text(label,x,cy,18,unsafe?ink:aqua,'center',true);
   }
   enemy(d){
     if(!d.stage)return super.enemy(d);
@@ -133,7 +142,8 @@ class ConcertArena extends Arena{
   train(d){
     if(!this.redline.naturalWidth)return;
     const c=this.c,{stage:s,b}=d,dir=s.dir||1;
-    const ride=s.bar<0||s.break?0:smooth((s.pos-1.6)/2.4)*(1-smooth((s.pos-12)/2.9));
+    const crossing=s.bar>=0&&!s.break;
+    const ride=crossing?s.ride:0;
     const scale=1-.36*ride;
     const t=this.time;
     const engine=(x,y,direction,tail=false)=>{
@@ -142,12 +152,10 @@ class ConcertArena extends Arena{
         const dx=-318*j,dy=(1-ride)*Math.sin(t*4-j*.85)*26+Math.sin(t*23+j)*2;
         c.save();c.translate(dx,dy);c.rotate((1-ride)*Math.cos(t*4-j*.85)*.065);
         c.drawImage(this.redline,85,609,1366,415,-165,-38,330,100);
-        for(let k=0;k<13;k++){
-          const index=(k+13*(j-1))%8;
-          const note=s.notes?.[index];
-          c.fillStyle=note&&note!=='-'?(note==='L'?purple:note==='K'?gold:'#ff6290'):'#241932';
-          c.fillRect(-119+18.75*k,-14,14.3,10);
-        }
+        // A single pulse through the train, never a second pattern to read.
+        c.fillStyle=s.hot?'#ffd972':'#572235';
+        c.globalAlpha*=.28+.72*(1-s.pos%1);
+        for(let k=0;k<13;k++)c.fillRect(-119+18.75*k,-14,14.3,10);
         c.restore();
       }
       if(tail){
@@ -168,16 +176,16 @@ class ConcertArena extends Arena{
       }
       c.restore();
     };
-    if(s.tail!=null&&ride>0){
-      c.save();c.globalAlpha=ride;
-      engine(1280-b.x,RAILS[s.tail],-dir,true);c.restore();
-    }
+    c.save();
+    if(crossing)c.globalAlpha=s.opacity;
+    if(crossing&&s.tail!=null&&s.pos>=2.25&&s.pos<13.3)engine(1280-b.x,RAILS[s.tail],-dir,true);
     engine(b.x,b.y+Math.sin(t*26)*1.5,dir);
+    c.restore();
   }
   host(d){
     const c=this.c,{b,stage:s}=d,img=this.deadair;
     if(!img.naturalWidth)return;
-    const t=this.time,beat=s.pos%1,snap=s.break||s.bar<0?0:Math.max(0,1-Math.abs(1-s.pos)*2);
+    const t=this.time,beat=s.pos%1,snap=s.break||s.bar<0?0:smooth(s.pos/1.94)*(1-smooth((s.pos-2)/.52));
     const scale=d.state==='intro'?.25:.18;
     c.save();c.translate(b.x,b.y+21);c.scale(scale,scale);c.translate(-768,-440);
     c.save();c.clip(hostBody,'evenodd');
@@ -192,7 +200,7 @@ class ConcertArena extends Arena{
       c.drawImage(img,0,0);c.restore();
     }
     this.glow(755,248,255,s.rewind?'#ff58b968':'#91ff551c');
-    if(s.muted||s.rewind){
+    if(s.drop||s.rewind){
       c.save();c.translate(735,276);c.rotate(-.16);
       c.fillStyle='#090d21';c.fillRect(-153,-96,310,191);
       for(let i=-84;i<95;i+=12){c.fillStyle='#00f9ff24';c.fillRect(-153,i,310,4)}
@@ -206,7 +214,7 @@ class ConcertArena extends Arena{
     c.restore();
     if(d.state==='intro')return;
     for(const [i,x] of SCREENS.entries()){
-      const live=s.channel===i&&!s.break&&s.pos>=1&&s.pos<12;
+      const live=s.channel===i&&!s.break&&s.pos<14;
       const off=s.off.has(i),col=off?'#777aa5':live?lime:'#c9b8ff';
       c.save();c.translate(x,(i===1?270:219)+Math.sin(t*3+i)*4);c.rotate((i-1)*.07);
       if(live&&!off)this.glow(0,0,94+30*(1-beat),lime+'63');
@@ -228,7 +236,10 @@ class ConcertArena extends Arena{
   }
   rhythm(d){
     if(!d.stage)return super.rhythm(d);
-    const r=d.rhythm,{x,y}=d.p;
+    const r=d.rhythm,s=d.stage,{x,y}=d.p;
+    if(s.bar<0||s.break)return;
+    if(this.config.hints&&s.rail&&s.pos<4)this.crossingGuide(d);
+    if(!s.rail&&s.frozen&&this.config.hints)this.catchGuide(d);
     if(!r?.train)return;
     for(let i=r.index;i<r.beats.length;i++){
       const left=r.beats[i]-r.time;
@@ -251,25 +262,58 @@ class ConcertArena extends Arena{
       for(const side of [-1,1])this.path([[x+46*side,y],[x+59*side,y-8],[x+59*side,y+8]],aqua);
     }
   }
+  catchGuide(d){
+    const s=d.stage,note=s.nextNote();
+    if(!note||!['J','R'].includes(note.key))return;
+    const {x,y}=s.anchor;
+    const color=note.key==='R'?'#ff8bdf':aqua;
+    const wait=clamp(note.left/2,0,1);
+    // The reticle stays on the recorded line. Players can leave it to
+    // weave, or stay inside and play the printed rhythm for both passes.
+    for(const dir of [-1,1]){
+      const end=x+dir*40;
+      this.path([[end,y-12],[end,y+12]],null,color,3);
+      const tip=end+dir*wait*36;
+      this.path([[tip+dir*11,y-8],[tip,y],[tip+dir*11,y+8]],wait<.15?'white':color,ink,1.5);
+    }
+    if(s.drop){
+      this.text('STAY HERE',clamp(x,80,1200),y-70,19,lime,'center',true,6);
+    }
+  }
+  instruction(d){
+    const s=d.stage;
+    if(s.break)return d.special?.kind==='vault'?'VAULT':d.special?'REDIRECT':'DODGE  /  PARRY';
+    if(s.rail&&s.pos<4)return s.unsafe(d.p)?'MOVE TO CYAN':'STAY HERE';
+    if(!s.rail&&s.pos<4)return s.drop?'STAY HERE':'GET READY';
+    const next=s.nextNote();
+    if(!next)return s.rail&&s.hot?'STAY HERE':'REST';
+    if(next.left>2)return 'REST';
+    return {J:s.rail?'PARRY RINGS':'PARRY PINK',R:'↑  PARRY REPLAY',K:'REDIRECT',L:'VAULT'}[next.key];
+  }
   hud(d){
     super.hud(d);
     const s=d.stage;
     if(!s||s.bar<0||d.state==='won')return;
-    const c=this.c,pos=s.pos-4;
-    const label=s.break?(s.rail?'OVERPASS':'INTERMISSION'):s.rail?
-      (s.pos<4?'CROSSING':s.hot?'EXPRESS':'BRAKING'):
-      (s.muted?'FREEZE':s.rewind?'REWIND':'ON AIR');
+    const pos=s.pos-s.first;
+    const label=this.config.hints?this.instruction(d):s.break?'BREAK':s.rail?'EXPRESS':s.rewind?'REWIND':'ON AIR';
     const color=s.rail?amber:s.rewind?'#ff78c8':lime;
     this.box(332,72,606,38,ink+'f2',color);
     this.text(label,429,91,18,color,'center',true);
-    if(s.break){
+    if(s.rail&&!s.break&&s.pos<4){
+      // One lamp per count, then the strip changes over to the actual notes.
+      for(let i=0;i<4;i++){
+        const x=532+i*95,lit=Math.floor(s.pos)===i;
+        this.box(x,78,82,25,lit?color:'#242945',lit?'white':null,3);
+        this.text(4-i,x+42,91,17,lit?ink:'#dbdeff','center',true);
+      }
+    }else if(s.break){
       for(let i=0;i<16;i++){
         const h=7+16*Math.pow(.5+.5*Math.cos((i-s.pos)*1.5),4);
         this.box(532+i*24,91-h/2,13,h,i<s.pos?color:'#52607c',null,3);
       }
     }else{
       for(let i=0;i<8;i++){
-        const note=s.notes[i],x=545+i*48,result=s.results[i+4];
+        const note=s.notes[i],x=545+i*48,result=s.results[i+s.first];
         const hit=Math.abs(pos-i)<.25;
         const col=result===true?aqua:result===false?pink:note==='K'?gold:note==='L'?purple:'#ff7194';
         this.box(x-18,78,33,25,note==='-'?'#202844':col,hit?'white':null,3);
@@ -278,6 +322,10 @@ class ConcertArena extends Arena{
           this.text(result===false?'×':this.touch?({J:'P',K:'R',L:'V'})[key]:key,x,91,17,ink,'center',true);
           if(note==='R')this.text('↑',x+11,91,12,ink);
         }
+      }
+      if(!s.rail&&pos<0){
+        // Count down to contact, not to the launch of the first fan.
+        this.text(String(Math.ceil(-pos/2)),511,90,19,color);
       }
       const marker=545+48*clamp(pos,-.6,7.6);
       this.path([[marker-6,108],[marker,102],[marker+6,108]],'white');
