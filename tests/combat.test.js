@@ -268,6 +268,31 @@ for(const phase of [0,1]){
     assert.equal(impacts.length,3);
     for(let i=1;i<3;i++)assert.ok(Math.abs(impacts[i]-impacts[i-1]-.75)<tick*1.1);
   });
+  test(`Vesper phase ${phase+1} follows the vault with a live fan before the next call`,()=>{
+    let impact,launch,parry,nextCall;
+    const d=new Duel((event,data)=>{
+      if(event==='impact'&&data.kind==='vault'){
+        assert.ok(data.success);
+        impact=d.elapsed;
+      }
+      if(impact&&event==='ring'&&!launch)launch=d.elapsed;
+      if(launch&&event==='counter'&&data.kind==='perfect')parry=d.elapsed;
+      if(launch&&event==='duet')nextCall=d.elapsed;
+    },{boss:'vesper',phase,invulnerable:true});
+    for(let i=0;i<120*28&&!nextCall;i++){
+      if(d.special?.kind==='vault'&&d.special.cued&&!d.p.action)d.act('vault');
+      if(launch&&!parry&&d.shots.some(s=>Math.hypot(s.x-d.p.x,s.y-d.p.y)-s.r<25)){
+        assert.equal(d.p.guard,0);
+        assert.ok(d.act('parry'));
+      }
+      const live=d.shots;
+      d.step(tick);
+      if(nextCall)assert.equal(live.length,0,'the next call must wait for the remaining shots');
+    }
+    assert.ok(launch>impact&&launch-impact<.06);
+    assert.ok(parry-impact>.56&&parry-impact<.95);
+    assert.ok(nextCall>parry);
+  });
 }
 test('Vesper loops both scores, swaps the lead wing and keeps practice unranked',()=>{
   for(const phase of [0,1]){
@@ -278,7 +303,7 @@ test('Vesper loops both scores, swaps the lead wing and keeps practice unranked'
       assert.ok(r.slots.some(n=>n.key==='K'));
       assert.ok(r.slots.some(n=>n.key==='J'));
     },{boss:'vesper',phase,invulnerable:true});
-    advance(d,46);
+    advance(d,48);
     assert.deepEqual(calls,[1,1,1,-1,1]);
     assert.equal(d.p.hp,2);
     assert.ok(d.practice);

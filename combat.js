@@ -38,8 +38,11 @@ function vesperScore(phase){
     }
     // Alternate sweeping fans with the downward vault attack.
     if(i%2===1){
-      at(end+2.5,'special','vault',phase?1.05:1.28);
-      at(end+4,'silk',side,0);
+      const start=end+2.5,windup=phase?1.05:1.28;
+      at(start,'special','vault',windup);
+      // Launch just after the vault clears nearby shots. The aimed fan
+      // reaches a centered pilot roughly three counts after the spikes.
+      at(start+windup+.04,'silk',side,0,1.9);
     }else{
       for(let j=0;j<(phase?5:4);j++)at(end+1.66+j*.42,'silk',j%2?-side:side,j);
     }
@@ -190,7 +193,6 @@ class Duel {
       b.move={from:b.x,to:n,duration:speed,age:0};
     } else if(type==='duet'){
       const slots=[...n].map((key,i)=>({key,i})).filter(note=>note.key!=='-');
-      this.shots=[];
       this.cleanEcho=false;
       this.lensBreak=0;
       this.goldSide=speed;
@@ -208,13 +210,14 @@ class Duel {
       }
       this.emit('scales',{x:b.x,y:b.y});
     } else if(type==='silk'){
+      const speedScale=offset??1;
       for(const wing of [-1,1]){
         const px=b.x+wing*112,py=b.y-30;
         const aim=Math.atan2(p.y-py,p.x-px);
         const count=wing===n?6:4;
         for(let j=-count;j<=count;j++){
           const angle=wing===n?aim+j*.155:Math.PI/2+wing*(.18+speed*.16)+j*.176;
-          this.fire(px,py,angle,wing===n?328:237,wing===n&&j===0?11:7,wing===n?0:-wing*.42);
+          this.fire(px,py,angle,(wing===n?328:237)*speedScale,wing===n&&j===0?11:7,wing===n?0:-wing*.42);
         }
         this.emit('ring',{x:px,y:py});
       }
@@ -459,7 +462,17 @@ class Duel {
     const speed=roll?720:284;
     p.x=clamp(p.x+dt*speed*(roll?p.dx:p.vx),38,1242);
     p.y=clamp(p.y+dt*speed*(roll?p.dy:p.vy),304,618);
-    while(this.events[this.index].time<=this.t) this.event(this.events[this.index++]);
+    while(this.events[this.index].time<=this.t){
+      const next=this.events[this.index];
+      // Hold only the attack schedule. The last fan stays live, and the
+      // player can still move and parry until the arena is clear.
+      if(next.type==='duet'&&this.shots.length){
+        this.t=next.time;
+        break;
+      }
+      this.index++;
+      this.event(next);
+    }
     this.updateLanes(dt);
     this.updateSpecial(dt);
     this.updateRhythm(dt);

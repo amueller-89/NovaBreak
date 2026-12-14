@@ -12,7 +12,7 @@ const js=read('index.html')
   .replace('<link rel="preload" as="image" href="assets/hero.png">','')
   .replace('assets/title.svg',data('title.svg','image/svg+xml'))
   .replace('assets/nova.svg',data('nova.svg','image/svg+xml'))
-  .replace(/<script src="([\w.-]+\.js)"><\/script>/g,(_,file)=>{
+  .replace(/<script src="([\w.-]+\.js)(?:\?v=[\w.-]+)?"><\/script>/g,(_,file)=>{
     const code=read(file).replace("'assets/'+name+'.png'",()=>JSON.stringify(art)+'[name]');
     return '<script>'+code+'</script>';
   });
