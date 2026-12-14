@@ -86,7 +86,7 @@ class Arena{
         this.burst(x,y,accents[kind],14);
         this.shake=e.beat?1:5;
         this.effect('flash',.29,{x,y,color:accents[kind],soft:true});
-        this.effects=this.effects.filter(a=>a.type!=='text');
+        this.effects=this.effects.filter(a=>a.type!=='text'||a.bonus);
         this.effect('text',e.beat?.23:.55,{x:clamp(x+(kind==='vault'?(x>1080?-115:115):0),96,1184),y:y-69,color:accents[kind],
           label:({perfect:'PERFECT',parry:'PARRY',redirect:'REDIRECT',vault:'VAULT'})[kind]});
         break;
@@ -476,11 +476,11 @@ class Arena{
   special(d,front){
     const s=d.special;
     if(!s)return;
-    const c=this.c,{p,b}=d,laser=s.kind==='redirect',color=accents[s.kind];
-    const f=s.left/s.duration,r=45+f*124;
+    const c=this.c,{p}=d,laser=s.kind==='redirect',color=accents[s.kind];
+    const f=Math.max(0,s.left/s.duration),r=45+f*124;
     if(!front){
       if(laser){
-        c.save();c.translate(b.x,b.y);c.rotate(s.angle);
+        c.save();c.translate(s.x,s.y);c.rotate(s.angle);
         c.fillStyle=color+(s.cued?'8c':'35');c.fillRect(0,-30,1600,60);
         for(const y of [-30,30,0])this.path([[0,y],[1600,y]],null,color,y===0?2:1);
         c.restore();
@@ -506,11 +506,11 @@ class Arena{
         }
       }
     }
-    if(this.config.hints){
+    if(this.config.hints&&(!d.stage||d.stage.prompt(d)===s.kind)){
       const label=(this.touch?'':laser?'K  ':'L  ')+(laser?'REDIRECT':'VAULT');
       const left=clamp(p.x,110,1170);
       // Leave the incoming scales visible directly above the pilot.
-      const y=s.volley&&p.y<560?p.y+78:p.y-83;
+      const y=s.volley&&p.y<560?p.y+78:p.y-(d.stage?112:83);
       this.box(left-88,y-15,170,31,s.cued?color:ink,color);
       this.text(label,left,y,19,s.cued?ink:color,'center',true);
     }
@@ -544,6 +544,12 @@ class Arena{
   projectiles(d){
     const c=this.c;
     for(const a of d.shots){
+      if(a.wait>0)continue;
+      if(a.column){
+        const k=a.back?-1:1;
+        this.path([[a.x-7,a.y],[a.x,a.y-k*29],[a.x+7,a.y]],a.back?'#fa6de998':'#fd365e8c');
+        if(a.back)this.path([[a.x-7,a.y-11],[a.x,a.y-17],[a.x+7,a.y-11]],null,'#ffa6e6',2);
+      }
       if(a.scale){
         const {x,y}=a;
         this.path([[x,y-14],[x+8,y-3],[x,y+13],[x-8,y-3]],'#ee327e','#fff0e2',2);
@@ -589,7 +595,7 @@ class Arena{
       const [name,key,label]=actions[i],x=267+i*190,y=656;
       const charge=1-p.cd[name]/RULES.cooldown[name],color=accents[name];
       const next=d.rhythm?.slots?.[d.rhythm.index];
-      const active=d.special?.kind===name||(d.rhythm?.slots?
+      const active=d.stage?d.stage.prompt(d)===name:d.special?.kind===name||(d.rhythm?.slots?
         d.rhythm.time>=VESPER_REST&&key===next?.key:d.rhythm&&name==='parry');
       this.box(x,y,164,43,active?color:ink+'ee',active?'white':'#647597',9);
       this.box(x+3,y+40,158*charge,3,color,null,1);
@@ -613,10 +619,14 @@ class Arena{
       c.save();c.globalAlpha=clamp(d.intro*4,0,1);
       this.box(346,326,566,108,ink+'ec',aqua,24);
       this.text('PHASE 0'+(d.phase+1),640,356,19,aqua);
-      const vesper=d.boss==='vesper';
-      this.text(vesper?(d.phase?'COUNTERPOINT':'VESPER'):d.phase?'CORE OVERDRIVE':'ONI-9',640,396,47,'white','center',true);
-      const prompt=vesper?'PINK  /  PARRY      GOLD  /  REDIRECT':
-        d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN PINK SHOTS':'TAP  J  TO RETURN PINK SHOTS';
+      const second={oni:'CORE OVERDRIVE',vesper:'COUNTERPOINT',redline:'SWITCHBACK',deadair:'INSTANT REPLAY'};
+      this.text(d.phase?second[d.boss]:BOSSES[d.boss].name.toUpperCase(),640,396,47,'white','center',true);
+      const prompt={
+        oni:d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN PINK SHOTS':'TAP  J  TO RETURN PINK SHOTS',
+        vesper:'PINK  /  PARRY      GOLD  /  REDIRECT',
+        redline:d.phase?'ONE CLEAR TRACK   /   GOLD REDIRECT ×2':'ROLL UP OR DOWN   /   PARRY THE SPARKS',
+        deadair:d.phase?'PARRY THE REPLAY FROM BELOW':'HOLLOW IS SAFE   /   PARRY SOLID PINK'
+      }[d.boss];
       this.text(prompt,640,461,18,aqua,'center',false,5);
       c.restore();
     }

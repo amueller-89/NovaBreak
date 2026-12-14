@@ -9,9 +9,12 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const TAU = Math.PI * 2;
 const EIGHTH = 30 / 132;
 const BEAT_LEAD = 4 * EIGHTH;
+const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js');
 const BOSSES={
   oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score},
-  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[215,515],score:vesperScore}
+  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[215,515],score:vesperScore},
+  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight},
+  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight}
 };
 
 // One bar to hear the melody, one to answer it. A rest always occupies a
@@ -161,7 +164,9 @@ class Duel {
     this.lanes=null;
     this.shots=[];
     this.returns=[];
-    this.events=BOSSES[this.boss].score(phase);
+    const boss=BOSSES[this.boss];
+    this.stage=boss.stage?new boss.stage(this.boss,phase):null;
+    this.events=boss.score?.(phase)||[];
     this.index=0;
     this.t=0;
     this.emit('intro', {phase,boss:this.boss});
@@ -175,6 +180,8 @@ class Duel {
     if(action==='roll') {
       p.dx=p.vx||(!p.vy?p.face:0);
       p.dy=p.vy;
+      p.railTarget=this.stage?.rollTarget(p);
+      p.rollStart=p.y;
       this.stats.rolls++;
     }
     this.emit(action,p);
@@ -258,13 +265,14 @@ class Duel {
   }
   hurt(cause) {
     const p=this.p;
-    const beat=cause==='beat'||cause==='duet';
+    const beat=cause==='beat'||cause==='duet'||cause==='spark';
     if(this.invulnerable||p.guard>0||(!beat&&p.action==='roll')) return;
     p.guard=beat?.32:1.38;
     p.hp--;
     this.stats.hits++;
     this.cause=cause;
-    this.freeze=beat?0:.082;
+    this.freeze=beat||this.stage?0:.082;
+    if(this.stage)this.stage.combo=0;
     this.emit('hurt',p);
     this.clearNear(112);
     if(!p.hp) this.state='lost';
@@ -277,7 +285,7 @@ class Duel {
       }
     }
   }
-  counter(kind,damage) {
+  counter(kind,damage,shot) {
     const p=this.p;
     if(kind==='parry'||kind==='perfect') {
       this.stats.parries++;
@@ -285,15 +293,19 @@ class Duel {
       p.cd.parry=0;
     } else {
       this.stats.counters++;
-      if(!this.rhythm)p.guard=Math.max(kind==='vault'?.56:.3,p.guard);
+      if(!this.rhythm&&!this.stage)p.guard=Math.max(kind==='vault'?.56:.3,p.guard);
       this.clearNear(kind==='vault'?300:140);
     }
     p.action=null;
     p.left=0;
-    const timed=this.rhythm||(this.special?.volley&&kind==='redirect');
+    const timed=this.stage||this.rhythm||(this.special?.volley&&kind==='redirect');
+    if(this.stage){
+      damage+=this.stage.caught(this,shot);
+      this.stage.combo++;
+    }
     this.freeze=timed?0:kind==='parry'?.038:.065;
     this.returns.push({x:p.x,y:p.y,kind,damage});
-    this.emit('counter',{x:p.x,y:p.y,kind,beat:!!this.rhythm});
+    this.emit('counter',{x:p.x,y:p.y,kind,beat:!!(this.rhythm||this.stage),combo:this.stage?.combo,back:shot?.back});
   }
   updateRhythm(dt) {
     const {p,rhythm:r}=this;
@@ -317,7 +329,7 @@ class Duel {
     const note=r.slots?.[r.index];
     const action=note?.key==='K'?'redirect':'parry';
     if(!r.sounded){
-      this.emit(note?'echo':'beat',{...note,index:r.index,side:r.side});
+      this.emit(r.train?'spark':note?'echo':'beat',{...note,index:r.index,side:r.side});
       r.sounded=true;
     }
     // Center the usual 170 ms window on the beat. A held key cannot
@@ -331,8 +343,9 @@ class Duel {
       this.counter(kind,action==='redirect'?20:perfect?11:7);
     } else if(late>=window/2) {
       r.results.push('miss');
-      this.hurt(note?'duet':'beat');
+      this.hurt(r.train?'spark':note?'duet':'beat');
     } else return;
+    if(r.train)this.stage.results[4+r.taps[r.index]]=r.results.at(-1)!=='miss';
     r.index++;
     r.sounded=false;
     if(note&&r.index===r.beats.length&&!r.results.includes('miss')){
@@ -356,22 +369,31 @@ class Duel {
     const {p,b,special:s}=this;
     if(!s) return;
     s.left-=dt;
-    if(s.volley){
-      // Vesper moves during the warning. Lock the target point so the
+    const headlight=this.stage?.rail&&s.kind==='redirect';
+    const x=b.x+(headlight?this.stage.dir*(this.stage.hot?76:119):0);
+    const y=b.y+(headlight?3:0);
+    s.x=x;s.y=y;
+    if(s.volley||this.stage){
+      // The boss moves during the warning. Lock the target point so the
       // beam doesn't drift off a stationary pilot as she crosses the sky.
       if(s.left>.29){s.tx=p.x;s.ty=p.y}
-      s.angle=Math.atan2(s.ty-b.y,s.tx-b.x);
+      s.angle=Math.atan2(s.ty-y,s.tx-x);
     }else if(s.left>.29) s.angle=Math.atan2(p.y-b.y,p.x-b.x);
-    if(s.left<=.22&&!s.cued) {
+    if(s.left<=(this.stage?.18:.22)&&!s.cued) {
       s.cued=true;
       this.emit('cue',s);
     }
-    if(s.left>0) return;
-    const distance=Math.abs((p.x-b.x)*Math.sin(s.angle)-(p.y-b.y)*Math.cos(s.angle));
+    if(s.left>1e-8) return;
+    const distance=Math.abs((p.x-x)*Math.sin(s.angle)-(p.y-y)*Math.cos(s.angle));
     const hit=s.kind==='vault'||distance<37;
     const success=p.action===s.kind && (hit||distance<86);
-    this.emit('impact',{...s,x:b.x,y:b.y,impactY:s.kind==='vault'?p.y:b.y,success});
-    if(success) this.counter(s.kind,20);
+    if(this.stage&&hit&&!success&&s.left>-.06&&p.action!=='roll')return;
+    this.emit('impact',{...s,impactY:s.kind==='vault'?p.y:y,success});
+    if(s.note!==undefined)this.stage.results[s.note]=success;
+    if(success){
+      this.counter(s.kind,s.coupler?40:20);
+      if(s.coupler)this.emit('coupler',{x:b.x,y:b.y});
+    }
     else if(hit) this.hurt(s.kind);
     this.special=null;
   }
@@ -380,6 +402,7 @@ class Duel {
     let nearest=Infinity,target=null;
     for(const a of this.shots) {
       if(a.dead)continue;
+      if(a.wait>0){a.wait-=dt;continue}
       if(a.curve && a.age<1.6) {
         const c=Math.cos(a.curve*dt),s=Math.sin(a.curve*dt);
         [a.vx,a.vy]=[a.vx*c-a.vy*s,a.vx*s+a.vy*c];
@@ -396,12 +419,13 @@ class Duel {
     }
     if(target) {
       target.dead=true;
-      const perfect=nearest<=RULES.perfect;
-      this.counter(perfect?'perfect':'parry',perfect?11:7);
+      const onBeat=target.column&&Math.abs(this.stage.tick-1-target.beatTick)<=4;
+      const perfect=onBeat||nearest<=RULES.perfect;
+      this.counter(perfect?'perfect':'parry',perfect?11:7,target);
     }
     // Other bullets can still strike on the same tick, even inside reach.
     for(const a of this.shots){
-      if(!a.dead&&(a.x-p.x)**2+(a.y-p.y)**2<=(RULES.core+a.r)**2){
+      if(!a.dead&&!(a.wait>0)&&(a.x-p.x)**2+(a.y-p.y)**2<=(RULES.core+a.r)**2){
         this.hurt('shot');
         break;
       }
@@ -462,7 +486,12 @@ class Duel {
     const speed=roll?720:284;
     p.x=clamp(p.x+dt*speed*(roll?p.dx:p.vx),38,1242);
     p.y=clamp(p.y+dt*speed*(roll?p.dy:p.vy),304,618);
-    while(this.events[this.index].time<=this.t){
+    if(roll&&p.railTarget!=null){
+      const progress=Math.min(1,1-(p.left-dt)/RULES.duration.roll);
+      p.y=p.rollStart+(p.railTarget-p.rollStart)*progress;
+    }
+    if(this.stage)this.stage.advance(this);
+    while(this.events[this.index]?.time<=this.t){
       const next=this.events[this.index];
       // Hold only the attack schedule. The last fan stays live, and the
       // player can still move and parry until the arena is clear.

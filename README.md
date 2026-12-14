@@ -1,6 +1,6 @@
 # Nova Break
 
-**[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a bullet hell boss rush where every parry sends a shot back. Beat Oni-9 to unlock Vesper. Start Battle then lets you pick either two-phase duel.
+**[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a bullet hell boss rush where every parry sends a shot back. Beat Oni-9 to unlock Vesper, Redline and Dead Air. Start Battle then lets you pick any of the four two-phase duels.
 
 To play locally, open **index.html** from a copy of the repository. No server or dependencies are required. For a single portable file, run `node build.js` and open **Nova Break.html**. High scores stay in the browser, with separate records for the hosted and offline games.
 
@@ -24,6 +24,20 @@ Vesper fires a fast fan just as you vault the spikes. From the center, expect th
 
 Vesper's score layers slow synth chords, stereo bells and a bass pulse that quickens in phase two. Turning Music off keeps the wing cues audible. The visual track works with all sound muted.
 
+## Redline, the Last Express
+
+The crossing bells give you four counts to get off the striped tracks. Move vertically or roll one rail up or down. Stay on a clear track until the train passes. Watch the windows above the action. Each pink window means one parry as the sparks close, and dark windows are rests. The first train plays **· · J J · · J J**.
+
+In Switchback, the tail uncouples and takes a second track. Stay in the path of the headlight and redirect it into the coupler for 40 damage, or roll out of its path. The first split train plays **· · J J · K · L**. Listen for the wheel clacks between crossings and look out for the open fans on the overpass.
+
+## Dead Air, the Pirate Broadcaster
+
+When the host snaps, the music drops out. You can fly through hollow shots. The TV in the spotlight releases a solid pink fan. Hold your position to meet the center of the fan on the beat or move into a gap. Each arrow on the rhythm strip points up when a shot comes from below.
+
+Instant Replay records the original trajectories. The first phrase plays **J J · · ↑J ↑J · L**. Catch the same shot on both passes to take a TV off air, add 12 damage to the return, and silence that channel during intermission. If you knock out all three TVs, the host takes over with a pair of gold beams. The screens reset after intermission.
+
+Both fights run at 100 BPM with 300 ms between counts. Successful counters play a rising melody. Music and combat pause together. Turn Music off to practice with just the cues and effects.
+
 ## Controls
 
 | Control | Action |
@@ -31,18 +45,18 @@ Vesper's score layers slow synth chords, stereo bells and a bass pulse that quic
 | WASD or arrows | Move |
 | J or click in arena | Parry one pink shot or one closing ring per press. |
 | Space | Roll in the current movement direction, or horizontally when stationary |
-| K | Redirect Oni-9's gold beam or answer a gold note from Vesper when the marks flash white |
+| K | Redirect a gold beam or answer a gold note when the marks flash white |
 | L | Clear the descending violet spikes when the arrows flash white |
 | Esc or P | Pause or resume |
 | R | Retry from pause or results |
 | M / F | Mute / fullscreen |
-| Up, down, Enter | Navigate menus and confirm |
+| Arrow keys, Enter | Navigate menus and confirm |
 
 Touch controls support drag steering and four action buttons. The arena is designed for landscape play. Settings include sound, music, counter prompts, screen shake, and scanlines.
 
 ## Scoring and initials
 
-Only regular victories earn a score. Each boss has a separate local top ten. Vesper unlocks on your first Oni-9 win, even if you skip initials. Existing Oni-9 scores also unlock her. Developer practice runs skip both scoring and unlocks. A clear is worth 10,000 points plus three bonuses.
+Only regular victories earn a score. Each boss has a separate local top ten. The full roster unlocks on your first Oni-9 win, even if you skip initials. Existing clears also count. Developer practice runs skip both scoring and unlocks. A clear is worth 10,000 points plus three bonuses.
 
 | Bonus | Points |
 | --- | --- |
@@ -59,12 +73,20 @@ For a top-ten clear, type three letters and press Enter to save. You can also mo
 - Run `node --test` to check collisions, counters, recovery, phase changes, full simulated clears, scoring and high score storage.
 - Run `node build.js` to refresh the portable **Nova Break.html** after editing the source.
 - `combat.js` contains the fixed 120 Hz simulation. Edit `RULES` and `BOSSES` to tune health and timing, and `score(phase)` or `vesperScore(phase)` to change attack patterns.
+- `encounters.js` contains Redline's and Dead Air's beat charts and attack logic. `stage-view.js` and `stage-audio.js` draw and score those fights using the same clock.
 - `scores.js` contains the scoring formula, rank thresholds and local leaderboard.
 - `game.js` handles inputs, menus, pause, and the frame loop. `view.js` draws the arena. `audio.js` generates the synth track and effects using Web Audio.
 - [Artwork and prompts](ART.md) document the generated art. The title mark is an original SVG. Exo 2 and Chakra Petch are bundled with their licenses under `assets/`.
 
 ## Starting balance
 
-Oni-9 has 260 HP in phase one and 360 in phase two. Vesper has 215 and 515. Parry is active for 170 ms. A miss takes 460 ms from the initial press to recover. Returns deal 7 damage, perfect returns deal 11, and special counters deal 20. Both specials have a 220 ms window. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
+| Boss | Phase 1 HP | Phase 2 HP |
+| --- | ---: | ---: |
+| Oni-9 | 260 | 360 |
+| Vesper | 215 | 515 |
+| Redline | 340 | 515 |
+| Dead Air | 320 | 465 |
+
+Parry is active for 170 ms. A miss takes 460 ms from the initial press to recover. Returns deal 7 damage, perfect returns deal 11, and standard special counters deal 20. Both specials are active for 220 ms. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
 
 Oni-9's four ring patterns use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. Tap within 85 ms of the beat for a parry or within 38 ms for a perfect. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.

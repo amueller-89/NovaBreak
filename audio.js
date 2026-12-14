@@ -13,7 +13,7 @@ class Soundtrack {
     if(this.ctx.state==='suspended')this.ctx.resume();
   }
   volume(){if(this.ctx)this.out.gain.setTargetAtTime(this.config.sound?.44:0,this.ctx.currentTime,.01)}
-  tone(hz,end,time,level,wave='sine',delay=0){
+  tone(hz,end,time,level,wave='sine',delay=0,dest=this.out){
     const c=this.ctx,t=c.currentTime+delay;
     const osc=c.createOscillator(),gain=c.createGain();
     osc.type=wave;
@@ -22,7 +22,7 @@ class Soundtrack {
     gain.gain.setValueAtTime(.0001,t);
     gain.gain.exponentialRampToValueAtTime(level,t+.006);
     gain.gain.exponentialRampToValueAtTime(.0001,t+time);
-    osc.connect(gain);gain.connect(this.out);
+    osc.connect(gain);gain.connect(dest);
     osc.start(t);osc.stop(t+time+.01);
   }
   effect(name,data){

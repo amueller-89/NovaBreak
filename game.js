@@ -3,13 +3,17 @@ const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 const config={sound:true,music:true,shake:true,scanlines:true,hints:true};
 try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
-const audioEngine=new Soundtrack(config);
-const view=new Arena($('screen'),config,coarse);
-const boards={oni:new Scoreboard(()=>localStorage),vesper:new Scoreboard(()=>localStorage,'novaBreak.vesper.v1')};
+const audioEngine=new ArcadeSound(config);
+const view=new ConcertArena($('screen'),config,coarse);
+const roster=Object.keys(BOSSES);
+const boards=Object.fromEntries(roster.map(id=>[id,new Scoreboard(()=>localStorage,
+  id==='oni'?SCORE_KEY:'novaBreak.'+id+'.v1')]));
+const boardId=()=>roster.find(id=>board===boards[id]);
+const nextBoard=()=>roster[(roster.indexOf(boardId())+1)%roster.length];
 let board=boards.oni;
-let unlocked=boards.oni.rows.length>0||boards.vesper.rows.length>0,justUnlocked=false;
+let unlocked=Object.values(boards).some(b=>b.rows.length>0),justUnlocked=false;
 try{unlocked=unlocked||localStorage.novaVesperUnlocked==='1'}catch{}
-function unlockVesper(){
+function unlockRoster(){
   if(duel.practice||duel.state!=='won'||duel.boss!=='oni')return;
   justUnlocked=!unlocked;
   unlocked=true;
@@ -58,7 +62,7 @@ function leaderTable(){
   const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+rank+'</b> '+(min?min/1000+'K+':'&lt;40K')+'</span>').join('');
   return '<div class="targets" aria-label="Rank thresholds">'+targets+'</div><table class="board"><thead><tr><th>No.</th><th>Name</th><th>Rank</th><th>Time</th><th>Score</th></tr></thead><tbody>'+
     rows+'</tbody></table><div class="notice">'+(board.temporary?'Browser storage unavailable. Scores last until reload.':
-      board.rows.length?'Saved in this browser':'Defeat '+(board===boards.oni?'Oni-9':'Vesper')+' to set the first score.')+'</div>';
+      board.rows.length?'Saved in this browser':'Defeat '+BOSSES[boardId()].name+' to set the first score.')+'</div>';
 }
 function initialsPanel(){
   const slots=[...initials].map((ch,i)=>{
@@ -132,14 +136,14 @@ function show(next,index=0){
   document.activeElement?.blur();
   let heading='',sub='',body='',buttons='',wide=false;
   if(next==='bosses'){
-    heading='Select boss';sub='Nova Break  /  Duel';
+    wide=true;heading='Select boss';sub='Nova Break  /  Duel';
     for(const [id,boss] of Object.entries(BOSSES)){
-      const img=id==='oni'?view.boss:view.vesper;
-      buttons+='<button class="opponent" data-cmd="play/'+id+'/0"><img alt="" src="'+img.src+'"><span>'+boss.name+'<small>'+boss.title+'</small></span></button>';
+      const img=id==='oni'?view.boss:view[id];
+      buttons+='<button class="opponent '+id+'" data-cmd="play/'+id+'/0"><div class="portrait"><img alt="" src="'+img.src+'"></div><span>'+boss.name+'<small>'+boss.title+'</small></span></button>';
     }
     buttons+=menuButton('title','Back','back');
   } else if(next==='practice'){
-    heading='Start battle';sub='Developer mode  /  Unranked';
+    wide=true;heading='Start battle';sub='Developer mode  /  Unranked';
     body='<label class="practice"><input type="checkbox" id="invulnerable" '+(invulnerable?'checked':'')+'>Invulnerability</label>';
     for(const [id,boss] of Object.entries(BOSSES)){
       boss.hp.forEach((_,i)=>buttons+=menuButton('play/'+id+'/'+i,boss.name+'  /  Phase '+pad(i+1),'play'));
@@ -156,7 +160,8 @@ function show(next,index=0){
   } else if(next==='guide'){
     wide=true;heading='How to play';sub='Combat manual';
     const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
-    body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(unlocked||developer?'Echo Vesper’s melody with pink parries and gold redirects.':'Beat Oni-9 to unlock Vesper.')+'</p><div class="guide">'+
+    const tip={vesper:'Echo the melody after two counts of rest.',redline:'Move vertically onto a clear rail. Parry the sparks on the lit counts. Redirect the gold headlight for double damage in phase two.',deadair:'Hollow shots are safe. Follow the live TV. Parry the same column from above and below to take its TV off air.'};
+    body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock the other three bosses.'))+'</p><div class="guide">'+
       row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' Only the bright dot on your back takes hits.','white')+
       row('J','Parry','One tap per pink bullet. For closing pink rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
       row('Space','Roll','Dodge in your movement direction. Get out of striped red lanes before they ignite.','white')+
@@ -167,11 +172,11 @@ function show(next,index=0){
   } else if(next==='scores'){
     wide=true;
     heading='High scores';
-    const viewing=board===boards.oni?'oni':'vesper';
+    const viewing=boardId();
     sub=BOSSES[viewing].name+'  /  '+(saved&&board.rows.includes(saved)?'Score recorded  /  '+saved.name:'Local top 10');
     body=leaderTable();
     buttons=menuButton('back','Back','back');
-    if(unlocked)buttons+=menuButton('swap',viewing==='oni'?'Vesper scores':'Oni-9 scores','trophy');
+    if(unlocked)buttons+=menuButton('swap',BOSSES[nextBoard()].name+' scores','trophy');
   } else if(next==='won'&&duel.practice){
     heading='Clear';sub='Developer mode  /  Unranked';
     body='<p>'+BOSSES[duel.boss].name+' defeated in '+clockText(duel.elapsed)+'.</p>';
@@ -179,7 +184,7 @@ function show(next,index=0){
   } else if(next==='won'){
     const enter=!saved&&board.qualifies(result);
     heading='Victory';
-    sub=justUnlocked?'Vesper unlocked':BOSSES[duel.boss].name+'  /  Attempt '+pad(attempt);
+    sub=justUnlocked?'Three new bosses unlocked':BOSSES[duel.boss].name+'  /  Attempt '+pad(attempt);
     body=scoreCard(enter);
     buttons=(enter?menuButton('save','Save score','save'):boardButton)+menuButton('retry','Fight again','retry')+homeButton;
   } else if(next==='lost'){
@@ -187,7 +192,9 @@ function show(next,index=0){
     heading='Defeated';
     sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
     const hints={duet:'Listen for eight counts, rest for two, then echo the melody. Parry pink rings and redirect gold notes.',
-      shot:'One tap returns one bullet. Move into a gap before you parry a dense volley.',
+      rail:'Roll up or down into a clear track before the crossing. Stay off every red rail until the stripes disappear.',
+      spark:'Dark windows are rests. Tap parry once per pink spark as the ring reaches the cyan circle.',
+      shot:duel.boss==='deadair'?'Walk through hollow shots. The live fan is solid pink. After the rewind cue, watch for the same shots rising from below.':'One tap returns one bullet. Move into a gap before you parry a dense volley.',
       beat:'Tap once per pink ring as it reaches the marks. The rings follow you through rolls.',
       lanes:'Roll sideways out of the striped lanes. Stay in the gap until the red light fades.',
       redirect:'Redirect the gold beam when the ring flashes white, or roll out of its path.',
@@ -256,7 +263,7 @@ function command(cmd){
       if(ui==='title'){board=boards.oni;board.load()}
       backTo=ui;backIndex=selected;show(cmd);break;
     case 'swap':
-      board=board===boards.oni?boards.vesper:boards.oni;
+      board=boards[nextBoard()];
       if(!board.rows.includes(saved))board.load();
       show('scores',1);break;
     case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
@@ -339,6 +346,17 @@ document.addEventListener('keydown',e=>{
     const focused=document.activeElement;
     if(focused.tagName==='BUTTON'&&!choices.includes(focused))focused.click();
     else choices[selected]?.click();
+  } else if(['bosses','practice'].includes(ui)&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','KeyA','KeyD','KeyW','KeyS'].includes(key)){
+    document.activeElement.blur();
+    const step=['ArrowLeft','KeyA','ArrowUp','KeyW'].includes(key)?-1:1;
+    const vertical=['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key);
+    const columns=getComputedStyle(choices[0].parentNode).gridTemplateColumns.split(' ').length;
+    const last=choices.length-1;
+    const i=selected+step*(vertical?columns:1);
+    if(vertical&&selected===last)select(step>0?0:last-columns,true);
+    else if(vertical&&(i<0||i>=last))select(last,true);
+    else select(i,true);
+    choices[selected].scrollIntoView({block:'nearest'});
   } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)){
     document.activeElement.blur();
     select(selected+(['ArrowUp','KeyW'].includes(key)?-1:1),true);
@@ -411,7 +429,7 @@ function frame(now){
       endDelay+=delta;
       if(endDelay>.64){
         result=scoreRun(duel);
-        unlockVesper();
+        unlockRoster();
         if(result)board.load();
         show(duel.state);
       }
