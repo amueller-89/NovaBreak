@@ -36,6 +36,8 @@ The game uses plain JavaScript, HTML, CSS, Canvas 2D and Web Audio. There is no 
 
 ## Core handoff
 
+Read [HANDOFF.md](HANDOFF.md) when taking over Core. Refresh it when passing the role on. Check Git and the active threads for changes since the snapshot.
+
 Core coordinates shared mechanics, menus, tools and releases. Keep a single active Core on `main`. On handoff, check the current branch, worktrees, recent commits and active boss conversations. Carry forward any unfinished request, unmerged work, verification gap or decision awaiting the user. Use the roadmap for context and wait for a task before implementing backlog items.
 
 ## Parallel development
