@@ -269,6 +269,11 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.p.hp,1);
     assert.equal(d.act('parry'),false);
     advance(d,.55);
+    if(boss==='deadair'){
+      assert.equal(d.state,'transition');
+      assert.equal(d.p.hp,1);
+      advance(d,.9);
+    }
     if(boss==='oni'){
       assert.equal(d.state,'transition');
       assert.equal(d.p.hp,1);
@@ -296,6 +301,10 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.shots.length,0);
     assert.equal(events.includes('shatter'),false);
     finish();d.step(tick);
+    if(boss==='deadair'){
+      assert.equal(d.state,'dying');
+      advance(d,2.95);
+    }
     if(boss==='oni'){
       assert.equal(d.state,'dying');
       assert.equal(events.at(-1),'oniShort');
@@ -312,7 +321,7 @@ for(const boss of ['oni','vesper','redline','deadair']){
     }
     assert.equal(d.state,'won');
     assert.equal(events.filter(x=>x==='phaseBreak').length,1);
-    assert.equal(events.filter(x=>x==='shatter').length,boss==='vesper'?0:1);
+    assert.equal(events.filter(x=>x==='shatter').length,boss==='vesper'||boss==='deadair'?0:1);
   });
 }
 test('attack scores loop with bounded live shot counts',()=>{

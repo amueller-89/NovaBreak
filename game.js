@@ -562,7 +562,7 @@ function frame(now){
     if(duel.state==='lost'||duel.state==='won'){
       endDelay+=dt;
       if(frozen){frozen=false;transport()}
-      if(endDelay>(duel.death?1.12:.64)){
+      if(endDelay>(duel.death?.resultsDelay??(duel.death?1.12:.64))){
         result=scoreRun(duel);
         unlockRoster();
         if(result)board.load();

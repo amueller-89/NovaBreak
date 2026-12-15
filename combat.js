@@ -20,7 +20,7 @@ const BOSSES={
   oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,entrance:4.52,recoverAt:1.9},
   vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore,entrance:4.5,recoverAt:1.9},
   redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,entrance:2},
-  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
+  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true,entrance:4.5,recoverAt:BeatFight.airLock}
 };
 // All intervals on the practice panel are in milliseconds. Tuning is
 // copied into a duel so an experiment never mutates the ranked rules.
@@ -197,7 +197,9 @@ class Duel {
     this.death=null;
     this.phase=phase;
     this.intro=change?1.5:phase?2:boss.entrance??1.55;
-    if(retry&&(this.boss==='oni'||this.boss==='vesper'))this.intro=0;
+    if(retry&&this.boss==='oni')this.intro=0;
+    if(retry&&this.boss==='deadair')this.intro=0;
+    if(retry&&this.boss==='vesper')this.intro=0;
     this.state=this.intro?'intro':'fight';
     this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
@@ -504,7 +506,7 @@ class Duel {
         if(!b.hp) {
           if(this.phase&&this.boss==='vesper'){
             this.state='dying';
-            this.death={time:0,x:b.x,y:b.y,py:this.p.y};
+            this.death={time:0,x:b.x,y:b.y,py:this.p.y,resultsDelay:1.1};
             this.shots=[];this.returns=[];
             this.special=this.rhythm=this.lanes=null;
             this.p.action=null;this.p.guard=this.p.vx=this.p.vy=0;
@@ -516,6 +518,12 @@ class Duel {
             this.special=this.rhythm=this.lanes=null;
             this.p.action=null;this.p.guard=this.p.vx=this.p.vy=0;
             this.emit('oniShort',b);
+          }else if(this.phase&&this.boss==='deadair'){
+            this.state='dying';
+            this.death={time:0,resultsDelay:.55};
+            this.shots=[];this.returns=[];
+            this.p.action=null;
+            this.emit('airCue',{cue:'cut'});
           }else if(this.phase){
             this.emit('shatter',b);
             this.state='won';
@@ -594,6 +602,11 @@ class Duel {
   }
   step(dt,dx=0,dy=0) {
     if(this.state==='dying'&&this.boss==='vesper')return this.cocoon(dt);
+    if(this.boss==='deadair'){
+      if(this.state==='dying')return this.stage.signOff(this,dt);
+      if(this.state==='transition')this.stage.showCues(this,'recovery',this.change.time+dt,dt);
+      if(this.state==='intro'&&!this.phase)this.stage.showCues(this,'opening',BOSSES.deadair.entrance-this.intro+dt,dt);
+    }
     if(this.state==='dying')return this.meltdown(dt);
     if(this.freeze>0) {this.freeze=Math.max(0,this.freeze-dt);return;}
     if(this.change)this.change.time+=dt;
