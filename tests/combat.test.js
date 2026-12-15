@@ -137,6 +137,26 @@ for(const kind of ['redirect','vault']){
     }
   });
 }
+test('Oni-9 phase two accepts L, L, K on successive flashes before the next lane dodge',()=>{
+  const impacts=[];
+  const d=new Duel((event,s)=>{
+    if(event==='impact'&&(s.kind==='vault'||impacts.length)){
+      assert.ok(s.success);
+      impacts.push({kind:s.kind,time:d.t});
+    }
+  },{phase:1,invulnerable:true});
+  for(let i=0;i<20/tick;i++){
+    d.step(tick);
+    if(impacts.length&&d.lanes)break;
+    if(d.special?.cued&&!d.p.action)assert.ok(d.act(d.special.kind));
+  }
+  assert.ok(d.lanes);
+  assert.deepEqual(impacts.map(s=>s.kind),['vault','vault','redirect']);
+  for(let i=1;i<impacts.length;i++){
+    const gap=impacts[i].time-impacts[i-1].time;
+    assert.ok(Math.abs(gap-2*60/132)<tick);
+  }
+});
 for(const boss of ['oni','vesper','redline','deadair']){
   test(boss+' breaks phase in place, regroups safely and only shatters on victory',()=>{
     const events=[];

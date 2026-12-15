@@ -89,11 +89,14 @@ function score(phase) {
   const petals = (t,n) => {
     for(let i=0;i<n;i++) at(t+i*.24,'petals',i);
   };
-  // Insert passages from last to first so each splice uses the original
-  // score's timestamps. Notes are eighth-note offsets from the first impact.
+  // Insert passages from last to first so each splice uses the original timestamps.
+  const delayFrom = (t,span) => {
+    for(const ev of events)if(ev.time>=t)ev.time+=span;
+  };
+  // Notes are eighth-note offsets from the first impact.
   const phrase = (t,notes,rest=0) => {
     const span=rest+BEAT_LEAD+(notes.at(-1)+2)*EIGHTH;
-    for(const ev of events)if(ev.time>=t)ev.time+=span;
+    delayFrom(t,span);
     at(t+rest,'rhythm',notes);
   };
   if(phase===0) {
@@ -132,7 +135,6 @@ function score(phase) {
     petals(4.78,8);
     fan(5.3,9,385,.14,1);
     fan(6.16,11,380,.16,-1);
-    sweep(7.86,1.16);
     move(9.1,970,1.55);
     lanes(9.18);
     for(let i=0;i<5;i++) fan(9.52+i*.42,11,386,.156,i%2?1:-1);
@@ -151,6 +153,14 @@ function score(phase) {
     lance(21.76,.98);
     at(23.35,'loop');
     phrase(14.66,[0,1,3,4,5,7,8]);
+    // L, L, K every two beats. Separate the warnings and give the
+    // pilot an extra eighth note after K before the lane dodge.
+    const spacing=4*EIGHTH, gap=.08;
+    const first=7.86, windup=1.16, next=first+windup+gap;
+    delayFrom(first,2*spacing+EIGHTH);
+    sweep(first,windup);
+    sweep(next,spacing-gap);
+    lance(next+spacing,spacing-gap);
     phrase(4.12,[0,1,2,5,6,7]);
   }
   return events.sort((a,b)=>a.time-b.time);
