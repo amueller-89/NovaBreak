@@ -276,7 +276,7 @@ function show(next,index=0){
     const hints={duet:duel.phase?'Rest two counts after the call, then echo it twice in a row. Parry cyan rings and redirect gold notes.':
       'Listen for eight counts, rest for two, then echo the melody. Parry cyan rings and redirect gold notes.',
       dodge:'Red orbs cannot be parried. Move into a gap or roll through them. Keep parrying the cyan shots.',
-      rail:'Roll up or down into a clear track before the crossing. Stay off every red rail until the stripes disappear.',
+      rail:'Move or roll into the cyan track before the train arrives. Stay there until the clear track changes.',
       spark:'Tap twice, rest one count, repeat. Keep parrying the rings even as you roll between tracks.',
       shot:duel.boss==='deadair'?'Hollow shots are harmless until their TV takes over. Watch NEXT before the snap, then parry cyan and dodge red.':'One tap returns one bullet. Move into a gap before you parry a dense volley.',
       beat:'Tap once per cyan ring as it reaches the marks. The rings follow you through rolls.',

@@ -693,7 +693,8 @@ class Arena{
       const prompt={
         oni:d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN CYAN SHOTS':'TAP  J  TO RETURN CYAN SHOTS',
         vesper:'CYAN  /  PARRY      GOLD  /  REDIRECT',
-        redline:this.touch?'MOVE TO CYAN   /   PARRY IN PAIRS':'W / S  TO CYAN     +     J   J   ·   J   J   ·',
+        redline:d.phase?(this.touch?'MOVE TO CYAN   /   PARRY IN PAIRS':'W / S  TO CYAN     +     J   J   ·   J   J   ·'):
+          this.touch?'MOVE TO THE CYAN TRACK':'W / S   MOVE TO CYAN     SPACE   ROLL ONE TRACK',
         deadair:'PARRY CYAN   /   DODGE RED   /   SNAP SWITCHES TV'
       }[d.boss];
       this.text(prompt,640,461,18,aqua,'center',false,5);

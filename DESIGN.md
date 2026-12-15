@@ -34,7 +34,7 @@ Make the fight feel like a duet. Play eight counts, fold the wings for two count
 
 ### Redline
 
-Give each hand its own job. Tap `J J ·` in long, steady runs while steering to the cyan track. One directional roll travels exactly one lane and still allows parries. The rail clacks carry the pulse. Phase two changes lanes more often.
+Let Redline loom over the pilot, then teach the cyan track with two Crossings before the first Run. Give each hand its own job. Tap `J J ·` in long, steady runs while steering to the cyan track. One directional roll travels exactly one lane and still allows parries. The rail clacks carry the pulse. Phase two changes lanes more often.
 
 **Playtest question** — Can the player read the next safe track without losing the beat?
 

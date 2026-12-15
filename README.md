@@ -40,6 +40,8 @@ Hitbox changes apply immediately. Shot and action changes apply to new shots and
 
 ### Redline, the Last Express
 
+Phase one opens with two Crossings before any Rings appear. Move up to the middle track, then back down to the bottom track. Each Crossing lasts two seconds. Listen for the two clacks that count you into the first Run.
+
 Tap **J J ·** six times in a row at 90 BPM. Each count lasts a third of a second. Tap on the kick, tap on the snare, then rest. The rail clacks mark both taps even with music off. Watch the cyan rings meet the four markers around your pilot. The note strip turns gold for a perfect parry and cyan for a regular parry.
 
 While parrying, use W or S to move to the cyan track before the other two light up. Space plus a direction rolls one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.

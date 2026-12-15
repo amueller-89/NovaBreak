@@ -163,6 +163,15 @@ class ArcadeSound extends Soundtrack{
       case 'intro':
         this.phase=e.phase;
         this.bed.gain.setTargetAtTime(0,now,.018);
+        if(rail&&!e.phase){
+          // A low horn swells as the headlight comes into view.
+          sweep(40,78,1.8,.26,'triangle');
+          for(const [i,f] of [110,164.81,233.08].entries()){
+            note(f,1.94,.18,i*.28-.28,0,.78,'triangle');
+            note(f*1.012,1.86,.11,.32-i*.28,0,.93);
+          }
+          return;
+        }
         (rail?[110,165,220,329.63]:[261.63,311.13,392,466.16,784]).forEach((f,i)=>{
           note(f,1.22,.13,i*.31-.6,i*.091,.033,'triangle');
           note(f*1.007,1.15,.084,.42-i*.16,i*.091,.068);
@@ -170,6 +179,10 @@ class ArcadeSound extends Soundtrack{
         return;
       case 'pulse':this.pulse(e);return;
       case 'crossing':
+        if(e.opening&&this.config.music){
+          this.voice(55,now,.16,2,.19,0,this.bed,'triangle');
+          this.voice(164.81,now,.3,1.8,.085,.32,this.bed);
+        }
         note(880,.44,.09,-e.dir*.5,0,.035);note(1319,.34,.05,e.dir*.5,0,.035);
         return;
       case 'depart':

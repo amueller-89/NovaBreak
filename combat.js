@@ -188,7 +188,7 @@ class Duel {
     this.change=change;
     this.phase=phase;
     this.state='intro';
-    this.intro=change?1.5:phase?2:1.55;
+    this.intro=change?1.5:phase||this.boss==='redline'?2:1.55;
     this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
     const hp=BOSSES[this.boss].hp[phase];
