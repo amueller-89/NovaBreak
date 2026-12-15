@@ -256,9 +256,7 @@ class Arena{
     const c=this.c,b=d.b,r=d.rhythm,img=this.vesper;
     if(!img.naturalWidth)return;
     const t=r?.time||0;
-    const change=d.change?.time||0;
-    const fold=d.change?easePose(change/.69)*(1-easePose((change-1)/.4)):
-      easePose((t-VESPER_REST)/.28)*(1-easePose((t-VESPER_ECHO+.13)/.19));
+    const fold=easePose((t-VESPER_REST)/.28)*(1-easePose((t-VESPER_ECHO+.13)/.19));
     const entry=d.state==='intro'&&!d.change?easePose(d.intro/1.7):0;
     c.save();c.translate(b.x,b.y+14+fold*9-entry*100);
     this.glow(0,0,194,d.phase?'#f055994d':'#92ffe538');
@@ -271,7 +269,6 @@ class Arena{
       const open=1-.73*fold-.34*entrance;
       const col=goldWing?gold:aqua;
       let pulse=goldWing&&d.special?.volley?1-d.special.left/d.special.duration:0;
-      if(d.change)pulse=easePose((change-.72)/.6)*(1-easePose((change-1.32)/.62));
       if(r)r.slots.forEach(({i,key},j)=>{
         if((key==='K')!==goldWing)return;
         const age=t-(t>=VESPER_ECHO?r.beats[j]:VESPER_CALL+i*VESPER_STEP);
@@ -772,6 +769,7 @@ class Arena{
     c.restore();
   }
   paint(d){
+    if(d.boss==='vesper'&&(d.change||d.death||(!d.phase&&d.state==='intro')))return vesperScene(this,d);
     const c=this.c;
     const pose=oniPose(d),y=d.b.y+(pose?.drop||0);
     const pilotDrop=d.change&&pose?Math.max(0,pose.zoom-1)*60:0;
