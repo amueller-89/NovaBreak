@@ -1,8 +1,42 @@
 # Nova Break
 
+Nova Break is a browser-based, boss-only bullet hell game with a 1990s sci-fi cartoon look. The pilot deals damage by returning attacks. Players learn repeatable patterns through movement, rhythm and precise counters.
+
 Use [GLOSSARY.md](GLOSSARY.md) for gameplay feedback and design discussions in every thread. J covers Orbs and Rings. Use K and L as attack names and describe chains directly, such as “double L into K”.
 
 Use the boss documents linked from [DESIGN.md](DESIGN.md) for fight-specific decisions and [ROADMAP.md](ROADMAP.md) for shared plans.
+
+## Architecture
+
+The game uses plain JavaScript, HTML, CSS, Canvas 2D and Web Audio. There is no framework, package installation, backend or development server required. Open `index.html` directly to play the source version.
+
+| Files | Responsibility |
+| --- | --- |
+| `index.html`, `style.css`, `game.js` | Page structure, menus, keyboard and touch input, settings, unlocks and animation frame loop |
+| `combat.js` | `Duel`, shared rules and tuning, damage, phase flow, Oni-9 and Vesper attack schedules |
+| `encounters.js` | `Encounter` drives Redline and Dead Air inside the shared duel |
+| `view.js`, `stage-view.js` | `Arena` draws the fight. `ConcertArena` extends it for Redline and Dead Air |
+| `pilot-motion.js`, `oni-motion.js` | Pilot and Oni-9 animation |
+| `audio.js`, `stage-audio.js` | `Soundtrack` synthesizes music and effects. `ArcadeSound` adds the experimental bosses |
+| `scores.js` | Scoring, grades and per-boss local leaderboards |
+| `assets/`, `design/`, `tests/` | Bundled art, fonts and licenses, boss design documents, Node tests and simulated pilot inputs |
+
+## Conventions and constraints
+
+- Match the surrounding JavaScript style, generally two-space indentation, single quotes and small functions. Keep diffs focused because several threads edit the same files.
+- The simulation advances at 120 Hz in a 1280 × 720 world. Use seconds for combat clocks and convert millisecond tuning values at the boundary. Keep gameplay independent of frame rate. Use simulation events for synchronized visual and audio cues. Keep browser APIs out of the simulation so Node can test it.
+- Browser scripts share a global scope and load in the order listed in `index.html`. Preserve the guarded CommonJS exports used by tests. Check new names for collisions and load dependencies before their consumers.
+- `build.js` inlines scripts, CSS, fonts and images using specific source patterns and a sprite list. Update it when adding assets or changing load paths or tag formats. Preserve relative URLs for GitHub Pages and the standalone offline file. Keep bundled licenses intact.
+
+## Preserve unless the user requests a change
+
+- One J press returns one Orb or answers one Ring. Success resets immediately. Burns require movement or a roll. Keep the cyan, red, gold and violet cues consistent.
+- Maintain the two-heart challenge, phase healing and total hit count across phases. Practice settings, infinite health and phase jumps must stay isolated from ranked scores and unlocks.
+- Oni-9 unlocks Vesper. Redline and Dead Air remain developer-only. Preserve existing browser storage keys and saved scores, settings and unlocks when changing persistence.
+
+## Core handoff
+
+Core coordinates shared mechanics, menus, tools and releases. Keep a single active Core on `main`. On handoff, check the current branch, worktrees, recent commits and active boss conversations. Carry forward any unfinished request, unmerged work, verification gap or decision awaiting the user. Use the roadmap for context and wait for a task before implementing backlog items.
 
 ## Parallel development
 
@@ -24,7 +58,10 @@ Each existing conversation has a dedicated checkout. Use the thread title to fin
 
 Unless the user asks otherwise, finish requested changes in the same thread, including integration and publication.
 
+- Add regression tests for changed behavior in the relevant `tests/*.test.js` file. For a focused run use, for example, `node --test tests/combat.test.js`. There is no configured linter. Use `git diff --check` for whitespace and `node --check game.js` for syntax, substituting each changed script.
+- For browser changes, exercise the affected path in the source and offline builds. Keep agent-run playtests silent unless explicitly asked to play audio. Use a separate muted browser (`--mute-audio` for Chromium) and analyze audio before the muted output or render offline. Leave the user's volume and saved sound settings alone.
+
 1. Run `node --test` and `node build.js` in your checkout. The generated offline `Nova Break.html` stays ignored. Commit only the relevant project changes.
 2. Fetch `origin` again. If `origin/main` advanced, merge it into your branch, resolve conflicts and repeat both checks on the combined result.
 3. On a boss branch, push that branch with `git push -u origin HEAD`. Publish from your own checkout with `git push origin HEAD:main`. Core publishes from `main` with `git push origin main`. Use regular fast-forward pushes only. If another thread publishes first, repeat the integration, tests and push. Never force-push or switch another worktree's branch.
-4. GitHub Pages serves the root of `main`. Verify the live game after publishing gameplay or presentation changes. A boss push updates the remote. Core fast-forwards its own checkout and rebuilds the offline game when it next syncs.
+4. GitHub Pages serves the root of `main`. Verify the [live game](https://amueller-89.github.io/NovaBreak/) after publishing gameplay or presentation changes. A boss push updates the remote. Core fast-forwards its own checkout and rebuilds the offline game when it next syncs.
