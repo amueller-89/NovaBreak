@@ -16,6 +16,8 @@ Each parry catches the single closest bullet within reach. The others keep flyin
 
 When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. The dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
 
+In phase two, the first violet spikes start a three-counter sequence. Tap **L, L, K** at a steady pace, two beats apart. Vault both spike waves, redirect the gold beam, then move into the gap between the striped lanes.
+
 ## Vesper, the Mourning Bell
 
 Listen for eight counts while Vesper's wing lenses play a melody. Her wings close for a two-count break. Echo the pattern as they reopen. Each count lasts a quarter of a second. In both phases, parry cyan circles (J) and redirect gold diamonds (K). Dots mark rests. Phase one opens with **J · J · K · J ·**. Phase two opens with **J J · K · · J J**.
