@@ -13,48 +13,6 @@ function sprite(name){
   img.src='assets/'+name+'.png';
   return img;
 }
-// The gauntlets meet the torso at the two white shoulder sockets.
-const gauntlet=new Path2D('M0 572L139 497L168 481L206 483L219 510L238 481L267 450L316 452L347 475L336 529L397 585L382 663L312 727L279 791L315 840L313 947H0Z');
-const bossTorso=new Path2D();
-bossTorso.rect(0,0,1312,1199);
-bossTorso.addPath(gauntlet);
-bossTorso.addPath(gauntlet,new DOMMatrix([-1,0,0,1,1312,0]));
-// The mask drops over the collar. Keep the two horns attached to the helmet.
-const oniMask=new Path2D('M452 0H858V152L737 229L714 234L717 275L692 300L676 340L656 349L636 340L620 300L595 275L598 234L575 229L452 152Z');
-const oniArmor=new Path2D(bossTorso);
-oniArmor.addPath(oniMask);
-
-function oniPose(d){
-  if(d.boss!=='oni')return;
-  if(d.state==='intro'&&!d.phase){
-    const t=BOSSES.oni.entrance-d.intro;
-    const close=1-easePose((t-1.29)/.57),lift=easePose(t/.46),slam=easePose((t-.48)/.13);
-    if(!close)return;
-    // Cock each arm in turn, then throw them wide as the name lands.
-    return {
-      zoom:1+close*(2.32+2.7*(1-lift)+.24*slam-.32*easePose((t-.68)/.65)),
-      drop:close*(175+205*(1-lift)+19*slam),lean:close*(1-slam)*(.062-.13*lift),
-      bow:10*(1-lift),arm:side=>close*(.94*easePose((t-(side<0?.06:.19))/.28)-1.35*slam),
-      power:close*slam,shade:.79*(1-lift),eyes:close*easePose(t/.12),
-      flare:easePose((t-.05)/.12)*(1-easePose((t-.21)/.25))
-    };
-  }
-  if(!d.change)return;
-  const {time:t,recoverAt}=d.change,after=t-recoverAt;
-  const hit=Math.sin(Math.PI*clamp(t/.35,0,1));
-  const sag=easePose((t-.18)/.57),rise=easePose((t-1.21)/.61);
-  const charge=easePose((t-.98)/.83),release=easePose((after+.08)/.17);
-  const settle=1-easePose((after-.26)/.53);
-  if(!settle)return;
-  return {
-    zoom:1-.17*hit+settle*(.61*easePose((t-.26)/.79)+.23*release),
-    drop:-24*hit+settle*(83*sag-27*rise+13*release),
-    lean:.22*hit-.145*(sag-rise),bow:15*(sag-rise),
-    arm:side=>settle*(-.77*hit+(.32+.14*side)*sag+.86*charge-1.8*release),
-    power:charge*settle,shade:.54*(sag-rise),eyes:rise*settle,
-    flare:easePose((t-1.48)/.16)*(1-easePose((after+.02)/.33))
-  };
-}
 function orb(dodge){
   const o=document.createElement('canvas');
   o.width=o.height=96;
@@ -109,7 +67,12 @@ class Arena{
     this.motion.event(name,e,this.time);
     const {x,y,kind}=e;
     switch(name){
-      case 'oniSlam':this.shake=10;break;
+      case 'oniShort':
+        this.effects=[];
+        this.shake=9;
+        this.burst(x,y,aqua,28);
+        break;
+      case 'oniBlast':this.shake=5;break;
       case 'intro':
         if(e.boss==='oni'&&e.recovered){
           this.shake=13;
@@ -128,7 +91,10 @@ class Arena{
           x:a.x,y:a.y,color:a.dodge?pink:aqua,vx:a.vx*.25,vy:-90-Math.random()*130
         });
         break;
-      case 'shatter':this.shake=15;this.white=.46;this.burst(x,y,gold,70);break;
+      case 'shatter':
+        this.shake=15;this.white=.46;this.burst(x,y,gold,70);
+        if(e.reactor)this.effect('detonation',1.08,{x,y});
+        break;
       case 'hurt':this.red=.7;this.shake=13;this.burst(x,y,pink,31);break;
       case 'hit':this.burst(x,y,aqua);this.shake=4;break;
       case 'strike':this.shake=7;break;
@@ -149,6 +115,10 @@ class Arena{
     }
   }
   advance(dt,d){
+    if(d.boss==='oni'&&!d.phase&&d.state==='intro'){
+      const t=BOSSES.oni.entrance-d.intro;
+      if(t>=ONI_SLAM&&t<ONI_SLAM+ONI_HOLD)return;
+    }
     this.time+=dt;
     this.shake=Math.max(0,this.shake-dt*42);
     this.red=Math.max(0,this.red-dt*2.7);
@@ -374,6 +344,7 @@ class Arena{
     if(pose){
       this.glow(0,0,19+charge*29,col);
       this.circle(0,0,3+charge*6,'#fff6ca');
+      if(d.death)oniShortCircuit(this,d.death.time);
       // Broken circuits arc across alternate shoulders while the reactor stalls.
       if(d.change){
         const t=d.change.time;
@@ -632,6 +603,7 @@ class Arena{
       const {x,y,type,color}=a,f=a.life/a.duration;
       if((type==='text')!==layer)continue;
       c.save();c.globalAlpha=Math.min(1,f*1.8);
+      if(type==='detonation')oniDetonation(this,x,y,1-f);
       if(type==='spark')this.path([[x,y],[x-a.vx*.052*f,y-a.vy*.052*f]],null,color,3*f);
       if(type==='flash'){
         if(a.soft)c.globalAlpha*=.2;
@@ -764,9 +736,9 @@ class Arena{
   }
   oniTitle(d){
     const c=this.c,overdrive=!!d.change;
-    const t=overdrive?d.change.time-d.change.recoverAt-.4:BOSSES.oni.entrance-d.intro-.46;
+    const t=overdrive?d.change.time-d.change.recoverAt-.4:oniEntryTime(d)-ONI_SLAM+.14;
     if(t<0)return;
-    const enter=easePose(t/.14),exit=easePose((t-(overdrive?.83:.79))/.22);
+    const enter=easePose(t/.14),exit=easePose((t-(overdrive?.83:1.04))/.22);
     if(exit===1)return;
     const w=overdrive?337:233;
     c.save();
@@ -804,13 +776,14 @@ class Arena{
     const pose=oniPose(d),y=d.b.y+(pose?.drop||0);
     const pilotDrop=d.change&&pose?Math.max(0,pose.zoom-1)*60:0;
     const entrance=d.boss==='oni'&&!d.phase&&d.state==='intro';
-    const reveal=entrance?easePose((.39-d.intro)/.25):1;
+    const reveal=entrance?easePose((.54-d.intro)/.32):1;
     c.save();
     if(this.config.shake&&this.shake>0&&!d.stage?.snapTicks)c.translate((Math.random()-.5)*this.shake,(Math.random()-.5)*this.shake);
     if(entrance){
-      const zoom=1+.38*easePose((d.intro-.11)/.66);
+      const zoom=1+.38*easePose((d.intro-.16)/.87);
       c.save();c.translate(640,265);c.scale(zoom,zoom);c.translate(-640,-265);
       this.sky(d);c.restore();
+      oniBackdrop(this,d);
     }else this.sky(d);
     this.danger(d);
     if(d.change)this.phaseAura(d,y);
@@ -851,6 +824,13 @@ class Arena{
       }[d.boss];
       this.text(prompt,640,461,18,aqua,'center',false,5);
       c.restore();
+    }
+    if(entrance){
+      const age=BOSSES.oni.entrance-d.intro-ONI_SLAM;
+      if(age>=0&&age<.16){
+        c.save();c.globalAlpha=.72*(1-age/.16)**2;
+        c.fillStyle='#fff9e8';c.fillRect(0,0,1280,720);c.restore();
+      }
     }
     if(this.red||this.white){
       c.save();c.globalAlpha=this.red||this.white;c.fillStyle=this.red?pink:'white';c.fillRect(0,0,1280,720);c.restore();

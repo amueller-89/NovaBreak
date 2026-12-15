@@ -25,19 +25,67 @@ class Soundtrack {
     osc.connect(gain);gain.connect(dest);
     osc.start(t);osc.stop(t+time+.01);
   }
+  hiss(hz,duration,level,at,dest=this.out){
+    const c=this.ctx,src=c.createBufferSource(),filter=c.createBiquadFilter(),env=c.createGain();
+    if(!this.noise){
+      this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate);
+      const samples=this.noise.getChannelData(0);
+      for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+    }
+    src.buffer=this.noise;
+    filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=.85;
+    env.gain.setValueAtTime(.0001,at);
+    env.gain.exponentialRampToValueAtTime(level,at+.003);
+    env.gain.exponentialRampToValueAtTime(.0001,at+duration);
+    src.connect(filter).connect(env).connect(dest);
+    src.start(at);src.stop(at+duration);
+  }
   effect(name,data){
     if(name==='intro')this.phase=data.phase;
     if(!this.ctx||!this.config.sound)return;
     const t=this.tone.bind(this);
     if(this.boss==='oni'){
+      const now=this.ctx.currentTime;
       if(name==='intro'&&!data.phase){
-        t(52,82,.75,.32,'triangle');
-        t(660,1976,.33,.09,'sine',.09);
+        t(52,82,1.3,.32,'triangle');
+        return;
+      }
+      if(name==='oniEyes'){
+        t(660,1976,.39,.11);
+        return;
+      }
+      if(name==='oniArm'){
+        this.hiss(1480,.21,.33,now);
+        t(180,42,.35,.33);
+        t(330,76,.17,.13,'square');
+        return;
+      }
+      if(name==='oniShort'){
+        for(const delay of [0,.054,.19,.285]){
+          this.hiss(3700,.095,.46,now+delay);
+          t(1240,87,.125,.11,'sawtooth',delay);
+        }
+        t(164,33,.88,.38,'triangle');
+        return;
+      }
+      if(name==='oniBlast'){
+        this.hiss(820+data.index%4*390,.29,.45,now);
+        t(170+data.index%3*52,46,.3,.28);
+        t(392,72,.19,.09,'sawtooth');
+        return;
+      }
+      if(name==='shatter'){
+        this.hiss(410,.98,.85,now);
+        this.hiss(2300,.53,.42,now);
+        t(181,29,1.1,.64);
+        t(93,26,.88,.27,'sawtooth');
+        t(72,28,.89,.34,'triangle',.13);
         return;
       }
       if(name==='oniSlam'||(name==='intro'&&data.recovered)){
         // The second impact opens up an octave below the entrance chord.
         const root=name==='oniSlam'?110:55;
+        if(name==='oniSlam')this.hiss(1140,.55,.49,now);
         t(196,37,.62,.44);
         for(const ratio of [1,1.5,2,3])t(root*ratio*1.04,root*ratio,.9,.09,'sawtooth');
         for(const hz of [1320,2093,3020])t(hz,hz*.97,.38,.07);

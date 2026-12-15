@@ -24,7 +24,9 @@ Oni-9 opens the game. Defeating him unlocks Vesper and lets the player choose ei
 
 Teach the difference between picking one shot out of a fan and answering every beat of a ring phrase. Striped lanes force a move. His gauntlets draw together, the visor glints and two clicks count the pilot in.
 
-Open on the mask, swing the gauntlets wide as the name lands, then pull back into combat within two seconds. Skip the entrance on retries. At the phase break, let Oni-9 buckle and hang with his head down before his eyes reignite and he surges into Core Overdrive.
+Open on the mask, cock each gauntlet, then swing both wide as the name lands. Flash once and hold the pose before pulling back into combat. The entrance takes about four and a half seconds. Skip it on retries. At the phase break, let Oni-9 buckle and hang with his head down before his eyes reignite and he surges into Core Overdrive.
+
+The winning hit stops the clock and shorts out his armor. Small explosions race inward from the shoulders and gauntlets before the reactor blows.
 
 **Playtest question** — Can a first-time player tell when to stop dodging and start tapping J?
 

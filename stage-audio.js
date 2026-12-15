@@ -9,23 +9,8 @@ class ArcadeSound extends Soundtrack{
     const c=this.ctx;
     this.bed=c.createGain();
     this.bed.connect(this.out);
-    if(!this.noise){
-      this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate);
-      const samples=this.noise.getChannelData(0);
-      for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
-    }
   }
   schedule(){if(!this.live)super.schedule()}
-  hiss(hz,duration,level,at,dest=this.out){
-    const c=this.ctx,src=c.createBufferSource(),filter=c.createBiquadFilter(),env=c.createGain();
-    src.buffer=this.noise;
-    filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=.85;
-    env.gain.setValueAtTime(.0001,at);
-    env.gain.exponentialRampToValueAtTime(level,at+.003);
-    env.gain.exponentialRampToValueAtTime(.0001,at+duration);
-    src.connect(filter).connect(env).connect(dest);
-    src.start(at);src.stop(at+duration);
-  }
   pulse({n,key,break:solo}){
     const t=this.ctx.currentTime,first=n%3===0,tap=key==='J';
     this.bed.gain.setTargetAtTime(this.config.music?1.55:0,t,.06);

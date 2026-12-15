@@ -9,9 +9,15 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const TAU = Math.PI * 2;
 const EIGHTH = 30 / 132;
 const BEAT_LEAD = 4 * EIGHTH;
+const ONI_SLAM=2.1, ONI_HOLD=.45, ONI_DETONATION=2.5;
+// Time and local armor coordinates for the chain reaction, moving toward the reactor.
+const ONI_BLASTS=[
+  [.38,-79,-41],[.7,85,54],[.98,44,-26],[1.18,-89,62],[1.39,96,-46],
+  [1.54,-40,72],[1.69,18,-40],[1.8,-52,-18],[1.91,41,53],[2.01,-20,22],[2.09,26,-9]
+];
 const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js');
 const BOSSES={
-  oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,entrance:1.95,recoverAt:1.9},
+  oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,entrance:4.52,recoverAt:1.9},
   vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore},
   redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,entrance:2},
   deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
@@ -187,6 +193,7 @@ class Duel {
   phaseStart(phase,change=null,retry=false) {
     const boss=BOSSES[this.boss];
     this.change=change;
+    this.death=null;
     this.phase=phase;
     this.intro=change?1.5:phase?2:boss.entrance??1.55;
     if(retry&&this.boss==='oni')this.intro=0;
@@ -494,7 +501,14 @@ class Duel {
         a.done=true;
         this.emit('hit',a);
         if(!b.hp) {
-          if(this.phase){
+          if(this.phase&&this.boss==='oni'){
+            this.state='dying';
+            this.death={time:0,x:b.x,y:b.y,py:this.p.y,next:0};
+            this.shots=[];this.returns=[];
+            this.special=this.rhythm=this.lanes=null;
+            this.p.action=null;this.p.guard=this.p.vx=this.p.vy=0;
+            this.emit('oniShort',b);
+          }else if(this.phase){
             this.emit('shatter',b);
             this.state='won';
           }else this.phaseBreak();
@@ -505,6 +519,23 @@ class Duel {
       }
     }
     this.returns=this.returns.filter(a=>!a.done);
+  }
+  // The winning return stops the score clock. Only the wreck and its cues advance.
+  meltdown(dt){
+    const {death:q,b,p}=this;
+    const t=q.time+=dt;
+    const u=clamp(t/.78,0,1),f=u*u*(3-2*u);
+    b.x=q.x+(640-q.x)*f;
+    b.y=q.y+(228-q.y)*f;
+    b.flash=Math.max(0,b.flash-dt);
+    p.y=q.py+Math.max(0,556-q.py)*f;
+    while(q.next<ONI_BLASTS.length&&t>=ONI_BLASTS[q.next][0]){
+      this.emit('oniBlast',{index:q.next++});
+    }
+    if(t>=ONI_DETONATION-1e-8){
+      this.state='won';
+      this.emit('shatter',{x:b.x,y:b.y,reactor:true});
+    }
   }
   phaseBreak(){
     const {b,p}=this;
@@ -537,6 +568,7 @@ class Duel {
     if(t>=q.recoverAt-1e-8)this.phaseStart(1,q);
   }
   step(dt,dx=0,dy=0) {
+    if(this.state==='dying')return this.meltdown(dt);
     if(this.freeze>0) {this.freeze=Math.max(0,this.freeze-dt);return;}
     if(this.change)this.change.time+=dt;
     if(this.state==='transition')return this.regroup(dt);
@@ -545,7 +577,9 @@ class Duel {
       if(this.change)this.b.y=167+Math.sin(this.elapsed*2.7)*10*(1-this.intro/1.5);
       if(this.boss==='oni'&&!this.phase){
         const t=BOSSES.oni.entrance-this.intro;
-        if(t-dt<.6&&t>=.6)this.emit('oniSlam',{});
+        for(const [at,cue] of [[.41,'oniEyes'],[.93,'oniArm'],[1.33,'oniArm'],[ONI_SLAM,'oniSlam']]){
+          if(t-dt<at&&t>=at)this.emit(cue,{});
+        }
       }
       if(this.intro<=0){this.state='fight';this.change=null}
       return;

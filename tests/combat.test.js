@@ -157,24 +157,41 @@ test('Oni-9 phase two accepts L, L, K on successive flashes before the next lane
     assert.ok(Math.abs(gap-2*60/132)<tick);
   }
 });
-test('Oni-9 enters in under two seconds and retries start directly on the same opening fan',()=>{
+test('Oni-9 cues the nameplate once during a 4–5 second entrance and retries start on the same fan',()=>{
   const events=[];
   const first=new Duel(name=>events.push(name));
   const retry=new Duel(name=>events.push(name),{retry:true});
   assert.equal(retry.state,'fight');
   assert.equal(new Duel(undefined,{phase:1,retry:true}).state,'fight');
   assert.equal(first.act('parry'),false);
-  advance(first,1.9);
+  advance(first,4);
   assert.equal(first.state,'intro');
-  advance(first,.1);
+  assert.equal(first.elapsed,0);
+  assert.deepEqual(events,['intro','oniEyes','oniArm','oniArm','oniSlam']);
+  advance(first,.6);
   assert.equal(first.state,'fight');
-  assert.deepEqual(events,['intro','oniSlam']);
   advance(retry,first.elapsed);
   advance(first,.5);
   advance(retry,.5);
   assert.ok(first.shots.length);
   assert.deepEqual(first.shots,retry.shots);
   assert.equal(first.elapsed,retry.elapsed);
+});
+test('the winning hit clears the field before the first short circuit',()=>{
+  const d=new Duel(undefined,{phase:1,retry:true});
+  d.fire(200,100,0,20);
+  d.event({type:'lanes',args:[.4]});
+  d.event({type:'special',args:['vault',.6]});
+  d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp},{x:640,y:530,damage:20});
+  d.step(tick);
+  assert.equal(d.state,'dying');
+  assert.equal(d.shots.length+d.returns.length,0);
+  assert.equal(d.lanes,null);
+  assert.equal(d.special,null);
+  advance(d,3);
+  assert.equal(d.state,'won');
+  assert.equal(d.stats.hits,0);
+  assert.equal(d.elapsed,tick);
 });
 for(const boss of ['oni','vesper','redline','deadair']){
   test(boss+' breaks phase in place, regroups safely and only shatters on victory',()=>{
@@ -221,6 +238,17 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.shots.length,0);
     assert.equal(events.includes('shatter'),false);
     finish();d.step(tick);
+    if(boss==='oni'){
+      assert.equal(d.state,'dying');
+      assert.equal(events.at(-1),'oniShort');
+      const winningTime=d.elapsed;
+      assert.equal(d.act('roll'),false);
+      advance(d,2.4);
+      assert.equal(events.filter(x=>x==='oniBlast').length,11);
+      assert.equal(events.includes('shatter'),false);
+      advance(d,.16);
+      assert.equal(d.elapsed,winningTime);
+    }
     assert.equal(d.state,'won');
     assert.equal(events.filter(x=>x==='phaseBreak').length,1);
     assert.equal(events.filter(x=>x==='shatter').length,1);
