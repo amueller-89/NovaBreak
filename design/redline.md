@@ -1,0 +1,33 @@
+# Redline, the Last Express
+
+**Developer-only, unranked.** One hand keeps `J J ·` going while the other steers to the cyan track. The payoff is landing a perfect parry halfway through a roll and carrying the beat into the next pair.
+
+## Current fight
+
+**Opening, phase one only.** A horn swells over the dusk skyline. The red, dragon-faced locomotive rushes in from the left, brakes close to the camera with its headlight blazing, then pulls back above the tracks. This takes two seconds. Two movement-only Crossings teach the route from bottom to middle and back. Each lasts two seconds, with 1.33 s to move on the first and 1.08 s on the second. Two quiet clacks and a Rest count in the first Ring, about seven seconds after the entrance begins.
+
+**Loop.** At 90 BPM, one count is an eighth note (⅓ s, 40 simulation ticks). Each 20 s Loop has two 8 s Runs and a 4 s break. Count from zero within each section.
+
+- **Run, 24 counts.** Three counts in, six repetitions of `J J ·`, then three counts out. The first pair lands on counts 3 and 4, the last on 18 and 19.
+- **Break, 12 counts.** Aimed Fans on 0, 2 and 4. The headlight K or spike L starts its 900 ms Tell on 7.
+
+| Phase | HP | Crossing starts per Run | Time to reach cyan | Break |
+| --- | ---: | --- | ---: | --- |
+| Redline | 340 | 2, 8, 14 | 1.08 s | K |
+| Switchback | 515 | 1, 5, 9, 13, 17 | 0.83 s | L |
+
+The safe track cycles through middle, top, middle, bottom across Runs. Switchback keeps the tempo and changes tracks every four counts, so the move can fall on either J or the Rest.
+
+Keep the whole Core clear of red while the trains pass. A vertical roll moves one lane (130 units) in 200 ms. J works mid-roll. Pressing J and roll on the same tick works in either order. Rolling alone cannot stop a Ring. Default Ring timing is ±85 ms for a parry and ±38 ms for a perfect.
+
+## What changed and why
+
+- **Make the taps audible.** The original 100 BPM arrangement had extra hits between taps. At 90 BPM the kick takes the first J, the snare takes the second, and the Rest stays clear. Save the galloping bass for the Fan break. Rail clacks share the Ring clock and remain audible with music off.
+- **Keep the pilot readable.** Diamonds, scrolling stripes and floating parry labels competed with the next Ring. Use Oni-style cyan Rings and four markers, with at most two Rings visible. Dim passing trains. The note strip records regular parries in cyan and perfects in gold.
+
+## Open playtest questions
+
+- Can a new player hear when to start tapping after the warmup? With sound muted, can they read the first Ring and the next safe track together?
+- In Switchback, do players lose the beat when the Crossing Tell lands on a J, or when they roll?
+
+See the [controls](../README.md#redline-the-last-express), [art references](../ART.md#redline-and-dead-air), [schedule](../encounters.js), [visuals](../stage-view.js), [music](../stage-audio.js) and [timing tests](../tests/encounters.test.js).

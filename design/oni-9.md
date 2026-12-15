@@ -1,0 +1,41 @@
+# Oni-9
+
+Oni-9 opens Nova Break. A first clear unlocks Vesper. Teach **when to pick one Orb and when to answer every Ring**. Retries should let players try a better position or rhythm immediately.
+
+## What to read
+
+- **Fans.** Stand still for the opening Fan’s large center Orb. Each Fan aims at release. J returns one Orb and resets on success. Neighboring shots stay live, so pick a gap and dodge red Burns.
+- **Striped lanes.** Roll sideways out of the targeted stripe. Stay in the gap through the 0.48 s strike. The Tell shrinks from 1.28 s to 1.06 s in phase two.
+- **Ring Phrases.** Oni-9 recalls stray shots once, draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Dots preview the rhythm. Rings follow through rolls. A miss leaves the next beat in place.
+- **K and L.** Redirect gold or vault violet on the white flash. Each counter has a 220 ms window and returns 20 damage.
+
+## Current Loops
+
+Times are seconds of active combat from each Loop’s start. The first J lands 0.91 s after the count-in begins. Each symbol is an eighth note at 132 BPM (227 ms). Ring timing allows ±85 ms, with ±38 ms for perfect.
+
+| Phase | First J | Phrase |
+| --- | ---: | --- |
+| 1 | 5.60 | `J · J · J · · J J` |
+| 1 | 19.24 | `J J · J J · · J` |
+| 2 | 5.03 | `J J J · · J J J` |
+| 2 | 20.57 | `J J · J J J · J J` |
+
+**Phase one · 260 HP · 30.39 s.** Three Fans fire at 0.45, 1.42 and 2.06 s. Lanes at 2.83 force the first move. After the first Phrase come a Spiral, Fan, K, three Fans, lanes and L. The second Phrase leads into Petals, two Fans, a reverse Spiral and K.
+
+**Core Overdrive · 360 HP · 31.53 s.** A Spiral overlaps two Fans before K and the first Phrase. Lanes, Petals and Fans lead into **double L into K**. Next come lanes with five alternating Fans, double K and the second Phrase. Finish with lanes, opposing Spirals from both hands, L, three Fans and K.
+
+Double L into K replaced the first solo L in phase two. Impacts at 11.97, 12.88 and 13.79 s leave two beats between counters, enough for L’s 680 ms cooldown. An extra eighth note after K gave both [simulated pilots](../tests/combat.test.js) room to clear the following Fans.
+
+## Staging and sound
+
+Frame the [horned mask and crimson armor](../ART.md#bosspng) against the night skyline. Sawtooth bass and a bright triangle arpeggio drop out for Ring Phrases so the count and impacts carry the beat. Both cues work with music off.
+
+- **Entrance.** The original two-second limit gave way to a 4.52 s close-up and pullback. Cock each gauntlet and swing wide. At 2.10 s the nameplate lands with a single flash, a metallic chord and a 450 ms freeze-frame. Retries skip it.
+- **Phase break.** He buckles, hangs head down, then reignites at 1.9 s with the entrance chord an octave lower. Restore both hearts and resume combat after about 3.4 s.
+- **Victory.** Clear danger and stop scoring on the winning hit. Electrical arcs and eleven accelerating blasts travel inward. The reactor blows at 2.5 s, leaving another second for debris before results.
+
+## Open playtest questions
+
+Can a new player recognize the switch from dodging to J by the first count-in, including with sound muted? After double L into K, can they find the next gap as the alternating Fans start?
+
+See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](../README.md#starting-balance). In [combat.js](../combat.js), inspect the returned `score(phase)` after all timing shifts. The internal `ring` event fires a Bloom. `rhythm` starts a Ring Phrase.

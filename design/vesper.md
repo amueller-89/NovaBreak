@@ -1,0 +1,48 @@
+# Vesper, the Mourning Bell
+
+Vesper unlocks after Oni-9. Make the player feel like a duet partner. Listen to the wings, take one breath, then play the answer while lining up for the next Fan. A clean answer earns a quieter arena.
+
+## Current Loop
+
+Both phases use eighth notes at 120 BPM (250 ms per count). The Call lasts eight counts including Rests (`·`). Vesper folds her wings for two counts, so the first Echo starts **2.5 seconds after the Call begins**.
+
+- **Phase one · 280 HP** — Call, breath, Echo.
+- **Phase two · 515 HP · Counterpoint** — Call, breath, Echo, Echo. Repeat the same eight counts immediately. The track resets from `ECHO 1/2` to `ECHO 2/2` without another Call or breath.
+
+| Duet | Phase one Call | Phase two Call | After the Echoes |
+| --- | --- | --- | --- |
+| 1 | `J · J · K · J ·` | `J J · K · · J J` | Crossing Fans |
+| 2 | `J J · · J · K J` | `J · K · J J K ·` | L into a fast Fan |
+| 3 | `J · K J · · J J` | `K · J J K · J J` | Crossing Fans |
+| 4 | `K J · J · K · J` | `J J K · J · K J` | L into a fast Fan |
+
+The gold lens starts on the player’s right. The wings swap roles for duet 4, then the Loop repeats.
+
+## What the answer changes
+
+Tap J for a Ring (±85 ms, perfect within ±38 ms) or K for gold (±110 ms). Losing a heart to a missed note grants 320 ms of protection. The next note stays on time.
+
+**Clean duet.** Hit every note across all required Echoes to crack the gold lens once and skip the Scales and three Ks.
+
+**Miss in any Echo.** After the final Echo, three rows of Scales fall two counts apart. Steer into a gap for three Ks, the first landing 0.8 seconds after the Echo ends. Their three-count spacing (750 ms) leaves just 70 ms beyond K’s cooldown. This sequence happens once per missed duet.
+
+**Both outcomes lead to the same follow-up.** Crossing Fans fire 420 ms apart, four volleys in phase one and five in phase two. On alternate duets the L Tell lasts 1.28 seconds in phase one and 1.05 in phase two. The fast Fan launches 40 ms after impact so the vault can’t erase it. From center, expect the first parry about three counts after L. The next Call waits until every shot clears.
+
+## Look and sound
+
+Frame the ivory mechanical moth against the eclipsed moon above a ruined observatory. The lenses flash in time with stereo bells panned toward each wing. Cyan circles, gold diamonds and the moving marker carry the rhythm with sound muted. Keep the wing cues audible with Music off.
+
+Keep the nocturne ethereal and menacing. Slow chords in D minor continue under the duet. The bass pulse and background bells drop out to make room for the Call and softer Echoes. Between duets the bass pulse doubles in phase two while the count stays fixed.
+
+## What changed
+
+The original J-only opening gave way to mixed J and K with a two-count breath. Phase two’s single Echo was replaced by the uninterrupted pair. Earlier Calls erased leftover shots, which could cut the post-vault Fan short.
+
+## Open playtest questions
+
+- Phase one rose from 215 to 280 HP to give clean runs room to finish the third Echo. How often do players reach its last note? Compare ordinary and perfect returns while preserving the perfect damage reward.
+- Can players hear and see the second Echo coming, especially across the four consecutive Js where the opening Phrase repeats?
+
+**References** · [Design](../DESIGN.md) · [Glossary](../GLOSSARY.md) · [Player guide](../README.md#vesper-the-mourning-bell) · [Art](../ART.md)
+
+**Tuning** · [vesperScore and updateRhythm](../combat.js) · [Wing and track cues](../view.js) · [Nocturne](../audio.js) · [Combat tests](../tests/combat.test.js)
