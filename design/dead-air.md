@@ -21,11 +21,12 @@ The tuxedoed TV host floats between orbital radio towers, microphone in the left
 
 **Station Loop** — Neon → Volt → Tidal → Volt → Neon → Tidal. Times are rounded at full speed and exclude the freeze.
 
-All three TVs fire aimed Fans on independent clocks. Neon fires straight. Tidal and Volt bend the outer shots slightly. The music times the switch. Time J by the approaching Orb.
+All three TVs fire aimed Fans on independent clocks. Neon fires straight. Tidal and Volt bend the outer shots slightly. The station clock times the switch. Time J by the approaching Orb.
 
 1. **Tell.** The HUD shows NEXT throughout. In the last second the incoming TV lights up and its Ghosts brighten. The host raises the snapping glove over the final 780 ms.
 2. **Snap.** The finger snap cuts the music. A pause symbol fills the host's face. Movement, timers and collisions freeze for 200 ms. The snap effect is audible with music off.
-3. **Resume.** The new track and Live TV start together. The new TV's Ghosts become solid in flight and the old TV's shots turn hollow. Fan timing and trajectories continue unchanged. The pilot gets 300 ms of protection in case a shot turns Live on the Core.
+3. **Resume.** The new TV goes Live as the freeze ends. The new TV's Ghosts become solid in flight and the old TV's shots turn hollow. Fan timing and trajectories continue unchanged. The pilot gets 300 ms of protection in case a shot turns Live on the Core.
+4. **Tune in.** At 800 ms after the Snap, radio static swells into the next downbeat at one second. The first station of each phase starts immediately. With music off, the station chime stays on the Live switch.
 
 ## Phases and history
 

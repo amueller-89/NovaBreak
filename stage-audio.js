@@ -58,6 +58,43 @@ class ArcadeSound extends Soundtrack{
       play(brass*1.006,0,.73,.041,.44,'triangle',.05);
     }
   }
+  fingerSnap(){
+    const c=this.ctx;
+    if(!this.snapSample){
+      const sample=this.snapSample=c.createBuffer(1,Math.ceil(c.sampleRate*.125),c.sampleRate);
+      const data=sample.getChannelData(0);
+      let peak=0;
+      // Finger release, palm strike, then a short reflection. Normalize
+      // the transient once so each switch has the same punch.
+      for(let i=0;i<data.length;i++){
+        const t=i/c.sampleRate,p=Math.max(0,t-.003);
+        const crack=(Math.random()*2-1)*Math.exp(-t*190);
+        const slap=Math.sin(TAU*p*(845-3800*p))*Math.exp(-p*78)+.6*Math.sin(TAU*p*1764)*Math.exp(-p*98);
+        const echo=data[i-Math.round(.024*c.sampleRate)]||0;
+        data[i]=crack+slap+.19*echo;
+        peak=Math.max(peak,Math.abs(data[i]));
+      }
+      for(let i=0;i<data.length;i++)data[i]*=1.48/peak;
+    }
+    const src=c.createBufferSource();
+    src.buffer=this.snapSample;src.connect(this.out);src.start(c.currentTime);
+  }
+  tuneIn(duration){
+    if(!this.config.music||!this.stationBus)return;
+    const c=this.ctx,t=c.currentTime,end=t+duration/this.rate;
+    const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
+    src.buffer=c.createBuffer(1,Math.ceil((end-t)*c.sampleRate),c.sampleRate);
+    const data=src.buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+    filter.type='bandpass';
+    filter.frequency.setValueAtTime(360,t);
+    filter.frequency.exponentialRampToValueAtTime(5200,end);
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.32,end-.012);
+    gain.gain.linearRampToValueAtTime(0,end);
+    src.connect(filter).connect(gain).connect(this.stationBus);
+    src.start(t);
+  }
   // Each station has its own meter, instruments, tempo and harmony.
   // Emit notes on simulation ticks so the practice controls also move the score.
   stationBeat({channel,step:i,verse}){
@@ -131,7 +168,7 @@ class ArcadeSound extends Soundtrack{
     if(this.boss==='deadair'&&this.bed){
       const now=this.ctx.currentTime;
       if(name==='snap'||name==='phaseBreak'||(name==='airCue'&&e.cue==='cut')){
-        this.stationBus?.gain.setTargetAtTime(0,now,.003);
+        this.stationBus?.gain.setTargetAtTime(0,now,.0006);
       }
       if(name==='station'){
         this.stationBus=this.ctx.createGain();
@@ -284,19 +321,16 @@ class ArcadeSound extends Soundtrack{
       case 'depart':
         for(const f of [146.83,220,277.18])note(f,.84,.066,e.dir*.42,0,.075,'triangle');
         this.hiss(495,.72,.095,now);return;
-      case 'snap':{
-        this.hiss(3900,.055,.65,now);
-        this.hiss(1670,.125,.54,now+.009);
-        this.hiss(5700,.052,.25,now+.028);
-        sweep(1620,315,.052,.44,'triangle');
-        note(615,.105,.32,0,.008,.001);
-        note(936,.072,.18,-.18,.011,.002);
-        return;
-      }
+      case 'snap':this.fingerSnap();return;
+      case 'tuneIn':this.tuneIn(e.duration);return;
       case 'station':
-        note([587.33,523.25,880][e.channel],.22,.13,(e.channel-1)*.55);
+      case 'stationBeat':
+        // With music disabled the station chime still marks the Live switch.
+        if(this.config.music?e.step===0:name==='station'){
+          note([587.33,523.25,880][e.channel],.22,.13,(e.channel-1)*.55);
+        }
+        if(name==='stationBeat')this.stationBeat(e);
         return;
-      case 'stationBeat':this.stationBeat(e);return;
       case 'spark':return; // The pulse already plays the ring's clack.
       case 'counter':{
         // A low transient, metallic partials and a rising pitched answer.

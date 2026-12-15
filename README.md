@@ -52,7 +52,7 @@ The clear track changes three times per run in phase one and five times in Switc
 
 ### Dead Air, the Pirate Broadcaster
 
-All three TVs shoot at once. Only the LIVE TV's shots are solid. Parry solid cyan shots, dodge solid red ones and move freely through hollow shots. Trails and hollow outlines carry the TV color. The next TV lights up a second before the host snaps. The music cuts out and the whole arena freezes for 200 ms. When the new track starts, every shot from that TV becomes live, even if it is already near you. You have 300 ms of protection to move.
+All three TVs shoot at once. Only the LIVE TV's shots are solid. Parry solid cyan shots, dodge solid red ones and move freely through hollow shots. Trails and hollow outlines carry the TV color. The next TV lights up a second before the host snaps. The music cuts out and the whole arena freezes for 200 ms. When movement resumes, every shot from the next TV becomes live, even if it is already near you. You have 300 ms of protection to move. A short swell of radio static leads into the new track one second after the snap.
 
 | Channel | Color | Sound |
 | --- | --- | --- |

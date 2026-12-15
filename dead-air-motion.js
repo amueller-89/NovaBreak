@@ -181,7 +181,6 @@ function paintBroadcast(v,d){
             c.fillStyle=j%3?col: 'white';
             c.fillRect(-45,y*power,74,1.5*power);
           }
-          if(!roll&&power===1)v.text('0'+(i+1),-8,0,29,'white','center',true,5);
           if(power<1)v.box(-45,-1,74,2,'white',null,0);
         }
       }

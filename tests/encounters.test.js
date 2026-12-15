@@ -328,6 +328,24 @@ test('snap holds the entire simulation for 200 ms, then promotes existing orbs',
   assert.ok(d.p.guard>.25);
   assert.equal(s.snapTicks,0);
 });
+test('Dead Air switches Live after 200 ms but leaves a second between Snap and new music',()=>{
+  let tick=0;
+  const events=[];
+  const d=new Duel((name,e)=>{
+    if(['snap','station','tuneIn'].includes(name)||name==='stationBeat'&&e.step===0){
+      events.push([tick,name,e.channel]);
+    }
+  },{boss:'deadair',retry:true,infiniteHealth:true});
+  for(;tick<120*18;tick++)d.step(RULES.step);
+  const expected=[[0,'station',1],[0,'stationBeat',1]];
+  let snap=640;
+  for(const [ch,length] of [[2,480],[0,648],[2,480]]){
+    expected.push([snap,'snap',undefined],[snap+24,'station',ch],
+      [snap+96,'tuneIn',undefined],[snap+120,'stationBeat',ch]);
+    snap+=24+length;
+  }
+  assert.deepEqual(events,expected);
+});
 test('a switch gives a short grace period, then only the new TV can hurt',()=>{
   const d=fight('deadair');
   d.stage.age=640;
