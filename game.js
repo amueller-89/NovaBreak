@@ -242,7 +242,7 @@ function show(next,index=0){
   } else if(next==='guide'){
     wide=true;heading='How to play';sub='Combat manual';
     const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
-    const tip={vesper:'Echo the melody after two counts of rest.',redline:'Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.',deadair:'Only the LIVE TV can hit you. Hollow shots turn solid when the host snaps to their channel.'};
+    const tip={vesper:duel?.phase?'Rest two counts, then echo twice in a row.':'Echo the melody after two counts of rest.',redline:'Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.',deadair:'Only the LIVE TV can hit you. Hollow shots turn solid when the host snaps to their channel.'};
     body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock Vesper.'))+'</p><div class="guide">'+
       row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' The gray outline on your back marks your hitbox.','white')+
       row('J','Parry',duel?.boss==='deadair'?'Tap once per solid cyan shot. The trail shows which TV fired it.':'One tap per cyan bullet. For closing cyan rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
@@ -273,7 +273,8 @@ function show(next,index=0){
     const s=duel.stats;
     heading='Defeated';
     sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
-    const hints={duet:'Listen for eight counts, rest for two, then echo the melody. Parry cyan rings and redirect gold notes.',
+    const hints={duet:duel.phase?'Rest two counts after the call, then echo it twice in a row. Parry cyan rings and redirect gold notes.':
+      'Listen for eight counts, rest for two, then echo the melody. Parry cyan rings and redirect gold notes.',
       dodge:'Red orbs cannot be parried. Move into a gap or roll through them. Keep parrying the cyan shots.',
       rail:'Roll up or down into a clear track before the crossing. Stay off every red rail until the stripes disappear.',
       spark:'Tap twice, rest one count, repeat. Keep parrying the rings even as you roll between tracks.',

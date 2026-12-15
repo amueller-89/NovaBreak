@@ -36,22 +36,22 @@ function tuneValues(values={}){
   }));
 }
 
-// One bar to hear the melody, one to answer it. A rest always occupies a
-// full subdivision. Gold notes are separated by at least one K cooldown.
+// One call, a two-count breath, then one or two consecutive answers.
 const VESPER_STEP=.25;
+const VESPER_BAR=8*VESPER_STEP;
 const VESPER_CALL=.4;
-const VESPER_REST=VESPER_CALL+8*VESPER_STEP;
+const VESPER_REST=VESPER_CALL+VESPER_BAR;
 const VESPER_ECHO=VESPER_REST+2*VESPER_STEP;
-const VESPER_END=VESPER_ECHO+8*VESPER_STEP;
+const vesperEnd=phase=>VESPER_ECHO+(phase?2:1)*VESPER_BAR;
 function vesperScore(phase){
   const phrases=phase?
     ['JJ-K--JJ','J-K-JJK-','K-JJK-JJ','JJK-J-KJ']:
     ['J-J-K-J-','JJ--J-KJ','J-KJ--JJ','KJ-J-K-J'];
   const events=[];
   const at=(time,type,...args)=>events.push({time,type,args});
-  const length=VESPER_END+5.6;
+  const duration=vesperEnd(phase),length=duration+5.6;
   phrases.forEach((notes,i)=>{
-    const t=i*length+.2,side=i===3?-1:1,end=t+VESPER_END;
+    const t=i*length+.2,side=i===3?-1:1,end=t+duration;
     at(t,'duet',notes,side);
     at(end+.09,'move',640+side*(phase?228:160),1.85);
     for(let j=0;j<3;j++){
@@ -253,12 +253,14 @@ class Duel {
     } else if(type==='move') {
       b.move={from:b.x,to:n,duration:speed,age:0};
     } else if(type==='duet'){
-      const slots=[...n].map((key,i)=>({key,i})).filter(note=>note.key!=='-');
+      const melody=[...n].map((key,i)=>({key,i})).filter(note=>note.key!=='-');
+      const slots=this.phase?melody.concat(melody):melody;
+      const beats=slots.map(({i},j)=>VESPER_ECHO+i*VESPER_STEP+(j>=melody.length?VESPER_BAR:0));
       this.cleanEcho=false;
       this.lensBreak=0;
       this.goldSide=speed;
-      this.rhythm={time:0,beats:slots.map(note=>VESPER_ECHO+note.i*VESPER_STEP),
-        slots,side:speed,call:0,index:0,results:[],count:0};
+      this.rhythm={time:0,end:vesperEnd(this.phase),melody,slots,beats,
+        side:speed,call:0,index:0,results:[],count:0};
       this.emit('duet',this.rhythm);
     } else if(type==='scales'){
       if(this.cleanEcho)return;
@@ -363,7 +365,7 @@ class Duel {
     // Redline already advanced its rings on the rail clack's exact tick.
     if(!r.train)r.time+=dt;
     if(r.slots){
-      const note=r.slots[r.call];
+      const note=r.melody[r.call];
       if(note&&r.time>=VESPER_CALL+note.i*VESPER_STEP){
         this.emit('chime',{...note,side:r.side,index:r.call++});
       }
@@ -372,7 +374,7 @@ class Duel {
     }
     const due=r.beats[r.index];
     if(due===undefined){
-      if(r.time>=(r.slots?VESPER_END:r.beats.at(-1)+.26))this.rhythm=null;
+      if(r.time>=(r.end??r.beats.at(-1)+.26))this.rhythm=null;
       return;
     }
     const late=r.time-due;
@@ -551,7 +553,7 @@ class Duel {
     b.y=167+Math.sin(this.elapsed*2.7)*10;
     if(this.rhythm?.slots){
       const t=this.rhythm.time;
-      b.y+=36*clamp(Math.min(t,VESPER_END-t)/.36,0,1);
+      b.y+=36*clamp(Math.min(t,this.rhythm.end-t)/.36,0,1);
     }
     if(b.move) {
       const m=b.move;

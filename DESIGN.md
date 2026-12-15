@@ -28,7 +28,7 @@ Teach the difference between picking one shot out of a fan and answering every b
 
 ### Vesper
 
-Make the fight feel like a duet. Play eight counts, fold the wings for two counts, then echo eight. Both phases mix J, K and rests. A clean echo cracks a lens. A miss brings falling scales and three quick K counters. The fan close behind a vault stays live until it clears. The next call waits. Keep the music moody, ethereal and menacing.
+Make the fight feel like a duet. Play eight counts, fold the wings for two counts, then echo eight. Phase two repeats the echo immediately, with no second call or breath. Both phases mix J, K and rests. A clean duet cracks a lens. A miss brings falling scales and three quick K counters after the final echo. The fan close behind a vault stays live until it clears. The next call waits. Keep the music moody, ethereal and menacing.
 
 **Playtest question** — With phase one at 280 HP, how often does a clean run get past the third echo? Keep the reward for perfect returns.
 

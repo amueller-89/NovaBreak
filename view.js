@@ -239,9 +239,9 @@ class Arena{
       const col=goldWing?gold:aqua;
       let pulse=goldWing&&d.special?.volley?1-d.special.left/d.special.duration:0;
       if(d.change)pulse=easePose((change-.72)/.6)*(1-easePose((change-1.32)/.62));
-      if(r)r.slots.forEach(({i,key})=>{
+      if(r)r.slots.forEach(({i,key},j)=>{
         if((key==='K')!==goldWing)return;
-        const age=t-(t>=VESPER_ECHO?VESPER_ECHO:VESPER_CALL)-i*VESPER_STEP;
+        const age=t-(t>=VESPER_ECHO?r.beats[j]:VESPER_CALL+i*VESPER_STEP);
         if(age>=0)pulse=Math.max(pulse,1-age/.23);
       });
       c.translate(785,305);
@@ -376,15 +376,18 @@ class Arena{
   melody(d){
     const r=d.rhythm;
     const listen=r.time<VESPER_REST,ready=!listen&&r.time<VESPER_ECHO;
-    const cursor=(r.time-(listen?VESPER_CALL:VESPER_ECHO))/VESPER_STEP;
-    const label=r.index===r.beats.length?(d.cleanEcho?'CLEAR':'MISS'):listen?'LISTEN':ready?'READY':'ECHO';
+    const second=d.phase&&r.time>=VESPER_ECHO+VESPER_BAR;
+    const start=listen?VESPER_CALL:VESPER_ECHO+(second?VESPER_BAR:0);
+    const cursor=(r.time-start)/VESPER_STEP;
+    const echo=d.phase?(second?'ECHO 2/2':'ECHO 1/2'):'ECHO';
+    const label=r.index===r.beats.length?(d.cleanEcho?'CLEAR':'MISS'):listen?'LISTEN':ready?'READY':echo;
     this.box(366,71,544,41,ink+'f2',listen?purple:aqua);
     this.text(label,440,92,20,listen?purple:aqua,'center',true);
     for(let i=0;i<8;i++){
       const x=537+48*i;
-      const j=r.slots.findIndex(n=>n.i===i);
+      const j=r.melody.findIndex(n=>n.i===i);
       if(j<0||j>=r.call){this.circle(x,91,3,'#66749b');continue}
-      const key=r.slots[j].key,done=r.results[j];
+      const key=r.melody[j].key,done=r.results[j+(second?r.melody.length:0)];
       const color=done?(done==='miss'?pink:aqua):key==='K'?gold:pendingParry;
       if(key==='K')this.path([[x-17,91],[x,76],[x+17,91],[x,106]],color);
       else this.circle(x,91,13,color);
