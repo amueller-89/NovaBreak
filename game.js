@@ -20,7 +20,7 @@ function unlockRoster(){
   try{localStorage.novaVesperUnlocked='1'}catch{}
 }
 let result=null,saved=null,letter=0,initials='AAA';
-let developer=false,invulnerable=false,run={};
+let developer=false,infiniteHealth=false,run={};
 const rates=[.25,.5,.75,1];
 const tuningKey='novaBreak.practice.v1';
 let frozen=false,stepFrames=0,tuningReturn='practice';
@@ -46,8 +46,7 @@ function transport(){
   $('halt').title=practice?'Pause menu (Esc)':'Pause (Esc)';
   $('halt').ariaLabel=practice?'Pause menu':'Pause';
   if(!practice)return;
-  $('modeLabel').textContent=duel.invulnerable?'INV':'DEV';
-  $('modeLabel').title=duel.invulnerable?'Invulnerable':'Practice';
+  $('modeLabel').title=duel.infiniteHealth?'Infinite health':'Practice';
   $('freeze').innerHTML=icon(frozen?'play':'pause');
   $('freeze').title=frozen?'Resume (P)':'Freeze (P)';
   $('freeze').ariaLabel=frozen?'Resume':'Freeze';
@@ -74,7 +73,7 @@ function developerMode(on){
   developer=on;
   $('devBadge').hidden=!on;
   $('hilt').setAttribute('aria-pressed',String(on));
-  if(!on)invulnerable=false;
+  if(!on)infiniteHealth=false;
   try{sessionStorage.novaDev=on?'1':'0'}catch{}
 }
 try{developerMode(sessionStorage.novaDev==='1')}catch{}
@@ -158,6 +157,18 @@ function options(){
   audioEngine.volume();
   try{localStorage.novaBreakOptions=JSON.stringify(config);}catch{}
 }
+function healthToggle(){
+  return '<label class="health"><input type="checkbox" id="invulnerable" '+(infiniteHealth?'checked':'')+'> Infinite health</label>';
+}
+function setInfiniteHealth(on){
+  if(!developer)return;
+  infiniteHealth=on;
+  if(duel?.practice){
+    duel.infiniteHealth=on;
+    view.paint(duel);
+    transport();
+  }
+}
 function tuningPanel(){
   const slider=(key,boss)=>{
     const [label,,min,max,step,unit]=TUNING[key];
@@ -168,7 +179,7 @@ function tuningPanel(){
   return '<div class="tune"><h3>Dodge-only orbs <small>Red</small></h3>'+
     Object.keys(BOSSES).map(id=>slider('dodge',id)).join('')+
     '<h3>All practice fights</h3>'+Object.keys(TUNING).filter(key=>key!=='dodge').map(key=>slider(key)).join('')+
-    '<label class="dial"><span>Game speed</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+n+'×</option>').join('')+'</select></label></div>'+
+    '<label class="dial"><span>Game speed</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+n+'×</option>').join('')+'</select></label>'+healthToggle()+'</div>'+
     '<p>Hitbox changes apply immediately. Lockout starts on press and lasts at least the parry window. Successful parries reset immediately.</p>';
 }
 function bindTuning(){
@@ -222,7 +233,7 @@ function show(next,index=0){
   } else if(next==='practice'){
     view.loadPracticeArt();
     wide=true;heading='Start battle';sub='Developer mode  /  Unranked';
-    body='<div class="practice"><label><input type="checkbox" id="invulnerable" '+(invulnerable?'checked':'')+'> Invulnerability</label><button data-cmd="tuning">Tuning · '+rate+'×</button></div>';
+    body='<div class="practice">'+healthToggle()+'<button data-cmd="tuning">Tuning · '+rate+'×</button></div>';
     for(const [id,boss] of Object.entries(BOSSES)){
       boss.hp.forEach((_,i)=>buttons+=menuButton('play/'+id+'/'+i,boss.name+'  /  Phase '+pad(i+1),'play'));
     }
@@ -236,14 +247,19 @@ function show(next,index=0){
     buttons=menuButton('back','Done','back')+menuButton('defaults','Reset all','retry');
   } else if(next==='settings'){
     heading='Settings';sub='Nova Break';
-    for(const [k,name] of Object.entries({sound:'Sound',music:'Music',hints:'Counter prompts',shake:'Screen shake',scanlines:'Scanlines'}))
-      buttons+='<button class="setting" aria-pressed="'+config[k]+'" data-cmd="'+k+'">'+name+'<b>'+(config[k]?'ON':'OFF')+'</b></button>';
+    const labels={sound:'Sound',music:'Music',hints:'Counter prompts',shake:'Screen shake',scanlines:'Scanlines'};
+    if(duel?.practice)labels.infiniteHealth='Infinite health';
+    for(const [k,name] of Object.entries(labels)){
+      const on=k==='infiniteHealth'?infiniteHealth:config[k];
+      buttons+='<button class="setting" aria-pressed="'+on+'" data-cmd="'+k+'">'+name+'<b>'+(on?'ON':'OFF')+'</b></button>';
+    }
     buttons+=menuButton('back','Back','back');
   } else if(next==='guide'){
     wide=true;heading='How to play';sub='Combat manual';
     const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
     const tip={vesper:duel?.phase?'Rest two counts, then echo twice in a row.':'Echo the melody after two counts of rest.',redline:'Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.',deadair:'Only the LIVE TV can hit you. Hollow shots turn solid when the host snaps to their channel.'};
-    body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock Vesper.'))+'</p><div class="guide">'+
+    const health=duel?.infiniteHealth?'Infinite health is on. Hits count without costing hearts.':'<strong>Two hits kill you.</strong> Both hearts refill between phases.';
+    body='<p>Return attacks to deal damage. '+health+' '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock Vesper.'))+'</p><div class="guide">'+
       row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' The gray outline on your back marks your hitbox.','white')+
       row('J','Parry',duel?.boss==='deadair'?'Tap once per solid cyan shot. The trail shows which TV fired it.':'One tap per cyan bullet. For closing cyan rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
       row('Space','Roll','Roll through red orbs or move around them. They cannot be parried. Leave striped lanes before they ignite.','white')+
@@ -294,7 +310,7 @@ function show(next,index=0){
   if(next!=='settings') $('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button')];
   if(choices.length)select(index);
-  if(next==='practice')$('invulnerable').onchange=e=>{invulnerable=e.target.checked};
+  if(next==='practice'||next==='tuning')$('invulnerable').onchange=e=>setInfiniteHealth(e.target.checked);
   if(next==='tuning')bindTuning();
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
@@ -312,7 +328,7 @@ function begin(options=run){
   duel=new Duel((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
-  },{...run,tuning:bossTuning(run.boss)});
+  },{...run,infiniteHealth:run.practice&&infiniteHealth,tuning:bossTuning(run.boss)});
   show('fight');
 }
 function command(cmd){
@@ -321,7 +337,7 @@ function command(cmd){
   if(cmd.startsWith('play/')){
     const [,boss,phase]=cmd.split('/');
     if(!developer&&(!unlocked||phase!=='0'||!roster.includes(boss)))return;
-    begin({boss,phase:Number(phase),practice:developer,invulnerable:developer&&invulnerable});
+    begin({boss,phase:Number(phase),practice:developer});
     return;
   }
   switch(cmd){
@@ -340,10 +356,15 @@ function command(cmd){
     case 'tuning':
       if(!developer||!['practice','pause','fight'].includes(ui))return;
       tuningReturn=ui;show('tuning');break;
+    case 'infiniteHealth':
+      if(ui!=='settings'||!duel?.practice)return;
+      setInfiniteHealth(!infiniteHealth);
+      show('settings',selected);break;
     case 'defaults':
       if(ui!=='tuning')return;
       Object.assign(settings,tuneValues());
       for(const id in shares)shares[id]=settings.dodge;
+      setInfiniteHealth(false);
       rate=1;persistTuning();show('tuning');break;
     case 'title':duel=result=saved=null;show('title');break;
     case 'back':

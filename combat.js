@@ -167,11 +167,11 @@ function score(phase) {
 }
 
 class Duel {
-  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,invulnerable=false,tuning}={}) {
+  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,invulnerable=false,infiniteHealth=invulnerable,tuning}={}) {
     this.emit=emit;
     this.boss=boss;
-    this.practice=practice||phase!==0||invulnerable||!!BOSSES[boss].devOnly;
-    this.invulnerable=invulnerable;
+    this.practice=practice||phase!==0||infiniteHealth||!!BOSSES[boss].devOnly;
+    this.infiniteHealth=infiniteHealth;
     this.tune(tuning);
     this.elapsed=0;
     this.stats={parries:0,perfect:0,counters:0,rolls:0,hits:0};
@@ -321,9 +321,9 @@ class Duel {
   hurt(cause) {
     const p=this.p;
     const beat=cause==='beat'||cause==='duet'||cause==='spark';
-    if(this.invulnerable||p.guard>0||(!beat&&(p.action==='roll'||p.railRoll))) return;
+    if(p.guard>0||(!beat&&(p.action==='roll'||p.railRoll))) return;
     p.guard=beat?.32:1.38;
-    p.hp--;
+    if(!this.infiniteHealth)p.hp--;
     this.stats.hits++;
     this.cause=cause;
     this.freeze=beat||this.stage?0:.082;

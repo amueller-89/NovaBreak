@@ -248,19 +248,62 @@ test('a moving pilot can clear both phases with perfect or ordinary parries',()=
     if(timing===55)assert.ok(d.stats.perfect<d.stats.parries/2);
   }
 });
-test('developer phase jumps are unranked and invulnerability survives a full pattern loop',()=>{
+test('infinite health records each hit through a full practice loop without losing hearts',()=>{
   const {scoreRun}=require('../scores.js');
-  const d=new Duel(undefined,{phase:1,invulnerable:true});
+  let feedback=0;
+  const d=new Duel(name=>{if(name==='hurt')feedback++},{phase:1,infiniteHealth:true});
   assert.equal(d.phase,1);
   advance(d,36);
   assert.equal(d.state,'fight');
   assert.equal(d.p.hp,2);
-  assert.equal(d.stats.hits,0);
+  assert.ok(d.stats.hits>2);
+  assert.equal(feedback,d.stats.hits);
   d.state='won';assert.equal(scoreRun(d),null);
   const practice=new Duel(undefined,{practice:true});
   practice.hurt('shot');
   assert.equal(practice.p.hp,1);
   practice.state='won';assert.equal(scoreRun(practice),null);
+});
+test('infinite health keeps hit recovery and preserves the last heart when toggled',()=>{
+  const d=new Duel(undefined,{practice:true});
+  while(d.state==='intro')d.step(tick);
+  d.events=[];
+  d.hurt('shot');
+  assert.equal(d.p.hp,1);
+  d.infiniteHealth=true;
+  advance(d,1.5);
+  d.fire(d.p.x,d.p.y,0,0);
+  d.step(tick);
+  assert.equal(d.stats.hits,2);
+  assert.equal(d.shots.length,0);
+  assert.ok(d.freeze>0&&d.p.guard>0);
+  assert.equal(d.p.hp,1);
+  assert.equal(d.state,'fight');
+  d.infiniteHealth=false;
+  d.hurt('shot');
+  assert.equal(d.stats.hits,2);
+  advance(d,1.5);
+  d.hurt('shot');
+  assert.equal(d.state,'lost');
+});
+test('infinite health keeps roll protection and missed Ring feedback across phases',()=>{
+  const events=[];
+  const d=new Duel(name=>events.push(name),{boss:'redline',infiniteHealth:true});
+  while(d.state==='intro')d.step(tick);
+  d.stage.combo=4;
+  assert.ok(d.act('roll'));
+  d.hurt('shot');
+  assert.equal(d.stats.hits,0);
+  d.hurt('spark');
+  assert.equal(d.stage.combo,0);
+  assert.equal(d.freeze,0);
+  assert.ok(d.p.guard>0);
+  assert.equal(d.stats.hits,1);
+  assert.equal(events.filter(name=>name==='hurt').length,1);
+  d.phaseStart(1);
+  assert.equal(d.infiniteHealth,true);
+  assert.equal(d.stats.hits,1);
+  assert.equal(d.p.hp,2);
 });
 
 for(const phase of [0,1]){

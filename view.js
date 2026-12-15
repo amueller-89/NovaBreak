@@ -593,10 +593,16 @@ class Arena{
     this.path(pts.map(([a,b])=>[x+a*4.3,y+b*4.3]),on?pink:'#22263d',on?'#ffd3cc':'#777c96',1.5);
     if(on){this.c.fillStyle='white';this.c.fillRect(x,y+4,7,4)}
   }
-  hud(d){
-    const {p,b}=d;
+  health(d){
     this.box(21,18,187,48,ink+'db','#506389',12);
+    if(d.infiniteHealth){
+      const hits=d.stats.hits;
+      this.text('∞ HP',48,42,21,gold,'left',true);
+      this.text(hits+(hits===1?' HIT':' HITS'),190,42,18,this.red?'white':aqua,'right');
+      return;
+    }
     this.text('PILOT',47,42,19,aqua,'left',true);
+    const p=d.p;
     this.heart(122,30,p.hp>0);
     if(d.phase&&d.change?.time<1.54){
       const t=easePose((d.change.time-1)/.54);
@@ -608,6 +614,10 @@ class Arena{
       this.heart(-10,-13,true);
       this.c.restore();
     }else this.heart(160,30,p.hp>1);
+  }
+  hud(d){
+    const {p,b}=d;
+    this.health(d);
     this.text(BOSSES[d.boss].name.toUpperCase(),338,30,26,'#fff','left',true,4);
     if(this.config.hints&&d.boss!=='deadair'&&d.shots.some(a=>a.dodge)){
       this.text('RED  /  DODGE ONLY',1110,92,17,'#ff6576','center',true,4);

@@ -32,6 +32,8 @@ Vesper's score layers slow synth chords, stereo bells and a bass pulse that quic
 
 Redline and Dead Air are experimental. Both phases are available only in the unranked developer menu. Their earlier high scores stay in browser storage.
 
+Toggle **Infinite health** at phase selection, in **Tuning** (T), or under **Esc → Settings** during practice. Hits still flash, sound, interrupt combos and trigger normal recovery. The hit counter replaces the hearts while enabled. Turning it off resumes damage with the hearts you had left. Phase changes still refill both hearts. The toggle carries over on retry and resets when you leave developer mode, reload or choose Reset All.
+
 Use the controls below the hearts to study a fight. **P** freezes the arena without covering it. Press **.** to advance 1/60 of a second and stay frozen. **[** and **]** adjust game speed between ¼, ½, ¾ and full speed. Esc still opens the pause menu.
 
 Open **Tuning** from phase selection, the pause menu or with **T** during practice. Set the dodge-only percentage per boss and adjust parry timing and reach, pilot hitbox radius (3–32 px), roll cooldown, movement speed, ordinary orb speed and return damage across all practice fights. The missed parry lockout counts from the press and cannot end before the active window. Set it to zero for no extra recovery. A successful parry always resets immediately.
