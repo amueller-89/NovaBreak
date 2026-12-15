@@ -2,6 +2,8 @@
 
 Use [GLOSSARY.md](GLOSSARY.md) for gameplay feedback and design discussions in every thread. J covers Orbs and Rings. Use K and L as attack names and describe chains directly, such as “double L into K”.
 
+Use the boss documents linked from [DESIGN.md](DESIGN.md) for fight-specific decisions and [ROADMAP.md](ROADMAP.md) for shared plans.
+
 ## Parallel development
 
 Each existing conversation has a dedicated checkout. Use the thread title to find your branch and `git worktree list` to locate its current path. Before editing, verify the top level, branch and working state with `git rev-parse --show-toplevel` and `git status -sb`.

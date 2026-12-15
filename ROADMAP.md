@@ -1,0 +1,53 @@
+# Nova Break roadmap
+
+**Open** tracks agreed work. **Potential** collects ideas and possible approaches for discussion.
+
+## Open
+
+- [ ] **Boss animations.** Give every boss a distinct intro, phase switch and death. Review what already plays in both normal runs and retries before adding or revising sequences.
+- [ ] **Oni-9 tutorial panels.** Teach the first fight in short steps. A new player should be able to tell an Orb from a Burn, recognize a Ring and know when to use K and L.
+- [ ] **Reduce on-screen clutter.** Make the pilot’s Core, incoming attacks and the next Tell easy to read together. Check the busiest moments with prompts on and off.
+- [ ] **General refactor for future development.** Make it easier to change one fight without breaking another or causing frequent merge conflicts. The approach is open.
+
+### Animation coverage
+
+Oni-9 already has a distinct animation for all three moments. Vesper, Redline and Dead Air still share the same death effect.
+
+| Boss design | Intro | Phase switch | Death |
+| --- | --- | --- | --- |
+| [Oni-9](design/oni-9.md) | Mask close-up, gauntlets and nameplate freeze | Stagger and reignition into Core Overdrive | Armor explosions and reactor blast |
+| [Vesper](design/vesper.md) | Winged descent | Wings fold and reopen | Shared shatter |
+| [Redline](design/redline.md) | Train approaches, then two movement-only Crossings | Train exits and returns | Shared shatter |
+| [Dead Air](design/dead-air.md) | Host reveal | Signal collapses and reboots | Shared shatter |
+
+## Potential
+
+### Replay system
+
+Record player inputs and tuning changes against the 120 Hz simulation clock. Save the game version, boss, starting phase and initial settings with each run. Reproduce the fight on the matching build and flag any divergence in hit times or outcomes.
+
+For example, a player could share a replay marked “Vesper, 00:34, second K.” The boss thread could step through the Tell, button press, Lockout and impact to explain the hit. A small library of known clears could also catch unintended timing changes.
+
+### General refactor
+
+One option is to keep the pilot, collisions, timing, shared rendering and audio utilities in a common engine. Give each boss a folder for its attacks, visuals, music and tests. Move one fight at a time and compare the same inputs before and after each move. Preserve the portable offline build.
+
+### Shared Codex skills
+
+Package repeated checks as reusable instructions and scripts that any boss thread could run. These names are proposals.
+
+| Skill | What it would do |
+| --- | --- |
+| `$playtest` | Launch a silent test browser, play selected fights and capture screenshots or a reproducible failure. |
+| `$audio-review` | Render audio offline, check levels and clipping, and compare audible cues with impact times. |
+| `$balance` | Vary reaction time and accuracy across simulated runs. Compare clear times, hit counts and where runs end. |
+| `$publish` | Sync with main, check asset versions, run tests, build offline, publish and verify the live game. |
+| `$boss-review` | Independently assess Tells, fairness, pacing and visual clutter. Report findings with timestamps. |
+
+### Developer playtest suite
+
+Build on the existing practice controls for pause, frame stepping, speed, tuning and infinite health.
+
+- **Repeat a section.** Jump to an attack, a Phrase or a sequence like double L into K. Loop it with its lead-in or rewind five seconds.
+- **Inspect a hit.** Align inputs, Tells, hit windows and overlapping attacks on a timeline. Show the cause of the hit and how many milliseconds early or late the input was.
+- **Try a variation.** Adjust boss HP or edit a Phrase in practice, then compare attempts from the same starting state. Keep experiments isolated from ranked play.

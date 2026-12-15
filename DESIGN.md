@@ -18,9 +18,9 @@ Use pose, sound and motion to announce an attack before impact. A player should 
 
 ## Bosses
 
-Oni-9 opens the game. Defeating him unlocks Vesper and lets the player choose either boss. Redline and Dead Air remain developer-only experiments. Each boss has an open question for the next playtest.
+Oni-9 opens the game. Defeating him unlocks Vesper and lets the player choose either boss. Redline and Dead Air remain developer-only experiments. Each boss name links to its thread’s design notes.
 
-### Oni-9
+### [Oni-9](design/oni-9.md)
 
 Teach the difference between picking one shot out of a fan and answering every beat of a ring phrase. Striped lanes force a move. His gauntlets draw together, the visor glints and two clicks count the pilot in.
 
@@ -30,19 +30,19 @@ The winning hit stops the clock and shorts out his armor. Small explosions race 
 
 **Playtest question** — Can a first-time player tell when to stop dodging and start tapping J?
 
-### Vesper
+### [Vesper](design/vesper.md)
 
 Make the fight feel like a duet. Play eight counts, fold the wings for two counts, then echo eight. Phase two repeats the echo immediately, with no second call or breath. Both phases mix J, K and rests. A clean duet cracks a lens. A miss brings falling scales and three quick K counters after the final echo. The fan close behind a vault stays live until it clears. The next call waits. Keep the music moody, ethereal and menacing.
 
 **Playtest question** — With phase one at 280 HP, how often does a clean run get past the third echo? Keep the reward for perfect returns.
 
-### Redline
+### [Redline](design/redline.md)
 
 Let Redline loom over the pilot, then teach the cyan track with two Crossings before the first Run. Give each hand its own job. Tap `J J ·` in long, steady runs while steering to the cyan track. One directional roll travels exactly one lane and still allows parries. The rail clacks carry the pulse. Phase two changes lanes more often.
 
 **Playtest question** — Can the player read the next safe track without losing the beat?
 
-### Dead Air
+### [Dead Air](design/dead-air.md)
 
 Test attention and positioning. Three TVs fill the arena, but only one channel is dangerous. Use channel colors for trails and hollow shots. Live orbs follow the shared cyan and red cues. Show the next station, cut the music on the snap, freeze briefly, then switch the live TV, existing projectiles and soundtrack together. Give Tidal, Neon and Volt distinct musical identities. Both phases currently use the same rules.
 
@@ -50,7 +50,7 @@ Test attention and positioning. Three TVs fill the arena, but only one channel i
 
 ## Working across threads
 
-Use the [shared glossary](GLOSSARY.md) for mechanics, attack patterns and rhythm notation.
+Use the [shared glossary](GLOSSARY.md) for mechanics, attack patterns and rhythm notation. Track open work and possible directions in the [roadmap](ROADMAP.md).
 
 Use **Nova Break — Core** for shared mechanics, menus, scoring, practice tools and releases. Use each boss thread for its patterns, balance, animation and music. Record decisions that should survive a fresh thread here. Keep exact controls and balance tables in the [README](README.md) and art references in [ART.md](ART.md).
 
