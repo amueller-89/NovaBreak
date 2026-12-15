@@ -16,9 +16,21 @@ const PROGRAMS=[
 ];
 const DIAL=[1,2,0,2,1,0];
 const SNAP_TICKS=24;
+// Cinematic cues run on duel time, never on a station's beat clock.
+const AIR_CUT={
+  warm:[.15,.46,.77],lights:1.12,title:2.55,lock:1.9,miss:.95,
+  off:[1.16,1.84,1.38],drop:1.56,line:2.04,dot:2.31,black:2.95
+};
+const AIR_SHOW={
+  opening:[...AIR_CUT.warm.map((at,i)=>[at,'tube',i]),[AIR_CUT.lights,'lights'],[1.76,'mic'],[AIR_CUT.title,'lock']],
+  recovery:[[.34,'roll'],[.91,'roll'],[1.29,'wind'],[AIR_CUT.lock,'lock']],
+  signoff:[[.43,'wind'],[AIR_CUT.miss,'miss'],[AIR_CUT.off[0],'off',0],[AIR_CUT.off[2],'off',2],
+    [AIR_CUT.drop,'drop'],[AIR_CUT.off[1],'off',1],[AIR_CUT.line,'line'],[AIR_CUT.dot,'dot']]
+};
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 
 class Encounter {
+  static airLock=AIR_CUT.lock;
   constructor(boss,phase){
     this.rail=boss==='redline';
     this.phase=phase;
@@ -34,6 +46,16 @@ class Encounter {
     this.age=0;
   }
   get nextChannel(){return DIAL[(this.station+1)%DIAL.length]}
+  showCues(d,scene,time,dt){
+    for(const [at,cue,channel] of AIR_SHOW[scene]){
+      if(time-dt+1e-8<at&&time+1e-8>=at)d.emit('airCue',{cue,channel});
+    }
+  }
+  signOff(d,dt){
+    const t=d.death.time+=dt;
+    this.showCues(d,'signoff',t,dt);
+    if(t>=AIR_CUT.black-1e-8)d.state='won';
+  }
   get remaining(){
     const program=PROGRAMS[this.channel];
     return (program.ticks*program.steps-this.age)/120;

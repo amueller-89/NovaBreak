@@ -166,6 +166,61 @@ test('rolling through a ring without a tap still misses',()=>{
   step(d,17);
   assert.equal(d.cause,'spark');
 });
+test('Dead Air opens on Neon, with the same first Fans on retry or phase jump',()=>{
+  for(const phase of [0,1]){
+    const events=[];
+    const options={boss:'deadair',phase};
+    const d=new Duel((name,e)=>events.push(e.cue??name),options);
+    const retry=new Duel(undefined,{...options,retry:true});
+    assert.equal(retry.state,'fight');
+    assert.equal(d.intro,phase?2:4.5);
+    while(d.state==='intro')d.step(RULES.step);
+    assert.deepEqual(events,phase?['intro']:['intro','tube','tube','tube','lights','mic','lock']);
+    assert.equal(d.stage.tick,0);
+    assert.equal(d.elapsed,0);
+    assert.equal(d.stage.channel,1);
+    step(d,120);step(retry,120);
+    assert.deepEqual(d.shots,retry.shots);
+    assert.deepEqual(d.stage,retry.stage);
+  }
+});
+test('Dead Air recovers on Neon and signs off without another Snap, shatter or score time',()=>{
+  const events=[];
+  const d=fight('deadair',0,(name,e)=>events.push([e.cue??name,e.channel]));
+  d.infiniteHealth=true;
+  step(d,700);
+  assert.equal(d.stage.channel,2);
+  const finish=()=>{
+    events.length=0;
+    d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp});
+    step(d,1);
+    assert.equal(d.shots.length+d.returns.length,0);
+    return d.elapsed;
+  };
+  const phaseTime=finish();
+  step(d,227);
+  assert.equal(d.phase,0);
+  step(d,1);
+  assert.equal(d.phase,1);
+  assert.equal(d.stage.channel,1);
+  assert.deepEqual(events.map(e=>e[0]),['hit','phaseBreak','roll','roll','wind','lock','intro']);
+  while(d.state==='intro')step(d,1);
+  assert.equal(d.elapsed,phaseTime);
+  assert.equal(d.stage.tick,0);
+  step(d,120);
+  const end=finish(),tick=d.stage.tick;
+  assert.equal(d.act('parry'),false);
+  step(d,353);
+  assert.equal(d.state,'dying');
+  step(d,1);
+  assert.equal(d.state,'won');
+  assert.equal(d.death.resultsDelay,.55);
+  assert.equal(d.stage.tick,tick);
+  assert.equal(d.elapsed,end);
+  assert.equal(scoreRun(d),null);
+  assert.deepEqual(events.map(e=>e[0]),['stationBeat','hit','cut','wind','miss','off','off','drop','off','line','dot']);
+  assert.deepEqual(events.filter(e=>e[0]==='off').map(e=>e[1]),[0,2,1]);
+});
 test('all three TVs fire concurrently with a single live channel',()=>{
   const d=fight('deadair');
   step(d,99);

@@ -194,7 +194,7 @@ test('the winning hit clears the field before the first short circuit',()=>{
   assert.equal(d.elapsed,tick);
 });
 for(const boss of ['oni','vesper','redline','deadair']){
-  test(boss+' breaks phase in place, regroups safely and only shatters on victory',()=>{
+  test(boss+' breaks phase in place, regroups safely and finishes on victory',()=>{
     const events=[];
     const d=new Duel(name=>events.push(name),{boss});
     while(d.state==='intro')d.step(tick);
@@ -218,6 +218,11 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.p.hp,1);
     assert.equal(d.act('parry'),false);
     advance(d,.55);
+    if(boss==='deadair'){
+      assert.equal(d.state,'transition');
+      assert.equal(d.p.hp,1);
+      advance(d,.9);
+    }
     if(boss==='oni'){
       assert.equal(d.state,'transition');
       assert.equal(d.p.hp,1);
@@ -238,6 +243,10 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.shots.length,0);
     assert.equal(events.includes('shatter'),false);
     finish();d.step(tick);
+    if(boss==='deadair'){
+      assert.equal(d.state,'dying');
+      advance(d,2.95);
+    }
     if(boss==='oni'){
       assert.equal(d.state,'dying');
       assert.equal(events.at(-1),'oniShort');
@@ -251,7 +260,7 @@ for(const boss of ['oni','vesper','redline','deadair']){
     }
     assert.equal(d.state,'won');
     assert.equal(events.filter(x=>x==='phaseBreak').length,1);
-    assert.equal(events.filter(x=>x==='shatter').length,1);
+    assert.equal(events.filter(x=>x==='shatter').length,boss==='deadair'?0:1);
   });
 }
 test('attack scores loop with bounded live shot counts',()=>{
