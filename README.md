@@ -38,7 +38,9 @@ Hitbox changes apply immediately. Shot and action changes apply to new shots and
 
 ### Redline, the Last Express
 
-Keep tapping **J J ·** six times in a row at 100 BPM. Each count lasts 300 ms. The clacks accent the taps. While parrying, use W or S to move to the cyan track before the other two light up. Space plus a direction rolls one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
+Tap **J J ·** six times in a row at 90 BPM. Each count lasts a third of a second. Tap on the kick, tap on the snare, then rest. The rail clacks mark both taps even with music off. Watch the pink rings meet the four markers around your pilot. The note strip turns gold for a perfect parry and cyan for a regular parry.
+
+While parrying, use W or S to move to the cyan track before the other two light up. Space plus a direction rolls one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
 
 The clear track changes three times per run in phase one and five times in Switchback. After two runs, dodge or parry three ordinary fans, then redirect the headlight in phase one or vault the spikes in phase two.
 

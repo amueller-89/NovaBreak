@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const {Duel,RULES}=require('../combat.js');
 const {scoreRun}=require('../scores.js');
 const {sidestep,defend}=require('./pilot.js');
+const count=40; // 90 BPM eighth notes at 120 Hz
 
 function fight(boss,phase=0,emit){
   const d=new Duel(emit,{boss,phase});
@@ -28,8 +29,8 @@ for(const phase of [0,1]){
       });
       const s=d.stage;
       let moves=0;
-      for(let i=0;i<24*36;i++){
-        const step=(i-offset)/36;
+      for(let i=0;i<24*count;i++){
+        const step=(i-offset)/count;
         if(Number.isInteger(step)&&step>=3&&step<=19&&step%3!==2){
           assert.ok(d.act('parry'));
         }
@@ -49,10 +50,26 @@ for(const phase of [0,1]){
     }
   });
 }
+test('Redline rings land on the clacks through both runs and after the fan break',()=>{
+  const clacks=[],rings=[];
+  let tick=0;
+  const d=new Duel((name,e)=>{
+    if(name==='pulse'&&e.key==='J')clacks.push(tick);
+    if(name==='spark')rings.push(tick);
+  },{boss:'redline',invulnerable:true});
+  while(d.state==='intro')d.step(RULES.step);
+  for(;tick<84*count;tick++)d.step(RULES.step);
+  const expected=[];
+  for(const start of [0,24,60]){
+    for(let i=3;i<21;i+=3)expected.push((start+i)*count,(start+i+1)*count);
+  }
+  assert.deepEqual(clacks,expected);
+  assert.deepEqual(rings,clacks);
+});
 test('Redline can roll and parry on the same tick in either order',()=>{
   for(const order of [['roll','parry'],['parry','roll']]){
     const d=fight('redline');
-    step(d,108);
+    step(d,3*count);
     assert.equal(d.stage.safe,1);
     const y=d.p.y;
     d.p.vy=-1;
@@ -64,7 +81,7 @@ test('Redline can roll and parry on the same tick in either order',()=>{
     assert.equal(d.p.y,y-130);
     assert.equal(d.p.railRoll,null);
     assert.equal(d.p.cd.parry,0);
-    step(d,12);
+    step(d,count-24);
     assert.ok(d.act('parry'));
     step(d,18);
     assert.equal(d.stats.parries,2);
@@ -82,8 +99,8 @@ test('a roll from between lane centers travels exactly 130 units in either direc
 });
 test('correct parries cannot save a stationary pilot on Redline',()=>{
   const d=fight('redline');
-  for(let i=0;i<864&&d.state==='fight';i++){
-    if(i%36===0&&i>=108&&i/36%3<2)d.act('parry');
+  for(let i=0;i<24*count&&d.state==='fight';i++){
+    if(i%count===0&&i>=3*count&&i/count%3<2)d.act('parry');
     d.step(RULES.step);
   }
   assert.equal(d.cause,'rail');
@@ -92,7 +109,7 @@ test('correct parries cannot save a stationary pilot on Redline',()=>{
 });
 test('rolling through a ring without a tap still misses',()=>{
   const d=fight('redline');
-  step(d,104);
+  step(d,3*count-4);
   d.p.vy=-1;
   d.act('roll');
   step(d,17);

@@ -18,6 +18,11 @@ class ConcertArena extends Arena{
     this.broadcast=sprite('broadcast');
   }
   event(name,e){
+    if(name==='counter'&&e.train){
+      // The note strip records the result. Keep text and sparks off the next ring.
+      this.motion.event(name,e,this.time);
+      return;
+    }
     super.event(name,e);
     if(name==='snap'){
       this.burst(e.x,e.y,'#ffffff',15);
@@ -29,10 +34,10 @@ class ConcertArena extends Arena{
     const c=this.c,s=d.stage,rail=s.rail,img=rail?this.crossing:this.broadcast;
     c.fillStyle=ink;c.fillRect(-24,-24,1330,770);
     if(img.naturalWidth)c.drawImage(img,-19-d.p.x*.013,-21-d.p.y*.012,1336,764);
-    c.fillStyle=rail?'#080d2a50':'#0705182b';c.fillRect(-20,0,1320,720);
+    c.fillStyle=rail?(d.rhythm?'#080d2a99':'#080d2a50'):'#0705182b';c.fillRect(-20,0,1320,720);
     if(rail){
       const dir=s.dir||1;
-      for(const [x,y,z] of this.stars){
+      if(!d.rhythm)for(const [x,y,z] of this.stars){
         const px=((x-this.time*(56+141*z)*dir)%1520+1520)%1520-120;
         this.path([[px,y],[px-z*(s.hot?100:20)*dir,y]],null,'#ffd7af54',1);
       }
@@ -58,18 +63,14 @@ class ConcertArena extends Arena{
     const s=d.stage,c=this.c;
     if(!s.crossing)return;
     for(const [i,y] of RAILS.entries()){
-      const blocked=i!==s.safe,dir=i<s.safe?s.dir:-s.dir;
+      const blocked=i!==s.safe;
       const col=blocked?'#ff5362':aqua;
       c.fillStyle=blocked?(s.hot?'#c3052975':'#e1123548'):s.hot?'#00314336':'#00edcf33';
       c.fillRect(-20,y-64,1320,128);
       for(const side of [-1,1]){
         const edge=y+side*62;
         this.path([[-20,edge],[1300,edge]],null,'#040a20',6);
-        this.path([[-20,edge],[1300,edge]],null,col+(blocked?'ec':'75'),2);
-        if(blocked)for(let k=-48;k<1340;k+=44){
-          const x=k+dir*(this.time*145%44);
-          this.path([[x,edge],[x+dir*11,edge-side*9],[x+dir*31,edge-side*9],[x+dir*20,edge]],col+'98');
-        }
+        this.path([[-20,edge],[1300,edge]],null,col+(blocked?'65':'cb'),2);
       }
       if(!s.hot||!blocked){
         for(const x of [70,1210]){
@@ -137,7 +138,7 @@ class ConcertArena extends Arena{
         this.path([[82,4],[114,-1],[177+charge*85,5],[114,9]],'#fff9cd');
         this.glow(-157,0,44,s.phase?gold:pink);
       }
-      for(let i=0;i<20;i++){
+      if(!tail)for(let i=0;i<20;i++){
         const f=(t*4+i*.136)%1,x=-107-f*260-(i%3)*120,y=62-f*f*(i%6)*12;
         this.path([[x,y],[x-34*(1-f),y-6]],null,i%2?gold:'#ff6727',2);
       }
@@ -146,7 +147,7 @@ class ConcertArena extends Arena{
     c.save();
     if(s.hot){
       c.save();
-      c.globalAlpha=1-smooth((s.passage-.72)/.28);
+      c.globalAlpha=.6*(1-smooth((s.passage-.72)/.28));
       for(const [i,y] of RAILS.entries()){
         if(i===s.safe)continue;
         const side=i<s.safe?dir:-dir;
@@ -251,25 +252,29 @@ class ConcertArena extends Arena{
     const r=d.rhythm,s=d.stage,{x,y}=d.p;
     if(s.crossing&&this.config.hints)this.crossingGuide(d);
     if(!r?.train)return;
-    for(let i=r.index;i<r.beats.length;i++){
+    const c=this.c,target=52,lead=2.4*RAIL_COUNT;
+    // At most two rings. The next one stays behind the active beat.
+    for(let i=Math.min(r.index+1,r.beats.length-1);i>=r.index;i--){
       const left=r.beats[i]-r.time;
-      if(left>.79)break;
-      const radius=46+Math.max(0,left)*380;
-      const c=this.c;
-      c.save();c.globalAlpha=clamp((.79-left)*7,0,1);
-      this.circle(x,y,radius,'#fc2c6160',6);
-      this.circle(x,y,radius,left<=d.duration.parry/2?'#fff':pink,2);
-      for(let k=0;k<8;k++){
-        const a=k*TAU/8,px=x+Math.cos(a)*radius,py=y+Math.sin(a)*radius;
-        c.save();c.translate(px,py);c.rotate(a);
-        this.path([[-8,0],[6,-7],[31,0],[6,7]],pink,'#ffbdcc',2);
-        this.path([[-6,0],[8,-3],[17,0],[8,3]],'#fff');c.restore();
-      }
+      if(left>lead)continue;
+      const radius=target+left*340,ready=left<=d.duration.parry/2;
+      c.save();c.globalAlpha=clamp((lead-left)*9,0,1)*(i===r.index?1:.6);
+      this.circle(x,y,radius,'#ff154433',18);
+      this.circle(x,y,radius,'#430629',10);
+      this.circle(x,y,radius,'#ff3867',6);
+      this.circle(x,y,radius,ready?'white':'#ffc6d1',ready?4:1.6);
       c.restore();
     }
-    if(r.index<r.beats.length&&r.beats[r.index]-r.time<.79){
-      this.circle(x,y,46,aqua,2.4);
-      for(const side of [-1,1])this.path([[x+46*side,y],[x+59*side,y-8],[x+59*side,y+8]],aqua);
+    if(r.index<r.beats.length){
+      const col=r.beats[r.index]-r.time<=d.duration.parry/2?'white':aqua;
+      c.save();c.translate(x,y);
+      for(let i=0;i<4;i++){
+        c.rotate(Math.PI/2);
+        this.path([[target,0],[target+13,-7],[target+13,7]],col,ink,1.5);
+        this.circle(0,0,target,ink,5,-.35,.35);
+        this.circle(0,0,target,col,2.5,-.35,.35);
+      }
+      c.restore();
     }
   }
   hud(d){
@@ -296,9 +301,9 @@ class ConcertArena extends Arena{
         for(let i=0;i<TAPS.length;i++){
           const x=503+i*24,result=s.results[i];
           if(TAPS[i]==='-'){this.circle(x,91,2.7,'#7384ab');continue}
-          const col=result===true?aqua:result===false?pink:'#ff7194';
+          const col=result==='miss'?pink:accents[result]||'#ff7194';
           this.box(x-10,79,18,23,col,Math.abs(pos-i)<.25?'white':null,3);
-          this.text(result===false?'×':this.touch?'P':'J',x,91,15,ink,'center',true);
+          this.text(result==='miss'?'×':this.touch?'P':'J',x,91,15,ink,'center',true);
         }
         const marker=503+24*clamp(pos,-.6,17.4);
         this.path([[marker-6,109],[marker,102],[marker+6,109]],'white');

@@ -1,5 +1,7 @@
 'use strict';
-// Each Redline count is an eighth note at 100 BPM, or 36 simulation ticks.
+// Eighth notes at 90 BPM. Use whole ticks for the score and lane changes.
+const RAIL_TICKS=40;
+const RAIL_COUNT=RAIL_TICKS/120;
 const RAILS=[330,460,590];
 const LANE=RAILS[1]-RAILS[0];
 const TAPS='JJ-'.repeat(6);
@@ -69,10 +71,11 @@ class Encounter {
   }
   express(d){
     // Two long runs, then a short passage of ordinary fans.
-    const n=Math.floor(this.tick/36),cycle=n%60;
+    const n=Math.floor(this.tick/RAIL_TICKS),cycle=n%60;
     const step=cycle%24;
-    this.pos=step+this.tick%36/36;
-    if(this.tick%36===0){
+    const sub=this.tick%RAIL_TICKS;
+    this.pos=step+sub/RAIL_TICKS;
+    if(!sub){
       if(!step){
         this.bar++;
         this.break=cycle===48;
@@ -80,7 +83,7 @@ class Encounter {
         this.results={};
         if(!this.break){
           const taps=Array.from(TAPS,(key,i)=>key==='J'?i:-1).filter(i=>i>=0);
-          d.rhythm={train:true,beats:taps.map(i=>(3+i)*.3),time:0,index:0,count:2,results:[],taps};
+          d.rhythm={train:true,beats:taps.map(i=>(3+i)*RAIL_COUNT),time:0,index:0,count:2,results:[],taps};
         }
       }
       if(this.break){
@@ -91,8 +94,9 @@ class Encounter {
         }
         if(step===7)d.event({type:'special',args:[this.phase?'vault':'redirect',.9]});
       }
-      d.emit('pulse',{n,step:n%16,key:this.break?null:TAPS[step-3],break:this.break});
     }
+    if(d.rhythm)d.rhythm.time=this.pos*RAIL_COUNT;
+    if(!sub)d.emit('pulse',{n,key:this.break?null:TAPS[step-3],break:this.break});
     d.b.x=640+Math.sin(this.tick/280)*245;
     this.hot=false;
     this.crossing=false;

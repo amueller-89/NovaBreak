@@ -26,51 +26,52 @@ class ArcadeSound extends Soundtrack{
     src.connect(filter).connect(env).connect(dest);
     src.start(at);src.stop(at+duration);
   }
-  pulse({n,step,key,break:solo}){
-    const t=this.ctx.currentTime;
-    // Accent the same pairs as the rings, leaving the third clack soft.
-    this.voice(key==='J'?485:312,t,.002,.094,key==='J'?.13:.052,step%2?.33:-.33,this.out,'triangle');
-    this.hiss(2430,.07,key==='J'?.12:.044,t+.026);
+  pulse({n,key,break:solo}){
+    const t=this.ctx.currentTime,first=n%3===0,tap=key==='J';
     this.bed.gain.setTargetAtTime(this.config.music?1.55:0,t,.06);
+    // Count in with a quieter pair. Leave the rest free of new attacks.
+    if(!solo&&n%3===2)return;
+    this.voice(tap?(first?440:660):312,t,.002,.12,tap?.27:.11,first?-.2:.2,this.out,'triangle');
+    this.hiss(first?2060:3320,.095,tap?.24:.075,t);
     if(!this.config.music)return;
     const play=(hz,delay,length,level,pan=0,wave='sine',attack=.006)=>
       this.voice(hz,t+delay,attack,length,level,pan,this.bed,wave);
     const root=[55,55,43.65,49,55,65.41,58.27,49][Math.floor(n/6)%8];
-    // Two sets of three. Land the drum accents on the first tap of
-    // each pair so the third count stays open for the lane change.
-    if(n%6===0||n%6===1){
-      this.tone(138,37,.32,.4,'sine',0,this.bed);
-      this.hiss(1760,.04,.12,t,this.bed);
-    }
-    if(n%6===3){
-      play(183,0,.24,.18);
-      this.hiss(1960,.25,.25,t,this.bed);
-      this.hiss(4320,.24,.1,t+.026,this.bed);
-    }
-    this.hiss(8100,n%3===2?.18:.08,.068,t+.15/this.rate,this.bed);
-    // Galloping octave bass and a detuned two-part brass refrain.
-    for(const dt of [0,.15/this.rate]){
-      const f=root*(dt&&n%2?2:1);
-      play(f,dt,.33,.23,0,'triangle');
-      play(f*2.002,dt,.18,.063,.17,'sawtooth');
-    }
     if(n%6===0){
       for(const pan of [-.61,.61]){
         play(root*3+pan,0,1.9,.091,pan,'triangle',.17);
         play(root*4.01+pan,0,1.65,.074,pan,'sine',.22);
       }
     }
+    if(!tap&&!solo)return;
+    // Kick on the first J, snare on the second, even across a chord change.
+    if(first){
+      this.tone(138,37,.32,.46,'sine',0,this.bed);
+      this.hiss(1760,.04,.12,t,this.bed);
+    }else if(n%3===1){
+      play(183,0,.24,.18);
+      this.hiss(1960,.25,.29,t,this.bed);
+      this.hiss(4320,.19,.1,t,this.bed);
+    }
+    // Save the galloping subdivisions for the ordinary fan break.
+    const offbeat=RAIL_COUNT/2/this.rate;
+    if(solo)this.hiss(8100,.08,.068,t+offbeat,this.bed);
+    for(const dt of solo?[0,offbeat]:[0]){
+      const octave=solo?dt&&n%2:!first;
+      const f=root*(octave?2:1);
+      play(f,dt,.33,.23,0,'triangle');
+      play(f*2.002,dt,.18,.063,.17,'sawtooth');
+    }
     const m=[6,8,0,9,6,0,4,6,0,9,8,0][n%12];
     if(m){
-      play(root*m,.02,.5,.101,.27,'triangle',.024);
-      play(root*m*.997,.17,.49,.044,-.47);
+      play(root*m,0,.5,.101,.27,'triangle');
+      play(root*m*.997,solo?offbeat:0,.49,.044,-.47);
     }
     if(this.phase&&n%6===3){
-      const brass=root*[6,8,7.127,9][step>>2];
-      play(brass,.16,.68,.069,-.46,'triangle',.069);
-      play(brass*1.006,.17,.73,.041,.44,'triangle',.12);
+      const brass=root*[6,8,7.127,9][(n%16)>>2];
+      play(brass,0,.68,.069,-.46,'triangle',.035);
+      play(brass*1.006,0,.73,.041,.44,'triangle',.05);
     }
-    if(solo||this.phase)this.hiss(6500,.055,.06,t+.075,this.bed);
   }
   // Each station has its own meter, instruments, tempo and harmony.
   // Emit notes on simulation ticks so the practice controls also move the score.
@@ -169,12 +170,11 @@ class ArcadeSound extends Soundtrack{
         return;
       case 'pulse':this.pulse(e);return;
       case 'crossing':
-        note(880,.54,.157,-e.dir*.5);note(1319,.41,.09,e.dir*.5);
-        note(2346,.19,.04);
+        note(880,.44,.09,-e.dir*.5,0,.035);note(1319,.34,.05,e.dir*.5,0,.035);
         return;
       case 'depart':
-        for(const f of [146.83,220,277.18])note(f,.84,.105,e.dir*.42,0,.052,'triangle');
-        this.hiss(495,.86,.27,now);return;
+        for(const f of [146.83,220,277.18])note(f,.84,.066,e.dir*.42,0,.075,'triangle');
+        this.hiss(495,.72,.095,now);return;
       case 'snap':{
         this.hiss(3900,.055,.65,now);
         this.hiss(1670,.125,.54,now+.009);
@@ -188,12 +188,17 @@ class ArcadeSound extends Soundtrack{
         note([587.33,523.25,880][e.channel],.22,.13,(e.channel-1)*.55);
         return;
       case 'stationBeat':this.stationBeat(e);return;
-      case 'spark':this.hiss(3520,.09,.16,now);return;
+      case 'spark':return; // The pulse already plays the ring's clack.
       case 'counter':{
         // A low transient, metallic partials and a rising pitched answer.
         const hard=e.kind==='perfect',special=e.kind==='vault'||e.kind==='redirect';
         const scale=rail?[440,554.37,659.25,880,1108.73]:[523.25,622.25,784,932.33,1046.5];
         const f=scale[(e.combo-1)%scale.length];
+        if(e.train){
+          note(f,.28,.15,-.19,0,.006,'triangle');
+          if(hard)note(f*2,.24,.09,.23);
+          return;
+        }
         sweep(special?264:187,52,.16,.29);
         this.hiss(5000,.089,.215,now);
         note(f,.41,.21,-.19,0,.003,'triangle');

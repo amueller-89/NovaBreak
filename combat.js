@@ -345,12 +345,13 @@ class Duel {
     if(this.stage)this.stage.combo++;
     this.freeze=timed?0:kind==='parry'?.038:.065;
     this.returns.push({x:p.x,y:p.y,kind,damage:Math.round(damage*this.tuning.damage/100)});
-    this.emit('counter',{x:p.x,y:p.y,kind,beat:!!(this.rhythm||this.stage),combo:this.stage?.combo});
+    this.emit('counter',{x:p.x,y:p.y,kind,beat:!!(this.rhythm||this.stage),combo:this.stage?.combo,train:this.rhythm?.train});
   }
   updateRhythm(dt) {
     const {p,rhythm:r}=this;
     if(!r)return;
-    r.time+=dt;
+    // Redline already advanced its rings on the rail clack's exact tick.
+    if(!r.train)r.time+=dt;
     if(r.slots){
       const note=r.slots[r.call];
       if(note&&r.time>=VESPER_CALL+note.i*VESPER_STEP){
@@ -385,7 +386,7 @@ class Duel {
       r.results.push('miss');
       this.hurt(r.train?'spark':note?'duet':'beat');
     } else return;
-    if(r.train)this.stage.results[r.taps[r.index]]=r.results.at(-1)!=='miss';
+    if(r.train)this.stage.results[r.taps[r.index]]=r.results.at(-1);
     r.index++;
     r.sounded=false;
     if(note&&r.index===r.beats.length&&!r.results.includes('miss')){
