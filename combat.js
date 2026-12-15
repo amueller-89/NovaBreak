@@ -19,7 +19,7 @@ const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js')
 const BOSSES={
   oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,entrance:4.52,recoverAt:1.9},
   vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore},
-  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,entrance:2},
+  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,entrance:4.5,recoverAt:1.9},
   deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
 };
 // All intervals on the practice panel are in milliseconds. Tuning is
@@ -197,6 +197,7 @@ class Duel {
     this.phase=phase;
     this.intro=change?1.5:phase?2:boss.entrance??1.55;
     if(retry&&this.boss==='oni')this.intro=0;
+    if(retry&&this.boss==='redline')this.intro=0;
     this.state=this.intro?'intro':'fight';
     this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
@@ -212,7 +213,10 @@ class Duel {
     this.orbShare=0;
     this.returns=[];
     this.stage=boss.stage?new boss.stage(this.boss,phase):null;
-    if(this.stage?.rail)this.p.y=590;
+    if(this.stage?.rail){
+      this.p.y=590;
+      if(change)this.stage.dir=change.dir;
+    }
     this.events=boss.score?.(phase)||[];
     this.index=0;
     this.t=0;
@@ -508,6 +512,8 @@ class Duel {
             this.special=this.rhythm=this.lanes=null;
             this.p.action=null;this.p.guard=this.p.vx=this.p.vy=0;
             this.emit('oniShort',b);
+          }else if(this.phase&&this.stage?.rail){
+            this.stage.derail(this);
           }else if(this.phase){
             this.emit('shatter',b);
             this.state='won';
@@ -541,6 +547,7 @@ class Duel {
     const {b,p}=this;
     this.state='transition';
     this.change={time:0,recoverAt:BOSSES[this.boss].recoverAt??1,x:b.x,y:b.y,px:p.x,py:p.y,vx:p.vx};
+    if(this.stage?.rail)this.change.dir=this.stage.dir||1;
     this.emit('phaseBreak',{x:b.x,y:b.y,shots:this.shots});
     this.shots=[];
     this.returns=[];
@@ -568,12 +575,15 @@ class Duel {
     if(t>=q.recoverAt-1e-8)this.phaseStart(1,q);
   }
   step(dt,dx=0,dy=0) {
+    if(this.state==='dying'&&this.stage?.rail)return this.stage.wreck(this,dt);
     if(this.state==='dying')return this.meltdown(dt);
     if(this.freeze>0) {this.freeze=Math.max(0,this.freeze-dt);return;}
     if(this.change)this.change.time+=dt;
+    if(this.stage?.rail&&this.change)this.stage.railCues(this,'change',this.change.time,dt);
     if(this.state==='transition')return this.regroup(dt);
     if(this.state==='intro') {
       this.intro-=dt;
+      if(this.stage?.rail&&!this.phase)this.stage.railCues(this,'entrance',BOSSES.redline.entrance-this.intro,dt);
       if(this.change)this.b.y=167+Math.sin(this.elapsed*2.7)*10*(1-this.intro/1.5);
       if(this.boss==='oni'&&!this.phase){
         const t=BOSSES.oni.entrance-this.intro;

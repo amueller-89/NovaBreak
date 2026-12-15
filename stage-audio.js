@@ -11,7 +11,7 @@ class ArcadeSound extends Soundtrack{
     this.bed.connect(this.out);
   }
   schedule(){if(!this.live)super.schedule()}
-  pulse({n,key,break:solo}){
+  pulse({n,key,break:solo,phase}){
     const t=this.ctx.currentTime,first=n%3===0,tap=key==='J';
     this.bed.gain.setTargetAtTime(this.config.music?1.55:0,t,.06);
     // Count in with a quieter pair. Leave the rest free of new attacks.
@@ -52,7 +52,7 @@ class ArcadeSound extends Soundtrack{
       play(root*m,0,.5,.101,.27,'triangle');
       play(root*m*.997,solo?offbeat:0,.49,.044,-.47);
     }
-    if(this.phase&&n%6===3){
+    if(phase&&n%6===3){
       const brass=root*[6,8,7.127,9][(n%16)>>2];
       play(brass,0,.68,.069,-.46,'triangle',.035);
       play(brass*1.006,0,.73,.041,.44,'triangle',.05);
@@ -144,6 +144,65 @@ class ArcadeSound extends Soundtrack{
     const note=(f,dur,level,pan=0,delay=0,attack=.004,wave='sine')=>
       this.voice(f,now+delay,attack,dur,level,pan,this.out,wave);
     const sweep=this.tone.bind(this);
+    if(rail){
+      switch(name){
+        case 'railBeacon':
+          note(220,1.52,.14,-.46,0,.4,'triangle');
+          note(331,1.45,.12,-.28,0,.44);
+          return;
+        case 'railRush':
+          sweep(64,156,.95,.27,'triangle');
+          for(let i=0;i<5;i++)this.hiss(420+i*97,.29,.12+.04*i,now+i*.104);
+          return;
+        case 'railBrake':
+        case 'railGrind':
+          this.hiss(2120,.78,.4,now);
+          sweep(1080,367,.68,.12,'sawtooth');
+          sweep(143,43,.42,.3);
+          return;
+        case 'railTitle':
+          this.hiss(820,.46,.54,now);
+          sweep(170,38,.68,.43);
+          for(const f of [110,164.81,220,329.63])note(f,1.86,.13,0,0,.023,'triangle');
+          return;
+        case 'railPull':
+        case 'railGrip':
+          for(const delay of [0,.16,.28,.37]){
+            sweep(155,58,.15,.22,'triangle',delay);
+            this.hiss(1280,.12,.19,now+delay);
+          }
+          note(82.41,.84,.21,.23,0,.38,'triangle');
+          return;
+        case 'railWreck':
+        case 'phaseBreak':
+          this.bed.gain.setTargetAtTime(0,now,.018);
+          sweep(186,36,.66,.47);
+          this.hiss(790,.34,.45,now);
+          return;
+        case 'railStrain':
+          for(const f of [144,150,297])note(f,1.08,.125,.18,0,.31,'triangle');
+          sweep(665,529,.83,.078,'sawtooth');
+          return;
+        case 'railLanding':
+          this.hiss(950,.5,.56,now);
+          sweep(213,32,.74,.57);
+          sweep(130,56,.35,.29,'triangle',.13);
+          return;
+        case 'railSnap':
+        case 'railCrash':
+        case 'railRupture':
+          this.hiss(name==='railSnap'?3670:820,.41,.53,now);
+          sweep(330,40,.35,.32,'triangle');
+          for(const f of [494,752,1116])sweep(f,f*.34,.43,.075,'sawtooth');
+          return;
+        case 'shatter':
+          this.hiss(360,1,.91,now);
+          this.hiss(2350,.55,.49,now);
+          sweep(180,28,1.13,.6);
+          sweep(97,32,.86,.27,'sawtooth',.09);
+          return;
+      }
+    }
     switch(name){
       case 'intro':
         this.phase=e.phase;

@@ -218,6 +218,12 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.p.hp,1);
     assert.equal(d.act('parry'),false);
     advance(d,.55);
+    if(boss==='redline'){
+      assert.equal(d.state,'transition');
+      assert.equal(d.p.hp,1);
+      advance(d,.9);
+      assert.equal(events.filter(x=>x==='railLanding').length,1);
+    }
     if(boss==='oni'){
       assert.equal(d.state,'transition');
       assert.equal(d.p.hp,1);
@@ -238,6 +244,10 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.shots.length,0);
     assert.equal(events.includes('shatter'),false);
     finish();d.step(tick);
+    if(boss==='redline'){
+      assert.equal(d.state,'dying');
+      advance(d,2.4);
+    }
     if(boss==='oni'){
       assert.equal(d.state,'dying');
       assert.equal(events.at(-1),'oniShort');

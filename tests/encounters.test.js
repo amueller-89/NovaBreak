@@ -25,6 +25,69 @@ function clearOpening(d){
   for(let i=0;i<opening;i++)d.step(RULES.step,0,steer(d));
   assert.equal(d.p.hp,2);
 }
+test('Redline retry skips the reveal and preserves both Crossings and the count-in',()=>{
+  const events=[];
+  const d=new Duel(name=>events.push(name),{boss:'redline'});
+  const retry=new Duel(name=>events.push(name),{boss:'redline',retry:true});
+  assert.equal(retry.state,'fight');
+  step(d,2.15*120);
+  assert.deepEqual(events,['intro','railBeacon','railRush','railBrake','railTitle']);
+  step(d,2.35*120);
+  assert.equal(d.state,'fight');
+  assert.equal(d.elapsed,0);
+  assert.equal(events.at(-1),'railPull');
+  for(const duel of [d,retry]){
+    clearOpening(duel);
+    step(duel,3*count+1);
+  }
+  assert.deepEqual(retry.stage,d.stage);
+  assert.deepEqual(retry.rhythm,d.rhythm);
+  assert.equal(events.filter(name=>name==='spark').length,2);
+});
+test('Redline catches the skid once, then derails with combat and the clock stopped',()=>{
+  const events=[];
+  const d=new Duel(name=>events.push(name),{boss:'redline',retry:true});
+  const finish=()=>{
+    d.stage.dir=-1;
+    d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp});
+    step(d,1);
+    events.length=0;
+  };
+  clearOpening(d);
+  finish();
+  const time=d.elapsed;
+  assert.equal(d.change.dir,-1);
+  step(d,1.9*120);
+  assert.equal(d.phase,1);
+  assert.equal(d.stage.dir,-1);
+  assert.deepEqual(events,['railGrind','railStrain','railLanding','intro']);
+  step(d,1.5*120);
+  if(d.state==='intro'&&d.intro<1e-8)step(d,1);
+  assert.equal(events.at(-1),'railGrip');
+  assert.equal(d.elapsed,time);
+  assert.equal(d.state,'fight');
+  step(d,2*count);
+  d.act('roll');
+  d.fire(200,150,0,200);
+  finish();
+  assert.equal(d.state,'dying');
+  assert.equal(d.death.dir,-1);
+  assert.equal(d.p.railRoll,null);
+  assert.equal(d.rhythm,null);
+  assert.equal(d.stage.crossing,false);
+  assert.equal(d.stage.hot,false);
+  assert.equal(d.shots.length+d.returns.length,0);
+  const end=d.elapsed,tick=d.stage.tick;
+  assert.equal(d.act('parry'),false);
+  step(d,2.4*120-1);
+  assert.deepEqual(events,['railGrind','railStrain','railSnap','railCrash','railRupture']);
+  step(d,1);
+  assert.equal(d.state,'won');
+  assert.equal(events.at(-1),'shatter');
+  assert.equal(d.stage.tick,tick);
+  assert.equal(d.elapsed,end);
+  assert.equal(scoreRun(d),null);
+});
 test('Redline enters safely, then teaches two Crossings before counting in',()=>{
   const events=[];
   const d=new Duel(name=>events.push(name),{boss:'redline'});

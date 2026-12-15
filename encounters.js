@@ -7,6 +7,14 @@ const CROSSING_COUNTS=6;
 const RAILS=[330,460,590];
 const LANE=RAILS[1]-RAILS[0];
 const TAPS='JJ-'.repeat(6);
+// The two impacts start with the same skid. At the second, the coupling gives way.
+const RAIL_SKID=[[.18,'railGrind'],[.82,'railStrain']];
+const RAIL_CUES={
+  entrance:[[.52,'railBeacon'],[1.14,'railRush'],[1.77,'railBrake'],[2.15,'railTitle'],[3.56,'railPull']],
+  change:[...RAIL_SKID,[1.9,'railLanding'],[2.27,'railGrip']],
+  wreck:[...RAIL_SKID,[1.31,'railSnap'],[1.65,'railCrash'],[2.04,'railRupture']]
+};
+const RAIL_BREAKUP=2.4;
 const SCREENS=[288,640,992];
 const TV_HEIGHT=[208,262,208];
 const PROGRAMS=[
@@ -71,6 +79,30 @@ class Encounter {
     const y=Math.sign(p.vy);
     return {x:p.x,y:p.y,dx:y?0:Math.sign(p.vx||p.face)*LANE,dy:y*LANE,left:.2,duration:.2};
   }
+  railCues(d,scene,t,dt){
+    for(const [at,name] of RAIL_CUES[scene]){
+      if(t-dt<at-1e-8&&t>=at-1e-8)d.emit(name,{});
+    }
+  }
+  derail(d){
+    d.state='dying';
+    d.death={time:0,x:d.b.x,y:d.b.y,dir:this.dir||1};
+    this.hot=this.crossing=false;
+    d.shots=[];d.returns=[];
+    d.special=d.rhythm=d.lanes=null;
+    d.p.action=d.p.railRoll=null;
+    d.p.guard=d.p.vx=d.p.vy=0;
+    d.emit('railWreck',d.b);
+  }
+  wreck(d,dt){
+    const q=d.death;
+    q.time+=dt;
+    this.railCues(d,'wreck',q.time,dt);
+    if(q.time>=RAIL_BREAKUP-1e-8){
+      d.state='won';
+      d.emit('shatter',{x:640+q.dir*166,y:346,train:true});
+    }
+  }
   express(d){
     d.b.x=640+Math.sin(this.tick/280)*245;
     this.hot=false;
@@ -110,7 +142,7 @@ class Encounter {
       }
     }
     if(d.rhythm)d.rhythm.time=this.pos*RAIL_COUNT;
-    if(!sub)d.emit('pulse',{n,key:this.break?null:TAPS[step-3],break:this.break});
+    if(!sub)d.emit('pulse',{n,key:this.break?null:TAPS[step-3],break:this.break,phase:this.phase});
     if(this.break)return;
     const period=this.phase?4:CROSSING_COUNTS;
     const since=this.pos-(this.phase?1:2);

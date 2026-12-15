@@ -4,7 +4,9 @@
 
 ## Current fight
 
-**Opening, phase one only.** A horn swells over the dusk skyline. The red, dragon-faced locomotive rushes in from the left, brakes close to the camera with its headlight blazing, then pulls back above the tracks. This takes two seconds. Two movement-only Crossings teach the route from bottom to middle and back. Each lasts two seconds, with 1.33 s to move on the first and 1.08 s on the second. Two quiet clacks and a Rest count in the first Ring, about seven seconds after the entrance begins.
+**Opening, phase one only.** A low horn and a distant headlight announce the train over the dusk skyline. Redline rushes in, brakes close to the camera and holds the pose as the nameplate lands at 2.15 s. The camera pulls back into combat at 4.5 s. Retry skips the cinematic.
+
+**Warmup.** Even on retry, two movement-only Crossings teach the route from bottom to middle and back. Each lasts two seconds, with 1.33 s to move on the first and 1.08 s on the second. Two quiet clacks and a Rest count in the first Ring, about 9.5 s from a fresh start or 5 s from retry.
 
 **Loop.** At 90 BPM, one count is an eighth note (⅓ s, 40 simulation ticks). Each 20 s Loop has two 8 s Runs and a 4 s break. Count from zero within each section.
 
@@ -19,6 +21,15 @@
 The safe track cycles through middle, top, middle, bottom across Runs. Switchback keeps the tempo and changes tracks every four counts, so the move can fall on either J or the Rest.
 
 Keep the whole Core clear of red while the trains pass. A vertical roll moves one lane (130 units) in 200 ms. J works mid-roll. Pressing J and roll on the same tick works in either order. Rolling alone cannot stop a Ring. Default Ring timing is ±85 ms for a parry and ±38 ms for a perfect.
+
+## Two outcomes for the same skid
+
+The first hit that empties a health bar teaches the player what to expect on the last one. Keep the train facing the direction it was traveling. Lift the nose around the rear wheel and shower the track with sparks. The combat clock stops on impact.
+
+- **Switchback.** The wheels slam back onto the rail at 1.9 s. Both hearts refill, the headlight flares and the accelerating clacks lead into phase two at about 3.4 s. A direct phase-two practice jump keeps its short title and starts at the Run.
+- **Victory.** This time the coupling snaps at 1.31 s. The cars tumble away and the engine rolls past vertical. The cab, jaw and wheel assembly split apart before the blast at 2.4 s. Let the wreckage fall through the smoke until results at about 3.5 s.
+
+[Redline motion](../redline-motion.js) draws both outcomes from the same wheel pivot. [Encounter cues](../encounters.js) drive the sounds and impacts at simulation speed.
 
 ## What changed and why
 

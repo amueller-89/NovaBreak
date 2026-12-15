@@ -17,7 +17,7 @@ Oni-9 already has a distinct animation for all three moments. Vesper, Redline an
 | --- | --- | --- | --- |
 | [Oni-9](design/oni-9.md) | Mask close-up, gauntlets and nameplate freeze | Stagger and reignition into Core Overdrive | Armor explosions and reactor blast |
 | [Vesper](design/vesper.md) | Winged descent | Wings fold and reopen | Shared shatter |
-| [Redline](design/redline.md) | Train approaches, then two movement-only Crossings | Train exits and returns | Shared shatter |
+| [Redline](design/redline.md) | Horn, skyline rush and headlight pose | Near derailment, wheel slam and renewed traction | Coupling snaps, cars tumble and engine breaks apart |
 | [Dead Air](design/dead-air.md) | Host reveal | Signal collapses and reboots | Shared shatter |
 
 ## Potential
