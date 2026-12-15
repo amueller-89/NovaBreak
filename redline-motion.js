@@ -16,7 +16,7 @@ class RedlineMotion{
   paint(d){
     const {a,c}=this,q=d.change||d.death,dir=q?.dir||1;
     const after=d.state==='won'?a.time-this.impact:0;
-    const t=q?q.time+after:BOSSES.redline.entrance-d.intro;
+    const t=q?q.time+after:d.entryTime;
     const release=d.death?1-smooth(after):d.phase?smooth(d.intro/.68):1;
     const zoom=q?smooth(t/.62)*release:smooth((t-.8)/1.3)*smooth(d.intro/.9);
     c.save();
@@ -44,7 +44,7 @@ class RedlineMotion{
     c.restore();
     c.restore();
     if(!d.death)this.plate(t,!!q);
-    const flash=q?a.white:Math.max(0,1-Math.abs(t-2.15)/.115)*.58;
+    const flash=q?a.white:Math.max(0,1-Math.abs(t-RAIL_TITLE)/.115)*.58;
     if(flash>0){
       c.save();c.globalAlpha=flash;c.fillStyle='#fff4c9';c.fillRect(0,0,1280,720);c.restore();
     }
@@ -105,7 +105,7 @@ class RedlineMotion{
     const {a,c}=this;
     const rush=smooth((t-.92)/1.23),pull=smooth((t-3.56)/.94);
     const speed=smooth((t-1.04)/.67)*(1-smooth((t-1.87)/.28));
-    const hold=clamp(t-2.15,0,.42),motion=t-hold;
+    const hold=clamp(t-RAIL_TITLE,0,.42),motion=t-hold;
     const x=185+510*rush-55*pull,scale=.24+2.03*rush-1.432*pull;
     const rail=431-54*rush-154*pull;
     const y=rail-67*scale;
@@ -139,7 +139,7 @@ class RedlineMotion{
   }
   plate(t,phase){
     const {a,c}=this;
-    const start=phase?2.27:2.15,end=phase?2.91:3.56;
+    const start=phase?2.27:RAIL_TITLE,end=phase?2.91:3.56;
     const enter=smooth((t-start+.17)/.17),leave=smooth((t-end)/.25);
     if(!enter||leave===1)return;
     const w=phase?328:274;

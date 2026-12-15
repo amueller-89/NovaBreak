@@ -157,7 +157,41 @@ test('Oni-9 phase two accepts L, L, K on successive flashes before the next lane
     assert.ok(Math.abs(gap-2*60/132)<tick);
   }
 });
-test('Oni-9 cues the nameplate once during a 4–5 second entrance and retries start on the same fan',()=>{
+for(const [boss,land] of [['oni',2.1],['vesper',2.1],['redline',2.15],['deadair',2.55]]){
+  test(boss+' holds the nameplate and a press releases only the opening pose',()=>{
+    const watch=skipAt=>{
+      const cues=[];
+      const d=new Duel((name,e)=>cues.push(e?.cue||name),{boss});
+      advance(d,land-tick);
+      assert.equal(d.releaseNameplate(),false);
+      advance(d,tick);
+      assert.ok(Math.abs(d.entryTime-land)<1e-8);
+      if(skipAt){
+        advance(d,skipAt-land);
+        assert.equal(d.releaseNameplate(),true);
+        assert.equal(d.releaseNameplate(),false);
+        assert.ok(d.intro>0&&d.intro<1.5);
+      }else{
+        advance(d,3.7-land);
+        const pose=d.entryTime;
+        advance(d,1.3);
+        assert.ok(Math.abs(d.entryTime-pose)<1e-8);
+        assert.ok(Math.abs(d.intro-1.5)<.03);
+      }
+      while(d.state==='intro')d.step(tick);
+      assert.equal(d.elapsed,0);
+      assert.equal(d.releaseNameplate(),false);
+      return cues;
+    };
+    const full=watch();
+    assert.deepEqual(watch(land),full);
+    assert.deepEqual(watch(4.5),full);
+    const jump=new Duel(undefined,{boss,phase:1});
+    assert.equal(jump.releaseNameplate(),false);
+    assert.equal(jump.intro,2);
+  });
+}
+test('Oni-9 cues the nameplate once during the extended entrance and retries start on the same fan',()=>{
   const events=[];
   const first=new Duel(name=>events.push(name));
   const retry=new Duel(name=>events.push(name),{retry:true});
@@ -168,7 +202,7 @@ test('Oni-9 cues the nameplate once during a 4–5 second entrance and retries s
   assert.equal(first.state,'intro');
   assert.equal(first.elapsed,0);
   assert.deepEqual(events,['intro','oniEyes','oniArm','oniArm','oniSlam']);
-  advance(first,.6);
+  advance(first,2.6);
   assert.equal(first.state,'fight');
   advance(retry,first.elapsed);
   advance(first,.5);
@@ -198,7 +232,7 @@ test('Vesper opens on one bell, skips retries and keeps the first Call on time',
   const d=new Duel(name=>events.push(name),{boss:'vesper'});
   const retry=new Duel(name=>events.push(name),{boss:'vesper',retry:true});
   assert.equal(retry.state,'fight');
-  assert.equal(d.intro,4.5);
+  assert.equal(d.intro,6.5);
   advance(d,2.08);
   assert.deepEqual(events,['intro']);
   advance(d,.04);

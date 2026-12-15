@@ -116,7 +116,7 @@ class Arena{
   }
   advance(dt,d){
     if(d.boss==='oni'&&!d.phase&&d.state==='intro'){
-      const t=BOSSES.oni.entrance-d.intro;
+      const t=d.entryTime;
       if(t>=ONI_SLAM&&t<ONI_SLAM+ONI_HOLD)return;
     }
     this.time+=dt;
@@ -824,7 +824,7 @@ class Arena{
       c.restore();
     }
     if(entrance){
-      const age=BOSSES.oni.entrance-d.intro-ONI_SLAM;
+      const age=d.entryTime-ONI_SLAM;
       if(age>=0&&age<.16){
         c.save();c.globalAlpha=.72*(1-age/.16)**2;
         c.fillStyle='#fff9e8';c.fillRect(0,0,1280,720);c.restore();

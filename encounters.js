@@ -9,8 +9,9 @@ const LANE=RAILS[1]-RAILS[0];
 const TAPS='JJ-'.repeat(6);
 // The two impacts start with the same skid. At the second, the coupling gives way.
 const RAIL_SKID=[[.18,'railGrind'],[.82,'railStrain']];
+const RAIL_TITLE=2.15;
 const RAIL_CUES={
-  entrance:[[.52,'railBeacon'],[1.14,'railRush'],[1.77,'railBrake'],[2.15,'railTitle'],[3.56,'railPull']],
+  entrance:[[.52,'railBeacon'],[1.14,'railRush'],[1.77,'railBrake'],[RAIL_TITLE,'railTitle'],[3.56,'railPull']],
   change:[...RAIL_SKID,[1.9,'railLanding'],[2.27,'railGrip']],
   wreck:[...RAIL_SKID,[1.31,'railSnap'],[1.65,'railCrash'],[2.04,'railRupture']]
 };
@@ -40,6 +41,8 @@ const AIR_SHOW={
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 
 class Encounter {
+  static railTitle=RAIL_TITLE;
+  static airTitle=AIR_CUT.title;
   static airLock=AIR_CUT.lock;
   constructor(boss,phase){
     this.rail=boss==='redline';

@@ -28,7 +28,7 @@ function vesperPose(d){
       sweep,fold,trail:.28*sweep-.09*focus,shade:.48*gather*(1-rise),
       light:1-.63*gather*(1-rise),flare,dim:focus};
   }
-  const t=BOSSES.vesper.entrance-d.intro,land=easePose(t/1.69);
+  const t=d.entryTime,land=easePose(t/1.69);
   const open=easePose((t-VESPER_REVEAL+.45)/.45),close=1-easePose((t-3.18)/1.17);
   const flare=open*(1-easePose((t-VESPER_REVEAL)/.56));
   return {t,x:640,y:181+close*(94-504*(1-land)-55*open),zoom:1+close*(.45+.79*land),

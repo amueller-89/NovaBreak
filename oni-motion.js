@@ -12,7 +12,7 @@ oniArmor.addPath(oniMask);
 
 // Hold the illustrated frame on the impact while the intro clock runs on.
 function oniEntryTime(d){
-  const t=BOSSES.oni.entrance-d.intro;
+  const t=d.entryTime;
   return t-clamp(t-ONI_SLAM,0,ONI_HOLD);
 }
 function oniPose(d){

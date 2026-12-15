@@ -16,11 +16,18 @@ const ONI_BLASTS=[
   [1.54,-40,72],[1.69,18,-40],[1.8,-52,-18],[1.91,41,53],[2.01,-20,22],[2.09,26,-9]
 ];
 const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js');
+const VESPER_REVEAL=2.1;
+const NAMEPLATE_HOLD=2;
+// Stop on the settled drawing just before each plate leaves the screen.
 const BOSSES={
-  oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,entrance:4.52,recoverAt:1.9},
-  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore,entrance:4.5,recoverAt:1.9},
-  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,entrance:4.5,recoverAt:1.9},
-  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true,entrance:4.5,recoverAt:BeatFight.airLock}
+  oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,
+    titleAt:ONI_SLAM,holdAt:3.4,entrance:4.52,recoverAt:1.9},
+  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore,
+    titleAt:VESPER_REVEAL,holdAt:3.08,entrance:4.5,recoverAt:1.9},
+  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,
+    titleAt:BeatFight.railTitle,holdAt:3.55,entrance:4.5,recoverAt:1.9},
+  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true,
+    titleAt:BeatFight.airTitle,holdAt:3.6,entrance:4.5,recoverAt:BeatFight.airLock}
 };
 // All intervals on the practice panel are in milliseconds. Tuning is
 // copied into a duel so an experiment never mutates the ranked rules.
@@ -42,7 +49,7 @@ function tuneValues(values={}){
   }));
 }
 
-const VESPER_REVEAL=2.1, VESPER_STROKES=[.76,1.33,1.9], VESPER_SEAL=2.4;
+const VESPER_STROKES=[.76,1.33,1.9], VESPER_SEAL=2.4;
 // One call, a two-count breath, then one or two consecutive answers.
 const VESPER_STEP=.25;
 const VESPER_BAR=8*VESPER_STEP;
@@ -191,16 +198,26 @@ class Duel {
     this.duration={...RULES.duration,parry:t.window/1000};
     this.cooldown={...RULES.cooldown,parry:Math.max(t.miss,t.window)/1000,roll:t.roll/1000};
   }
+  // The countdown includes the hold. Animation and sound share the original
+  // timeline so a longer read never stretches the approach or the pullback.
+  get entryTime(){
+    const boss=BOSSES[this.boss];
+    const t=boss.entrance+NAMEPLATE_HOLD-this.intro;
+    return t-clamp(t-boss.holdAt,0,NAMEPLATE_HOLD);
+  }
+  releaseNameplate(){
+    if(this.state!=='intro'||this.phase)return false;
+    const {entrance,titleAt,holdAt}=BOSSES[this.boss];
+    if(this.entryTime<titleAt-1e-8||this.intro<=entrance-holdAt+1e-8)return false;
+    this.intro=entrance-holdAt;
+    return true;
+  }
   phaseStart(phase,change=null,retry=false) {
     const boss=BOSSES[this.boss];
     this.change=change;
     this.death=null;
     this.phase=phase;
-    this.intro=change?1.5:phase?2:boss.entrance??1.55;
-    if(retry&&this.boss==='oni')this.intro=0;
-    if(retry&&this.boss==='redline')this.intro=0;
-    if(retry&&this.boss==='deadair')this.intro=0;
-    if(retry&&this.boss==='vesper')this.intro=0;
+    this.intro=retry?0:change?1.5:phase?2:boss.entrance+NAMEPLATE_HOLD;
     this.state=this.intro?'intro':'fight';
     this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
@@ -613,7 +630,6 @@ class Duel {
     if(this.boss==='deadair'){
       if(this.state==='dying')return this.stage.signOff(this,dt);
       if(this.state==='transition')this.stage.showCues(this,'recovery',this.change.time+dt,dt);
-      if(this.state==='intro'&&!this.phase)this.stage.showCues(this,'opening',BOSSES.deadair.entrance-this.intro+dt,dt);
     }
     if(this.state==='dying')return this.meltdown(dt);
     if(this.freeze>0) {this.freeze=Math.max(0,this.freeze-dt);return;}
@@ -621,17 +637,18 @@ class Duel {
     if(this.stage?.rail&&this.change)this.stage.railCues(this,'change',this.change.time,dt);
     if(this.state==='transition')return this.regroup(dt);
     if(this.state==='intro') {
+      const before=this.entryTime;
       this.intro-=dt;
-      if(this.stage?.rail&&!this.phase)this.stage.railCues(this,'entrance',BOSSES.redline.entrance-this.intro,dt);
       if(this.change)this.b.y=167+Math.sin(this.elapsed*2.7)*10*(1-this.intro/1.5);
-      if(this.boss==='vesper'&&!this.phase){
-        const t=BOSSES.vesper.entrance-this.intro;
-        if(t-dt<VESPER_REVEAL&&t>=VESPER_REVEAL)this.emit('vesperOpen',{});
-      }
-      if(this.boss==='oni'&&!this.phase){
-        const t=BOSSES.oni.entrance-this.intro;
-        for(const [at,cue] of [[.41,'oniEyes'],[.93,'oniArm'],[1.33,'oniArm'],[ONI_SLAM,'oniSlam']]){
-          if(t-dt<at&&t>=at)this.emit(cue,{});
+      if(!this.phase){
+        const t=this.entryTime;
+        if(this.stage?.rail)this.stage.railCues(this,'entrance',t,t-before);
+        if(this.boss==='deadair')this.stage.showCues(this,'opening',t,t-before);
+        if(this.boss==='vesper'&&before<VESPER_REVEAL-1e-8&&t>=VESPER_REVEAL-1e-8)this.emit('vesperOpen',{});
+        if(this.boss==='oni'){
+          for(const [at,cue] of [[.41,'oniEyes'],[.93,'oniArm'],[1.33,'oniArm'],[ONI_SLAM,'oniSlam']]){
+            if(before<at-1e-8&&t>=at-1e-8)this.emit(cue,{});
+          }
         }
       }
       if(this.intro<=0){this.state='fight';this.change=null}

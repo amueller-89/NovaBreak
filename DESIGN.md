@@ -12,6 +12,8 @@ Nova Break is a boss-only bullet hell game. The pilot deals damage by returning 
 
 ## Art and sound
 
+Hold each opening nameplate for about three seconds. A key, click or tap once the name lands starts the pullback early. Leave this unprompted. Retries go straight to combat.
+
 Aim for a 1990s sci-fi cartoon with inked silhouettes, hard cel shadows, painted space backdrops and bright arcade accents. Keep the playfield quiet enough to read a shot against it. Show the sword rising on a deflect and the pilot lifting on a vault. Keep action glows faint so the hitbox stays visible.
 
 Use pose, sound and motion to announce an attack before impact. A player should be able to hear the beat, distinguish a clean counter from a miss and still read the attack with sound muted. Keep essential timing cues audible with music off.
@@ -24,7 +26,7 @@ Oni-9 opens the game. Defeating him unlocks Vesper and lets the player choose ei
 
 Teach the difference between picking one shot out of a fan and answering every beat of a ring phrase. Striped lanes force a move. His gauntlets draw together, the visor glints and two clicks count the pilot in.
 
-Open on the mask, cock each gauntlet, then swing both wide as the name lands. Flash once and hold the pose before pulling back into combat. The entrance takes about four and a half seconds. Skip it on retries. At the phase break, let Oni-9 buckle and hang with his head down before his eyes reignite and he surges into Core Overdrive.
+Open on the mask, cock each gauntlet, then swing both wide as the name lands. Flash once and hold the pose before pulling back into combat. At the phase break, let Oni-9 buckle and hang with his head down before his eyes reignite and he surges into Core Overdrive.
 
 The winning hit stops the clock and shorts out his armor. Small explosions race inward from the shoulders and gauntlets before the reactor blows.
 

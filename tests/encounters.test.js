@@ -32,7 +32,7 @@ test('Redline retry skips the reveal and preserves both Crossings and the count-
   assert.equal(retry.state,'fight');
   step(d,2.15*120);
   assert.deepEqual(events,['intro','railBeacon','railRush','railBrake','railTitle']);
-  step(d,2.35*120);
+  step(d,4.35*120);
   assert.equal(d.state,'fight');
   assert.equal(d.elapsed,0);
   assert.equal(events.at(-1),'railPull');
@@ -237,7 +237,7 @@ test('Dead Air opens on Neon, with the same first Fans on retry or phase jump',(
     const d=new Duel((name,e)=>events.push(e.cue??name),options);
     const retry=new Duel(undefined,{...options,retry:true});
     assert.equal(retry.state,'fight');
-    assert.equal(d.intro,phase?2:4.5);
+    assert.equal(d.intro,phase?2:6.5);
     while(d.state==='intro')d.step(RULES.step);
     assert.deepEqual(events,phase?['intro']:['intro','tube','tube','tube','lights','mic','lock']);
     assert.equal(d.stage.tick,0);

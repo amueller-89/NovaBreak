@@ -4,9 +4,9 @@
 
 ## Current fight
 
-**Opening, phase one only.** A low horn and a distant headlight announce the train over the dusk skyline. Redline rushes in, brakes close to the camera and holds the pose as the nameplate lands at 2.15 s. The camera pulls back into combat at 4.5 s. Retry skips the cinematic.
+**Opening, phase one only.** A low horn and a distant headlight announce the train over the dusk skyline. Redline rushes in, brakes close to the camera and holds the pose as the nameplate lands at 2.15 s. The full entrance takes 6.5 s. Retry skips the cinematic.
 
-**Warmup.** Even on retry, two movement-only Crossings teach the route from bottom to middle and back. Each lasts two seconds, with 1.33 s to move on the first and 1.08 s on the second. Two quiet clacks and a Rest count in the first Ring, about 9.5 s from a fresh start or 5 s from retry.
+**Warmup.** Even on retry, two movement-only Crossings teach the route from bottom to middle and back. Each lasts two seconds, with 1.33 s to move on the first and 1.08 s on the second. Two quiet clacks and a Rest count in the first Ring, about 11.5 s with the full entrance or 5 s from retry.
 
 **Loop.** At 90 BPM, one count is an eighth note (⅓ s, 40 simulation ticks). Each 20 s Loop has two 8 s Runs and a 4 s break. Count from zero within each section.
 

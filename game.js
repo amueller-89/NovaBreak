@@ -471,7 +471,7 @@ document.addEventListener('keydown',e=>{
   }
   if(key==='Escape'||key==='KeyP')return pause();
   if(ui==='fight') {
-    if(endDelay)return;
+    if(endDelay||duel.releaseNameplate())return;
     keys.add(key);
     if(bindings[key])action(bindings[key]);
   } else if(key==='Enter'||key==='Space'){
@@ -519,6 +519,7 @@ function consumeInput(){
 }
 $('field').addEventListener('pointerdown',e=>{
   if(ui!=='fight'||frozen||e.target.closest('#transport'))return;
+  if(duel.releaseNameplate())return;
   if(e.target.dataset.action){action(e.target.dataset.action);return}
   if(e.pointerType==='mouse') {action('parry');return}
   moveId=e.pointerId;

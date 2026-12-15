@@ -131,7 +131,7 @@ function airPlate(v,age,opening,infinite){
 
 function paintBroadcast(v,d){
   const c=v.c,dying=!!d.death,opening=!dying&&!d.change;
-  const t=d.death?.time??d.change?.time??(BOSSES.deadair.entrance-d.intro);
+  const t=d.death?.time??d.change?.time??d.entryTime;
   const age=t+1e-8-(dying?AIR_CUT.miss:opening?AIR_CUT.title:d.change.recoverAt);
   const leave=dying?0:smooth((t-(opening?3.68:2.86))/(opening?.82:.54));
   const zoom=opening?1-leave:smooth(t/.54)*(1-leave);

@@ -30,7 +30,7 @@ Double L into K replaced the first solo L in phase two. Impacts at 11.97, 12.88 
 
 Frame the [horned mask and crimson armor](../ART.md#bosspng) against the night skyline. Sawtooth bass and a bright triangle arpeggio drop out for Ring Phrases so the count and impacts carry the beat. Both cues work with music off.
 
-- **Entrance.** The original two-second limit gave way to a 4.52 s close-up and pullback. Cock each gauntlet and swing wide. At 2.10 s the nameplate lands with a single flash, a metallic chord and a 450 ms freeze-frame. Retries skip it.
+- **Entrance.** The full entrance takes 6.52 s. Cock each gauntlet and swing wide. At 2.10 s the nameplate lands with a single flash, a metallic chord and a 450 ms freeze-frame. Retries skip it.
 - **Phase break.** He buckles, hangs head down, then reignites at 1.9 s with the entrance chord an octave lower. Restore both hearts and resume combat after about 3.4 s.
 - **Victory.** Clear danger and stop scoring on the winning hit. Electrical arcs and eleven accelerating blasts travel inward. The reactor blows at 2.5 s, leaving another second for debris before results.
 
