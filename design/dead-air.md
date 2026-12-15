@@ -1,0 +1,42 @@
+# Dead Air, the Pirate Broadcaster
+
+**Developer practice only, unranked.** The test is whether players can plan a route through a Snap. Phase two is open for discussion. Core coordinates releases.
+
+## What the player should read
+
+On the first switch, find a gap in Volt's hollow lime shots while still dodging or parrying Neon's solid shots. After the Snap, move through that gap even if pink Ghosts cross it.
+
+- **Which TV?** Channel color identifies the source on the TV, hollow Ghosts and trails. Ghosts pass through the Core and never take a parry. Draw Live shots last so a Ghost can't hide a threat.
+- **Which action?** Read the solid center. J returns one cyan Orb. Dodge or roll through red Burns. A hollow cyan Tidal shot is still a Ghost. A successful J leaves nearby shots dangerous.
+
+## Current broadcast
+
+The tuxedoed TV host floats between orbital radio towers, microphone in the left glove, right glove poised to snap. Colored spotlights pick out the TVs against a dark starfield. Each station has a distinct sound so players can hear which TV took over.
+
+| TV | Music | Live time before Snap | Fan interval |
+| --- | --- | ---: | ---: |
+| 01 Tidal · left · cyan | Floating 6/8 chords and echoing bells | 5.40 s | 642 ms |
+| 02 Neon · center · pink | 90 BPM, syncopated bass and offbeat electric piano | 5.33 s | 558 ms |
+| 03 Volt · right · lime | 120 BPM, four-on-the-floor kick and gated chip lead | 4.00 s | 508 ms |
+
+**Station Loop** — Neon → Volt → Tidal → Volt → Neon → Tidal. Times are rounded at full speed and exclude the freeze.
+
+All three TVs fire aimed Fans on independent clocks. Neon fires straight. Tidal and Volt bend the outer shots slightly. The music times the switch. Time J by the approaching Orb.
+
+1. **Tell.** The HUD shows NEXT throughout. In the last second the incoming TV lights up and its Ghosts brighten. The host raises the snapping glove over the final 780 ms.
+2. **Snap.** The finger snap cuts the music. A pause symbol fills the host's face. Movement, timers and collisions freeze for 200 ms. The snap effect is audible with music off.
+3. **Resume.** The new track and Live TV start together. The new TV's Ghosts become solid in flight and the old TV's shots turn hollow. Fan timing and trajectories continue unchanged. The pilot gets 300 ms of protection in case a shot turns Live on the Core.
+
+## Phases and history
+
+Phase one has **320 HP**. At the break the signal collapses, the field clears and the pilot recenters with both hearts restored. Phase two, **Second Set**, has **465 HP** and restarts on Neon with the same patterns and timing.
+
+The [earlier Instant Replay design](https://github.com/amueller-89/NovaBreak/blob/d094c2c9828dabe9eaa4a257d40508e99d1464f8/README.md#dead-air-the-pirate-broadcaster) used beat-timed returns, reversed paths and TV blackouts. The current fight keeps all three TVs firing. There are no Rings, Ks or Ls.
+
+## Next playtest
+
+- With sound muted, can players point to the next dangerous shots before the first Snap, especially when Tidal is next?
+- With sound on, do the snap, brief gap in music and new downbeat feel like one switch? Can players move clear before protection ends?
+- Does Second Set need a new positioning challenge, or does sustaining the same read for longer hold up?
+
+See the [design goals](../DESIGN.md#dead-air), [glossary](../GLOSSARY.md), [practice controls](../README.md#developer-practice) and [art references](../ART.md#dead-air-sprite). Check [station timing](../encounters.js), [visual cues](../stage-view.js), [music](../stage-audio.js) and [switch tests](../tests/encounters.test.js) together when tuning a Snap.
