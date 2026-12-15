@@ -84,7 +84,7 @@ test('a dodge-only orb passes through a parry and hurts, but a roll avoids it',(
     if(action==='parry')assert.equal(d.cause,'dodge');
   }
 });
-test('a closer orange orb cannot steal a parry from a pink orb',()=>{
+test('a closer red orb cannot steal a parry from a cyan orb',()=>{
   const d=practice({dodge:100});
   d.fire(d.p.x,d.p.y-32,0,0);
   d.tune({dodge:0});

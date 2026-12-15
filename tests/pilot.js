@@ -1,6 +1,6 @@
 'use strict';
 // Estimate the crossing point from the visible velocity. Move toward the
-// middle to avoid orange shots and roll if one gets too close.
+// middle to avoid red shots and roll if one gets too close.
 function sidestep({p,shots}){
   const threat=shots.some(a=>a.dodge&&a.vy>0&&p.y>a.y&&p.y-a.y<160&&
     Math.abs(a.x+a.vx*(p.y-a.y)/a.vy-p.x)<a.r+p.core+14);

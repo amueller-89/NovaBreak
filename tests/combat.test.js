@@ -81,7 +81,7 @@ function rhythmTest(){
   d.event({type:'rhythm',args:[[0,1,2,5]]});
   return d;
 }
-test('movement and a perfectly timed roll cannot evade a pink ring',()=>{
+test('movement and a perfectly timed roll cannot evade a cyan ring',()=>{
   const d=rhythmTest();
   while(d.rhythm.time<d.rhythm.beats[0]-.1)d.step(tick,1,0);
   d.act('roll');

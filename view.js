@@ -1,6 +1,7 @@
 'use strict';
 const aqua='#61fff1',gold='#ffd352',purple='#db8cff',pink='#ff4560',ink='#070c24';
 const accents={parry:aqua,perfect:gold,redirect:gold,vault:purple,roll:'#afd9ff'};
+const pendingParry='#2ac4ce';
 const mothWing=new Path2D('M0 0H613L672 208L731 244L786 302L727 389L710 483L692 941H0Z');
 const mothBody=new Path2D();
 mothBody.rect(0,0,1672,941);
@@ -18,13 +19,16 @@ const bossTorso=new Path2D();
 bossTorso.rect(0,0,1312,1199);
 bossTorso.addPath(gauntlet);
 bossTorso.addPath(gauntlet,new DOMMatrix([-1,0,0,1,1312,0]));
-function orb(){
+function orb(dodge){
   const o=document.createElement('canvas');
   o.width=o.height=96;
   const c=o.getContext('2d');
   c.translate(48,48);
   const g=c.createRadialGradient(0,0,0,0,0,48);
-  for(const [v,col] of [[0,'#fff'],[.19,'#fff8cd'],[.23,'#ffb2b9'],[.28,'#ff4466'],[.4,'#ff164f'],[.44,'#ffd3e7'],[.49,'#6d0f49'],[.55,'#ff125985'],[1,'#ff3e7300']])g.addColorStop(v,col);
+  const colors=dodge
+    ? ['#fff','#fff8cd','#ffb2b9','#ff4466','#ff164f','#ffd3e7','#6d0f49','#ff125985','#ff3e7300']
+    : ['#fff','#efffff',aqua,'#12fbee','#02ceea','#bdfffc','#06365c','#03eee485','#03eee400'];
+  [0,.19,.23,.28,.4,.44,.49,.55,1].forEach((stop,i)=>g.addColorStop(stop,colors[i]));
   c.fillStyle=g;c.fillRect(-48,-48,96,96);
   return o;
 }
@@ -39,7 +43,8 @@ class Arena{
     this.observatory=sprite('observatory');
     this.pilot=sprite('pilot');
     this.motion=new PilotMotion(this.pilot);
-    this.ball=orb();
+    this.ball=orb(false);
+    this.dodgeBall=orb(true);
     this.stars=Array.from({length:78},()=>[Math.random()*1280,Math.random()*720,Math.random()*2]);
     const resize=()=>{
       const scale=clamp(Math.max(innerWidth/1280,innerHeight/720)*devicePixelRatio,1,1.6);
@@ -77,15 +82,15 @@ class Arena{
         this.shake=7;
         this.burst(x,y,gold,48);
         for(const a of e.shots)this.effect('spark',.24+Math.random()*.23,{
-          x:a.x,y:a.y,color:a.dodge?gold:aqua,vx:a.vx*.25,vy:-90-Math.random()*130
+          x:a.x,y:a.y,color:a.dodge?pink:aqua,vx:a.vx*.25,vy:-90-Math.random()*130
         });
         break;
       case 'shatter':this.shake=15;this.white=.46;this.burst(x,y,gold,70);break;
       case 'hurt':this.red=.7;this.shake=13;this.burst(x,y,pink,31);break;
       case 'hit':this.burst(x,y,aqua);this.shake=4;break;
       case 'strike':this.shake=7;break;
-      case 'break':this.burst(x,y,pink,3);break;
-      case 'fan':case 'ring':this.effect('flash',.24,{x,y,color:pink});break;
+      case 'break':this.burst(x,y,e.dodge?pink:aqua,3);break;
+      case 'fan':case 'ring':this.effect('flash',.24,{x,y,color:aqua});break;
       case 'impact':
         this.shake=8;
         this.effect(kind==='vault'?'wave':'laser',.32,{x,y:e.impactY,angle:e.angle,color:accents[kind]});
@@ -194,8 +199,8 @@ class Arena{
       c.drawImage(this.boss,0,0);
       c.restore();
       const x=side*palmX;
-      this.glow(x,palmY,23+focus*14,pink+'c0');
-      this.circle(x,palmY,6+focus*4,'#ffb3a5');
+      this.glow(x,palmY,23+focus*14,(d.rhythm?aqua:pink)+'c0');
+      this.circle(x,palmY,6+focus*4,d.rhythm?'#d4fffc':'#ffb3a5');
       c.save();c.globalAlpha=focus;
       for(let i=0;i<5;i++){
         const f=((d.rhythm||d.change).time*1.95+i/5)%1;
@@ -207,10 +212,10 @@ class Arena{
     // Track the pilot with a visor glint and a short pulse from the core.
     c.save();c.globalAlpha=focus;
     const eyeX=4*Math.cos(aim);
-    this.glow(eyeX,-45,27,pink);
+    this.glow(eyeX,-45,27,d.rhythm?aqua:pink);
     this.path([[eyeX-39,-45],[eyeX,-48],[eyeX+39,-45],[eyeX,-42]],'#ffefbb');
     c.rotate(aim);
-    this.path([[0,-8],[40+44*pulse,0],[0,8]],'#ff5873a0');
+    this.path([[0,-8],[40+44*pulse,0],[0,8]],d.rhythm?aqua+'a0':'#ff5873a0');
     this.path([[0,-3],[25+35*pulse,0],[0,3]],'#fff4dc');
     c.restore();
   }
@@ -231,7 +236,7 @@ class Arena{
       const goldWing=side===d.goldSide;
       const entrance=r?1-easePose((t-(side===r.side?.24:.04))/.32):0;
       const open=1-.73*fold-.34*entrance;
-      const col=goldWing?gold:'#ff3e87';
+      const col=goldWing?gold:aqua;
       let pulse=goldWing&&d.special?.volley?1-d.special.left/d.special.duration:0;
       if(d.change)pulse=easePose((change-.72)/.6)*(1-easePose((change-1.32)/.62));
       if(r)r.slots.forEach(({i,key})=>{
@@ -272,7 +277,7 @@ class Arena{
     if(d.state==='won')return;
     if(d.boss==='vesper')return this.moth(d);
     const c=this.c,{x,y,flash}=d.b;
-    const col=d.rhythm?pink:d.special?accents[d.special.kind]:d.phase?purple:pink;
+    const col=d.rhythm?aqua:d.special?accents[d.special.kind]:d.phase?purple:pink;
     const intro=d.state==='intro'&&!d.change?Math.max(0,d.intro-.99)*145:0;
     const r=d.rhythm,t=d.change?.time||0;
     const focus=r?easePose(r.time/.4)*easePose((r.beats.at(-1)+.26-r.time)/.22):
@@ -334,10 +339,7 @@ class Arena{
     // Keep the collision boundary visible even when the pilot is airborne.
     c.save();
     if(pose.lift>12&&p.guard>0)c.globalAlpha=.4;
-    this.circle(x,y,p.core,ink+'54');
-    this.circle(x,y,p.core,ink+'df',3.5);
-    this.circle(x,y,p.core,'#cffffc',1.6);
-    this.circle(x,y,Math.min(5,p.core*.46),a);
+    this.circle(x,y,p.core,'#d0d0d085',1.25);
     c.restore();
     if(p.guard>.14)this.circle(x,y,40,'#fff2',1.5);
     if(p.cd.parry>.001&&!action)this.circle(x,y,31,'#8eb6bf4d',1.5,-Math.PI/2,TAU*Math.max(0,1-p.cd.parry/d.cooldown.parry)-Math.PI/2);
@@ -383,7 +385,7 @@ class Arena{
       const j=r.slots.findIndex(n=>n.i===i);
       if(j<0||j>=r.call){this.circle(x,91,3,'#66749b');continue}
       const key=r.slots[j].key,done=r.results[j];
-      const color=done?(done==='miss'?pink:aqua):key==='K'?gold:'#ff73a1';
+      const color=done?(done==='miss'?pink:aqua):key==='K'?gold:pendingParry;
       if(key==='K')this.path([[x-17,91],[x,76],[x+17,91],[x,106]],color);
       else this.circle(x,91,13,color);
       this.text(done==='miss'?'×':this.touch?(key==='K'?'R':'P'):key,x,92,17,ink,'center',true);
@@ -397,6 +399,12 @@ class Arena{
       this.box(x-76,d.p.y-109,146,26,ink,col);
       this.text((this.touch?'':next.key+'  ')+(redirect?'REDIRECT':'PARRY'),x,d.p.y-96,16,col,'center',true);
     }
+  }
+  parryRing(x,y,radius,ready){
+    this.circle(x,y,radius,aqua+'33',18);
+    this.circle(x,y,radius,'#04263e',9);
+    this.circle(x,y,radius,ready?aqua:'#00dcdf',6);
+    this.circle(x,y,radius,ready?'white':'#affff8',ready?4:1.6);
   }
   rhythm(d){
     const r=d.rhythm;
@@ -426,10 +434,7 @@ class Arena{
       const size=radius+left*340;
       const ready=left<=d.duration.parry/2;
       c.save();c.globalAlpha=clamp((BEAT_LEAD-left)*9,0,1);
-      this.circle(x,y,size,'#ff154433',18);
-      this.circle(x,y,size,'#60052b',9);
-      this.circle(x,y,size,'#ff3867',6);
-      this.circle(x,y,size,ready?'#ffffff':'#ffc6d1',ready?4:1.6);
+      this.parryRing(x,y,size,ready);
       for(let j=0;j<12;j++){
         const a=j*TAU/12+Math.PI/12;
         const bx=x+Math.sin(a)*size,by=y+Math.cos(a)*size;
@@ -452,9 +457,9 @@ class Arena{
     }
     if(r.slots)return this.melody(d);
     const start=624,space=34;
-    this.box(338,72,597,38,ink+'ee','#fd6995');
+    this.box(338,72,597,38,ink+'ee',aqua);
     this.text(this.config.hints?(this.touch?'PARRY':'J   PARRY'):'PULSE',413,91,20,aqua,'center',true);
-    this.path([[488,91],[899,91]],null,'#62445e',2);
+    this.path([[488,91],[899,91]],null,'#396071',2);
     for(let i=0;i<2;i++){
       const x=488+i*2*space;
       this.path([[x,85],[x,97]],null,'#b495aa',2);
@@ -465,7 +470,7 @@ class Arena{
       if(result==='miss'){
         for(const sign of [-1,1])this.path([[xx-6,91-sign*6],[xx+6,91+sign*6]],null,pink,3);
       }else{
-        this.circle(xx,91,8,result?accents[result]:pink);
+        this.circle(xx,91,8,result?accents[result]:pendingParry);
         this.circle(xx,91,4,'#fff');
       }
     });
@@ -555,27 +560,21 @@ class Arena{
       c.restore();
     }
   }
+  drawOrb({x,y,r,dodge}){
+    const size=r*2.28;
+    this.c.drawImage(dodge?this.dodgeBall:this.ball,x-size,y-size,size*2,size*2);
+  }
   projectiles(d){
     const c=this.c;
     if(d.boss==='deadair')this.broadcastOrbs(d);
     else for(const a of d.shots){
-      if(a.dodge){
-        const {x,y}=a,r=a.r+3,h=r*.47;
-        this.glow(x,y,r*2.35,'#ff6303b0');
-        this.circle(x,y,r+1,'#461712');
-        this.circle(x,y,r,'#ff941b',3);
-        this.circle(x,y,r-2,'#170f28');
-        for(const sign of [-1,1])this.path([[x-h,y-h*sign],[x+h,y+h*sign]],null,'#fff2bb',3);
-        continue;
-      }
       if(a.scale){
         const {x,y}=a;
-        this.path([[x,y-14],[x+8,y-3],[x,y+13],[x-8,y-3]],'#ee327e','#fff0e2',2);
-        this.path([[x,y-9],[x+5,y-3],[x,y+8]],'#ffc7f3');
+        this.path([[x,y-14],[x+8,y-3],[x,y+13],[x-8,y-3]],'#00bacf','#e3ffff',2);
+        this.path([[x,y-9],[x+5,y-3],[x,y+8]],aqua);
         continue;
       }
-      const r=a.r*2.28;
-      c.drawImage(this.ball,a.x-r,a.y-r,r*2,r*2);
+      this.drawOrb(a);
     }
     for(const a of d.returns){
       const color=accents[a.kind];
@@ -608,7 +607,7 @@ class Arena{
     }else this.heart(160,30,p.hp>1);
     this.text(BOSSES[d.boss].name.toUpperCase(),338,30,26,'#fff','left',true,4);
     if(this.config.hints&&d.boss!=='deadair'&&d.shots.some(a=>a.dodge)){
-      this.text('×  DODGE ONLY',1110,92,17,'#ffac49','center',true,4);
+      this.text('RED  /  DODGE ONLY',1110,92,17,'#ff6576','center',true,4);
     }
     this.text('PHASE 0'+(d.phase+1)+' / 02',947,30,17,'#ffdad2','right',false,3);
     this.box(332,48,608,15,ink,'#ffb0ac');
@@ -689,10 +688,10 @@ class Arena{
       const second={oni:'CORE OVERDRIVE',vesper:'COUNTERPOINT',redline:'SWITCHBACK',deadair:'SECOND SET'};
       this.text(d.phase?second[d.boss]:BOSSES[d.boss].name.toUpperCase(),640,396,47,'white','center',true);
       const prompt={
-        oni:d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN PINK SHOTS':'TAP  J  TO RETURN PINK SHOTS',
-        vesper:'PINK  /  PARRY      GOLD  /  REDIRECT',
+        oni:d.phase?'BOTH HEARTS RESTORED':this.touch?'TAP PARRY TO RETURN CYAN SHOTS':'TAP  J  TO RETURN CYAN SHOTS',
+        vesper:'CYAN  /  PARRY      GOLD  /  REDIRECT',
         redline:this.touch?'MOVE TO CYAN   /   PARRY IN PAIRS':'W / S  TO CYAN     +     J   J   ·   J   J   ·',
-        deadair:'PARRY SOLID SHOTS   /   SNAP SWITCHES COLOR'
+        deadair:'PARRY CYAN   /   DODGE RED   /   SNAP SWITCHES TV'
       }[d.boss];
       this.text(prompt,640,461,18,aqua,'center',false,5);
       c.restore();

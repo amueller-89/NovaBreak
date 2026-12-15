@@ -238,13 +238,9 @@ class ConcertArena extends Arena{
         continue;
       }
       const len=Math.hypot(a.vx,a.vy)||1;
-      this.path([[x,y],[x-a.vx/len*22,y-a.vy/len*22]],null,col+'80',r);
-      this.circle(x,y,r+3,'#060819');
-      this.circle(x,y,r+1,col);
-      if(a.dodge){
-        this.circle(x,y,r-1,ink);
-        for(const sign of [-1,1])this.path([[x-4,y-4*sign],[x+4,y+4*sign]],null,'#ffb448',2.8);
-      }else this.circle(x,y,r*.54,'white');
+      // Trails identify the station. The live orb itself always cues the defense.
+      this.path([[x,y],[x-a.vx/len*26,y-a.vy/len*26]],null,col+'ac',r);
+      this.drawOrb(a);
     }
   }
   rhythm(d){
@@ -259,10 +255,7 @@ class ConcertArena extends Arena{
       if(left>lead)continue;
       const radius=target+left*340,ready=left<=d.duration.parry/2;
       c.save();c.globalAlpha=clamp((lead-left)*9,0,1)*(i===r.index?1:.6);
-      this.circle(x,y,radius,'#ff154433',18);
-      this.circle(x,y,radius,'#430629',10);
-      this.circle(x,y,radius,'#ff3867',6);
-      this.circle(x,y,radius,ready?'white':'#ffc6d1',ready?4:1.6);
+      this.parryRing(x,y,radius,ready);
       c.restore();
     }
     if(r.index<r.beats.length){
@@ -286,7 +279,7 @@ class ConcertArena extends Arena{
       this.box(332,72,606,38,ink+'f2',live.color);
       this.box(338,76,176,30,s.snapTicks?'#fff':live.color,null,4);
       this.text(s.snapTicks?'SNAP!':'0'+(s.channel+1)+'   '+live.name,428,91,18,ink,'center',true);
-      this.text(this.config.hints?'PARRY SOLID   /   × DODGE':'ON AIR',632,91,15,'#fff','center',true);
+      this.text(this.config.hints?'PARRY CYAN / DODGE RED':'ON AIR',632,91,15,'#fff','center',true);
       this.text('NEXT   0'+(s.nextChannel+1)+'   '+next.name,842,91,16,next.color,'center',true);
       this.box(337,107,600*Math.max(0,1-s.pos/live.steps),3,live.color,null,0);
     }else{
@@ -301,7 +294,7 @@ class ConcertArena extends Arena{
         for(let i=0;i<TAPS.length;i++){
           const x=503+i*24,result=s.results[i];
           if(TAPS[i]==='-'){this.circle(x,91,2.7,'#7384ab');continue}
-          const col=result==='miss'?pink:accents[result]||'#ff7194';
+          const col=result==='miss'?pink:accents[result]||pendingParry;
           this.box(x-10,79,18,23,col,Math.abs(pos-i)<.25?'white':null,3);
           this.text(result==='miss'?'×':this.touch?'P':'J',x,91,15,ink,'center',true);
         }

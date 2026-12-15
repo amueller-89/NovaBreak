@@ -165,7 +165,7 @@ function tuningPanel(){
     return '<label class="dial"><span>'+(boss?BOSSES[boss].name:label)+'</span><output>'+value+' '+unit+'</output>'+
       '<input type="range" aria-label="'+(boss?BOSSES[boss].name+' dodge-only orbs':label)+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-key="'+key+'" data-boss="'+(boss||'')+'"></label>';
   };
-  return '<div class="tune"><h3>Dodge-only orbs <small>Orange ×</small></h3>'+
+  return '<div class="tune"><h3>Dodge-only orbs <small>Red</small></h3>'+
     Object.keys(BOSSES).map(id=>slider('dodge',id)).join('')+
     '<h3>All practice fights</h3>'+Object.keys(TUNING).filter(key=>key!=='dodge').map(key=>slider(key)).join('')+
     '<label class="dial"><span>Game speed</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+n+'×</option>').join('')+'</select></label></div>'+
@@ -242,11 +242,11 @@ function show(next,index=0){
   } else if(next==='guide'){
     wide=true;heading='How to play';sub='Combat manual';
     const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
-    const tip={vesper:'Echo the melody after two counts of rest.',redline:'Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.',deadair:'Only the LIVE color can hit you. Parry solid shots and dodge × marks. Hollow shots become live when the host snaps to their channel.'};
+    const tip={vesper:'Echo the melody after two counts of rest.',redline:'Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.',deadair:'Only the LIVE TV can hit you. Hollow shots turn solid when the host snaps to their channel.'};
     body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock Vesper.'))+'</p><div class="guide">'+
-      row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' The circle on your back marks your hitbox.','white')+
-      row('J','Parry',duel?.boss==='deadair'?'Tap once per solid shot from the live TV. Move around or roll through shots marked ×.':'One tap per pink bullet. For closing pink rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
-      row('Space','Roll','Roll through orange × orbs or move around them. They cannot be parried. Leave striped lanes before they ignite.','white')+
+      row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' The gray outline on your back marks your hitbox.','white')+
+      row('J','Parry',duel?.boss==='deadair'?'Tap once per solid cyan shot. The trail shows which TV fired it.':'One tap per cyan bullet. For closing cyan rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
+      row('Space','Roll','Roll through red orbs or move around them. They cannot be parried. Leave striped lanes before they ignite.','white')+
       row('K','Redirect','Stay in the gold beam’s path. Tap when the closing ring flashes white to reflect it.','var(--gold)')+
       row('L','Vault','Tap when the violet arrows flash white to clear the descending wall of spikes.','var(--purple)')+
       '</div>';
@@ -273,12 +273,12 @@ function show(next,index=0){
     const s=duel.stats;
     heading='Defeated';
     sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
-    const hints={duet:'Listen for eight counts, rest for two, then echo the melody. Parry pink rings and redirect gold notes.',
-      dodge:'Orange × orbs cannot be parried. Move into a gap or roll through them. Keep parrying the pink shots.',
+    const hints={duet:'Listen for eight counts, rest for two, then echo the melody. Parry cyan rings and redirect gold notes.',
+      dodge:'Red orbs cannot be parried. Move into a gap or roll through them. Keep parrying the cyan shots.',
       rail:'Roll up or down into a clear track before the crossing. Stay off every red rail until the stripes disappear.',
       spark:'Tap twice, rest one count, repeat. Keep parrying the rings even as you roll between tracks.',
-      shot:duel.boss==='deadair'?'Follow the LIVE color. Hollow shots are harmless until their TV takes over. Look for NEXT before the snap.':'One tap returns one bullet. Move into a gap before you parry a dense volley.',
-      beat:'Tap once per pink ring as it reaches the marks. The rings follow you through rolls.',
+      shot:duel.boss==='deadair'?'Hollow shots are harmless until their TV takes over. Watch NEXT before the snap, then parry cyan and dodge red.':'One tap returns one bullet. Move into a gap before you parry a dense volley.',
+      beat:'Tap once per cyan ring as it reaches the marks. The rings follow you through rolls.',
       lanes:'Roll sideways out of the striped lanes. Stay in the gap until the red light fades.',
       redirect:'Redirect the gold beam when the ring flashes white, or roll out of its path.',
       vault:'Vault when the violet arrows flash white, or roll through the falling spikes.'};

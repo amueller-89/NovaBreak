@@ -8,17 +8,17 @@ To play locally, open **index.html** from a copy of the repository. No server or
 
 Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, roll sideways into a gap and stay there until the lanes fade.
 
-Every point of damage comes from returning an attack. The thin circle on your back marks your vulnerable area (21 px radius). Two hits in one phase end the run. Breaking the first health bar restores both hearts, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
+Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). Two hits in one phase end the run. Breaking the first health bar restores both hearts, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
 
 Each parry catches the single closest bullet within reach. The others keep flying, so choose a gap before you counter a dense volley. A successful parry resets immediately and grants no invulnerability.
 
-**Orange × orbs cannot be parried.** Move around them or roll through them. They make up 15% of ordinary shots, distributed in a repeatable pattern each phase. Pink timing rings, Vesper's scales and melody, and special counters keep their original defenses.
+**Parry cyan orbs and dodge red ones.** Red orbs cannot be parried. Move around them or roll through them. They make up 15% of ordinary shots, distributed in a repeatable pattern each phase. Cyan timing rings, Vesper's scales and melody, and special counters keep their original defenses.
 
-When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each pink ring reaches the four markers around your pilot. The dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
+When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. The dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
 
 ## Vesper, the Mourning Bell
 
-Listen for eight counts while Vesper's wing lenses play a melody. Her wings close for a two-count break. Echo the pattern as they reopen. Each count lasts a quarter of a second. In both phases, parry pink circles (J) and redirect gold diamonds (K). Dots mark rests. Phase one opens with **J · J · K · J ·**. Phase two opens with **J J · K · · J J**.
+Listen for eight counts while Vesper's wing lenses play a melody. Her wings close for a two-count break. Echo the pattern as they reopen. Each count lasts a quarter of a second. In both phases, parry cyan circles (J) and redirect gold diamonds (K). Dots mark rests. Phase one opens with **J · J · K · J ·**. Phase two opens with **J J · K · · J J**.
 
 Hit every note to crack a lens and cancel the next shower of falling scales and gold beams. If you miss, steer through the gaps and watch for three beams, three counts apart. Tap K as each circle flashes white. Watch for crossing fans and descending spikes between melodies. In the last duet, the wings swap roles.
 
@@ -38,7 +38,7 @@ Hitbox changes apply immediately. Shot and action changes apply to new shots and
 
 ### Redline, the Last Express
 
-Tap **J J ·** six times in a row at 90 BPM. Each count lasts a third of a second. Tap on the kick, tap on the snare, then rest. The rail clacks mark both taps even with music off. Watch the pink rings meet the four markers around your pilot. The note strip turns gold for a perfect parry and cyan for a regular parry.
+Tap **J J ·** six times in a row at 90 BPM. Each count lasts a third of a second. Tap on the kick, tap on the snare, then rest. The rail clacks mark both taps even with music off. Watch the cyan rings meet the four markers around your pilot. The note strip turns gold for a perfect parry and cyan for a regular parry.
 
 While parrying, use W or S to move to the cyan track before the other two light up. Space plus a direction rolls one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
 
@@ -46,7 +46,7 @@ The clear track changes three times per run in phase one and five times in Switc
 
 ### Dead Air, the Pirate Broadcaster
 
-All three TVs shoot at once. Only the LIVE TV's shots are solid. Parry the solid shots with white centers, dodge the ones marked × and move freely through hollow shots. The next TV lights up a second before the host snaps. The music cuts out and the whole arena freezes for 200 ms. When the new track starts, every shot from that TV becomes live, even if it is already near you. You have 300 ms of protection to move.
+All three TVs shoot at once. Only the LIVE TV's shots are solid. Parry solid cyan shots, dodge solid red ones and move freely through hollow shots. Trails and hollow outlines carry the TV color. The next TV lights up a second before the host snaps. The music cuts out and the whole arena freezes for 200 ms. When the new track starts, every shot from that TV becomes live, even if it is already near you. You have 300 ms of protection to move.
 
 | Channel | Color | Sound |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ The same rules apply in both phases. All three TVs use the ordinary orb tuning. 
 | Control | Action |
 | --- | --- |
 | WASD or arrows | Move |
-| J or click in arena | Parry one pink shot or one closing ring per press. |
+| J or click in arena | Parry one cyan shot or one closing ring per press. |
 | Space | Roll in the current movement direction, or horizontally when stationary |
 | K | Redirect a gold beam or answer a gold note when the marks flash white |
 | L | Clear the descending violet spikes when the arrows flash white |

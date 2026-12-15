@@ -5,8 +5,8 @@ Nova Break is a boss-only bullet hell game. The pilot deals damage by returning 
 ## Core
 
 - **Make retries teach something.** Patterns repeat in a learnable order. Aim and lane placement can respond to the pilot. With two hearts per phase, a player should be able to explain what hit them and what to try next.
-- **Make positioning matter.** J catches one eligible projectile per press. Success resets the parry immediately and leaves the pilot vulnerable to nearby shots. A miss costs recovery time. Orange × shots require movement or a roll. The thin circle on the pilot shows the actual hitbox.
-- **Give each action a clear job.** Space rolls through ordinary danger. Closing pink rings follow the pilot through movement and rolls and demand a timed J. K redirects gold attacks. L vaults violet spikes descending from above. Keep those shapes distinct even in a crowded field.
+- **Make positioning matter.** J catches one eligible projectile per press. Success resets the parry immediately and leaves the pilot vulnerable to nearby shots. A miss costs recovery time. Cyan shots can be parried. Red shots require movement or a roll. The faint gray outline on the pilot shows the actual hitbox.
+- **Give each action a clear job.** Space rolls through ordinary danger. Closing cyan rings follow the pilot through movement and rolls and demand a timed J. K redirects gold attacks. L vaults violet spikes descending from above. Keep those shapes distinct even in a crowded field.
 - **Let the finishing hit land.** Phase one ends with a boss-specific reaction. Clear danger, bring the pilot back to center, restore both hearts and reveal phase two. Pause the score clock throughout. Reserve the full shatter for victory.
 - **Reward mastery.** Ranked clears earn S through D grades for damage avoided, active clear time and perfect parries. Healing preserves the hit count. Keep three-letter local boards per boss. Practice settings, invulnerability and phase jumps stay separate from scores and unlocks.
 
@@ -40,7 +40,7 @@ Give each hand its own job. Tap `J J ·` in long, steady runs while steering to 
 
 ### Dead Air
 
-Test attention and positioning. Three TVs fill the arena, but only one channel is dangerous. Show the next station, cut the music on the snap, freeze briefly, then switch the live TV, existing projectiles and soundtrack together. Give Tidal, Neon and Volt distinct musical identities. Both phases currently use the same rules.
+Test attention and positioning. Three TVs fill the arena, but only one channel is dangerous. Use channel colors for trails and hollow shots. Live orbs follow the shared cyan and red cues. Show the next station, cut the music on the snap, freeze briefly, then switch the live TV, existing projectiles and soundtrack together. Give Tidal, Neon and Volt distinct musical identities. Both phases currently use the same rules.
 
 **Playtest question** — Can the player plan a safe route through the switch? Phase two complexity is still open.
 
