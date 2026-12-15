@@ -48,4 +48,4 @@ Test attention and positioning. Three TVs fill the arena, but only one channel i
 
 Use **Nova Break — Core** for shared mechanics, menus, scoring, practice tools and releases. Use each boss thread for its patterns, balance, animation and music. Record decisions that should survive a fresh thread here. Keep exact controls and balance tables in the [README](README.md) and art references in [ART.md](ART.md).
 
-All threads share one checkout. Check the current diff before editing shared files and coordinate overlapping changes. Oni-9 and Vesper use `combat.js`, `view.js` and `audio.js`. Redline and Dead Air extend them through `encounters.js`, `stage-view.js` and `stage-audio.js`. Follow [AGENTS.md](AGENTS.md) for testing and publishing.
+Core works on `main`. Each boss has its own branch and Git worktree so all four can develop in parallel. Oni-9 and Vesper use `combat.js`, `view.js` and `audio.js`. Redline and Dead Air extend them through `encounters.js`, `stage-view.js` and `stage-audio.js`. Follow [AGENTS.md](AGENTS.md) for branch assignments, merging, testing and publishing.
