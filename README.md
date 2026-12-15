@@ -86,6 +86,7 @@ For a top-ten clear, type three letters and press Enter to save. You can also mo
 
 ## Working on the game
 
+- [Design notes](DESIGN.md) cover the shared combat rules, each boss's identity and open playtest questions.
 - Run `node --test` to check collisions, counters, recovery, phase changes, full simulated clears, scoring and high score storage.
 - Run `node build.js` to refresh the portable **Nova Break.html** after editing the source.
 - `combat.js` contains the fixed 120 Hz simulation. Edit `RULES` and `BOSSES` to tune health and timing, and `score(phase)` or `vesperScore(phase)` to change attack patterns.

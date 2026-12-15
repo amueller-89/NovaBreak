@@ -1,0 +1,51 @@
+# Nova Break
+
+Nova Break is a boss-only bullet hell game. The pilot deals damage by returning attacks. The best moment in a fight is recognizing a phrase, threading a gap and playing the whole answer cleanly.
+
+## Core
+
+- **Make retries teach something.** Patterns repeat in a learnable order. Aim and lane placement can respond to the pilot. With two hearts per phase, a player should be able to explain what hit them and what to try next.
+- **Make positioning matter.** J catches one eligible projectile per press. Success resets the parry immediately and leaves the pilot vulnerable to nearby shots. A miss costs recovery time. Orange × shots require movement or a roll. The thin circle on the pilot shows the actual hitbox.
+- **Give each action a clear job.** Space rolls through ordinary danger. Closing pink rings follow the pilot through movement and rolls and demand a timed J. K redirects gold attacks. L vaults violet spikes descending from above. Keep those shapes distinct even in a crowded field.
+- **Let the finishing hit land.** Phase one ends with a boss-specific reaction. Clear danger, bring the pilot back to center, restore both hearts and reveal phase two. Pause the score clock throughout. Reserve the full shatter for victory.
+- **Reward mastery.** Ranked clears earn S through D grades for damage avoided, active clear time and perfect parries. Healing preserves the hit count. Keep three-letter local boards per boss. Practice settings, invulnerability and phase jumps stay separate from scores and unlocks.
+
+## Art and sound
+
+Aim for a 1990s sci-fi cartoon with inked silhouettes, hard cel shadows, painted space backdrops and bright arcade accents. Keep the playfield quiet enough to read a shot against it. Show the sword rising on a deflect and the pilot lifting on a vault. Keep action glows faint so the hitbox stays visible.
+
+Use pose, sound and motion to announce an attack before impact. A player should be able to hear the beat, distinguish a clean counter from a miss and still read the attack with sound muted. Keep essential timing cues audible with music off.
+
+## Bosses
+
+Oni-9 opens the game. Defeating him unlocks Vesper and lets the player choose either boss. Redline and Dead Air remain developer-only experiments. Each boss has an open question for the next playtest.
+
+### Oni-9
+
+Teach the difference between picking one shot out of a fan and answering every beat of a ring phrase. Striped lanes force a move. His gauntlets draw together, the visor glints and two clicks count the pilot in. The phase break charges his core.
+
+**Playtest question** — Can a first-time player tell when to stop dodging and start tapping J?
+
+### Vesper
+
+Make the fight feel like a duet. Play eight counts, fold the wings for two counts, then echo eight. Both phases mix J, K and rests. A clean echo cracks a lens. A miss brings falling scales and three quick K counters. The fan close behind a vault stays live until it clears. The next call waits. Keep the music moody, ethereal and menacing.
+
+**Playtest question** — With phase one at 280 HP, how often does a clean run get past the third echo? Keep the reward for perfect returns.
+
+### Redline
+
+Give each hand its own job. Tap `J J ·` in long, steady runs while steering to the cyan track. One directional roll travels exactly one lane and still allows parries. The rail clacks carry the pulse. Phase two changes lanes more often.
+
+**Playtest question** — Can the player read the next safe track without losing the beat?
+
+### Dead Air
+
+Test attention and positioning. Three TVs fill the arena, but only one channel is dangerous. Show the next station, cut the music on the snap, freeze briefly, then switch the live TV, existing projectiles and soundtrack together. Give Tidal, Neon and Volt distinct musical identities. Both phases currently use the same rules.
+
+**Playtest question** — Can the player plan a safe route through the switch? Phase two complexity is still open.
+
+## Working across threads
+
+Use **Nova Break — Core** for shared mechanics, menus, scoring, practice tools and releases. Use each boss thread for its patterns, balance, animation and music. Record decisions that should survive a fresh thread here. Keep exact controls and balance tables in the [README](README.md) and art references in [ART.md](ART.md).
+
+All threads share one checkout. Check the current diff before editing shared files and coordinate overlapping changes. Oni-9 and Vesper use `combat.js`, `view.js` and `audio.js`. Redline and Dead Air extend them through `encounters.js`, `stage-view.js` and `stage-audio.js`. Follow [AGENTS.md](AGENTS.md) for testing and publishing.
