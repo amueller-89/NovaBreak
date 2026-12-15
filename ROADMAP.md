@@ -4,14 +4,13 @@
 
 ## Open
 
-- [ ] **Boss animations.** Give every boss a distinct intro, phase switch and death. Review what already plays in both normal runs and retries before adding or revising sequences.
 - [ ] **Oni-9 tutorial panels.** Teach the first fight in short steps. A new player should be able to tell an Orb from a Burn, recognize a Ring and know when to use K and L.
 - [ ] **Reduce on-screen clutter.** Make the pilot’s Core, incoming attacks and the next Tell easy to read together. Check the busiest moments with prompts on and off.
 - [ ] **General refactor for future development.** Make it easier to change one fight without breaking another or causing frequent merge conflicts. The approach is open.
 
-### Animation coverage
+## Completed
 
-Oni-9 already has a distinct animation for all three moments. Vesper, Redline and Dead Air still share the same death effect.
+- [x] **Boss animations.** Each boss has a distinct intro, phase switch and death. Retries skip the intro. Redline keeps both opening Crossings and the count-in.
 
 | Boss design | Intro | Phase switch | Death |
 | --- | --- | --- | --- |
