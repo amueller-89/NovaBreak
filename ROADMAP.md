@@ -16,9 +16,9 @@ Oni-9 already has a distinct animation for all three moments. Vesper, Redline an
 | Boss design | Intro | Phase switch | Death |
 | --- | --- | --- | --- |
 | [Oni-9](design/oni-9.md) | Mask close-up, gauntlets and nameplate freeze | Stagger and reignition into Core Overdrive | Armor explosions and reactor blast |
-| [Vesper](design/vesper.md) | Winged descent | Wings fold and reopen | Shared shatter |
+| [Vesper](design/vesper.md) | Folded descent and full wingspan on a bell | Three wingbeats lift her into Counterpoint | A last bell fades as silk seals the suspended cocoon |
 | [Redline](design/redline.md) | Horn, skyline rush and headlight pose | Near derailment, wheel slam and renewed traction | Coupling snaps, cars tumble and engine breaks apart |
-| [Dead Air](design/dead-air.md) | Host reveal | Signal collapses and reboots | Shared shatter |
+| [Dead Air](design/dead-air.md) | Three CRTs warm up, host snaps Neon live | Rolling picture snaps back into sync for Second Set | Failed snap, mic drop and CRT fade to black |
 
 ## Potential
 

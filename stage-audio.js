@@ -130,7 +130,9 @@ class ArcadeSound extends Soundtrack{
     // Change buses even when muted or frame-stepping over a snap.
     if(this.boss==='deadair'&&this.bed){
       const now=this.ctx.currentTime;
-      if(name==='snap')this.stationBus?.gain.setTargetAtTime(0,now,.003);
+      if(name==='snap'||name==='phaseBreak'||(name==='airCue'&&e.cue==='cut')){
+        this.stationBus?.gain.setTargetAtTime(0,now,.003);
+      }
       if(name==='station'){
         this.stationBus=this.ctx.createGain();
         this.stationBus.connect(this.bed);
@@ -201,6 +203,56 @@ class ArcadeSound extends Soundtrack{
           sweep(180,28,1.13,.6);
           sweep(97,32,.86,.27,'sawtooth',.09);
           return;
+      }
+    }
+    if(this.boss==='deadair'){
+      if(name==='intro'&&(!e.phase||e.recovered))return;
+      if(name==='airCue'||name==='phaseBreak'){
+        const noise=(hz,dur,level)=>this.hiss(hz,dur,level,now);
+        const pan=((e.channel??1)-1)*.68;
+        switch(name==='phaseBreak'?'cut':e.cue){
+          case 'tube':
+            noise(3800,.16,.28);
+            note([293.66,392,440][e.channel],.57,.22,pan,0,.026,'triangle');
+            break;
+          case 'lights':
+            sweep(49,98,.86,.36);
+            for(const side of [-1,1])note(196+side,.83,.18,side*.8,0,.33,'triangle');
+            break;
+          case 'mic':
+            noise(650,.13,.42);
+            sweep(310,875,.45,.13);
+            break;
+          case 'cut':
+            sweep(187,36,.59,.46);noise(1600,.38,.48);
+            break;
+          case 'roll':
+            sweep(433,82,.31,.16,'sawtooth');noise(3200,.22,.21);
+            break;
+          case 'wind':
+            sweep(114,945,.52,.23,'triangle');
+            note(329.63,.51,.19,.4,0,.38);
+            break;
+          case 'lock':
+            noise(3200,.12,.65);sweep(1830,143,.105,.38,'triangle');
+            sweep(180,46,.52,.46);
+            [130.81,311.13,392,523.25,784].forEach((hz,i)=>note(hz,1.12,.17,i*.31-.62,.014*i,.015,'triangle'));
+            break;
+          case 'miss':
+            noise(3200,.045,.36);sweep(540,93,.13,.15,'triangle');
+            break;
+          case 'off':
+            note([261.63,130.81,196][e.channel],.18,.23,pan,0,.003,'triangle');
+            noise(940,.067,.25);
+            break;
+          case 'drop':
+            sweep(610,80,.39,.2,'triangle');
+            note(1480,.21,.16,-.6,.34);
+            break;
+          case 'line':sweep(1930,74,.22,.18);noise(2250,.14,.29);break;
+          case 'dot':note(932,.095,.075);break;
+        }
+        return;
       }
     }
     switch(name){

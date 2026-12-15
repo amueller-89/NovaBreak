@@ -42,6 +42,14 @@ class Soundtrack {
   }
   effect(name,data){
     if(name==='intro')this.phase=data.phase;
+    if(this.boss==='vesper'){
+      if(name==='phaseBreak'||name==='intro'&&!data.phase)this.vesperSolo=true;
+      if(name==='duet')this.vesperSolo=false;
+    }
+    if(name==='vesperFall'){
+      this.vesperEnding=true;
+      if(this.bed)this.bed.gain.setTargetAtTime(0,this.ctx.currentTime,.18);
+    }
     if(!this.ctx||!this.config.sound)return;
     const t=this.tone.bind(this);
     if(this.boss==='oni'){
@@ -112,8 +120,34 @@ class Soundtrack {
       const now=this.ctx.currentTime;
       switch(name){
         case 'intro':
+          if(data.recovered)return;
+          if(!data.phase){
+            for(const side of [-1,1]){
+              this.voice(146.83+side*.36,now,.62,3.8,.14,side*.6,this.vesperCues);
+              this.voice(440+side*.65,now+.46,.85,2.1,.07,side*.8,this.vesperCues);
+            }
+            return;
+          }
           [146.83,220,293.66,349.23,659.26].forEach((hz,i)=>
-            this.voice(hz,now+i*.12,.028,2.4,.115,(i-2)*.34,this.out));
+            this.voice(hz,now+i*.12,.028,2.4,.115,(i-2)*.34,this.vesperCues));
+          return;
+        case 'vesperOpen':
+          this.mourningBell(293.66,3.1,.34);
+          return;
+        case 'vesperStroke':{
+          const i=data.index;
+          this.hiss(580+i*170,.46,.32+i*.08,now,this.vesperCues);
+          t(148+i*18,48,.38,.32,'triangle');
+          this.voice([220,261.63,293.66][i],now,.035,1.3,.21,0,this.vesperCues);
+          if(i===VESPER_STROKES.length-1)this.mourningBell(440,1.7,.21);
+          return;
+        }
+        case 'vesperFall':
+          this.voice(349.23,now,.046,1.46,.17,-.38,this.vesperCues);
+          this.voice(329.63,now+.37,.06,1.58,.15,.38,this.vesperCues);
+          return;
+        case 'vesperBell':
+          this.mourningBell(146.83,2.65,.37);
           return;
         case 'duet':
           this.voice(880,now,.012,.7,.095,-.72*data.side,this.out);
@@ -173,14 +207,21 @@ class Soundtrack {
   }
   set playing(value){
     this.active=value;
-    if(this.bed)this.bed.gain.setTargetAtTime(value&&this.config.music?1:0,this.ctx.currentTime,.025);
+    if(this.bed)this.bed.gain.setTargetAtTime(value&&this.config.music&&!this.vesperEnding?1:0,this.ctx.currentTime,.025);
   }
   restart(boss='oni'){
     this.boss=boss;this.beat=0;this.rhythm=false;
+    this.vesperEnding=false;
+    this.vesperSolo=false;
+    this.vesperCues?.disconnect();
+    this.vesperCues=null;
     this.next=this.ctx?.currentTime||0;
     this.bed?.disconnect();
     this.bed=null;
     if(this.ctx&&boss==='vesper'){
+      // Cinematic bells survive Music Off, but never ring over a retry.
+      this.vesperCues=this.ctx.createGain();
+      this.vesperCues.connect(this.out);
       this.bed=this.ctx.createGain();
       this.bed.connect(this.out);
     }
@@ -195,6 +236,14 @@ class Soundtrack {
     env.gain.exponentialRampToValueAtTime(.0001,start+duration);
     osc.connect(env).connect(stereo).connect(dest);
     osc.start(start);osc.stop(start+duration);
+  }
+  mourningBell(root,length,level){
+    // Let the detuned upper partials die away before the low fundamental.
+    const now=this.ctx.currentTime;
+    for(const [ratio,decay,gain,pan] of [[1,1,1,0],[2.001,.9,.52,-.4],[2.008,.86,.48,.4],
+      [2.4,.71,.25,-.6],[3.02,.58,.21,.6],[5.42,.26,.12,0]]){
+      this.voice(root*ratio,now,.009,length*decay,level*gain,pan,this.vesperCues);
+    }
   }
   nocturne(i,t){
     // D minor pedal, with a falling semitone and suspended upper voices.
@@ -212,7 +261,8 @@ class Soundtrack {
         }
       });
     }
-    if(this.rhythm)return;
+    // Leave the opening bell and wingbeats over sustained chords only.
+    if(this.rhythm||this.vesperSolo)return;
     if(step===0||step===8||(this.phase&&step%4===0)){
       this.voice(root,t,.014,.85,.29,0,this.bed,'triangle');
       this.voice(root*1.5,t+.24,.024,.63,.14,0);
@@ -223,7 +273,7 @@ class Soundtrack {
     }
   }
   schedule(){
-    if(!this.active||!this.config.music||!this.config.sound)return;
+    if(!this.active||this.vesperEnding||!this.config.music||!this.config.sound)return;
     if(this.rhythm&&this.boss!=='vesper')return;
     const now=this.ctx.currentTime;
     this.next=Math.max(now,this.next);

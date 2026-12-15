@@ -22,6 +22,10 @@ class ConcertArena extends Arena{
     if(d.stage?.rail&&(d.change||d.death||(d.state==='intro'&&!d.phase))){
       return this.railMotion.paint(d);
     }
+    if(d.boss==='deadair'&&(d.change||d.death||(d.state==='intro'&&!d.phase))){
+      paintBroadcast(this,d);
+      return;
+    }
     super.paint(d);
   }
   event(name,e){
@@ -175,9 +179,7 @@ class ConcertArena extends Arena{
     if(!img.naturalWidth)return;
     const t=this.time,beat=s.pos%1,snap=smooth(1-s.remaining/.78);
     const color=PROGRAMS[s.channel].color;
-    const scale=(d.state==='intro'&&!d.change)?.25:.18;
-    const signal=d.change?smooth((Math.abs(d.change.time-1)-.08)/.54):1;
-    c.save();c.translate(b.x,b.y+21);c.scale(scale,scale*(.02+.98*signal));c.translate(-768,-440);
+    c.save();c.translate(b.x,b.y+21);c.scale(.18,.18);c.translate(-768,-440);
     c.save();c.clip(hostBody,'evenodd');
     if(b.flash)c.filter='brightness(1.9)';
     c.drawImage(img,0,0);c.restore();
@@ -205,34 +207,27 @@ class ConcertArena extends Arena{
     for(const [i,x] of SCREENS.entries()){
       const live=s.channel===i&&!s.snapTicks;
       const next=i===s.nextChannel&&s.remaining<1;
-      const col=PROGRAMS[i].color;
       c.save();c.translate(x,TV_HEIGHT[i]);c.rotate((i-1)*.07);
-      if(d.change&&Math.abs(d.change.time-1)<.7){
-        const power=smooth((Math.abs(d.change.time-1)-.11*i)/.46);
-        c.scale(1,.03+.97*power);
-        c.fillStyle=col;
-        for(let j=0;j<10;j++){
-          const shift=Math.sin(j*47+t*35)*(1-power);
-          c.fillRect(-57+shift*42,j*6-30,114,4);
-        }
-        c.globalAlpha=power;
-      }
-      if(live||next)this.glow(0,0,106+30*(1-beat),col+(next?'65':'9a'));
-      this.path([[-20,-44],[0,-24],[20,-48]],null,col,2);
-      this.box(-52,-29,104,58,'#130e28',live?'white':col,0);
-      this.box(-48,-24,80,48,live?col:ink,col,0);
-      if(live||next){
-        this.text(live?'LIVE':'NEXT',-8,1,18,live?ink:col,'center',true);
-      }else{
-        for(let j=0;j<10;j++){
-          c.fillStyle=col+'96';
-          const h=7+22*Math.abs(Math.sin(t*4+j*.79));
-          c.fillRect(-43+j*7,15-h,5,h);
-        }
-      }
-      for(const y of [-12,0,12])this.circle(42,y,3,col);
+      this.television(i,live,next,beat);
       c.restore();
     }
+  }
+  television(i,live,next,beat){
+    const c=this.c,col=PROGRAMS[i].color,t=this.time;
+    if(live||next)this.glow(0,0,106+30*(1-beat),col+(next?'65':'9a'));
+    this.path([[-20,-44],[0,-24],[20,-48]],null,col,2);
+    this.box(-52,-29,104,58,'#130e28',live?'white':col,0);
+    this.box(-48,-24,80,48,live?col:ink,col,0);
+    if(live||next){
+      this.text(live?'LIVE':'NEXT',-8,1,18,live?ink:col,'center',true);
+    }else{
+      for(let j=0;j<10;j++){
+        c.fillStyle=col+'96';
+        const h=7+22*Math.abs(Math.sin(t*4+j*.79));
+        c.fillRect(-43+j*7,15-h,5,h);
+      }
+    }
+    for(const y of [-12,0,12])this.circle(42,y,3,col);
   }
   broadcastOrbs(d){
     const s=d.stage;

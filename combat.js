@@ -18,9 +18,9 @@ const ONI_BLASTS=[
 const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js');
 const BOSSES={
   oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,entrance:4.52,recoverAt:1.9},
-  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore},
+  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore,entrance:4.5,recoverAt:1.9},
   redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,entrance:4.5,recoverAt:1.9},
-  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
+  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true,entrance:4.5,recoverAt:BeatFight.airLock}
 };
 // All intervals on the practice panel are in milliseconds. Tuning is
 // copied into a duel so an experiment never mutates the ranked rules.
@@ -42,6 +42,7 @@ function tuneValues(values={}){
   }));
 }
 
+const VESPER_REVEAL=2.1, VESPER_STROKES=[.76,1.33,1.9], VESPER_SEAL=2.4;
 // One call, a two-count breath, then one or two consecutive answers.
 const VESPER_STEP=.25;
 const VESPER_BAR=8*VESPER_STEP;
@@ -198,6 +199,8 @@ class Duel {
     this.intro=change?1.5:phase?2:boss.entrance??1.55;
     if(retry&&this.boss==='oni')this.intro=0;
     if(retry&&this.boss==='redline')this.intro=0;
+    if(retry&&this.boss==='deadair')this.intro=0;
+    if(retry&&this.boss==='vesper')this.intro=0;
     this.state=this.intro?'intro':'fight';
     this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
@@ -505,7 +508,14 @@ class Duel {
         a.done=true;
         this.emit('hit',a);
         if(!b.hp) {
-          if(this.phase&&this.boss==='oni'){
+          if(this.phase&&this.boss==='vesper'){
+            this.state='dying';
+            this.death={time:0,x:b.x,y:b.y,py:this.p.y,resultsDelay:1.1};
+            this.shots=[];this.returns=[];
+            this.special=this.rhythm=this.lanes=null;
+            this.p.action=null;this.p.guard=this.p.vx=this.p.vy=0;
+            this.emit('vesperFall',b);
+          }else if(this.phase&&this.boss==='oni'){
             this.state='dying';
             this.death={time:0,x:b.x,y:b.y,py:this.p.y,next:0};
             this.shots=[];this.returns=[];
@@ -514,6 +524,12 @@ class Duel {
             this.emit('oniShort',b);
           }else if(this.phase&&this.stage?.rail){
             this.stage.derail(this);
+          }else if(this.phase&&this.boss==='deadair'){
+            this.state='dying';
+            this.death={time:0,resultsDelay:.55};
+            this.shots=[];this.returns=[];
+            this.p.action=null;
+            this.emit('airCue',{cue:'cut'});
           }else if(this.phase){
             this.emit('shatter',b);
             this.state='won';
@@ -525,6 +541,18 @@ class Duel {
       }
     }
     this.returns=this.returns.filter(a=>!a.done);
+  }
+  // The last thread closes before the results delay, leaving a still hold.
+  cocoon(dt){
+    const {death:q,b,p}=this;
+    const t=q.time+=dt;
+    const u=clamp(t/1.26,0,1),f=u*u*(3-2*u);
+    b.x=q.x+(640-q.x)*f;
+    b.y=q.y+(282-q.y)*f+27*Math.sin(Math.PI*f);
+    b.flash=Math.max(0,b.flash-dt);
+    p.y=q.py+Math.max(0,556-q.py)*f;
+    if(t-dt<.95&&t>=.95)this.emit('vesperBell',b);
+    if(t>=VESPER_SEAL-1e-8)this.state='won';
   }
   // The winning return stops the score clock. Only the wreck and its cues advance.
   meltdown(dt){
@@ -572,10 +600,21 @@ class Duel {
     if(p.action&&(p.left-=dt)<=0)p.action=null;
     if(p.railRoll&&(p.railRoll.left-=dt)<=0)p.railRoll=null;
     if(this.boss==='oni'&&t-dt<1&&t>=1)this.emit('oniCharge',{});
+    if(this.boss==='vesper'){
+      VESPER_STROKES.forEach((at,index)=>{
+        if(t-dt<at-1e-8&&t>=at-1e-8)this.emit('vesperStroke',{index});
+      });
+    }
     if(t>=q.recoverAt-1e-8)this.phaseStart(1,q);
   }
   step(dt,dx=0,dy=0) {
     if(this.state==='dying'&&this.stage?.rail)return this.stage.wreck(this,dt);
+    if(this.state==='dying'&&this.boss==='vesper')return this.cocoon(dt);
+    if(this.boss==='deadair'){
+      if(this.state==='dying')return this.stage.signOff(this,dt);
+      if(this.state==='transition')this.stage.showCues(this,'recovery',this.change.time+dt,dt);
+      if(this.state==='intro'&&!this.phase)this.stage.showCues(this,'opening',BOSSES.deadair.entrance-this.intro+dt,dt);
+    }
     if(this.state==='dying')return this.meltdown(dt);
     if(this.freeze>0) {this.freeze=Math.max(0,this.freeze-dt);return;}
     if(this.change)this.change.time+=dt;
@@ -585,6 +624,10 @@ class Duel {
       this.intro-=dt;
       if(this.stage?.rail&&!this.phase)this.stage.railCues(this,'entrance',BOSSES.redline.entrance-this.intro,dt);
       if(this.change)this.b.y=167+Math.sin(this.elapsed*2.7)*10*(1-this.intro/1.5);
+      if(this.boss==='vesper'&&!this.phase){
+        const t=BOSSES.vesper.entrance-this.intro;
+        if(t-dt<VESPER_REVEAL&&t>=VESPER_REVEAL)this.emit('vesperOpen',{});
+      }
       if(this.boss==='oni'&&!this.phase){
         const t=BOSSES.oni.entrance-this.intro;
         for(const [at,cue] of [[.41,'oniEyes'],[.93,'oniArm'],[1.33,'oniArm'],[ONI_SLAM,'oniSlam']]){

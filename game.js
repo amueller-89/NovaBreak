@@ -325,6 +325,8 @@ function begin(options,retry=false){
   view.reset();
   endDelay=0;
   audioEngine.restart(run.boss||'oni');
+  // Vesper retries skip the intro event that normally sets the bass pulse.
+  if(retry&&run.boss==='vesper')audioEngine.phase=run.phase||0;
   duel=new Duel((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
@@ -560,7 +562,7 @@ function frame(now){
     if(duel.state==='lost'||duel.state==='won'){
       endDelay+=dt;
       if(frozen){frozen=false;transport()}
-      if(endDelay>(duel.death?1.12:.64)){
+      if(endDelay>(duel.death?.resultsDelay??(duel.death?1.12:.64))){
         result=scoreRun(duel);
         unlockRoster();
         if(result)board.load();

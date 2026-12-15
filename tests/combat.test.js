@@ -193,8 +193,59 @@ test('the winning hit clears the field before the first short circuit',()=>{
   assert.equal(d.stats.hits,0);
   assert.equal(d.elapsed,tick);
 });
+test('Vesper opens on one bell, skips retries and keeps the first Call on time',()=>{
+  const events=[];
+  const d=new Duel(name=>events.push(name),{boss:'vesper'});
+  const retry=new Duel(name=>events.push(name),{boss:'vesper',retry:true});
+  assert.equal(retry.state,'fight');
+  assert.equal(d.intro,4.5);
+  advance(d,2.08);
+  assert.deepEqual(events,['intro']);
+  advance(d,.04);
+  assert.deepEqual(events,['intro','vesperOpen']);
+  assert.equal(d.act('parry'),false);
+  while(d.state==='intro')d.step(tick);
+  assert.equal(d.elapsed,0);
+  advance(d,.63);
+  advance(retry,.63);
+  assert.deepEqual(d.rhythm,retry.rhythm);
+  assert.deepEqual(events,['intro','vesperOpen','duet','chime','duet','chime']);
+  const jump=new Duel(undefined,{boss:'vesper',phase:1});
+  assert.equal(jump.intro,2);
+  assert.ok(jump.practice);
+  assert.equal(new Duel(undefined,{boss:'vesper',phase:1,retry:true}).state,'fight');
+});
+test('Vesper seals the cocoon after a last bell with combat and score time stopped',()=>{
+  const events=[];
+  const d=new Duel(name=>events.push(name),{boss:'vesper',phase:1,retry:true});
+  advance(d,1);
+  assert.ok(d.rhythm);
+  d.fire(200,100,0,20);
+  d.event({type:'special',args:['vault',.6]});
+  d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp},{x:640,y:530,damage:20});
+  d.step(tick);
+  const wonAt=d.elapsed;
+  assert.equal(d.state,'dying');
+  assert.equal(events.at(-1),'vesperFall');
+  assert.equal(d.shots.length+d.returns.length,0);
+  assert.equal(d.special,null);
+  assert.equal(d.rhythm,null);
+  advance(d,.9);
+  assert.equal(d.act('roll'),false);
+  assert.equal(events.includes('vesperBell'),false);
+  advance(d,.1);
+  assert.equal(events.at(-1),'vesperBell');
+  advance(d,1.4-tick);
+  assert.equal(d.state,'dying');
+  d.step(tick);
+  assert.equal(d.state,'won');
+  assert.equal(d.elapsed,wonAt);
+  assert.equal(events.filter(x=>x==='vesperBell').length,1);
+  assert.equal(events.includes('shatter'),false);
+  assert.equal(events.includes('oniBlast'),false);
+});
 for(const boss of ['oni','vesper','redline','deadair']){
-  test(boss+' breaks phase in place, regroups safely and only shatters on victory',()=>{
+  test(boss+' breaks phase in place, regroups safely and finishes on victory',()=>{
     const events=[];
     const d=new Duel(name=>events.push(name),{boss});
     while(d.state==='intro')d.step(tick);
@@ -224,12 +275,24 @@ for(const boss of ['oni','vesper','redline','deadair']){
       advance(d,.9);
       assert.equal(events.filter(x=>x==='railLanding').length,1);
     }
+    if(boss==='deadair'){
+      assert.equal(d.state,'transition');
+      assert.equal(d.p.hp,1);
+      advance(d,.9);
+    }
     if(boss==='oni'){
       assert.equal(d.state,'transition');
       assert.equal(d.p.hp,1);
       assert.equal(d.b.hp,0);
       assert.equal(events.filter(x=>x==='oniCharge').length,1);
       advance(d,.9);
+    }else if(boss==='vesper'){
+      assert.equal(d.state,'transition');
+      assert.equal(d.p.hp,1);
+      assert.equal(events.filter(x=>x==='vesperStroke').length,1);
+      advance(d,.9);
+      assert.equal(events.filter(x=>x==='vesperStroke').length,3);
+      assert.ok(Math.abs(d.intro-1.45)<tick*1.1);
     }
     assert.equal(d.phase,1);
     assert.equal(d.state,'intro');
@@ -248,6 +311,10 @@ for(const boss of ['oni','vesper','redline','deadair']){
       assert.equal(d.state,'dying');
       advance(d,2.4);
     }
+    if(boss==='deadair'){
+      assert.equal(d.state,'dying');
+      advance(d,2.95);
+    }
     if(boss==='oni'){
       assert.equal(d.state,'dying');
       assert.equal(events.at(-1),'oniShort');
@@ -258,10 +325,13 @@ for(const boss of ['oni','vesper','redline','deadair']){
       assert.equal(events.includes('shatter'),false);
       advance(d,.16);
       assert.equal(d.elapsed,winningTime);
+    }else if(boss==='vesper'){
+      assert.equal(d.state,'dying');
+      advance(d,2.4);
     }
     assert.equal(d.state,'won');
     assert.equal(events.filter(x=>x==='phaseBreak').length,1);
-    assert.equal(events.filter(x=>x==='shatter').length,1);
+    assert.equal(events.filter(x=>x==='shatter').length,boss==='vesper'||boss==='deadair'?0:1);
   });
 }
 test('attack scores loop with bounded live shot counts',()=>{
@@ -473,7 +543,7 @@ test('Vesper loops both scores, swaps the lead wing and keeps practice unranked'
       assert.deepEqual(r.slots,phase?[...r.melody,...r.melody]:r.melody);
       if(phase)r.melody.forEach((_,i)=>assert.equal(r.beats[i+r.melody.length],r.beats[i]+2));
     },{boss:'vesper',phase,invulnerable:true});
-    advance(d,phase?56:48);
+    advance(d,d.intro+(phase?54:46));
     assert.deepEqual(calls,[1,1,1,-1,1]);
     assert.equal(d.p.hp,2);
     assert.ok(d.practice);

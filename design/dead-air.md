@@ -29,7 +29,17 @@ All three TVs fire aimed Fans on independent clocks. Neon fires straight. Tidal 
 
 ## Phases and history
 
-Phase one has **320 HP**. At the break the signal collapses, the field clears and the pilot recenters with both hearts restored. Phase two, **Second Set**, has **465 HP** and restarts on Neon with the same patterns and timing.
+Phase one has **320 HP**. Phase two, **Second Set**, has **465 HP** and restarts on Neon with the same patterns and timing.
+
+### On air, recovery and sign-off
+
+The host makes the same gesture three times. Watch the right glove and the face to tell whether it worked. These scenes pause combat and score time. Their cues are separate from the 200 ms station Snap.
+
+- **On air · 4.5 s.** The sets warm up left to right with three panned tones. The spotlights find the host, he raises the mic and the snap at 2.55 s locks the nameplate and Neon LIVE into place. Hold the pose before pulling back. A direct phase-two jump keeps the short Second Set card. Retries enter combat immediately.
+- **Recovery · 3.4 s.** Clear the field and recenter the pilot as the picture rolls. The host struggles through the static. His snap at 1.9 s restores both hearts, locks all three screens and brings back the opening chord for Second Set.
+- **Sign-off · 3.5 s to results.** The winning hit cuts the track. The same wind-up ends in a weak click at 0.95 s. Tidal and Volt go dark, the mic slips, then Neon dies. The host's face shrinks to a line and a fading dot. Leave the last 0.55 s dark and silent.
+
+Keep the [scene timing](../encounters.js), [host animation](../dead-air-motion.js) and [sound cues](../stage-audio.js) aligned when changing a pose.
 
 The [earlier Instant Replay design](https://github.com/amueller-89/NovaBreak/blob/d094c2c9828dabe9eaa4a257d40508e99d1464f8/README.md#dead-air-the-pirate-broadcaster) used beat-timed returns, reversed paths and TV blackouts. The current fight keeps all three TVs firing. There are no Rings, Ks or Ls.
 
