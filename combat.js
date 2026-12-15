@@ -191,6 +191,7 @@ class Duel {
     this.returns=[];
     const boss=BOSSES[this.boss];
     this.stage=boss.stage?new boss.stage(this.boss,phase):null;
+    if(this.stage?.rail)this.p.y=590;
     this.events=boss.score?.(phase)||[];
     this.index=0;
     this.t=0;
@@ -198,15 +199,22 @@ class Duel {
   }
   act(action) {
     const p=this.p;
-    if(this.state!=='fight'||p.cd[action]!==0||p.action||this.freeze>0) return false;
+    if(this.state!=='fight'||p.cd[action]!==0||this.freeze>0||this.stage?.snapTicks)return false;
+    if(this.stage?.rail&&action==='roll'){
+      if(p.action&&p.action!=='parry')return false;
+      p.railRoll=this.stage.roll(p);
+      p.cd.roll=this.cooldown.roll;
+      this.stats.rolls++;
+      this.emit('roll',p);
+      return true;
+    }
+    if(p.action||(p.railRoll&&action!=='parry'))return false;
     p.action=action;
     p.left=p.duration=this.duration[action];
     p.cd[action]=this.cooldown[action];
     if(action==='roll') {
       p.dx=p.vx||(!p.vy?p.face:0);
       p.dy=p.vy;
-      p.railTarget=this.stage?.rollTarget(p);
-      p.rollStart=p.y;
       this.stats.rolls++;
     }
     this.emit(action,p);
@@ -214,7 +222,7 @@ class Duel {
   }
   fire(x,y,angle,speed,r=8,curve=0,scale=false) {
     // Distribute the requested share across each phase without random
-    // rerolls. Scales and Dead Air's scripted notes keep their timing.
+    // rerolls. Scales keep their original timing.
     let dodge=false;
     if(!scale){
       this.orbShare+=this.tuning.dodge;
@@ -298,7 +306,7 @@ class Duel {
   hurt(cause) {
     const p=this.p;
     const beat=cause==='beat'||cause==='duet'||cause==='spark';
-    if(this.invulnerable||p.guard>0||(!beat&&p.action==='roll')) return;
+    if(this.invulnerable||p.guard>0||(!beat&&(p.action==='roll'||p.railRoll))) return;
     p.guard=beat?.32:1.38;
     p.hp--;
     this.stats.hits++;
@@ -311,13 +319,13 @@ class Duel {
   }
   clearNear(radius) {
     for(const a of this.shots) {
-      if(!a.dead&&Math.hypot(a.x-this.p.x,a.y-this.p.y)<radius) {
+      if(!a.dead&&this.liveShot(a)&&Math.hypot(a.x-this.p.x,a.y-this.p.y)<radius) {
         a.dead=true;
         this.emit('break',a);
       }
     }
   }
-  counter(kind,damage,shot) {
+  counter(kind,damage) {
     const p=this.p;
     if(kind==='parry'||kind==='perfect') {
       this.stats.parries++;
@@ -331,13 +339,10 @@ class Duel {
     p.action=null;
     p.left=0;
     const timed=this.stage||this.rhythm||(this.special?.volley&&kind==='redirect');
-    if(this.stage){
-      damage+=this.stage.caught(this,shot);
-      this.stage.combo++;
-    }
+    if(this.stage)this.stage.combo++;
     this.freeze=timed?0:kind==='parry'?.038:.065;
     this.returns.push({x:p.x,y:p.y,kind,damage:Math.round(damage*this.tuning.damage/100)});
-    this.emit('counter',{x:p.x,y:p.y,kind,beat:!!(this.rhythm||this.stage),combo:this.stage?.combo,back:shot?.back});
+    this.emit('counter',{x:p.x,y:p.y,kind,beat:!!(this.rhythm||this.stage),combo:this.stage?.combo});
   }
   updateRhythm(dt) {
     const {p,rhythm:r}=this;
@@ -377,7 +382,7 @@ class Duel {
       r.results.push('miss');
       this.hurt(r.train?'spark':note?'duet':'beat');
     } else return;
-    if(r.train)this.stage.results[this.stage.first+r.taps[r.index]]=r.results.at(-1)!=='miss';
+    if(r.train)this.stage.results[r.taps[r.index]]=r.results.at(-1)!=='miss';
     r.index++;
     r.sounded=false;
     if(note&&r.index===r.beats.length&&!r.results.includes('miss')){
@@ -419,22 +424,20 @@ class Duel {
     const distance=Math.abs((p.x-x)*Math.sin(s.angle)-(p.y-y)*Math.cos(s.angle));
     const hit=s.kind==='vault'||distance<37;
     const success=p.action===s.kind && (hit||distance<86);
-    if(this.stage&&hit&&!success&&s.left>-.06&&p.action!=='roll')return;
+    if(this.stage&&hit&&!success&&s.left>-.06&&p.action!=='roll'&&!p.railRoll)return;
     this.emit('impact',{...s,impactY:s.kind==='vault'?p.y:y,success});
-    if(s.note!==undefined)this.stage.results[s.note]=success;
-    if(success){
-      this.counter(s.kind,s.coupler?40:20);
-      if(s.coupler)this.emit('coupler',{x:b.x,y:b.y});
-    }
+    if(success)this.counter(s.kind,20);
     else if(hit) this.hurt(s.kind);
     this.special=null;
+  }
+  liveShot(a){
+    return a.channel===undefined||a.channel===this.stage?.channel;
   }
   updateShots(dt) {
     const {p}=this;
     let nearest=Infinity,target=null;
     for(const a of this.shots) {
       if(a.dead)continue;
-      if(a.wait>0){a.wait-=dt;continue}
       if(a.curve && a.age<1.6) {
         const c=Math.cos(a.curve*dt),s=Math.sin(a.curve*dt);
         [a.vx,a.vy]=[a.vx*c-a.vy*s,a.vx*s+a.vy*c];
@@ -443,6 +446,7 @@ class Duel {
       a.x+=a.vx*dt;
       a.y+=a.vy*dt;
       if(a.x < -18||a.x>1298||a.y<0||a.y>746) {a.dead=true;continue;}
+      if(!this.liveShot(a))continue;
       const gap=Math.hypot(a.x-p.x,a.y-p.y)-a.r;
       if(!a.dodge&&p.action==='parry'&&gap<=this.tuning.reach&&gap<nearest){
         nearest=gap;
@@ -451,13 +455,12 @@ class Duel {
     }
     if(target) {
       target.dead=true;
-      const onBeat=target.column&&Math.abs(this.stage.tick-1-target.beatTick)<=4;
-      const perfect=onBeat||nearest<=RULES.perfect;
-      this.counter(perfect?'perfect':'parry',perfect?11:7,target);
+      const perfect=nearest<=RULES.perfect;
+      this.counter(perfect?'perfect':'parry',perfect?11:7);
     }
     // Other bullets can still strike on the same tick, even inside reach.
     for(const a of this.shots){
-      if(!a.dead&&!(a.wait>0)&&(a.x-p.x)**2+(a.y-p.y)**2<=(RULES.core+a.r)**2){
+      if(!a.dead&&this.liveShot(a)&&(a.x-p.x)**2+(a.y-p.y)**2<=(RULES.core+a.r)**2){
         this.hurt(a.dodge?'dodge':'shot');
         break;
       }
@@ -493,6 +496,7 @@ class Duel {
       return;
     }
     if(this.state!=='fight') return;
+    if(this.stage?.hold(this))return;
     this.t+=dt;
     this.elapsed+=dt;
     const {p,b}=this;
@@ -516,11 +520,16 @@ class Duel {
     if(dx) p.face=Math.sign(dx);
     const roll=p.action==='roll';
     const speed=roll?720:284*this.tuning.move/100;
-    p.x=clamp(p.x+dt*speed*(roll?p.dx:p.vx),38,1242);
-    p.y=clamp(p.y+dt*speed*(roll?p.dy:p.vy),304,618);
-    if(roll&&p.railTarget!=null){
-      const progress=Math.min(1,1-(p.left-dt)/RULES.duration.roll);
-      p.y=p.rollStart+(p.railTarget-p.rollStart)*progress;
+    if(p.railRoll){
+      const r=p.railRoll;
+      r.left-=dt;
+      const progress=Math.min(1,1-r.left/r.duration);
+      p.x=clamp(r.x+r.dx*progress,38,1242);
+      p.y=clamp(r.y+r.dy*progress,304,618);
+      if(r.left<1e-8)p.railRoll=null;
+    }else{
+      p.x=clamp(p.x+dt*speed*(roll?p.dx:p.vx),38,1242);
+      p.y=clamp(p.y+dt*speed*(roll?p.dy:p.vy),304,618);
     }
     if(this.stage)this.stage.advance(this);
     while(this.events[this.index]?.time<=this.t){

@@ -1,251 +1,148 @@
 'use strict';
-// The simulation advances 36 ticks per eighth note at 100 BPM.
-// Attacks, animation cues, score and percussion read the same transport.
-const COUNT=.3;
-const TICKS_PER_COUNT=36;
+// Each Redline count is an eighth note at 100 BPM, or 36 simulation ticks.
 const RAILS=[330,460,590];
+const LANE=RAILS[1]-RAILS[0];
+const TAPS='JJ-'.repeat(6);
 const SCREENS=[288,640,992];
-const TRACKS=[
-  ['--JJ--JJ','--JJ--JJ','--JJ-J-J','--JJ-K-L','--J-J-JJ','--JJJ--L'],
-  ['--JJ-K-L','-J-JJK-L','-JJ-K-JJ','--JJK-JL','-JJJ-K-L','-J-K-JJK']
+const TV_HEIGHT=[208,262,208];
+const PROGRAMS=[
+  {name:'TIDAL',color:'#46e2ff',ticks:36,steps:18},
+  {name:'NEON',color:'#ff508d',ticks:40,steps:16},
+  {name:'VOLT',color:'#baff54',ticks:30,steps:16}
 ];
-const SHOWS=[
-  ['J-J-J-J-','J-J-J-J-','JJ--JJ-L','JJJ-J-J-','J-J-JJ-K','JJ-JJ--L'],
-  ['JJ--RR-L','J-J-R-RL','JJJ-RRRL','JJ--RR-L','J-J-R-RL','JJJ-RRRL']
-];
+const DIAL=[1,2,0,2,1,0];
+const SNAP_TICKS=24;
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 
 class Encounter {
   constructor(boss,phase){
     this.rail=boss==='redline';
-    this.first=this.rail?4:6;
     this.phase=phase;
     this.tick=0;
     this.pos=0;
     this.bar=-1;
-    this.off=new Set();
     this.combo=0;
+    this.safe=2;
+    this.crossings=0;
+    this.station=0;
+    this.channel=DIAL[0];
+    this.snapTicks=0;
+    this.age=0;
+  }
+  get nextChannel(){return DIAL[(this.station+1)%DIAL.length]}
+  get remaining(){
+    const program=PROGRAMS[this.channel];
+    return (program.ticks*program.steps-this.age)/120;
+  }
+  // The cut happens before any timers, movement or collisions advance.
+  // Leave the entire field intact, including shots from the incoming TV.
+  hold(d){
+    if(this.rail||this.remaining>0)return false;
+    if(!this.snapTicks)d.emit('snap',{x:d.b.x+143,y:d.b.y-16});
+    if(this.snapTicks<SNAP_TICKS){
+      this.snapTicks++;
+      return true;
+    }
+    this.snapTicks=0;
+    this.age=0;
+    this.station++;
+    this.channel=DIAL[this.station%DIAL.length];
+    d.p.guard=Math.max(d.p.guard,.3);
+    return false;
   }
   advance(d){
-    const n=Math.floor(this.tick/TICKS_PER_COUNT);
-    this.pos=this.tick/TICKS_PER_COUNT%16;
-    if(this.tick%TICKS_PER_COUNT===0){
-      const step=n%16;
-      if(step===0)this.begin(d,Math.floor(n/16));
-      if(this.break)this.flourish(d,step);
-      else if(this.rail)this.crossing(d,step);
-      else this.program(d,step);
-      const key=this.notes[step-this.first];
-      d.emit('pulse',{n,step,key,drop:this.drop,rewind:this.rewind,break:this.break});
-    }
-    // A warning two beats ahead can coincide with the previous strike.
-    // Keep that counter open and shorten only the following telegraph.
-    if(this.pending&&!d.special){
-      const {key,note,due}=this.pending;
-      d.event({type:'special',args:[key==='K'?'redirect':'vault',(due-this.tick+1)/120]});
-      d.special.coupler=this.rail&&this.phase===1&&key==='K';
-      d.special.note=note;
-      this.pending=null;
-    }
-    if(this.rail)this.drive(d);
-    else if(!this.break&&this.pos<2&&(d.p.x!==this.previewX||d.p.y!==this.previewY))this.record(d);
+    if(this.rail)this.express(d);
+    else this.broadcast(d);
     this.tick++;
-  }
-  begin(d,bar){
-    this.bar=bar;
-    this.break=this.rail?bar%3===2:bar%4===3;
-    this.drop=false;
-    this.rewind=false;
-    this.frozen=false;
-    this.anchor=null;
-    this.notes='';
-    this.combo=0;
-    this.catches=new Set();
-    this.results={};
-    this.holds=[];
-    this.hot=false;
-    if(this.break){
-      d.emit('breakbeat',{});
-      return;
-    }
-    if(this.rail){
-      const i=(bar-Math.floor(bar/3))%6;
-      this.notes=TRACKS[this.phase][i];
-      this.dir=i%2?-1:1;
-      const lane=RAILS.reduce((best,y,j)=>Math.abs(y-d.p.y)<Math.abs(RAILS[best]-d.p.y)?j:best,0);
-      this.safe=[1,0,1,2,1,0][i];
-      this.track=this.phase?(this.safe+i%2+1)%3:lane;
-      this.tail=this.phase?3-this.track-this.safe:null;
-    }else{
-      const i=(bar-Math.floor(bar/4))%6;
-      if(bar%4===0)this.off.clear();
-      this.channel=[1,0,2,2,1,0][i];
-      this.notes=SHOWS[this.phase][i];
-      this.tape=this.notes.split('').flatMap((key,j)=>key==='J'?[j]:[]);
-      this.replayed=0;
-      this.record(d);
-    }
-  }
-  warn(step){
-    const key=this.notes[step+2-this.first];
-    if(key!=='K'&&key!=='L')return;
-    this.pending={key,note:step+2,due:this.tick+2*TICKS_PER_COUNT};
-  }
-  nextNote(){
-    for(let i=0;i<8;i++){
-      const due=i+this.first;
-      if(this.pos>due+.25||this.results[due]!==undefined)continue;
-      const key=this.notes[i];
-      if(key!=='-')return {key,left:due-this.pos};
-    }
-    return null;
   }
   prompt(d){
     if(this.bar<0)return null;
     if(this.break)return d.special?.kind||'parry';
-    if(this.rail&&this.pos<4)return this.unsafe(d.p)?'roll':null;
-    const note=this.nextNote();
-    if(!note||note.left>2)return null;
-    return {J:'parry',R:'parry',K:'redirect',L:'vault'}[note.key];
+    return this.rail&&d.rhythm?'parry':null;
   }
   unsafe(p){
-    return [this.track,this.tail].some(i=>i!=null&&Math.abs(p.y-RAILS[i])<=65);
+    return Math.abs(p.y-RAILS[this.safe])>=LANE/2;
   }
-  safeLane(p){
-    if(this.phase)return this.safe;
-    if(this.track!==1)return 1;
-    return p.y<460?0:2;
+  roll(p){
+    const y=Math.sign(p.vy);
+    return {x:p.x,y:p.y,dx:y?0:Math.sign(p.vx||p.face)*LANE,dy:y*LANE,left:.2,duration:.2};
   }
-  rollTarget(p){
-    if(!this.rail||this.break||!p.vy)return null;
-    const lane=Math.round((p.y-RAILS[0])/(RAILS[1]-RAILS[0]));
-    return RAILS[Math.max(0,Math.min(2,lane+Math.sign(p.vy)))];
-  }
-  crossing(d,step){
-    this.warn(step);
-    if(step===0||step===2)d.emit('crossing',{dir:this.dir});
-    if(step===4){
-      const taps=[];
-      for(let j=0;j<8;j++)if(this.notes[j]==='J')taps.push(j);
-      d.rhythm={train:true,beats:taps.map(j=>j*COUNT),time:0,index:0,count:2,results:[],taps};
-      d.emit('depart',{dir:this.dir});
-    }
-    if(step===12)d.emit('brake',{dir:this.dir});
-  }
-  drive(d){
-    const {b,p}=d;
-    if(this.break){
-      b.x=640+Math.sin(this.pos*Math.PI/8)*250;
-      return;
-    }
-    const t=this.pos;
-    // Back out of the sky before changing height. Crossing a clear
-    // track, even while harmless, tells the player to leave it.
-    const approach=smooth(t/2.25);
-    const entry=smooth((t-2.25)/1.75);
-    const across=128+128*(t-4);
-    const exit=smooth((t-12)/1.3);
-    this.ride=approach*(1-smooth((t-13.3)/.7));
-    this.opacity=1-exit+smooth((t-14)/1.65);
-    const x=t<4?-250+378*entry:across+exit*260;
-    b.x=640+this.dir*this.ride*(x-640);
-    if(t>=2.25)b.y+=(RAILS[this.track]-b.y)*this.ride;
-    this.hot=t>=4&&t<12;
-    if(this.hot&&this.unsafe(p))d.hurt('rail');
-  }
-  // A fan is sampled once. Replay uses the original origin, target and
-  // column numbers, including bullets destroyed on the outward pass.
-  program(d,step){
-    this.warn(step);
-    // The host snaps on the backbeat. Two quiet counts separate the
-    // freeze from release, then two counts of flight to the first parry.
-    if(step===2){
-      this.drop=true;
-      this.frozen=true;
-      this.anchor={x:d.p.x,y:d.p.y};
-      this.record(d);
-      for(const a of d.shots)this.holds.push({x:a.x,y:a.y});
-      d.shots=[];
-      d.emit('snap',{x:d.b.x+152,y:d.b.y-36});
-    }
-    if(step===3)d.emit('station',{channel:this.channel});
-    if(step===4)this.drop=false;
-    if(this.phase&&step===this.first+this.notes.indexOf('R')-2){
-      this.rewind=true;
-      d.emit('rewind',{channel:this.channel});
-    }
-    const note=step+2-this.first;
-    const key=this.notes[note];
-    if(key==='J'||key==='R'){
-      const back=key==='R';
-      const source=back?this.tape[this.replayed++]:note;
-      if(note===0)this.holds=this.holds.filter(a=>a.channel!==this.channel);
-      this.fan(d,source,note,back);
-    }
-    if(step===14){this.frozen=false;this.rewind=false;this.holds=[]}
-  }
-  record(d){
-    const {x,y}=d.p;
-    this.previewX=x;this.previewY=y;
-    this.holds=[];
-    this.paths=[];
-    SCREENS.forEach((cx,channel)=>{
-      if(this.off.has(channel))return;
-      const span=this.phase?8:6;
-      for(let i=-span;i<=span;i++){
-        const originY=Math.min(y-202,300)+28*(channel-1)-i*i*.72;
-        const tx=x+i*(this.phase?84:96);
-        if(tx<0||tx>1280)continue;
-        const sx=tx+(cx-tx)*.28;
-        this.holds.push({x:sx,y:originY,channel});
-        if(channel===this.channel)this.paths.push({tx,y,dx:tx-sx,dy:y-originY,i});
+  express(d){
+    // Two long runs, then a short passage of ordinary fans.
+    const n=Math.floor(this.tick/36),cycle=n%60;
+    const step=cycle%24;
+    this.pos=step+this.tick%36/36;
+    if(this.tick%36===0){
+      if(!step){
+        this.bar++;
+        this.break=cycle===48;
+        this.combo=0;
+        this.results={};
+        if(!this.break){
+          const taps=Array.from(TAPS,(key,i)=>key==='J'?i:-1).filter(i=>i>=0);
+          d.rhythm={train:true,beats:taps.map(i=>(3+i)*.3),time:0,index:0,count:2,results:[],taps};
+        }
       }
-    });
-  }
-  fan(d,source,note,back){
-    for(const {tx,y,dx,dy,i} of this.paths){
-      // The leading edge should reach the pilot just after the beat at
-      // every height, even for the short return trip from the lower edge.
-      const distance=Math.hypot(dx,dy),r=i===0?11:7;
-      const duration=(2*COUNT+.06)*distance/(distance-r-7);
-      const dir=back?-1:1;
-      const start=back?Math.min(1,(735-y)/dy):1;
-      const a={x:tx-dir*dx*start,y:y-dir*dy*start,vx:dir*dx/duration,vy:dir*dy/duration,
-        r,age:0,back,wait:(1-start)*duration,beatTick:this.tick+2*TICKS_PER_COUNT,
-        column:source+'/'+i,note:note+this.first};
-      d.shots.push(a);
+      if(this.break){
+        if([0,2,4].includes(step)){
+          const {x,y}=d.b,aim=Math.atan2(d.p.y-y,d.p.x-x);
+          for(let i=-6;i<=6;i++)d.fire(x,y,aim+i*.16,394,i?7:11);
+          d.emit('ring',{x,y});
+        }
+        if(step===7)d.event({type:'special',args:[this.phase?'vault':'redirect',.9]});
+      }
+      d.emit('pulse',{n,step:n%16,key:this.break?null:TAPS[step-3],break:this.break});
     }
-    d.emit('broadcast',{channel:this.channel,back});
+    d.b.x=640+Math.sin(this.tick/280)*245;
+    this.hot=false;
+    this.crossing=false;
+    if(this.break)return;
+    const period=this.phase?4:6;
+    const since=this.pos-(this.phase?1:2);
+    if(since<0||since>=(this.phase?20:18))return;
+    this.crossing=true;
+    const local=since%period,lead=this.phase?2.5:3.25;
+    if(local===0){
+      // A single lane change every time, including between runs.
+      this.safe=[1,0,1,2][this.crossings++%4];
+      this.dir=this.crossings%2?1:-1;
+      d.emit('crossing',{dir:this.dir});
+    }
+    this.warning=Math.max(0,1-local/lead);
+    this.hot=local>=lead;
+    this.passage=(local-lead)/(period-lead);
+    if(this.hot){
+      if(local===lead)d.emit('depart',{dir:this.dir});
+      if(this.unsafe(d.p))d.hurt('rail');
+    }
   }
-  caught(d,a){
-    if(a?.column){
-      this.results[a.note]=true;
-      if(!a.back)this.catches.add(a.column);
-      else if(this.catches.has(a.column)&&!this.off.has(this.channel)){
-        this.off.add(this.channel);
-        d.emit('blackout',{x:SCREENS[this.channel],y:232,channel:this.channel});
-        return 12;
+  broadcast(d){
+    const ch=this.channel,program=PROGRAMS[ch];
+    this.bar=this.station;
+    this.pos=this.age/program.ticks;
+    if(this.age===0)d.emit('station',{channel:ch});
+    if(this.age%program.ticks===0){
+      d.emit('stationBeat',{channel:ch,step:this.pos,verse:Math.floor(this.station/3)});
+    }
+    // The emitters run on their own clocks. A station change never
+    // restarts a pattern or changes a projectile's origin or velocity.
+    for(let i=0;i<3;i++){
+      const gap=[77,67,61][i],at=this.tick-i*10;
+      if(at<0||at%gap)continue;
+      const volley=at/gap,x=SCREENS[i],y=TV_HEIGHT[i];
+      const aim=Math.atan2(d.p.y-y,d.p.x-x);
+      const center=Math.max(.44,Math.min(Math.PI-.44,aim));
+      const spread=[.152,.18,.139][i];
+      const speed=[232,262,283][i];
+      for(let j=-7;j<=7;j++){
+        const angle=center+j*spread;
+        if(angle<.07||angle>Math.PI-.07)continue;
+        d.fire(x,y,angle,speed+(j?26*Math.cos(j*.8+volley):0),j?7:10,
+          j&&i!==1?(i===0?1:-1)*.09*Math.cos(volley):0);
+        d.shots.at(-1).channel=i;
       }
     }
-    return 0;
-  }
-  flourish(d,step){
-    // Open bullet-hell passage between sets. An offline TV sits it out.
-    if([1,2,4,6,7,9].includes(step)){
-      const channel=[1,2,4,6,7,9].indexOf(step)%3;
-      if(!this.rail&&this.off.has(channel)){
-        if(this.off.size===3&&(step===1||step===6))d.event({type:'special',args:['redirect',COUNT*3]});
-        return;
-      }
-      const x=this.rail?d.b.x:SCREENS[channel],y=this.rail?d.b.y:234;
-      const angle=Math.atan2(d.p.y-y,d.p.x-x);
-      const spread=this.rail?6:5;
-      for(let i=-spread;i<=spread;i++){
-        d.fire(x,y,angle+i*.15,this.phase?422:376,i?7:11,i?(step%2?1:-1)*.16:0);
-      }
-      d.emit('ring',{x,y});
-    }
-    if(step===11)d.event({type:'special',args:[this.rail?'redirect':'vault',COUNT*3]});
+    this.age++;
   }
 }
 if(typeof module!=='undefined')module.exports=Encounter;

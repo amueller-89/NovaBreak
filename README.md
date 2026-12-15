@@ -12,7 +12,7 @@ Every point of damage comes from returning an attack. Your only vulnerable point
 
 Each parry catches the single closest bullet within reach. The others keep flying, so choose a gap before you counter a dense volley. A successful parry resets immediately and grants no invulnerability.
 
-**Orange × orbs cannot be parried.** Move around them or roll through them. They make up 15% of ordinary shots, distributed in a repeatable pattern each phase. Pink timing rings, Vesper's scales and melody, special counters and Dead Air's scripted broadcasts keep their original defenses.
+**Orange × orbs cannot be parried.** Move around them or roll through them. They make up 15% of ordinary shots, distributed in a repeatable pattern each phase. Pink timing rings, Vesper's scales and melody, and special counters keep their original defenses.
 
 When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each pink ring reaches the four markers around your pilot. The dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
 
@@ -38,17 +38,21 @@ Changes apply to new shots and actions. Settings persist in this browser and nev
 
 ### Redline, the Last Express
 
-The crossing bells give you four counts to get off the striped tracks. Move up or down into cyan and stay there until the train passes. Parry as each pink ring reaches the cyan circle. Dark slots are rests. The first two trains play **· · J J · · J J**.
+Keep tapping **J J ·** six times in a row at 100 BPM. Each count lasts 300 ms. The clacks accent the taps. While parrying, use W or S to move to the cyan track before the other two light up. Space plus a direction rolls one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
 
-In Switchback, the tail uncouples and takes a second track. Stay in the path of the headlight and redirect it into the coupler for 40 damage, or roll out of its path. The first split train plays **· · J J · K · L**. Listen for the wheel clacks between crossings and look out for the open fans on the overpass.
+The clear track changes three times per run in phase one and five times in Switchback. After two runs, dodge or parry three ordinary fans, then redirect the headlight in phase one or vault the spikes in phase two.
 
 ### Dead Air, the Pirate Broadcaster
 
-The host snaps in place of the snare. Stay between the marks and listen to the bass. One beat after the snap, the lit TV releases pink shots. One beat later, parry as the arrows meet the marks. The first two phrases play **J · J · J · J ·**. Hollow shots are always safe. You can also move into a gap.
+All three TVs shoot at once. Only the LIVE TV's shots are solid. Parry the solid shots with white centers, dodge the ones marked × and move freely through hollow shots. The next TV lights up a second before the host snaps. The music cuts out and the whole arena freezes for 200 ms. When the new track starts, every shot from that TV becomes live, even if it is already near you. You have 300 ms of protection to move.
 
-Instant Replay records the original trajectories. The first phrase plays **J J · · ↑J ↑J · L**. Catch the same shot on both passes to take a TV off air, add 12 damage to the return, and silence that channel during intermission. If you knock out all three TVs, the host takes over with a pair of gold beams. The screens reset after intermission.
+| Channel | Color | Sound |
+| --- | --- | --- |
+| 01 Tidal | Cyan | Floating 6/8 chords and echoing bells |
+| 02 Neon | Pink | Syncopated bass and electric piano |
+| 03 Volt | Lime | Four-on-the-floor drums and a chiptune lead |
 
-Both fights run at 100 BPM with 300 ms between counts. Successful counters play a rising melody. Music and combat pause together. Turn Music off to practice with just the cues and effects.
+The same rules apply in both phases. All three TVs use the ordinary orb tuning. At 100% dodge-only, Dead Air becomes a survival drill because no shots can be returned.
 
 ## Controls
 
@@ -85,7 +89,7 @@ For a top-ten clear, type three letters and press Enter to save. You can also mo
 - Run `node --test` to check collisions, counters, recovery, phase changes, full simulated clears, scoring and high score storage.
 - Run `node build.js` to refresh the portable **Nova Break.html** after editing the source.
 - `combat.js` contains the fixed 120 Hz simulation. Edit `RULES` and `BOSSES` to tune health and timing, and `score(phase)` or `vesperScore(phase)` to change attack patterns.
-- `encounters.js` contains Redline's and Dead Air's beat charts and attack logic. `stage-view.js` and `stage-audio.js` draw and score those fights using the same clock.
+- `encounters.js` contains Redline's lane and ring patterns and Dead Air's channel schedule. `stage-view.js` and `stage-audio.js` draw and score those fights using the same clock.
 - `scores.js` contains the scoring formula, rank thresholds and local leaderboard.
 - `game.js` handles inputs, menus, pause, and the frame loop. `view.js` draws the arena. `audio.js` generates the synth track and effects using Web Audio.
 - [Artwork and prompts](ART.md) document the generated art. The title mark is an original SVG. Exo 2 and Chakra Petch are bundled with their licenses under `assets/`.

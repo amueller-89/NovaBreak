@@ -9,6 +9,6 @@ function sidestep({p,shots}){
 function defend({p,shots},threshold){
   const close=(a,range)=>Math.hypot(a.x-p.x,a.y-p.y)-a.r<=range;
   if(shots.some(a=>a.dodge&&close(a,26)&&(a.x-p.x)*a.vx+(a.y-p.y)*a.vy<0))return 'roll';
-  if(shots.some(a=>!a.dodge&&!(a.wait>0)&&close(a,threshold)))return 'parry';
+  if(shots.some(a=>!a.dodge&&close(a,threshold)))return 'parry';
 }
 module.exports={sidestep,defend};

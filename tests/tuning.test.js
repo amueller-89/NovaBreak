@@ -60,7 +60,7 @@ test('a closer orange orb cannot steal a parry from a pink orb',()=>{
   assert.equal(d.shots[0].dodge,true);
   assert.equal(d.p.cd.parry,0);
 });
-test('100% dodge-only leaves scripted attacks, scales and replay notes intact',()=>{
+test('100% dodge-only affects all TV shots but preserves rhythm rings and scales',()=>{
   const d=practice({dodge:100,speed:175});
   d.event({type:'scales',args:[1,0]});
   assert.ok(d.shots.length&&d.shots.every(a=>a.scale&&!a.dodge&&Math.abs(Math.hypot(a.vx,a.vy)-285)<.01));
@@ -70,7 +70,7 @@ test('100% dodge-only leaves scripted attacks, scales and replay notes intact',(
   assert.equal(d.stats.perfect,1);
   const air=practice({dodge:100,speed:175},'deadair');
   advance(air,145);
-  assert.ok(air.shots.length&&air.shots.every(a=>a.column&&!a.dodge));
+  assert.ok(air.shots.length&&air.shots.every(a=>a.channel!==undefined&&a.dodge));
 });
 test('parry lockout and active window are separate, success still resets immediately',()=>{
   const d=practice({window:90,miss:800});

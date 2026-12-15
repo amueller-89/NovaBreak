@@ -25,7 +25,7 @@ class PilotMotion{
     this.jump=null;
   }
   event(name,e,now){
-    if(name==='roll'||name==='hurt'||name==='intro')this.reset();
+    if((name==='roll'&&!e.railRoll)||name==='hurt'||name==='intro')this.reset();
     if(name==='parry'||name==='redirect'){
       this.swing={start:now,kind:name,duration:e.duration};
     }

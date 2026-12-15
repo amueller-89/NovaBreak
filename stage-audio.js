@@ -1,6 +1,6 @@
 'use strict';
 // Each downbeat comes from Encounter.advance, so movement, pause, and
-// replay never leave a free-running backing track behind the action.
+// music never leave a free-running backing track behind the action.
 class ArcadeSound extends Soundtrack{
   restart(boss='oni'){
     super.restart(boss);
@@ -26,91 +26,131 @@ class ArcadeSound extends Soundtrack{
     src.connect(filter).connect(env).connect(dest);
     src.start(at);src.stop(at+duration);
   }
-  pulse({n,step,key,drop,rewind,break:solo}){
+  pulse({n,step,key,break:solo}){
     const t=this.ctx.currentTime;
-    const rail=this.boss==='redline';
-    // The metrical cues remain available with the backing music off.
-    if(rail){
-      this.voice(step%2?485:312,t,.002,.094,.095,step%2?.33:-.33,this.out,'triangle');
-      this.hiss(2430,.07,.092,t+.026);
-    }else if(key==='J'||key==='R'){
-      this.voice(key==='R'?932:698,t,.003,.17,.115,.1,this.out);
-    }else if(!solo&&(step===4||step===5)){
-      // The release and its upbeat count the player in, even with music off.
-      this.voice(step===4?392:523.25,t,.006,.21,.128,0,this.out);
-    }
-    const gain=this.bed.gain;
-    gain.setTargetAtTime(!this.config.music?0:drop?1.12:1.55,t,.06);
+    // Accent the same pairs as the rings, leaving the third clack soft.
+    this.voice(key==='J'?485:312,t,.002,.094,key==='J'?.13:.052,step%2?.33:-.33,this.out,'triangle');
+    this.hiss(2430,.07,key==='J'?.12:.044,t+.026);
+    this.bed.gain.setTargetAtTime(this.config.music?1.55:0,t,.06);
     if(!this.config.music)return;
     const play=(hz,delay,length,level,pan=0,wave='sine',attack=.006)=>
       this.voice(hz,t+delay,attack,length,level,pan,this.bed,wave);
-    const root=(rail?[55,55,43.65,49,55,65.41,58.27,49]:[65.41,49,58.27,51.91,65.41,77.78,51.91,49])[Math.floor(n/8)%8];
-    // Kick, snare and alternating closed and open hats.
-    if(n%4===0||(rail?n%8===3:n%8===5)||this.phase&&n%8===7){
+    const root=[55,55,43.65,49,55,65.41,58.27,49][Math.floor(n/6)%8];
+    // Two sets of three. Land the drum accents on the first tap of
+    // each pair so the third count stays open for the lane change.
+    if(n%6===0||n%6===1){
       this.tone(138,37,.32,.4,'sine',0,this.bed);
       this.hiss(1760,.04,.12,t,this.bed);
     }
-    if(n%4===2&&!drop){
+    if(n%6===3){
       play(183,0,.24,.18);
       this.hiss(1960,.25,.25,t,this.bed);
       this.hiss(4320,.24,.1,t+.026,this.bed);
     }
-    this.hiss(8100,n%4===3?.24:.08,.068,t+.15,this.bed);
-    if(rail){
-      // Galloping octave bass and a detuned two-part brass refrain.
-      for(const dt of [0,.15]){
-        const f=root*(dt&&n%2?2:1);
-        play(f,dt,.33,.23,0,'triangle');
-        play(f*2.002,dt,.18,.063,.17,'sawtooth');
+    this.hiss(8100,n%3===2?.18:.08,.068,t+.15/this.rate,this.bed);
+    // Galloping octave bass and a detuned two-part brass refrain.
+    for(const dt of [0,.15/this.rate]){
+      const f=root*(dt&&n%2?2:1);
+      play(f,dt,.33,.23,0,'triangle');
+      play(f*2.002,dt,.18,.063,.17,'sawtooth');
+    }
+    if(n%6===0){
+      for(const pan of [-.61,.61]){
+        play(root*3+pan,0,1.9,.091,pan,'triangle',.17);
+        play(root*4.01+pan,0,1.65,.074,pan,'sine',.22);
       }
-      if(n%4===0){
-        for(const pan of [-.61,.61]){
-          play(root*3+pan,0,1.9,.091,pan,'triangle',.17);
-          play(root*4.01+pan,0,1.65,.074,pan,'sine',.22);
-        }
-      }
-      const m=[6,0,8,9,0,6,4,0,6,0,9,8,0,4,6,0][step];
-      if(m){
-        play(root*m,.02,.5,.101,.27,'triangle',.024);
-        play(root*m*.997,.17,.49,.044,-.47);
-      }
-      if(this.phase&&n%4===2){
-        const brass=root*[6,8,7.127,9][step>>2];
-        play(brass,.16,.68,.069,-.46,'triangle',.069);
-        play(brass*1.006,.17,.73,.041,.44,'triangle',.12);
-      }
-    }else{
-      // Let the snap take the snare's place. The bass and hats keep
-      // playing under the held chord, then the keys return on release.
-      const bass=root*[1,1,1.5,2,1,1.5,1,2][n%8];
-      play(bass,0,.58,.235,0,'triangle');
-      play(bass*2,.013,.26,.092);
-      if(drop){
-        if(step===2)for(const v of [3,4,4.757,6])play(root*v,0,.81,.083,v/4-1,'sine',.42);
-        return;
-      }
-      if(n%2===1){
-        const chord=[4,4.757,6,7.127];
-        if(rewind)chord.reverse();
-        chord.forEach((v,i)=>{
-          const pan=(i-1.5)*.39;
-          play(root*v,.014*i,.95,.092,pan);
-          play(root*v*2,.014*i,.34,.031,-pan,'triangle');
-        });
-      }
-      const f=root*[6,8,9.51,12,10.68,9.51,8,6][n%8];
-      if(n%4!==2){
-        play(f,.15,.4,.077,-.32,'triangle');
-        play(f*1.003,.45,.47,.031,.45);
-      }
-      if(rewind&&step===8){
-        // A backwards swell leads into the first returning column.
-        for(const pan of [-.7,.7])play(root*6+pan,0,.79,.095,pan,'sine',.57);
-      }
+    }
+    const m=[6,8,0,9,6,0,4,6,0,9,8,0][n%12];
+    if(m){
+      play(root*m,.02,.5,.101,.27,'triangle',.024);
+      play(root*m*.997,.17,.49,.044,-.47);
+    }
+    if(this.phase&&n%6===3){
+      const brass=root*[6,8,7.127,9][step>>2];
+      play(brass,.16,.68,.069,-.46,'triangle',.069);
+      play(brass*1.006,.17,.73,.041,.44,'triangle',.12);
     }
     if(solo||this.phase)this.hiss(6500,.055,.06,t+.075,this.bed);
   }
+  // Each station has its own meter, instruments, tempo and harmony.
+  // Emit notes on simulation ticks so the practice controls also move the score.
+  stationBeat({channel,step:i,verse}){
+    if(!this.config.music||!this.stationBus)return;
+    const t=this.ctx.currentTime,bus=this.stationBus;
+    const play=(hz,len,level,pan=0,wave='sine',delay=0,attack=.005)=>
+      this.voice(hz,t+delay/this.rate,attack,len,level,pan,bus,wave);
+    const kick=()=>this.tone(158,36,.34,.52,'sine',0,bus);
+    const snare=()=>{
+      play(183,.21,.23,0,'triangle');
+      this.hiss(1980,.26,.38,t,bus);
+      this.hiss(6100,.17,.13,t+.012,bus);
+    };
+    if(channel===0){
+      // Tidal: a floating 6/8 arpeggio with bowed chords and stereo bell echoes.
+      const root=[73.42,58.27,65.41,55,49,65.41][Math.floor(i/6)+3*(verse%2)];
+      if(i%6===0){
+        play(root,2.1,.4,0,'triangle',0,.085);
+        for(const [j,m] of [2,2.378,3,4.49].entries()){
+          const side=(j%2?1:-1)*.62;
+          play(root*m,2.48,.19,side,'sine',0,.35);
+          play(root*m+1.6,2.36,.096,-side,'triangle',0,.42);
+        }
+        this.hiss(1180,1.08,.105,t,bus);
+      }
+      const hz=root*[4,6,9,8,6,4.757][i%6];
+      play(hz,1.06,.166,-.38);
+      play(hz*2.013,.44,.058,.42);
+      play(hz,.86,.072,.67,'sine',.45);
+      if(i%6===3)play(root*2,.72,.24,0,'sine',0,.055);
+    }else if(channel===1){
+      // Neon: 90 BPM, elastic syncopated bass and offbeat electric piano.
+      const root=[65.41,77.78,51.91,49,65.41,58.27,51.91,43.65][(i>>2)+4*(verse%2)];
+      const bass=[1,0,1.5,2,1,1.5,0,2][i%8];
+      if(bass){
+        play(root*bass,.61,.35,0,'triangle');
+        play(root*bass*2,.33,.13);
+      }
+      if([0,3,5].includes(i%8))kick();
+      if(i%4===2)snare();
+      this.hiss(7800,i%4===3?.24:.08,.13,t+.032,bus);
+      if(i%2){
+        [4,4.757,6,7.127].forEach((m,j)=>{
+          play(root*m,.92,.13,(j-1.5)*.37,'sine',.013*j);
+          play(root*m*2,.38,.037,(1.5-j)*.37,'triangle',.013*j);
+        });
+      }
+      const hook=[0,12,9.51,0,8,6,0,9.51,12,0,8,9.51,0,6,8,0][i];
+      if(hook)play(root*hook,.4,.12,.26,'triangle',.038);
+    }else{
+      // Volt: 120 BPM. Four-on-the-floor kick, octave saws and a gated chip lead.
+      const root=[55,55,65.41,49,55,49,43.65,41.2][(i>>2)+4*(verse%2)];
+      if(i%2===0)kick();
+      else this.hiss(8200,.27,.18,t,bus);
+      if(i%4===2)snare();
+      for(const dt of [0,.125]){
+        const f=root*(dt?2:1);
+        play(f,.24,.25,0,'triangle',dt);
+        play(f*1.006,.19,.09,dt?.3:-.3,'sawtooth',dt);
+        this.hiss(6120,.053,.077,t+dt/this.rate,bus);
+      }
+      const lead=[8,0,8,12,9.51,0,6,8,12,0,9.51,12,8,6,0,4][i];
+      if(lead){
+        play(root*lead,.23,.076,-.26,'square');
+        play(root*lead*1.5,.19,.049,.4,'square',.125);
+      }
+    }
+  }
   effect(name,e){
+    // Change buses even when muted or frame-stepping over a snap.
+    if(this.boss==='deadair'&&this.bed){
+      const now=this.ctx.currentTime;
+      if(name==='snap')this.stationBus?.gain.setTargetAtTime(0,now,.003);
+      if(name==='station'){
+        this.stationBus=this.ctx.createGain();
+        this.stationBus.connect(this.bed);
+        this.bed.gain.setTargetAtTime(this.active&&this.config.music?1.35:0,now,.008);
+      }
+    }
     if(!this.live||!this.ctx||!this.config.sound||(!this.active&&name!=='intro')){
       super.effect(name,e);return;
     }
@@ -135,23 +175,19 @@ class ArcadeSound extends Soundtrack{
       case 'depart':
         for(const f of [146.83,220,277.18])note(f,.84,.105,e.dir*.42,0,.052,'triangle');
         this.hiss(495,.86,.27,now);return;
-      case 'brake':this.hiss(1850,.94,.18,now);sweep(392,103,.5,.089);return;
-      case 'snap':
-        this.hiss(2640,.089,.29,now);this.hiss(1210,.14,.18,now+.017);
-        sweep(1100,220,.079,.225,'triangle');note(392,.24,.155);
-        note(784,.26,.071,-.42,.15);
+      case 'snap':{
+        this.hiss(3900,.055,.65,now);
+        this.hiss(1670,.125,.54,now+.009);
+        this.hiss(5700,.052,.25,now+.028);
+        sweep(1620,315,.052,.44,'triangle');
+        note(615,.105,.32,0,.008,.001);
+        note(936,.072,.18,-.18,.011,.002);
         return;
+      }
       case 'station':
-        note([261.63,311.13,392][e.channel],.29,.135,(e.channel-1)*.66);return;
-      case 'broadcast':this.hiss(e.back?3400:1740,.13,.115,now);return;
-      case 'rewind':
-        for(let i=0;i<4;i++)sweep(1760-i*250,315,.12,.105,'triangle',i*.066);
-        this.hiss(3550,.55,.18,now);return;
-      case 'blackout':case 'coupler':
-        this.hiss(2090,.39,.255,now);
-        sweep(194,42,.53,.42);
-        (rail?[440,659.25,880]:[1046.5,784,523.25]).forEach((f,i)=>note(f,.61,.143,(i-1)*.5,.048*i));
+        note([587.33,523.25,880][e.channel],.22,.13,(e.channel-1)*.55);
         return;
+      case 'stationBeat':this.stationBeat(e);return;
       case 'spark':this.hiss(3520,.09,.16,now);return;
       case 'counter':{
         // A low transient, metallic partials and a rising pitched answer.
@@ -166,7 +202,6 @@ class ArcadeSound extends Soundtrack{
           note(f*3.003,.39,.08,.23);
           note(f*1.5,.52,.083,-.45,.055);
         }
-        if(e.back)sweep(f/2,f*1.5,.17,.122);
         if(special)sweep(458,1760,.21,.091,'triangle');
         return;
       }
