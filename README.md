@@ -8,7 +8,7 @@ To play locally, open **index.html** from a copy of the repository. No server or
 
 Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, roll sideways into a gap and stay there until the lanes fade.
 
-Every point of damage comes from returning an attack. Your only vulnerable point is the bright dot on your back. Two hits in one phase end the run. Breaking the first health bar restores both hearts, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
+Every point of damage comes from returning an attack. The thin circle on your back marks your vulnerable area (21 px radius). Two hits in one phase end the run. Breaking the first health bar restores both hearts, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
 
 Each parry catches the single closest bullet within reach. The others keep flying, so choose a gap before you counter a dense volley. A successful parry resets immediately and grants no invulnerability.
 
@@ -32,9 +32,9 @@ Redline and Dead Air are experimental. Both phases are available only in the unr
 
 Use the controls below the hearts to study a fight. **P** freezes the arena without covering it. Press **.** to advance 1/60 of a second and stay frozen. **[** and **]** adjust game speed between ¼, ½, ¾ and full speed. Esc still opens the pause menu.
 
-Open **Tuning** from phase selection, the pause menu or with **T** during practice. Set the dodge-only percentage per boss and adjust parry timing and reach, roll cooldown, movement speed, ordinary orb speed and return damage across all practice fights. The missed parry lockout counts from the press and cannot end before the active window. Set it to zero for no extra recovery. A successful parry always resets immediately.
+Open **Tuning** from phase selection, the pause menu or with **T** during practice. Set the dodge-only percentage per boss and adjust parry timing and reach, pilot hitbox radius (3–32 px), roll cooldown, movement speed, ordinary orb speed and return damage across all practice fights. The missed parry lockout counts from the press and cannot end before the active window. Set it to zero for no extra recovery. A successful parry always resets immediately.
 
-Changes apply to new shots and actions. Settings persist in this browser and never affect scored play. Reset All restores the practice defaults.
+Hitbox changes apply immediately. Shot and action changes apply to new shots and actions. Settings persist in this browser and never affect scored play. Reset All restores the practice defaults.
 
 ### Redline, the Last Express
 
@@ -99,7 +99,7 @@ For a top-ten clear, type three letters and press Enter to save. You can also mo
 | Boss | Phase 1 HP | Phase 2 HP |
 | --- | ---: | ---: |
 | Oni-9 | 260 | 360 |
-| Vesper | 215 | 515 |
+| Vesper | 280 | 515 |
 | Redline | 340 | 515 |
 | Dead Air | 320 | 465 |
 

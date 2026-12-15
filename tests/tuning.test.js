@@ -17,6 +17,41 @@ function series(d){
   return d.shots.map(a=>a.dodge);
 }
 
+test('hitbox radius controls edge contact immediately and only in practice',()=>{
+  const ranked=new Duel(undefined,{tuning:{core:7}});
+  assert.equal(ranked.p.core,21);
+  assert.equal(tuneValues({core:-1}).core,3);
+  assert.equal(tuneValues({core:100}).core,32);
+  const d=practice({core:7});
+  d.fire(d.p.x+29,d.p.y,0,0,8);
+  advance(d,1);
+  assert.equal(d.p.hp,2);
+  d.tune({core:21});
+  advance(d,1);
+  assert.equal(d.p.hp,1);
+  assert.equal(d.tuning.reach,42);
+  d.tune({core:13});
+  d.phaseStart(1);
+  assert.equal(d.p.core,13);
+});
+test('the pilot circle must fit between lane and beam edges',()=>{
+  for(const core of [7,21]){
+    const hp=core===7?2:1;
+    const d=practice({core});
+    d.event({type:'lanes',args:[RULES.step]});
+    d.p.x+=d.lanes.width/2+15;
+    advance(d,1);
+    assert.equal(d.p.hp,hp);
+    const beam=practice({core});
+    beam.special={kind:'redirect',angle:Math.PI/2,left:RULES.step};
+    beam.p.x+=45;
+    advance(beam,1);
+    assert.equal(beam.p.hp,hp);
+    const train=practice({core},'redline');
+    train.p.y=540;
+    assert.equal(train.stage.unsafe(train.p),core===21);
+  }
+});
 test('the ranked 15% pattern repeats across retries and ignores practice settings',()=>{
   const ranked=new Duel(undefined,{tuning:{dodge:100,damage:300,miss:1000}});
   const pattern=series(ranked);
@@ -51,7 +86,7 @@ test('a dodge-only orb passes through a parry and hurts, but a roll avoids it',(
 });
 test('a closer orange orb cannot steal a parry from a pink orb',()=>{
   const d=practice({dodge:100});
-  d.fire(d.p.x,d.p.y-20,0,0);
+  d.fire(d.p.x,d.p.y-32,0,0);
   d.tune({dodge:0});
   d.fire(d.p.x,d.p.y-35,0,0);
   d.act('parry');advance(d,1);

@@ -1,7 +1,7 @@
 'use strict';
 // World coordinates are 1280 × 720. All combat clocks are in seconds.
 const RULES = {
-  step: 1 / 120, hp: [260, 360], core: 7, reach: 42, perfect: 26,
+  step: 1 / 120, hp: [260, 360], core: 21, reach: 42, perfect: 26,
   duration: { parry: .17, roll: .245, redirect: .22, vault: .22 },
   cooldown: { parry: .46, roll: .76, redirect: .68, vault: .68 }
 };
@@ -12,7 +12,7 @@ const BEAT_LEAD = 4 * EIGHTH;
 const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js');
 const BOSSES={
   oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score},
-  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[215,515],score:vesperScore},
+  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore},
   redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true},
   deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
 };
@@ -23,6 +23,7 @@ const TUNING={
   miss:['Missed parry lockout',RULES.cooldown.parry*1000,0,1000,10,'ms'],
   window:['Parry window',RULES.duration.parry*1000,80,240,10,'ms'],
   reach:['Parry reach',RULES.reach,26,80,1,'px'],
+  core:['Pilot hitbox radius',RULES.core,3,32,1,'px'],
   roll:['Roll cooldown',RULES.cooldown.roll*1000,250,1500,10,'ms'],
   move:['Movement speed',100,50,175,5,'%'],
   speed:['Orb speed',100,50,175,5,'%'],
@@ -169,14 +170,16 @@ class Duel {
   }
   tune(values){
     const t=this.tuning=tuneValues(this.practice?values:undefined);
+    if(this.p)this.p.core=t.core;
     this.duration={...RULES.duration,parry:t.window/1000};
     this.cooldown={...RULES.cooldown,parry:Math.max(t.miss,t.window)/1000,roll:t.roll/1000};
   }
-  phaseStart(phase) {
+  phaseStart(phase,change=null) {
+    this.change=change;
     this.phase=phase;
     this.state='intro';
-    this.intro=phase?2:1.55;
-    this.p={x:640,y:546,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
+    this.intro=change?1.5:phase?2:1.55;
+    this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
     const hp=BOSSES[this.boss].hp[phase];
     this.b={x:640,y:167,hp,max:hp,flash:0};
@@ -399,7 +402,7 @@ class Duel {
     if(l.left>0)return;
     if(wasWarning)this.emit('strike',l);
     const x=(this.p.x-l.origin)/l.spacing;
-    if(Math.abs(x-Math.round(x))*l.spacing<l.width/2)this.hurt('lanes');
+    if(Math.abs(x-Math.round(x))*l.spacing<l.width/2+this.p.core)this.hurt('lanes');
     if(l.left<-.48)this.lanes=null;
   }
   updateSpecial(dt) {
@@ -422,7 +425,7 @@ class Duel {
     }
     if(s.left>1e-8) return;
     const distance=Math.abs((p.x-x)*Math.sin(s.angle)-(p.y-y)*Math.cos(s.angle));
-    const hit=s.kind==='vault'||distance<37;
+    const hit=s.kind==='vault'||distance<30+p.core;
     const success=p.action===s.kind && (hit||distance<86);
     if(this.stage&&hit&&!success&&s.left>-.06&&p.action!=='roll'&&!p.railRoll)return;
     this.emit('impact',{...s,impactY:s.kind==='vault'?p.y:y,success});
@@ -460,7 +463,7 @@ class Duel {
     }
     // Other bullets can still strike on the same tick, even inside reach.
     for(const a of this.shots){
-      if(!a.dead&&this.liveShot(a)&&(a.x-p.x)**2+(a.y-p.y)**2<=(RULES.core+a.r)**2){
+      if(!a.dead&&this.liveShot(a)&&(a.x-p.x)**2+(a.y-p.y)**2<=(p.core+a.r)**2){
         this.hurt(a.dodge?'dodge':'shot');
         break;
       }
@@ -477,9 +480,10 @@ class Duel {
         a.done=true;
         this.emit('hit',a);
         if(!b.hp) {
-          this.emit('shatter',b);
-          if(this.phase) this.state='won';
-          else this.phaseStart(1);
+          if(this.phase){
+            this.emit('shatter',b);
+            this.state='won';
+          }else this.phaseBreak();
           return;
         }
       } else {
@@ -488,11 +492,43 @@ class Duel {
     }
     this.returns=this.returns.filter(a=>!a.done);
   }
+  phaseBreak(){
+    const {b,p}=this;
+    this.state='transition';
+    this.change={time:0,x:b.x,y:b.y,px:p.x,py:p.y,vx:p.vx};
+    this.emit('phaseBreak',{x:b.x,y:b.y,shots:this.shots});
+    this.shots=[];
+    this.returns=[];
+    this.special=this.rhythm=this.lanes=null;
+    if(this.stage)this.stage.hot=this.stage.crossing=false;
+  }
+  // One continuous clock spans the recoil, return to center and phase title.
+  // No attack, input or score time advances during the handoff.
+  regroup(dt){
+    const {change:q,b,p}=this;
+    const t=q.time;
+    const u=clamp((t-.14)/.86,0,1),f=u*u*(3-2*u);
+    const recoil=Math.min(1,t/.42);
+    b.flash=Math.max(0,b.flash-dt);
+    b.x=q.x+(640-q.x)*f;
+    b.y=q.y+(167-q.y)*f-34*Math.sin(Math.PI*recoil)*(1-recoil);
+    p.x=q.px+(640-q.px)*f;
+    p.y=q.py+((this.stage?.rail?590:546)-q.py)*f;
+    p.guard=Math.max(0,p.guard-dt);
+    p.vx=q.vx*(1-f);
+    for(const k in p.cd)p.cd[k]=Math.max(0,p.cd[k]-dt);
+    if(p.action&&(p.left-=dt)<=0)p.action=null;
+    if(p.railRoll&&(p.railRoll.left-=dt)<=0)p.railRoll=null;
+    if(t>=1-1e-8)this.phaseStart(1,q);
+  }
   step(dt,dx=0,dy=0) {
     if(this.freeze>0) {this.freeze=Math.max(0,this.freeze-dt);return;}
+    if(this.change)this.change.time+=dt;
+    if(this.state==='transition')return this.regroup(dt);
     if(this.state==='intro') {
       this.intro-=dt;
-      if(this.intro<=0) this.state='fight';
+      if(this.change)this.b.y=167+Math.sin(this.elapsed*2.7)*10*(1-this.intro/1.5);
+      if(this.intro<=0){this.state='fight';this.change=null}
       return;
     }
     if(this.state!=='fight') return;

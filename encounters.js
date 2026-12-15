@@ -61,7 +61,7 @@ class Encounter {
     return this.rail&&d.rhythm?'parry':null;
   }
   unsafe(p){
-    return Math.abs(p.y-RAILS[this.safe])>=LANE/2;
+    return RAILS.some((y,i)=>i!==this.safe&&Math.abs(p.y-y)<=LANE/2+p.core);
   }
   roll(p){
     const y=Math.sign(p.vy);

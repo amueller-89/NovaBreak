@@ -155,7 +155,7 @@ test('a switch gives a short grace period, then only the new TV can hurt',()=>{
 });
 for(const boss of ['redline','deadair']){
   test(boss+' can be cleared through both phases with regular and precise timing',()=>{
-    for(const threshold of [26,42]){
+    for(const threshold of [34,42]){
       const d=new Duel(undefined,{boss});
       for(let i=0;i<120*140&&d.state!=='won'&&d.state!=='lost';i++){
         const {p,special:s,rhythm:r}=d;

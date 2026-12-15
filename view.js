@@ -72,6 +72,14 @@ class Arena{
         this.burst(x,y,aqua,28);
         this.effect('text',1.25,{label:'LENS BREAK',x,y:y+146,color:aqua});
         break;
+      case 'phaseBreak':
+        this.effects=[];
+        this.shake=7;
+        this.burst(x,y,gold,48);
+        for(const a of e.shots)this.effect('spark',.24+Math.random()*.23,{
+          x:a.x,y:a.y,color:a.dodge?gold:aqua,vx:a.vx*.25,vy:-90-Math.random()*130
+        });
+        break;
       case 'shatter':this.shake=15;this.white=.46;this.burst(x,y,gold,70);break;
       case 'hurt':this.red=.7;this.shake=13;this.burst(x,y,pink,31);break;
       case 'hit':this.burst(x,y,aqua);this.shake=4;break;
@@ -190,7 +198,7 @@ class Arena{
       this.circle(x,palmY,6+focus*4,'#ffb3a5');
       c.save();c.globalAlpha=focus;
       for(let i=0;i<5;i++){
-        const f=(d.rhythm.time*1.95+i/5)%1;
+        const f=((d.rhythm||d.change).time*1.95+i/5)%1;
         const arc=Math.sin(f*Math.PI);
         this.circle(x*(1-f)-side*arc*9,palmY*(1-f),1.2+arc*1.7,'#fff6ee');
       }
@@ -210,8 +218,10 @@ class Arena{
     const c=this.c,b=d.b,r=d.rhythm,img=this.vesper;
     if(!img.naturalWidth)return;
     const t=r?.time||0;
-    const fold=easePose((t-VESPER_REST)/.28)*(1-easePose((t-VESPER_ECHO+.13)/.19));
-    const entry=d.state==='intro'?easePose(d.intro/1.7):0;
+    const change=d.change?.time||0;
+    const fold=d.change?easePose(change/.69)*(1-easePose((change-1)/.4)):
+      easePose((t-VESPER_REST)/.28)*(1-easePose((t-VESPER_ECHO+.13)/.19));
+    const entry=d.state==='intro'&&!d.change?easePose(d.intro/1.7):0;
     c.save();c.translate(b.x,b.y+14+fold*9-entry*100);
     this.glow(0,0,194,d.phase?'#f055994d':'#92ffe538');
     c.scale(.277,.277);c.translate(-836,-350);
@@ -223,6 +233,7 @@ class Arena{
       const open=1-.73*fold-.34*entrance;
       const col=goldWing?gold:'#ff3e87';
       let pulse=goldWing&&d.special?.volley?1-d.special.left/d.special.duration:0;
+      if(d.change)pulse=easePose((change-.72)/.6)*(1-easePose((change-1.32)/.62));
       if(r)r.slots.forEach(({i,key})=>{
         if((key==='K')!==goldWing)return;
         const age=t-(t>=VESPER_ECHO?VESPER_ECHO:VESPER_CALL)-i*VESPER_STEP;
@@ -262,10 +273,11 @@ class Arena{
     if(d.boss==='vesper')return this.moth(d);
     const c=this.c,{x,y,flash}=d.b;
     const col=d.rhythm?pink:d.special?accents[d.special.kind]:d.phase?purple:pink;
-    const intro=d.state==='intro'?Math.max(0,d.intro-.99)*145:0;
-    const r=d.rhythm;
-    const focus=r?easePose(r.time/.4)*easePose((r.beats.at(-1)+.26-r.time)/.22):0;
-    const pulse=r?Math.max(0,...r.beats.map(t=>1-Math.abs(r.time-t)/.125)):0;
+    const intro=d.state==='intro'&&!d.change?Math.max(0,d.intro-.99)*145:0;
+    const r=d.rhythm,t=d.change?.time||0;
+    const focus=r?easePose(r.time/.4)*easePose((r.beats.at(-1)+.26-r.time)/.22):
+      easePose(t/.75)*(1-easePose((t-1.02)/.36));
+    const pulse=r?Math.max(0,...r.beats.map(t=>1-Math.abs(r.time-t)/.125)):easePose(t);
     c.save();c.translate(x,y-intro+focus*(13+5*pulse));
     c.rotate(-.11*focus*Math.sin(Math.atan2(d.p.x-x,d.p.y-y)));
     this.glow(0,0,183,col+'55');
@@ -279,12 +291,12 @@ class Arena{
     c.restore();
     if(this.boss.naturalWidth){
       if(flash>0)c.filter='brightness(2)';
-      if(r)this.castPose(d,focus,pulse);
+      if(r||focus)this.castPose(d,focus,pulse);
       else c.drawImage(this.boss,-142,-100,284,261);
       c.filter='none';
     }
     const charge=d.special?1-d.special.left/d.special.duration:focus*(.42+.5*pulse);
-    if(!r)for(const sign of [-1,1]){
+    if(!r&&!focus)for(const sign of [-1,1]){
       this.glow(101*sign,68,31+Math.sin(this.time*9)*6,col+'a0');
       this.circle(101*sign,68,6,col);
     }
@@ -319,12 +331,13 @@ class Arena{
     if(p.guard>.14&&!this.motion.jump&&!this.motion.swing&&Math.sin(this.time*36)>0)c.globalAlpha=.48;
     this.motion.draw(c,pose);
     c.restore();
-    // Keep the true collision point visible beneath the vault.
+    // Keep the collision boundary visible even when the pilot is airborne.
     c.save();
     if(pose.lift>12&&p.guard>0)c.globalAlpha=.4;
-    this.circle(x,y,9,ink);
-    this.circle(x,y,RULES.core,'white');
-    this.circle(x,y,5,a);
+    this.circle(x,y,p.core,ink+'54');
+    this.circle(x,y,p.core,ink+'df',3.5);
+    this.circle(x,y,p.core,'#cffffc',1.6);
+    this.circle(x,y,Math.min(5,p.core*.46),a);
     c.restore();
     if(p.guard>.14)this.circle(x,y,40,'#fff2',1.5);
     if(p.cd.parry>.001&&!action)this.circle(x,y,31,'#8eb6bf4d',1.5,-Math.PI/2,TAU*Math.max(0,1-p.cd.parry/d.cooldown.parry)-Math.PI/2);
@@ -582,14 +595,24 @@ class Arena{
     const {p,b}=d;
     this.box(21,18,187,48,ink+'db','#506389',12);
     this.text('PILOT',47,42,19,aqua,'left',true);
-    this.heart(122,30,p.hp>0);this.heart(160,30,p.hp>1);
+    this.heart(122,30,p.hp>0);
+    if(d.phase&&d.change?.time<1.54){
+      const t=easePose((d.change.time-1)/.54);
+      this.circle(170,43,11+25*t,'#fff6',3*(1-t));
+      this.c.save();
+      this.c.translate(170,43);
+      const pulse=1+.38*Math.sin(t*Math.PI);
+      this.c.scale(pulse,pulse);
+      this.heart(-10,-13,true);
+      this.c.restore();
+    }else this.heart(160,30,p.hp>1);
     this.text(BOSSES[d.boss].name.toUpperCase(),338,30,26,'#fff','left',true,4);
     if(this.config.hints&&d.boss!=='deadair'&&d.shots.some(a=>a.dodge)){
       this.text('×  DODGE ONLY',1110,92,17,'#ffac49','center',true,4);
     }
     this.text('PHASE 0'+(d.phase+1)+' / 02',947,30,17,'#ffdad2','right',false,3);
     this.box(332,48,608,15,ink,'#ffb0ac');
-    const width=602*b.hp/b.max;
+    const width=602*b.hp/b.max*(d.change?easePose((d.change.time-1)/.92):1);
     if(width>0){
       this.box(336,51,width,9,pink,null,4);
       this.box(339,51,width,3,'#ff9b80',null,1);
@@ -614,16 +637,53 @@ class Arena{
     this.text('WASD   MOVE',46,679,17,'#bdd6f3','left',false,4);
     this.text('ESC   PAUSE',1230,679,17,'#bdd6f3','right',false,4);
   }
+  phaseAura(d){
+    const c=this.c,t=d.change.time;
+    const color={oni:pink,vesper:purple,redline:gold,deadair:aqua}[d.boss];
+    const charge=easePose(t/.86)*(1-easePose((t-1)/.5));
+    c.save();
+    c.fillStyle=ink;c.globalAlpha=charge*.55;c.fillRect(-20,-20,1320,760);
+    c.translate(d.b.x,d.b.y);
+    // Draw the impact outwards, pull shards back in, then release on the downbeat.
+    const wave=easePose(t<1?t/.7:(t-1)/.84);
+    c.globalAlpha=1-wave;
+    this.circle(0,0,58+wave*625,color,5*(1-wave)+1);
+    this.circle(0,0,68+wave*670,'#fff6d8',1.5);
+    c.globalAlpha=charge;
+    this.glow(0,0,360,color+'ad');
+    for(let i=0;i<48;i++){
+      const f=(t*1.4+i*.618)%1,radius=105+f*f*540;
+      c.rotate(TAU/48);
+      c.globalAlpha=charge*Math.sin(f*Math.PI);
+      this.path([[radius,0],[radius+15,4],[radius+32+f*97,0],[radius+15,-4]],i%3?color:'white');
+    }
+    c.restore();
+  }
   paint(d){
     const c=this.c;
     c.save();
     if(this.config.shake&&this.shake>0&&!d.stage?.snapTicks)c.translate((Math.random()-.5)*this.shake,(Math.random()-.5)*this.shake);
-    this.sky(d);this.danger(d);this.enemy(d);this.special(d,false);this.rhythm(d);
+    this.sky(d);this.danger(d);
+    if(d.change)this.phaseAura(d);
+    this.enemy(d);this.special(d,false);this.rhythm(d);
+    if(d.change){
+      const t=d.change.time;
+      c.save();c.globalAlpha=easePose((t-.8)/.2)*(1-easePose((t-1)/.38));
+      this.glow(d.b.x,d.b.y,270,'#fffbe6');
+      this.path([[0,167],[640,156],[1280,167],[640,178]],'#fff9cf');
+      this.glow(d.p.x,d.p.y,96,aqua);
+      c.restore();
+    }
     this.fx(false);this.player(d);this.projectiles(d);this.fx(true);this.special(d,true);
     c.restore();
     this.hud(d);
     if(d.state==='intro'){
       c.save();c.globalAlpha=clamp(d.intro*4,0,1);
+      if(d.change){
+        const reveal=easePose((d.change.time-1)/.32);
+        c.globalAlpha*=reveal;
+        c.translate(0,28*(1-reveal));
+      }
       this.box(346,326,566,108,ink+'ec',aqua,24);
       this.text('PHASE 0'+(d.phase+1),640,356,19,aqua);
       const second={oni:'CORE OVERDRIVE',vesper:'COUNTERPOINT',redline:'SWITCHBACK',deadair:'SECOND SET'};

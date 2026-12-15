@@ -35,6 +35,7 @@ function bossTuning(id){
 function persistTuning(){
   try{localStorage[tuningKey]=JSON.stringify({settings,shares,rate})}catch{}
   if(duel?.practice)duel.tune(bossTuning(duel.boss));
+  if(frozen&&duel?.practice)view.paint(duel);
   transport();
 }
 function transport(){
@@ -168,7 +169,7 @@ function tuningPanel(){
     Object.keys(BOSSES).map(id=>slider('dodge',id)).join('')+
     '<h3>All practice fights</h3>'+Object.keys(TUNING).filter(key=>key!=='dodge').map(key=>slider(key)).join('')+
     '<label class="dial"><span>Game speed</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+n+'×</option>').join('')+'</select></label></div>'+
-    '<p>Changes apply to new shots and actions. Lockout starts on press and lasts at least the parry window. Successful parries reset immediately.</p>';
+    '<p>Hitbox changes apply immediately. Lockout starts on press and lasts at least the parry window. Successful parries reset immediately.</p>';
 }
 function bindTuning(){
   for(const slider of document.querySelectorAll('.dial input')){
@@ -243,7 +244,7 @@ function show(next,index=0){
     const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
     const tip={vesper:'Echo the melody after two counts of rest.',redline:'Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.',deadair:'Only the LIVE color can hit you. Parry solid shots and dodge × marks. Hollow shots become live when the host snaps to their channel.'};
     body='<p>Return attacks to deal damage. <strong>Two hits kill you.</strong> Both hearts refill between phases. '+(tip[duel?.boss]||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock Vesper.'))+'</p><div class="guide">'+
-      row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' Only the bright dot on your back takes hits.','white')+
+      row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' The circle on your back marks your hitbox.','white')+
       row('J','Parry',duel?.boss==='deadair'?'Tap once per solid shot from the live TV. Move around or roll through shots marked ×.':'One tap per pink bullet. For closing pink rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
       row('Space','Roll','Roll through orange × orbs or move around them. They cannot be parried. Leave striped lanes before they ignite.','white')+
       row('K','Redirect','Stay in the gold beam’s path. Tap when the closing ring flashes white to reflect it.','var(--gold)')+

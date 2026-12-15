@@ -29,6 +29,15 @@ class Soundtrack {
     if(name==='intro')this.phase=data.phase;
     if(!this.ctx||!this.config.sound)return;
     const t=this.tone.bind(this);
+    if(name==='phaseBreak'){
+      const root={oni:82.41,vesper:73.42,redline:110,deadair:65.41}[this.boss];
+      t(180,32,.64,.44);
+      t(root*6,root,.4,.14,'triangle');
+      for(const side of [-1,1]){
+        this.voice(root*(3+side*.01),this.ctx.currentTime+.14,.71,.99,.14,side*.7,this.out,'triangle');
+      }
+      return;
+    }
     if(this.boss==='vesper'){
       const now=this.ctx.currentTime;
       switch(name){

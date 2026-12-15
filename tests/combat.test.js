@@ -137,21 +137,49 @@ for(const kind of ['redirect','vault']){
     }
   });
 }
-test('phase transition clears hazards and heals exactly to two',()=>{
-  const d=start();
-  d.hurt('shot');
-  d.fire(200,200,0,30);
-  d.event({type:'lanes',args:[1]});
-  d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp});
-  advance(d,.2);
-  assert.equal(d.phase,1);
-  assert.equal(d.state,'intro');
-  assert.equal(d.p.hp,2);
-  assert.equal(d.b.hp,RULES.hp[1]);
-  assert.equal(d.shots.length,0);
-  assert.equal(d.returns.length,0);
-  assert.equal(d.lanes,null);
-});
+for(const boss of ['oni','vesper','redline','deadair']){
+  test(boss+' breaks phase in place, regroups safely and only shatters on victory',()=>{
+    const events=[];
+    const d=new Duel(name=>events.push(name),{boss});
+    advance(d,2);
+    d.p.x=240;
+    d.hurt('shot');
+    d.fire(200,200,0,30);
+    d.event({type:'lanes',args:[1]});
+    const finish=()=>d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp});
+    finish();
+    while(d.freeze>0)d.step(tick);
+    d.step(tick);
+    assert.equal(d.state,'transition');
+    assert.equal(d.p.x,240);
+    assert.equal(d.b.hp,0);
+    assert.equal(d.shots.length+d.returns.length,0);
+    assert.equal(d.lanes,null);
+    assert.equal(d.rhythm,null);
+    const elapsed=d.elapsed;
+    advance(d,.5);
+    assert.ok(d.p.x>240&&d.p.x<640);
+    assert.equal(d.p.hp,1);
+    assert.equal(d.act('parry'),false);
+    advance(d,.55);
+    assert.equal(d.phase,1);
+    assert.equal(d.state,'intro');
+    assert.equal(d.p.x,640);
+    assert.equal(d.p.hp,2);
+    assert.equal(d.stats.hits,1);
+    assert.equal(d.b.hp,d.b.max);
+    assert.ok(d.change.time>1);
+    while(d.state==='intro')d.step(tick);
+    assert.equal(d.change,null);
+    assert.equal(d.elapsed,elapsed);
+    assert.equal(d.shots.length,0);
+    assert.equal(events.includes('shatter'),false);
+    finish();d.step(tick);
+    assert.equal(d.state,'won');
+    assert.equal(events.filter(x=>x==='phaseBreak').length,1);
+    assert.equal(events.filter(x=>x==='shatter').length,1);
+  });
+}
 test('attack scores loop with bounded live shot counts',()=>{
   for(const phase of [0,1]){
     const d=new Duel();
@@ -189,12 +217,12 @@ test('even perfect stationary parries fail against lanes',()=>{
   assert.equal(d.cause,'lanes');
 });
 test('a moving pilot can clear both phases with perfect or ordinary parries',()=>{
-  for(const timing of [25,61]){
+  for(const timing of [34,55]){
     const d=play(true,timing);
     assert.equal(d.phase,1);
     assert.equal(d.state,'won');
     assert.ok(d.stats.counters>=4&&d.stats.rolls>=3&&d.stats.parries>10);
-    if(timing===61)assert.ok(d.stats.perfect<d.stats.parries/2);
+    if(timing===55)assert.ok(d.stats.perfect<d.stats.parries/2);
   }
 });
 test('developer phase jumps are unranked and invulnerability survives a full pattern loop',()=>{
@@ -261,7 +289,7 @@ for(const phase of [0,1]){
     // Step into the gap, then tap once per white flash.
     for(let i=0;i<360&&d.t<7.5;i++){
       if(d.special?.cued&&!d.p.action)assert.ok(d.act('redirect'));
-      d.step(tick,d.t>=4.95&&d.t<5.2?-1:0);
+      d.step(tick,d.t>=4.95&&d.t<(phase?5:5.2)?-1:0);
     }
     assert.deepEqual(r.results,phase?['perfect','perfect','miss','perfect','perfect']:['perfect','perfect','miss','perfect']);
     assert.equal(d.p.hp,1);
@@ -311,11 +339,11 @@ test('Vesper loops both scores, swaps the lead wing and keeps practice unranked'
   }
 });
 test('both Vesper phases can be cleared with perfect or ordinary timing',()=>{
-  for(const timing of [25,61]){
+  for(const timing of [34,55]){
     const d=play(false,timing,'vesper');
     assert.equal(d.state,'won');
     assert.equal(d.phase,1);
     assert.ok(d.stats.counters>=6);
-    if(timing===61)assert.ok(d.stats.perfect<d.stats.parries/2);
+    if(timing===55)assert.ok(d.stats.perfect<d.stats.parries/2);
   }
 });

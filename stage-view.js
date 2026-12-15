@@ -43,6 +43,7 @@ class ConcertArena extends Arena{
         g.addColorStop(0,col);g.addColorStop(1,col+'00');
         const origin=x+(i-1)*142+Math.sin(d.elapsed*2+i)*42;
         c.save();c.globalAlpha=s.snapTicks?.07:live?.64:.13;
+        if(d.change)c.globalAlpha*=smooth(Math.abs(d.change.time-1)/.6);
         this.path([[origin-25,0],[origin+25,0],[x+134,500],[x-134,500]],g);
         c.restore();
       }
@@ -107,7 +108,8 @@ class ConcertArena extends Arena{
   train(d){
     if(!this.redline.naturalWidth)return;
     const c=this.c,{stage:s,b}=d,dir=s.dir||1;
-    const ride=s.bar<0?0:.45;
+    const change=d.change?.time||0;
+    const ride=d.state==='intro'&&!d.change?0:.45;
     const t=this.time;
     const engine=(x,y,direction,tail=false)=>{
       const scale=tail?.7:1-.36*ride;
@@ -129,7 +131,8 @@ class ConcertArena extends Arena{
         if(b.flash>0)c.filter='brightness(1.9)';
         c.drawImage(this.redline,206,0,1192,550,-168,-87,348,161);
         c.filter='none';
-        const charge=d.special?.kind==='redirect'?1-d.special.left/d.special.duration:0;
+        const charge=d.change?smooth(change/.7)*(1-smooth((change-1)/.84)):
+          d.special?.kind==='redirect'?1-d.special.left/d.special.duration:0;
         this.glow(119,4,50+charge*112,gold);
         this.path([[82,4],[114,-1],[177+charge*85,5],[114,9]],'#fff9cd');
         this.glow(-157,0,44,s.phase?gold:pink);
@@ -151,7 +154,10 @@ class ConcertArena extends Arena{
       }
       c.restore();
     }
-    engine(b.x,b.y+Math.sin(t*26)*1.5,dir);
+    // Punch through the frame, then bring the locomotive back on the new track.
+    const exit=smooth((change-.22)/.78),arrival=smooth((change-1)/.81);
+    const offset=d.phase&&d.change?-900*(1-arrival):dir*2850*exit;
+    engine(b.x+offset,b.y+Math.sin(t*26)*1.5,dir);
     c.restore();
   }
   host(d){
@@ -159,8 +165,9 @@ class ConcertArena extends Arena{
     if(!img.naturalWidth)return;
     const t=this.time,beat=s.pos%1,snap=smooth(1-s.remaining/.78);
     const color=PROGRAMS[s.channel].color;
-    const scale=d.state==='intro'?.25:.18;
-    c.save();c.translate(b.x,b.y+21);c.scale(scale,scale);c.translate(-768,-440);
+    const scale=(d.state==='intro'&&!d.change)?.25:.18;
+    const signal=d.change?smooth((Math.abs(d.change.time-1)-.08)/.54):1;
+    c.save();c.translate(b.x,b.y+21);c.scale(scale,scale*(.02+.98*signal));c.translate(-768,-440);
     c.save();c.clip(hostBody,'evenodd');
     if(b.flash)c.filter='brightness(1.9)';
     c.drawImage(img,0,0);c.restore();
@@ -181,7 +188,7 @@ class ConcertArena extends Arena{
       c.restore();
     }
     c.restore();
-    if(d.state==='intro')return;
+    if(d.state==='intro'&&!d.change)return;
     if(s.snapTicks){
       c.fillStyle='#06071b33';c.fillRect(0,0,1280,720);
     }
@@ -190,6 +197,16 @@ class ConcertArena extends Arena{
       const next=i===s.nextChannel&&s.remaining<1;
       const col=PROGRAMS[i].color;
       c.save();c.translate(x,TV_HEIGHT[i]);c.rotate((i-1)*.07);
+      if(d.change&&Math.abs(d.change.time-1)<.7){
+        const power=smooth((Math.abs(d.change.time-1)-.11*i)/.46);
+        c.scale(1,.03+.97*power);
+        c.fillStyle=col;
+        for(let j=0;j<10;j++){
+          const shift=Math.sin(j*47+t*35)*(1-power);
+          c.fillRect(-57+shift*42,j*6-30,114,4);
+        }
+        c.globalAlpha=power;
+      }
       if(live||next)this.glow(0,0,106+30*(1-beat),col+(next?'65':'9a'));
       this.path([[-20,-44],[0,-24],[20,-48]],null,col,2);
       this.box(-52,-29,104,58,'#130e28',live?'white':col,0);
@@ -258,7 +275,7 @@ class ConcertArena extends Arena{
   hud(d){
     super.hud(d);
     const s=d.stage;
-    if(!s||s.bar<0||d.state==='won')return;
+    if(!s||s.bar<0||d.state==='won'||d.change)return;
     if(!s.rail){
       const live=PROGRAMS[s.channel],next=PROGRAMS[s.nextChannel];
       this.box(332,72,606,38,ink+'f2',live.color);
