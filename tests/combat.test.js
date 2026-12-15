@@ -157,6 +157,25 @@ test('Oni-9 phase two accepts L, L, K on successive flashes before the next lane
     assert.ok(Math.abs(gap-2*60/132)<tick);
   }
 });
+test('Oni-9 enters in under two seconds and retries start directly on the same opening fan',()=>{
+  const events=[];
+  const first=new Duel(name=>events.push(name));
+  const retry=new Duel(name=>events.push(name),{retry:true});
+  assert.equal(retry.state,'fight');
+  assert.equal(new Duel(undefined,{phase:1,retry:true}).state,'fight');
+  assert.equal(first.act('parry'),false);
+  advance(first,1.9);
+  assert.equal(first.state,'intro');
+  advance(first,.1);
+  assert.equal(first.state,'fight');
+  assert.deepEqual(events,['intro','oniSlam']);
+  advance(retry,first.elapsed);
+  advance(first,.5);
+  advance(retry,.5);
+  assert.ok(first.shots.length);
+  assert.deepEqual(first.shots,retry.shots);
+  assert.equal(first.elapsed,retry.elapsed);
+});
 for(const boss of ['oni','vesper','redline','deadair']){
   test(boss+' breaks phase in place, regroups safely and only shatters on victory',()=>{
     const events=[];
@@ -182,6 +201,13 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.p.hp,1);
     assert.equal(d.act('parry'),false);
     advance(d,.55);
+    if(boss==='oni'){
+      assert.equal(d.state,'transition');
+      assert.equal(d.p.hp,1);
+      assert.equal(d.b.hp,0);
+      assert.equal(events.filter(x=>x==='oniCharge').length,1);
+      advance(d,.9);
+    }
     assert.equal(d.phase,1);
     assert.equal(d.state,'intro');
     assert.equal(d.p.x,640);

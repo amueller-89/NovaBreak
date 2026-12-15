@@ -314,7 +314,7 @@ function show(next,index=0){
   if(next==='tuning')bindTuning();
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
-function begin(options=run){
+function begin(options,retry=false){
   if(!developer&&(options.practice||!roster.includes(options.boss||'oni')))return;
   run=options;
   frozen=false;stepFrames=0;bank=0;
@@ -328,7 +328,7 @@ function begin(options=run){
   duel=new Duel((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
-  },{...run,infiniteHealth:run.practice&&infiniteHealth,tuning:bossTuning(run.boss)});
+  },{...run,retry,infiniteHealth:run.practice&&infiniteHealth,tuning:bossTuning(run.boss)});
   show('fight');
 }
 function command(cmd){
@@ -351,7 +351,7 @@ function command(cmd){
     case 'practice':
       if(!developer)return;
       duel=result=saved=null;backTo='title';backIndex=0;show('practice');break;
-    case 'retry':begin();break;
+    case 'retry':begin(run,true);break;
     case 'resume':frozen=false;show('fight');break;
     case 'tuning':
       if(!developer||!['practice','pause','fight'].includes(ui))return;

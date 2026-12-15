@@ -14,11 +14,47 @@ function sprite(name){
   return img;
 }
 // The gauntlets meet the torso at the two white shoulder sockets.
-const gauntlet=new Path2D('M0 542L142 486L209 515L238 481L267 450L316 452L347 475L336 529L397 585L382 663L312 727L279 791L315 840L313 947H0Z');
+const gauntlet=new Path2D('M0 572L139 497L168 481L206 483L219 510L238 481L267 450L316 452L347 475L336 529L397 585L382 663L312 727L279 791L315 840L313 947H0Z');
 const bossTorso=new Path2D();
 bossTorso.rect(0,0,1312,1199);
 bossTorso.addPath(gauntlet);
 bossTorso.addPath(gauntlet,new DOMMatrix([-1,0,0,1,1312,0]));
+// The mask drops over the collar. Keep the two horns attached to the helmet.
+const oniMask=new Path2D('M452 0H858V152L737 229L714 234L717 275L692 300L676 340L656 349L636 340L620 300L595 275L598 234L575 229L452 152Z');
+const oniArmor=new Path2D(bossTorso);
+oniArmor.addPath(oniMask);
+
+function oniPose(d){
+  if(d.boss!=='oni')return;
+  if(d.state==='intro'&&!d.phase){
+    const t=BOSSES.oni.entrance-d.intro;
+    const close=1-easePose((t-1.29)/.57),lift=easePose(t/.46),slam=easePose((t-.48)/.13);
+    if(!close)return;
+    // Cock each arm in turn, then throw them wide as the name lands.
+    return {
+      zoom:1+close*(2.32+2.7*(1-lift)+.24*slam-.32*easePose((t-.68)/.65)),
+      drop:close*(175+205*(1-lift)+19*slam),lean:close*(1-slam)*(.062-.13*lift),
+      bow:10*(1-lift),arm:side=>close*(.94*easePose((t-(side<0?.06:.19))/.28)-1.35*slam),
+      power:close*slam,shade:.79*(1-lift),eyes:close*easePose(t/.12),
+      flare:easePose((t-.05)/.12)*(1-easePose((t-.21)/.25))
+    };
+  }
+  if(!d.change)return;
+  const {time:t,recoverAt}=d.change,after=t-recoverAt;
+  const hit=Math.sin(Math.PI*clamp(t/.35,0,1));
+  const sag=easePose((t-.18)/.57),rise=easePose((t-1.21)/.61);
+  const charge=easePose((t-.98)/.83),release=easePose((after+.08)/.17);
+  const settle=1-easePose((after-.26)/.53);
+  if(!settle)return;
+  return {
+    zoom:1-.17*hit+settle*(.61*easePose((t-.26)/.79)+.23*release),
+    drop:-24*hit+settle*(83*sag-27*rise+13*release),
+    lean:.22*hit-.145*(sag-rise),bow:15*(sag-rise),
+    arm:side=>settle*(-.77*hit+(.32+.14*side)*sag+.86*charge-1.8*release),
+    power:charge*settle,shade:.54*(sag-rise),eyes:rise*settle,
+    flare:easePose((t-1.48)/.16)*(1-easePose((after+.02)/.33))
+  };
+}
 function orb(dodge){
   const o=document.createElement('canvas');
   o.width=o.height=96;
@@ -73,6 +109,13 @@ class Arena{
     this.motion.event(name,e,this.time);
     const {x,y,kind}=e;
     switch(name){
+      case 'oniSlam':this.shake=10;break;
+      case 'intro':
+        if(e.boss==='oni'&&e.recovered){
+          this.shake=13;
+          this.burst(640,232,pink,42);
+        }
+        break;
       case 'crack':
         this.burst(x,y,aqua,28);
         this.effect('text',1.25,{label:'LENS BREAK',x,y:y+146,color:aqua});
@@ -177,19 +220,25 @@ class Arena{
     shade.addColorStop(.78,'#03051a22');shade.addColorStop(1,'#03051af5');
     c.fillStyle=shade;c.fillRect(0,0,1280,720);
   }
-  castPose(d,focus,pulse){
+  castPose(d,focus,pulse,pose){
     const c=this.c;
-    const angle=focus*(.91-.12*pulse);
-    const palmX=77+24*Math.cos(angle)-68*Math.sin(angle);
-    const palmY=68*Math.cos(angle)+24*Math.sin(angle);
-    const aim=Math.atan2(d.p.y-d.b.y,d.p.x-d.b.x);
     c.save();
     c.translate(-142,-100);c.scale(284/1312,261/1199);
     // Clip out both arms before drawing the moving joints.
-    c.clip(bossTorso,'evenodd');
+    c.clip(pose?oniArmor:bossTorso,'evenodd');
     c.drawImage(this.boss,0,0);
     c.restore();
+    if(pose){
+      c.save();
+      this.path([[-14,-54],[14,-54],[12,-26],[-12,-26]],'#24142e');
+      c.translate(-142,-100+pose.bow);c.scale(284/1312,261/1199);
+      c.clip(oniMask);c.drawImage(this.boss,0,0);
+      c.restore();
+    }
     for(const side of [-1,1]){
+      const angle=pose?pose.arm(side):focus*(.91-.12*pulse);
+      const palmX=77+24*Math.cos(angle)-68*Math.sin(angle);
+      const palmY=68*Math.cos(angle)+24*Math.sin(angle);
       c.save();
       c.scale(-side,1);
       this.circle(-77,0,12,'#201334');
@@ -201,15 +250,29 @@ class Arena{
       const x=side*palmX;
       this.glow(x,palmY,23+focus*14,(d.rhythm?aqua:pink)+'c0');
       this.circle(x,palmY,6+focus*4,d.rhythm?'#d4fffc':'#ffb3a5');
+      if(pose)continue;
       c.save();c.globalAlpha=focus;
       for(let i=0;i<5;i++){
-        const f=((d.rhythm||d.change).time*1.95+i/5)%1;
+        const f=(d.rhythm.time*1.95+i/5)%1;
         const arc=Math.sin(f*Math.PI);
         this.circle(x*(1-f)-side*arc*9,palmY*(1-f),1.2+arc*1.7,'#fff6ee');
       }
       c.restore();
     }
+    if(pose){
+      const y=-45+pose.bow;
+      c.save();c.globalAlpha=pose.eyes;
+      for(const side of [-1,1]){
+        this.glow(side*5.7,y,11,'#ff1624');
+        this.path([[side*2,y+1],[side*8,y-1.5],[side*6,y+1]],'#fffac0');
+      }
+      c.globalAlpha=pose.flare;
+      this.path([[-84,y],[0,y-1.5],[84,y],[0,y+1.5]],'#fff2cc');
+      c.restore();
+      return;
+    }
     // Track the pilot with a visor glint and a short pulse from the core.
+    const aim=Math.atan2(d.p.y-d.b.y,d.p.x-d.b.x);
     c.save();c.globalAlpha=focus;
     const eyeX=4*Math.cos(aim);
     this.glow(eyeX,-45,27,d.rhythm?aqua:pink);
@@ -276,15 +339,18 @@ class Arena{
   enemy(d){
     if(d.state==='won')return;
     if(d.boss==='vesper')return this.moth(d);
+    this.oni(d);
+  }
+  oni(d,pose){
     const c=this.c,{x,y,flash}=d.b;
     const col=d.rhythm?aqua:d.special?accents[d.special.kind]:d.phase?purple:pink;
-    const intro=d.state==='intro'&&!d.change?Math.max(0,d.intro-.99)*145:0;
-    const r=d.rhythm,t=d.change?.time||0;
-    const focus=r?easePose(r.time/.4)*easePose((r.beats.at(-1)+.26-r.time)/.22):
-      easePose(t/.75)*(1-easePose((t-1.02)/.36));
-    const pulse=r?Math.max(0,...r.beats.map(t=>1-Math.abs(r.time-t)/.125)):easePose(t);
-    c.save();c.translate(x,y-intro+focus*(13+5*pulse));
-    c.rotate(-.11*focus*Math.sin(Math.atan2(d.p.x-x,d.p.y-y)));
+    const r=d.rhythm;
+    const focus=r?easePose(r.time/.4)*easePose((r.beats.at(-1)+.26-r.time)/.22):pose?.power||0;
+    const pulse=r?Math.max(0,...r.beats.map(t=>1-Math.abs(r.time-t)/.125)):focus;
+    c.save();c.translate(x,y+(pose?pose.drop:focus*(13+5*pulse)));
+    if(pose){
+      c.scale(pose.zoom,pose.zoom);c.rotate(pose.lean);
+    }else c.rotate(-.11*focus*Math.sin(Math.atan2(d.p.x-x,d.p.y-y)));
     this.glow(0,0,183,col+'55');
     c.save();c.rotate(this.time*(d.phase?-.56:.29));
     this.circle(0,0,117,col+'70',1.5);
@@ -296,19 +362,42 @@ class Arena{
     c.restore();
     if(this.boss.naturalWidth){
       if(flash>0)c.filter='brightness(2)';
-      if(r||focus)this.castPose(d,focus,pulse);
+      if(r||pose)this.castPose(d,focus,pulse,pose);
       else c.drawImage(this.boss,-142,-100,284,261);
       c.filter='none';
     }
     const charge=d.special?1-d.special.left/d.special.duration:focus*(.42+.5*pulse);
-    if(!r&&!focus)for(const sign of [-1,1]){
+    if(!r&&!pose)for(const sign of [-1,1]){
       this.glow(101*sign,68,31+Math.sin(this.time*9)*6,col+'a0');
       this.circle(101*sign,68,6,col);
     }
-    this.glow(0,0,45+charge*88,col);
-    this.circle(0,0,10+charge*11,col);
-    this.circle(0,0,5+charge*10,'#fff6ca');
+    if(pose){
+      this.glow(0,0,19+charge*29,col);
+      this.circle(0,0,3+charge*6,'#fff6ca');
+      // Broken circuits arc across alternate shoulders while the reactor stalls.
+      if(d.change){
+        const t=d.change.time;
+        for(const [side,start] of [[-1,.31],[1,.65],[-1,1.12],[1,1.35]]){
+          const age=t-start;
+          if(age<0||age>.23)continue;
+          const flicker=Math.sin(Math.floor(age*28)*7);
+          const arc=[[side*8,0],[side*32,7*flicker],[side*29,-12],[side*58,-21+8*flicker],
+            [side*51,-27],[side*94,-38+7*flicker]];
+          c.save();c.globalAlpha=1-age/.23;
+          this.path(arc,null,pink,5);this.path(arc,null,'#fffbc8',1.8);
+          this.glow(side*58,-21+8*flicker,27,gold);
+          c.restore();
+        }
+      }
+    }else{
+      this.glow(0,0,45+charge*88,col);
+      this.circle(0,0,10+charge*11,col);
+      this.circle(0,0,5+charge*10,'#fff6ca');
+    }
     c.restore();
+    if(pose?.shade){
+      c.save();c.globalAlpha=pose.shade;c.fillStyle=ink;c.fillRect(-20,-20,1320,760);c.restore();
+    }
   }
   player(d){
     if(d.state==='lost')return;
@@ -604,8 +693,8 @@ class Arena{
     this.text('PILOT',47,42,19,aqua,'left',true);
     const p=d.p;
     this.heart(122,30,p.hp>0);
-    if(d.phase&&d.change?.time<1.54){
-      const t=easePose((d.change.time-1)/.54);
+    if(d.phase&&d.change&&d.change.time<d.change.recoverAt+.54){
+      const t=easePose((d.change.time-d.change.recoverAt)/.54);
       this.circle(170,43,11+25*t,'#fff6',3*(1-t));
       this.c.save();
       this.c.translate(170,43);
@@ -624,7 +713,7 @@ class Arena{
     }
     this.text('PHASE 0'+(d.phase+1)+' / 02',947,30,17,'#ffdad2','right',false,3);
     this.box(332,48,608,15,ink,'#ffb0ac');
-    const width=602*b.hp/b.max*(d.change?easePose((d.change.time-1)/.92):1);
+    const width=602*b.hp/b.max*(d.change?easePose((d.change.time-d.change.recoverAt)/.92):1);
     if(width>0){
       this.box(336,51,width,9,pink,null,4);
       this.box(339,51,width,3,'#ff9b80',null,1);
@@ -649,47 +738,100 @@ class Arena{
     this.text('WASD   MOVE',46,679,17,'#bdd6f3','left',false,4);
     this.text('ESC   PAUSE',1230,679,17,'#bdd6f3','right',false,4);
   }
-  phaseAura(d){
-    const c=this.c,t=d.change.time;
+  phaseAura(d,y){
+    const c=this.c,{time:t,recoverAt}=d.change,after=t-recoverAt;
     const color={oni:pink,vesper:purple,redline:gold,deadair:aqua}[d.boss];
-    const charge=easePose(t/.86)*(1-easePose((t-1)/.5));
+    const charge=easePose((after+1)/.86)*(1-easePose(after/.5));
     c.save();
     c.fillStyle=ink;c.globalAlpha=charge*.55;c.fillRect(-20,-20,1320,760);
-    c.translate(d.b.x,d.b.y);
+    c.translate(d.b.x,y);
     // Draw the impact outwards, pull shards back in, then release on the downbeat.
-    const wave=easePose(t<1?t/.7:(t-1)/.84);
+    const wave=easePose(after<0?t/.7:after/.84);
     c.globalAlpha=1-wave;
     this.circle(0,0,58+wave*625,color,5*(1-wave)+1);
     this.circle(0,0,68+wave*670,'#fff6d8',1.5);
     c.globalAlpha=charge;
     this.glow(0,0,360,color+'ad');
     for(let i=0;i<48;i++){
-      const f=(t*1.4+i*.618)%1,radius=105+f*f*540;
+      let f=(t*1.4+i*.618)%1;
+      if(d.boss==='oni'&&after<0)f=1-f;
+      const radius=105+f*f*540;
       c.rotate(TAU/48);
       c.globalAlpha=charge*Math.sin(f*Math.PI);
       this.path([[radius,0],[radius+15,4],[radius+32+f*97,0],[radius+15,-4]],i%3?color:'white');
     }
     c.restore();
   }
-  paint(d){
-    const c=this.c;
+  oniTitle(d){
+    const c=this.c,overdrive=!!d.change;
+    const t=overdrive?d.change.time-d.change.recoverAt-.4:BOSSES.oni.entrance-d.intro-.46;
+    if(t<0)return;
+    const enter=easePose(t/.14),exit=easePose((t-(overdrive?.83:.79))/.22);
+    if(exit===1)return;
+    const w=overdrive?337:233;
     c.save();
-    if(this.config.shake&&this.shake>0&&!d.stage?.snapTicks)c.translate((Math.random()-.5)*this.shake,(Math.random()-.5)*this.shake);
-    this.sky(d);this.danger(d);
-    if(d.change)this.phaseAura(d);
-    this.enemy(d);this.special(d,false);this.rhythm(d);
-    if(d.change){
-      const t=d.change.time;
-      c.save();c.globalAlpha=easePose((t-.8)/.2)*(1-easePose((t-1)/.38));
-      this.glow(d.b.x,d.b.y,270,'#fffbe6');
-      this.path([[0,167],[640,156],[1280,167],[640,178]],'#fff9cf');
-      this.glow(d.p.x,d.p.y,96,aqua);
+    c.translate(640-780*(1-enter)+810*exit,overdrive?389:535);
+    c.globalAlpha=enter*(1-exit);
+    c.rotate(-.048);
+    // Lacquered red fins and a gold edge catch the light as the plate locks in.
+    for(const side of [-1,1]){
+      c.save();c.scale(side,side);
+      this.path([[w-60,-44],[w+238,-53],[w+37,-30],[w+111,-30],[w-20,20]],'#ff294b');
+      this.path([[w-40,-52],[w+148,-68],[w-45,-61]],gold);
+      for(let i=0;i<3;i++)this.box(w-14+i*18,-25,11,56,i===0?gold:'#f8294c',23);
       c.restore();
     }
-    this.fx(false);this.player(d);this.projectiles(d);this.fx(true);this.special(d,true);
+    this.box(-w-20,-55,2*w,117,'#720e37',null,42);
+    this.box(-w-20,-59,2*w,112,ink,gold,42);
+    this.path([[-w+23,-57],[w+18,-57],[w+10,-37],[-w+3,-9]],'#471532');
+    const label=overdrive?'CORE OVERDRIVE':'ONI-9',size=overdrive?62:112;
+    const metal=c.createLinearGradient(0,-38,0,39);
+    for(const [at,col] of [[0,'white'],[.47,'#fffada'],[.49,'#ffb642'],[1,'#fff1a1']])metal.addColorStop(at,col);
+    this.text(label,0,6,size,'#db1b39','center',true,10);
+    this.text(label,0,0,size,metal,'center',true);
+    const glint=-w+2*w*easePose((t-.13)/.46);
+    this.glow(glint,-57,35,'#fff9c7');
+    this.path([[glint-86,-57],[glint,-60],[glint+86,-57],[glint,-54]],'white');
     c.restore();
-    this.hud(d);
-    if(d.state==='intro'){
+    c.save();c.globalAlpha=enter*(1-exit);
+    const hint=overdrive?(d.infiniteHealth?'PHASE 02':'PHASE 02    /    BOTH HEARTS RESTORED'):
+      this.touch?'TAP PARRY TO RETURN CYAN ORBS':'TAP  J  TO RETURN CYAN ORBS';
+    this.text(hint,640,overdrive?479:640,21,aqua,'center',false,7);
+    c.restore();
+  }
+  paint(d){
+    const c=this.c;
+    const pose=oniPose(d),y=d.b.y+(pose?.drop||0);
+    const pilotDrop=d.change&&pose?Math.max(0,pose.zoom-1)*60:0;
+    const entrance=d.boss==='oni'&&!d.phase&&d.state==='intro';
+    const reveal=entrance?easePose((.39-d.intro)/.25):1;
+    c.save();
+    if(this.config.shake&&this.shake>0&&!d.stage?.snapTicks)c.translate((Math.random()-.5)*this.shake,(Math.random()-.5)*this.shake);
+    if(entrance){
+      const zoom=1+.38*easePose((d.intro-.11)/.66);
+      c.save();c.translate(640,265);c.scale(zoom,zoom);c.translate(-640,-265);
+      this.sky(d);c.restore();
+    }else this.sky(d);
+    this.danger(d);
+    if(d.change)this.phaseAura(d,y);
+    if(pose)this.oni(d,pose);else this.enemy(d);
+    this.special(d,false);this.rhythm(d);
+    if(d.change){
+      const t=d.change.time-d.change.recoverAt;
+      c.save();c.globalAlpha=easePose((t+.2)/.2)*(1-easePose(t/.38));
+      this.glow(d.b.x,y,270,'#fffbe6');
+      this.path([[0,y],[640,y-11],[1280,y],[640,y+11]],'#fff9cf');
+      this.glow(d.p.x,d.p.y+pilotDrop,96,aqua);
+      c.restore();
+    }
+    c.globalAlpha=reveal;
+    this.fx(false);
+    c.save();c.translate(0,pilotDrop);this.player(d);c.restore();
+    this.projectiles(d);this.fx(true);this.special(d,true);
+    c.restore();
+    c.save();c.globalAlpha=reveal;this.hud(d);c.restore();
+    if(entrance||(d.boss==='oni'&&d.change))this.oniTitle(d);
+    else if(d.state==='intro'){
       c.save();c.globalAlpha=clamp(d.intro*4,0,1);
       if(d.change){
         const reveal=easePose((d.change.time-1)/.32);

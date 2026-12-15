@@ -22,7 +22,9 @@ Oni-9 opens the game. Defeating him unlocks Vesper and lets the player choose ei
 
 ### Oni-9
 
-Teach the difference between picking one shot out of a fan and answering every beat of a ring phrase. Striped lanes force a move. His gauntlets draw together, the visor glints and two clicks count the pilot in. The phase break charges his core.
+Teach the difference between picking one shot out of a fan and answering every beat of a ring phrase. Striped lanes force a move. His gauntlets draw together, the visor glints and two clicks count the pilot in.
+
+Open on the mask, swing the gauntlets wide as the name lands, then pull back into combat within two seconds. Skip the entrance on retries. At the phase break, let Oni-9 buckle and hang with his head down before his eyes reignite and he surges into Core Overdrive.
 
 **Playtest question** — Can a first-time player tell when to stop dodging and start tapping J?
 

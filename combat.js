@@ -11,7 +11,7 @@ const EIGHTH = 30 / 132;
 const BEAT_LEAD = 4 * EIGHTH;
 const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js');
 const BOSSES={
-  oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score},
+  oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,entrance:1.95,recoverAt:1.9},
   vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore},
   redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true},
   deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
@@ -167,7 +167,7 @@ function score(phase) {
 }
 
 class Duel {
-  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,invulnerable=false,infiniteHealth=invulnerable,tuning}={}) {
+  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,retry=false,invulnerable=false,infiniteHealth=invulnerable,tuning}={}) {
     this.emit=emit;
     this.boss=boss;
     this.practice=practice||phase!==0||infiniteHealth||!!BOSSES[boss].devOnly;
@@ -176,7 +176,7 @@ class Duel {
     this.elapsed=0;
     this.stats={parries:0,perfect:0,counters:0,rolls:0,hits:0};
     this.freeze=0;
-    this.phaseStart(phase);
+    this.phaseStart(phase,null,retry);
   }
   tune(values){
     const t=this.tuning=tuneValues(this.practice?values:undefined);
@@ -184,11 +184,13 @@ class Duel {
     this.duration={...RULES.duration,parry:t.window/1000};
     this.cooldown={...RULES.cooldown,parry:Math.max(t.miss,t.window)/1000,roll:t.roll/1000};
   }
-  phaseStart(phase,change=null) {
+  phaseStart(phase,change=null,retry=false) {
+    const boss=BOSSES[this.boss];
     this.change=change;
     this.phase=phase;
-    this.state='intro';
-    this.intro=change?1.5:phase?2:1.55;
+    this.intro=change?1.5:phase?2:boss.entrance??1.55;
+    if(retry&&this.boss==='oni')this.intro=0;
+    this.state=this.intro?'intro':'fight';
     this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
     const hp=BOSSES[this.boss].hp[phase];
@@ -202,13 +204,12 @@ class Duel {
     this.shots=[];
     this.orbShare=0;
     this.returns=[];
-    const boss=BOSSES[this.boss];
     this.stage=boss.stage?new boss.stage(this.boss,phase):null;
     if(this.stage?.rail)this.p.y=590;
     this.events=boss.score?.(phase)||[];
     this.index=0;
     this.t=0;
-    this.emit('intro', {phase,boss:this.boss});
+    if(this.intro)this.emit('intro', {phase,boss:this.boss,recovered:!!change});
   }
   act(action) {
     const p=this.p;
@@ -508,7 +509,7 @@ class Duel {
   phaseBreak(){
     const {b,p}=this;
     this.state='transition';
-    this.change={time:0,x:b.x,y:b.y,px:p.x,py:p.y,vx:p.vx};
+    this.change={time:0,recoverAt:BOSSES[this.boss].recoverAt??1,x:b.x,y:b.y,px:p.x,py:p.y,vx:p.vx};
     this.emit('phaseBreak',{x:b.x,y:b.y,shots:this.shots});
     this.shots=[];
     this.returns=[];
@@ -532,7 +533,8 @@ class Duel {
     for(const k in p.cd)p.cd[k]=Math.max(0,p.cd[k]-dt);
     if(p.action&&(p.left-=dt)<=0)p.action=null;
     if(p.railRoll&&(p.railRoll.left-=dt)<=0)p.railRoll=null;
-    if(t>=1-1e-8)this.phaseStart(1,q);
+    if(this.boss==='oni'&&t-dt<1&&t>=1)this.emit('oniCharge',{});
+    if(t>=q.recoverAt-1e-8)this.phaseStart(1,q);
   }
   step(dt,dx=0,dy=0) {
     if(this.freeze>0) {this.freeze=Math.max(0,this.freeze-dt);return;}
@@ -541,6 +543,10 @@ class Duel {
     if(this.state==='intro') {
       this.intro-=dt;
       if(this.change)this.b.y=167+Math.sin(this.elapsed*2.7)*10*(1-this.intro/1.5);
+      if(this.boss==='oni'&&!this.phase){
+        const t=BOSSES.oni.entrance-this.intro;
+        if(t-dt<.6&&t>=.6)this.emit('oniSlam',{});
+      }
       if(this.intro<=0){this.state='fight';this.change=null}
       return;
     }

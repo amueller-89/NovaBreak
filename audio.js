@@ -29,6 +29,28 @@ class Soundtrack {
     if(name==='intro')this.phase=data.phase;
     if(!this.ctx||!this.config.sound)return;
     const t=this.tone.bind(this);
+    if(this.boss==='oni'){
+      if(name==='intro'&&!data.phase){
+        t(52,82,.75,.32,'triangle');
+        t(660,1976,.33,.09,'sine',.09);
+        return;
+      }
+      if(name==='oniSlam'||(name==='intro'&&data.recovered)){
+        // The second impact opens up an octave below the entrance chord.
+        const root=name==='oniSlam'?110:55;
+        t(196,37,.62,.44);
+        for(const ratio of [1,1.5,2,3])t(root*ratio*1.04,root*ratio,.9,.09,'sawtooth');
+        for(const hz of [1320,2093,3020])t(hz,hz*.97,.38,.07);
+        return;
+      }
+      if(name==='oniCharge'){
+        for(const side of [-1,1]){
+          this.voice(110+side*2,this.ctx.currentTime,.76,.95,.18,side*.6,this.out,'triangle');
+          t(82,660+side*8,.93,.12,'triangle');
+        }
+        return;
+      }
+    }
     if(name==='phaseBreak'){
       const root={oni:82.41,vesper:73.42,redline:110,deadair:65.41}[this.boss];
       t(180,32,.64,.44);
