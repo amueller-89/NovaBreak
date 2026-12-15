@@ -180,7 +180,7 @@ for(const boss of ['oni','vesper','redline','deadair']){
   test(boss+' breaks phase in place, regroups safely and only shatters on victory',()=>{
     const events=[];
     const d=new Duel(name=>events.push(name),{boss});
-    advance(d,2);
+    while(d.state==='intro')d.step(tick);
     d.p.x=240;
     d.hurt('shot');
     d.fire(200,200,0,30);

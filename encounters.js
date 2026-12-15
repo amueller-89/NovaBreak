@@ -2,6 +2,8 @@
 // Eighth notes at 90 BPM. Use whole ticks for the score and lane changes.
 const RAIL_TICKS=40;
 const RAIL_COUNT=RAIL_TICKS/120;
+const OPENING_TRACKS=[1,2];
+const CROSSING_COUNTS=6;
 const RAILS=[330,460,590];
 const LANE=RAILS[1]-RAILS[0];
 const TAPS='JJ-'.repeat(6);
@@ -70,10 +72,22 @@ class Encounter {
     return {x:p.x,y:p.y,dx:y?0:Math.sign(p.vx||p.face)*LANE,dy:y*LANE,left:.2,duration:.2};
   }
   express(d){
-    // Two long runs, then a short passage of ordinary fans.
-    const n=Math.floor(this.tick/RAIL_TICKS),cycle=n%60;
-    const step=cycle%24;
+    d.b.x=640+Math.sin(this.tick/280)*245;
+    this.hot=false;
+    this.crossing=false;
+    const count=Math.floor(this.tick/RAIL_TICKS);
     const sub=this.tick%RAIL_TICKS;
+    // Two six-count Crossings before the first Run only. Finish on the
+    // starting track so the regular Loop keeps its original lane order.
+    const n=count-(this.phase?0:OPENING_TRACKS.length*CROSSING_COUNTS);
+    this.warmup=n<0?Math.floor(count/CROSSING_COUNTS)+1:0;
+    if(this.warmup){
+      this.pos=count+sub/RAIL_TICKS;
+      this.cross(d,this.pos%CROSSING_COUNTS,CROSSING_COUNTS,this.warmup===1?4:3.25);
+      return;
+    }
+    // Two long runs, then a short passage of ordinary fans.
+    const cycle=n%60,step=cycle%24;
     this.pos=step+sub/RAIL_TICKS;
     if(!sub){
       if(!step){
@@ -97,20 +111,24 @@ class Encounter {
     }
     if(d.rhythm)d.rhythm.time=this.pos*RAIL_COUNT;
     if(!sub)d.emit('pulse',{n,key:this.break?null:TAPS[step-3],break:this.break});
-    d.b.x=640+Math.sin(this.tick/280)*245;
-    this.hot=false;
-    this.crossing=false;
     if(this.break)return;
-    const period=this.phase?4:6;
+    const period=this.phase?4:CROSSING_COUNTS;
     const since=this.pos-(this.phase?1:2);
     if(since<0||since>=(this.phase?20:18))return;
+    this.cross(d,since%period,period,this.phase?2.5:3.25);
+  }
+  cross(d,local,period,lead){
     this.crossing=true;
-    const local=since%period,lead=this.phase?2.5:3.25;
     if(local===0){
       // A single lane change every time, including between runs.
-      this.safe=[1,0,1,2][this.crossings++%4];
-      this.dir=this.crossings%2?1:-1;
-      d.emit('crossing',{dir:this.dir});
+      if(this.warmup){
+        this.safe=OPENING_TRACKS[this.warmup-1];
+        this.dir=1;
+      }else{
+        this.safe=[1,0,1,2][this.crossings++%4];
+        this.dir=this.crossings%2?1:-1;
+      }
+      d.emit('crossing',{dir:this.dir,opening:!!this.warmup});
     }
     this.warning=Math.max(0,1-local/lead);
     this.hot=local>=lead;

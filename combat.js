@@ -13,7 +13,7 @@ const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js')
 const BOSSES={
   oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,entrance:1.95,recoverAt:1.9},
   vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore},
-  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true},
+  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,entrance:2},
   deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true}
 };
 // All intervals on the practice panel are in milliseconds. Tuning is

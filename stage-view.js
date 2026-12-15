@@ -36,6 +36,11 @@ class ConcertArena extends Arena{
     if(img.naturalWidth)c.drawImage(img,-19-d.p.x*.013,-21-d.p.y*.012,1336,764);
     c.fillStyle=rail?(d.rhythm?'#080d2a99':'#080d2a50'):'#0705182b';c.fillRect(-20,0,1320,720);
     if(rail){
+      if(d.state==='intro'&&!d.phase){
+        c.save();c.globalAlpha=smooth(d.intro/.75);
+        c.fillStyle='#02051db8';c.fillRect(-20,0,1320,720);
+        c.restore();
+      }
       const dir=s.dir||1;
       if(!d.rhythm)for(const [x,y,z] of this.stars){
         const px=((x-this.time*(56+141*z)*dir)%1520+1520)%1520-120;
@@ -110,11 +115,21 @@ class ConcertArena extends Arena{
     if(!this.redline.naturalWidth)return;
     const c=this.c,{stage:s,b}=d,dir=s.dir||1;
     const change=d.change?.time||0;
-    const ride=d.state==='intro'&&!d.change?0:.45;
+    // Rush in from the left, brake close to the camera, then fall back
+    // above the tracks before the first Crossing becomes playable.
+    const opening=d.state==='intro'&&!d.phase;
+    const approach=opening?smooth(this.time/1.04):1;
+    const close=opening?smooth(d.intro/.65):0;
+    const flare=close*smooth((approach-.5)*2);
+    const ride=opening?.45*(1-close):d.state==='intro'&&!d.change?0:.45;
     const t=this.time;
     const engine=(x,y,direction,tail=false)=>{
-      const scale=tail?.7:1-.36*ride;
+      const scale=tail?.7:1-.36*ride+flare*.5;
       c.save();c.translate(x,y);c.scale(direction*scale,scale);
+      if(opening){
+        c.rotate(-.045*close*(1-approach));
+        c.filter='brightness('+(.22+.78*smooth((approach-.65)/.35))+')';
+      }
       for(let j=6;j>=1;j--){
         const dx=-318*j,dy=(tail?0:1-ride)*Math.sin(t*4-j*.85)*26+Math.sin(t*23+j)*2;
         c.save();c.translate(dx,dy);c.rotate((1-ride)*Math.cos(t*4-j*.85)*.065);
@@ -134,7 +149,14 @@ class ConcertArena extends Arena{
         c.filter='none';
         const charge=d.change?smooth(change/.7)*(1-smooth((change-1)/.84)):
           d.special?.kind==='redirect'?1-d.special.left/d.special.duration:0;
-        this.glow(119,4,50+charge*112,gold);
+        if(close){
+          const beam=c.createLinearGradient(119,0,660,0);
+          beam.addColorStop(0,'#fffbd9e0');beam.addColorStop(.28,'#ffb64c59');beam.addColorStop(1,'#ff9b2900');
+          c.save();c.globalAlpha=close;
+          this.path([[119,1],[660,-69],[660,77],[119,7]],beam);
+          c.restore();
+        }
+        this.glow(119,4,50+charge*112+flare*70,gold);
         this.path([[82,4],[114,-1],[177+charge*85,5],[114,9]],'#fff9cd');
         this.glow(-157,0,44,s.phase?gold:pink);
       }
@@ -157,8 +179,8 @@ class ConcertArena extends Arena{
     }
     // Punch through the frame, then bring the locomotive back on the new track.
     const exit=smooth((change-.22)/.78),arrival=smooth((change-1)/.81);
-    const offset=d.phase&&d.change?-900*(1-arrival):dir*2850*exit;
-    engine(b.x+offset,b.y+Math.sin(t*26)*1.5,dir);
+    const offset=opening?110*close-1050*(1-approach):d.phase&&d.change?-900*(1-arrival):dir*2850*exit;
+    engine(b.x+offset,b.y+28*close+Math.sin(t*26)*(1.5+flare*3),dir);
     c.restore();
   }
   host(d){
@@ -273,7 +295,7 @@ class ConcertArena extends Arena{
   hud(d){
     super.hud(d);
     const s=d.stage;
-    if(!s||s.bar<0||d.state==='won'||d.change)return;
+    if(!s||(s.bar<0&&!s.warmup)||d.state==='won'||d.change)return;
     if(!s.rail){
       const live=PROGRAMS[s.channel],next=PROGRAMS[s.nextChannel];
       this.box(332,72,606,38,ink+'f2',live.color);
@@ -285,10 +307,12 @@ class ConcertArena extends Arena{
     }else{
       const moving=s.crossing&&s.unsafe(d.p);
       const label=s.break?(d.special?.kind.toUpperCase()||'OVERPASS'):
-        moving?(d.p.y>RAILS[s.safe]?'↑  MOVE UP':'↓  MOVE DOWN'):s.crossing?'ON TRACK':'REDLINE';
+        moving?(d.p.y>RAILS[s.safe]?'↑  MOVE UP':'↓  MOVE DOWN'):s.crossing?'ON TRACK':
+        s.bar===0&&!s.phase&&s.pos<3?'TAP IN PAIRS':'REDLINE';
       this.box(332,72,606,38,ink+'f2',moving?amber:aqua);
       this.text(label,410,91,17,moving?amber:aqua,'center',true);
-      if(s.break)this.text('DODGE   /   PARRY THE FANS',702,91,17,'white','center',true);
+      if(s.warmup)this.text('CROSSING   '+s.warmup+' / '+OPENING_TRACKS.length+'     STAY ON CYAN',702,91,17,'white','center',true);
+      else if(s.break)this.text('DODGE   /   PARRY THE FANS',702,91,17,'white','center',true);
       else{
         const pos=s.pos-3;
         for(let i=0;i<TAPS.length;i++){

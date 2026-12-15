@@ -5,6 +5,7 @@ const {Duel,RULES}=require('../combat.js');
 const {scoreRun}=require('../scores.js');
 const {sidestep,defend}=require('./pilot.js');
 const count=40; // 90 BPM eighth notes at 120 Hz
+const opening=12*count;
 
 function fight(boss,phase=0,emit){
   const d=new Duel(emit,{boss,phase});
@@ -20,6 +21,52 @@ function steer(d){
   const delta=330+s.safe*130-d.p.y;
   return Math.abs(delta)>3?Math.sign(delta):0;
 }
+function clearOpening(d){
+  for(let i=0;i<opening;i++)d.step(RULES.step,0,steer(d));
+  assert.equal(d.p.hp,2);
+}
+test('Redline enters safely, then teaches two Crossings before counting in',()=>{
+  const events=[];
+  const d=new Duel(name=>events.push(name),{boss:'redline'});
+  while(d.state==='intro'){
+    assert.equal(d.stage.tick,0);
+    assert.equal(d.rhythm,null);
+    d.step(RULES.step);
+  }
+  for(let i=0;i<opening;i++){
+    d.step(RULES.step);
+    const first=i<6*count;
+    assert.equal(d.stage.safe,first?1:2);
+    assert.equal(d.stage.hot,i>=(first?4:9.25)*count);
+    assert.equal(d.stage.prompt(d),null);
+    assert.equal(d.rhythm,null);
+    assert.equal(d.special,null);
+    assert.equal(d.shots.length,0);
+    if(i%(6*count)===count){
+      d.p.vy=first?-1:1;
+      assert.ok(d.act('roll'));
+    }
+  }
+  assert.deepEqual(events.filter(e=>['crossing','depart','pulse','spark'].includes(e)),
+    ['crossing','depart','crossing','depart']);
+  assert.equal(d.p.hp,2);
+  assert.equal(d.p.y,590);
+  step(d,1);
+  assert.equal(d.stage.crossing,false);
+  assert.equal(d.rhythm.time,0);
+  assert.equal(d.rhythm.beats[0],1);
+  assert.equal(d.stage.prompt(d),'parry');
+});
+test('the opening Crossings punish staying on the starting track',()=>{
+  const d=fight('redline');
+  step(d,4*count);
+  assert.equal(d.p.hp,2);
+  step(d,1);
+  assert.equal(d.cause,'rail');
+  assert.equal(d.p.hp,1);
+  step(d,opening-4*count-1);
+  assert.equal(d.p.hp,1);
+});
 for(const phase of [0,1]){
   test('Redline phase '+(phase+1)+' keeps six tap pairs running through lane changes',()=>{
     for(const offset of [-8,0,4]){
@@ -28,6 +75,7 @@ for(const phase of [0,1]){
         if(event==='pulse')pulses.push(e.key||'-');
       });
       const s=d.stage;
+      if(!phase)clearOpening(d);
       let moves=0;
       for(let i=0;i<24*count;i++){
         const step=(i-offset)/count;
@@ -58,10 +106,10 @@ test('Redline rings land on the clacks through both runs and after the fan break
     if(name==='spark')rings.push(tick);
   },{boss:'redline',invulnerable:true});
   while(d.state==='intro')d.step(RULES.step);
-  for(;tick<84*count;tick++)d.step(RULES.step);
+  for(;tick<opening+84*count;tick++)d.step(RULES.step);
   const expected=[];
   for(const start of [0,24,60]){
-    for(let i=3;i<21;i+=3)expected.push((start+i)*count,(start+i+1)*count);
+    for(let i=3;i<21;i+=3)expected.push(opening+(start+i)*count,opening+(start+i+1)*count);
   }
   assert.deepEqual(clacks,expected);
   assert.deepEqual(rings,clacks);
@@ -69,6 +117,7 @@ test('Redline rings land on the clacks through both runs and after the fan break
 test('Redline can roll and parry on the same tick in either order',()=>{
   for(const order of [['roll','parry'],['parry','roll']]){
     const d=fight('redline');
+    clearOpening(d);
     step(d,3*count);
     assert.equal(d.stage.safe,1);
     const y=d.p.y;
@@ -99,6 +148,7 @@ test('a roll from between lane centers travels exactly 130 units in either direc
 });
 test('correct parries cannot save a stationary pilot on Redline',()=>{
   const d=fight('redline');
+  clearOpening(d);
   for(let i=0;i<24*count&&d.state==='fight';i++){
     if(i%count===0&&i>=3*count&&i/count%3<2)d.act('parry');
     d.step(RULES.step);
@@ -109,6 +159,7 @@ test('correct parries cannot save a stationary pilot on Redline',()=>{
 });
 test('rolling through a ring without a tap still misses',()=>{
   const d=fight('redline');
+  clearOpening(d);
   step(d,3*count-4);
   d.p.vy=-1;
   d.act('roll');
