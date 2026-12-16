@@ -13,20 +13,40 @@ const boardId=()=>roster.find(id=>board===boards[id]);
 const progress=new Progression(roster,boards,()=>localStorage);
 const nextBoard=()=>roster[(roster.indexOf(boardId())+1)%progress.count];
 let board=boards.oni,justUnlocked=null;
-let result=null,saved=null,letter=0,initials='AAA';
+let result=null,saved=null,letter=0,initials=RESULTS.startingLetters;
 let run={};
 const keys=new Set();
 let ui='title',backTo='title',duel,attempt=0,selected=0,choices=[],endDelay=0;
 let moveId=null,ox=0,oy=0,ax=0,ay=0;
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const menuButton=(id,label,symbol)=>'<button data-cmd="'+id+'">'+icon(symbol)+label+'</button>';
-const guideButton=menuButton('guide','How to play','book');
-const settingsButton=menuButton('settings','Settings','cog');
-const homeButton=menuButton('title','Main menu','home');
-const retryButton=menuButton('retry','Retry','retry');
-const boardButton=menuButton('scores','High scores','trophy');
-const tuningButton=menuButton('tuning','Tuning','cog');
-$('menu').innerHTML=menuButton('start','Start battle','play')+guideButton+boardButton+settingsButton;
+const menu=htmlText(MENUS),manual=htmlText(MANUAL),results=htmlText(RESULTS);
+const practiceText=htmlText(PRACTICE);
+const bossName=id=>escapeHTML(BOSSES[id].name);
+document.title=MENUS.title;
+const wordmark=document.querySelector('#title h1');
+if(MENUS.logoText){
+  wordmark.classList.add('wordmark');
+  wordmark.textContent=MENUS.logoText;
+}else wordmark.querySelector('img').alt=MENUS.title;
+document.querySelector('.subtitle').textContent=MENUS.subtitle;
+document.querySelector('.hints').innerHTML='<kbd>'+menu.up+'</kbd><kbd>'+menu.down+'</kbd> '+menu.select+' <kbd>'+menu.enter+'</kbd> '+menu.confirm;
+$('menu').ariaLabel=MENUS.main;
+$('screen').ariaLabel=MENUS.arena;
+for(const b of $('touch').querySelectorAll('button'))b.textContent=HUD.touch[b.dataset.action];
+function fullscreenLabel(){
+  const action=document.fullscreenElement?MENUS.exitFullscreen:MENUS.fullscreen;
+  $('full').ariaLabel=action;
+  $('full').title=formatText(MENUS.fullscreenShortcut,{action});
+}
+fullscreenLabel();
+const guideButton=menuButton('guide',manual.title,'book');
+const settingsButton=menuButton('settings',menu.settings,'cog');
+const homeButton=menuButton('title',menu.main,'home');
+const retryButton=menuButton('retry',menu.retry,'retry');
+const boardButton=menuButton('scores',menu.scores,'trophy');
+const tuningButton=menuButton('tuning',practiceText.tuning,'cog');
+$('menu').innerHTML=menuButton('start',menu.start,'play')+guideButton+boardButton+settingsButton;
 const points=value=>value.toLocaleString('en-US');
 const runTime=ms=>clockText(ms/1000)+'.'+String(ms%1000).padStart(3,'0').slice(0,2);
 const pad=n=>String(n).padStart(2,'0');
@@ -34,21 +54,22 @@ function leaderTable(){
   const rows=Array.from({length:BOARD_SIZE},(_,i)=>{
     const row=board.rows[i];
     const pos='<td>'+pad(i+1)+'</td>';
-    if(!row)return '<tr class="vacant">'+pos+'<td>---</td><td>—</td><td>—</td><td>—</td></tr>';
-    return '<tr class="'+(row===saved?'record':'')+'">'+pos+'<td>'+row.name+'</td><td class="rank '+row.rank+'">'+row.rank+
+    if(!row)return '<tr class="vacant">'+pos+'<td>'+results.blankName+'</td>'+('<td>'+results.blankScore+'</td>').repeat(3)+'</tr>';
+    return '<tr class="'+(row===saved?'record':'')+'">'+pos+'<td>'+row.name+'</td><td class="rank '+row.rank+'">'+results.grades[row.rank]+
       '</td><td>'+runTime(row.ms)+'</td><td>'+points(row.total)+'</td></tr>';
   }).join('');
-  const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+rank+'</b> '+(min?min/1000+'K+':'&lt;40K')+'</span>').join('');
-  return '<div class="targets" aria-label="Rank thresholds">'+targets+'</div><table class="board"><thead><tr><th>No.</th><th>Name</th><th>Rank</th><th>Time</th><th>Score</th></tr></thead><tbody>'+
-    rows+'</tbody></table><div class="notice">'+(board.temporary?'Browser storage unavailable. Scores last until reload.':
-      board.rows.length?'Saved in this browser':'Defeat '+BOSSES[boardId()].name+' to set the first score.')+'</div>';
+  const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+results.grades[rank]+'</b> '+
+    (min?formatText(results.minimum,{thousands:min/1000}):results.lowest)+'</span>').join('');
+  const notice=board.temporary?results.temporary:board.rows.length?results.local:formatText(results.first,{boss:bossName(boardId())});
+  return '<div class="targets" aria-label="'+results.thresholds+'">'+targets+'</div><table class="board"><thead><tr>'+
+    results.columns.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div class="notice">'+notice+'</div>';
 }
 function initialsPanel(){
   const slots=[...initials].map((ch,i)=>{
-    const button=(dir,desc)=>'<button data-slot="'+i+'" data-step="'+dir+'" aria-label="'+desc+' letter '+(i+1)+'">'+icon('up')+'</button>';
-    return '<div class="slot">'+button(1,'Next')+'<button data-slot="'+i+'" data-step="0">'+ch+'</button>'+button(-1,'Previous')+'</div>';
+    const button=(dir,desc)=>'<button data-slot="'+i+'" data-step="'+dir+'" aria-label="'+formatText(desc,{number:i+1})+'">'+icon('up')+'</button>';
+    return '<div class="slot">'+button(1,results.next)+'<button data-slot="'+i+'" data-step="0">'+ch+'</button>'+button(-1,results.previous)+'</div>';
   }).join('');
-  return '<div class="entry"><div><strong>Enter initials</strong><small>'+(coarse?'Tap the arrows':'Type A–Z or use arrows')+
+  return '<div class="entry"><div><strong>'+results.initials+'</strong><small>'+(coarse?results.touch:results.keyboard)+
     '</small></div><div class="letters">'+slots+'</div></div>';
 }
 function editLetter(index,step=0,ch){
@@ -65,13 +86,15 @@ function editLetter(index,step=0,ch){
 }
 function scoreCard(enter){
   const r=result;
-  const line=(label,amount)=>'<div><span>'+label+'</span><b>+'+points(amount)+'</b></div>';
-  return '<div class="scoreline"><div class="badge rank '+r.rank+'">'+r.rank+'</div><div><small>Total score</small><b>'+
+  const line=(label,amount)=>'<div><span>'+label+'</span><b>'+formatText(results.bonus,{points:points(amount)})+'</b></div>';
+  const survival=r.hits?formatText(r.hits===1?results.oneHit:results.manyHits,r):results.noHits;
+  const notice=enter?'':saved?formatText(results.saved,saved):formatText(results.cutoff,{points:points(board.rows.at(-1).total)});
+  return '<div class="scoreline"><div class="badge rank '+r.rank+'">'+results.grades[r.rank]+'</div><div><small>'+results.total+'</small><b>'+
     points(r.total)+'</b></div></div><div class="breakdown">'+
-    line('Victory',r.victory)+line(r.hits?r.hits+' hit'+(r.hits===1?'':'s')+' taken':'No hits taken',r.survival)+
-    line('Time · '+runTime(r.ms),r.speed)+line(r.perfect+' perfect parries',r.precision)+
-    '</div><div class="summary">'+duel.stats.parries+' parries  ·  '+duel.stats.counters+' specials  ·  '+duel.stats.rolls+' rolls</div>'+
-    (enter?initialsPanel():'<div class="notice">'+(saved?'Score recorded for '+saved.name:'Top 10 cutoff · '+points(board.rows.at(-1).total))+'</div>');
+    line(results.clearBonus,r.victory)+line(survival,r.survival)+
+    line(formatText(results.timeBonus,{time:runTime(r.ms)}),r.speed)+line(formatText(results.precision,r),r.precision)+
+    '</div><div class="summary">'+formatText(results.summary,duel.stats)+'</div>'+
+    (enter?initialsPanel():'<div class="notice">'+notice+'</div>');
 }
 for(let i=0;i<75;i++){
   const star=document.createElement('i');
@@ -81,8 +104,8 @@ for(let i=0;i<75;i++){
 }
 function options(){
   $('sfx').innerHTML=icon(config.sound?'sound':'mute');
-  $('sfx').ariaLabel=config.sound?'Mute':'Unmute';
-  $('sfx').title=$('sfx').ariaLabel+' (M)';
+  $('sfx').ariaLabel=config.sound?MENUS.mute:MENUS.unmute;
+  $('sfx').title=formatText(MENUS.soundShortcut,{action:$('sfx').ariaLabel});
   $('crt').hidden=!config.scanlines;
   audioEngine.volume();
   try{localStorage.novaBreakOptions=JSON.stringify(config);}catch{}
@@ -124,85 +147,81 @@ function show(next,index=0){
   document.activeElement?.blur();
   let heading='',sub='',body='',buttons='',wide=false;
   if(next==='bosses'){
-    wide=true;heading='Select boss';sub='Nova Break  /  Duel';
+    wide=true;heading=menu.selectBoss;sub=menu.duel;
     for(const id of roster){
       if(!progress.has(id)){
-        buttons+='<button class="opponent locked" disabled><div class="portrait">?</div><span>Unknown threat</span></button>';
+        buttons+='<button class="opponent locked" disabled><div class="portrait">'+menu.unknownIcon+'</div><span>'+menu.unknown+'</span></button>';
         continue;
       }
       const boss=BOSSES[id];
       const img=art[boss.portrait];
-      buttons+='<button class="opponent '+id+'" data-cmd="play/'+id+'/0"><div class="portrait"><img alt="" src="'+img.src+'"></div><span>'+boss.name+'<small>'+boss.title+'</small></span></button>';
+      buttons+='<button class="opponent '+id+'" data-cmd="play/'+id+'/0"><div class="portrait"><img alt="" src="'+img.src+'"></div><span>'+bossName(id)+'<small>'+escapeHTML(boss.title)+'</small></span></button>';
     }
-    buttons+=menuButton('title','Back','back');
+    buttons+=menuButton('title',menu.back,'back');
   } else if(next==='practice'){
-    wide=true;heading='Start battle';sub='Developer mode  /  Unranked';
+    wide=true;heading=menu.start;sub=practiceText.unranked;
     ({body,buttons}=practicePanel());
   } else if(next==='pause'){
-    heading='Paused';sub=BOSSES[duel.boss].name+'  /  Phase 0'+(duel.phase+1);
-    buttons=menuButton('resume','Resume','play')+retryButton+(duel.practice?tuningButton:'')+guideButton+settingsButton+homeButton;
+    heading=menu.paused;sub=formatText(menu.phase,{boss:bossName(duel.boss),phase:pad(duel.phase+1)});
+    buttons=menuButton('resume',menu.resume,'play')+retryButton+(duel.practice?tuningButton:'')+guideButton+settingsButton+homeButton;
   } else if(next==='tuning'){
-    wide=true;heading='Tuning';sub='Practice only';
+    wide=true;heading=practiceText.tuning;sub=practiceText.subtitle;
     body=tuningPanel();
-    buttons=menuButton('back','Done','back')+menuButton('defaults','Reset all','retry');
+    buttons=menuButton('back',practiceText.done,'back')+menuButton('defaults',practiceText.defaults,'retry');
   } else if(next==='settings'){
-    heading='Settings';sub='Nova Break';
-    const labels={sound:'Sound',music:'Music',hints:'Counter prompts',shake:'Screen shake',scanlines:'Scanlines'};
-    if(duel?.practice)labels.infiniteHealth='Infinite health';
+    heading=menu.settings;sub=menu.title;
+    const labels={...menu.options};
+    if(duel?.practice)labels.infiniteHealth=practiceText.infiniteHealth;
     for(const [k,name] of Object.entries(labels)){
       const on=k==='infiniteHealth'?infiniteHealth:config[k];
-      buttons+='<button class="setting" aria-pressed="'+on+'" data-cmd="'+k+'">'+name+'<b>'+(on?'ON':'OFF')+'</b></button>';
+      buttons+='<button class="setting" aria-pressed="'+on+'" data-cmd="'+k+'">'+name+'<b>'+(on?menu.on:menu.off)+'</b></button>';
     }
-    buttons+=menuButton('back','Back','back');
+    buttons+=menuButton('back',menu.back,'back');
   } else if(next==='guide'){
-    wide=true;heading='How to play';sub='Combat manual';
-    const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
-    const tip=duel?.definition.guide?.(duel.phase);
-    const health=duel?.infiniteHealth?'Infinite health is on. Hits count without costing hearts.':'<strong>Two hits kill you.</strong> Both hearts refill between phases.';
-    body='<p>Return attacks to deal damage. '+health+' '+(tip||'Follow the lit notes. Dark slots are rests.')+'</p><div class="guide">'+
-      row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' The gray outline on your back marks your hitbox.','white')+
-      row('J','Parry',duel?.definition.parryHint||'One tap per cyan bullet. For closing cyan rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
-      row('Space','Roll','Roll through red orbs or move around them. They cannot be parried. Leave striped lanes before they ignite.','white')+
-      row('K','Redirect','Stay in the gold beam’s path. Tap when the closing ring flashes white to reflect it.','var(--gold)')+
-      row('L','Vault','Tap when the violet arrows flash white to clear the descending wall of spikes.','var(--purple)')+
-      '</div>';
-    buttons=menuButton('back','Back','back');
+    wide=true;heading=manual.title;sub=manual.subtitle;
+    const row=({key,name,description},color,text=description)=>'<div class="row"><b style="--color:'+color+'">'+
+      (coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
+    const {opening,warning,healing,infiniteHealth,tips,move,parry,roll,redirect,vault}=manual;
+    const tip=tips[duel?.boss]??tips.general;
+    const health=duel?.infiniteHealth?infiniteHealth:'<strong>'+warning+'</strong> '+healing;
+    body='<p>'+opening+' '+health+' '+(Array.isArray(tip)?tip[duel.phase]:tip)+'</p><div class="guide">'+
+      row(move,'white',(coarse?move.touch:move.keyboard)+' '+move.hitbox)+
+      row(parry,'var(--aqua)',parry[duel?.boss])+row(roll,'white')+
+      row(redirect,'var(--gold)')+row(vault,'var(--purple)')+'</div>';
+    buttons=menuButton('back',menu.back,'back');
   } else if(next==='scores'){
     wide=true;
-    heading='High scores';
+    heading=menu.scores;
     const viewing=boardId();
-    sub=BOSSES[viewing].name+'  /  '+(saved&&board.rows.includes(saved)?'Score recorded  /  '+saved.name:'Local top 10');
+    sub=formatText(saved&&board.rows.includes(saved)?results.record:results.board,{boss:bossName(viewing),name:saved?.name});
     body=leaderTable();
-    buttons=menuButton('back','Back','back');
-    if(progress.count>1)buttons+=menuButton('swap',BOSSES[nextBoard()].name+' scores','trophy');
+    buttons=menuButton('back',menu.back,'back');
+    if(progress.count>1)buttons+=menuButton('swap',formatText(results.swap,{boss:bossName(nextBoard())}),'trophy');
   } else if(next==='won'&&duel.practice){
-    heading='Clear';sub='Developer mode  /  Unranked';
-    body='<p>'+BOSSES[duel.boss].name+' defeated in '+clockText(duel.elapsed)+'.</p>';
-    buttons=menuButton('retry','Fight again','retry')+menuButton('practice','Select phase','play')+homeButton;
+    heading=practiceText.clear;sub=practiceText.unranked;
+    body='<p>'+formatText(practiceText.result,{boss:bossName(duel.boss),time:clockText(duel.elapsed)})+'</p>';
+    buttons=menuButton('retry',menu.again,'retry')+menuButton('practice',practiceText.select,'play')+homeButton;
   } else if(next==='won'){
     const enter=!saved&&board.qualifies(result);
-    heading='Victory';
-    sub=justUnlocked?BOSSES[justUnlocked].name+' unlocked':BOSSES[duel.boss].name+'  /  Attempt '+pad(attempt);
+    heading=results.victory;
+    sub=justUnlocked?formatText(results.unlocked,{boss:bossName(justUnlocked)}):formatText(results.attempt,{boss:bossName(duel.boss),attempt:pad(attempt)});
     body=scoreCard(enter);
-    buttons=(enter?menuButton('save','Save score','save'):boardButton)+menuButton('retry','Fight again','retry')+homeButton;
+    buttons=(enter?menuButton('save',results.save,'save'):boardButton)+menuButton('retry',menu.again,'retry')+homeButton;
   } else if(next==='lost'){
     const s=duel.stats;
-    heading='Defeated';
-    sub='Attempt '+pad(attempt)+'  /  Phase 0'+(duel.phase+1);
-    const hints={
-      dodge:'Red orbs cannot be parried. Move into a gap or roll through them. Keep parrying the cyan shots.',
-      shot:'One tap returns one bullet. Move into a gap before you parry a dense volley.',
-      beat:'Tap once per cyan ring as it reaches the marks. The rings follow you through rolls.',
-      redirect:'Redirect the gold beam when the ring flashes white, or roll out of its path.',
-      vault:'Vault when the violet arrows flash white, or roll through the falling spikes.',
-      ...duel.definition.hints?.(duel.phase)};
-    body='<p>'+hints[duel.cause]+'</p><div class="stats"><div><b>'+clockText(duel.elapsed)+'</b>Time</div><div><b>'+s.parries+'</b>Parries</div><div><b>'+s.perfect+'</b>Perfect</div><div><b>'+s.counters+'</b>Specials</div></div>';
+    heading=results.lost;
+    sub=formatText(results.lostAttempt,{attempt:pad(attempt),phase:pad(duel.phase+1)});
+    const hints=results.hints;
+    const hint=hints[duel.boss]?.[duel.cause]??hints[duel.cause];
+    const values=[clockText(duel.elapsed),s.parries,s.perfect,s.counters];
+    body='<p>'+(Array.isArray(hint)?hint[duel.phase]:hint)+'</p><div class="stats">'+
+      results.stats.map((label,i)=>'<div><b>'+values[i]+'</b>'+label+'</div>').join('')+'</div>';
     buttons=retryButton+guideButton+homeButton;
   }
   $('panel').classList.toggle('wide',wide);
   $('panel').dataset.screen=next;
   $('panel').innerHTML=modal?
-    (['guide','settings','scores','practice','bosses','tuning'].includes(next)?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
+    (['guide','settings','scores','practice','bosses','tuning'].includes(next)?'<button class="close" aria-label="'+menu.close+'" data-cmd="back">'+icon('close')+'</button>':'')+
     '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
   if(next!=='settings') $('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button:enabled')];
@@ -305,7 +324,7 @@ async function fullscreen(){
 }
 document.addEventListener('fullscreenchange',()=>{
   $('full').innerHTML=icon(document.fullscreenElement?'shrink':'expand');
-  $('full').ariaLabel=document.fullscreenElement?'Exit fullscreen':'Fullscreen';
+  fullscreenLabel();
 });
 $('sfx').onclick=mute;
 $('full').onclick=fullscreen;
@@ -449,7 +468,7 @@ function frame(now){
         result=scoreRun(duel);
         justUnlocked=progress.clear(duel);
         if(result)board.load();
-        show(duel.defeatLabel?'defeat':duel.state);
+        show(duel.state==='won'?'defeat':duel.state);
       }
     }
   }

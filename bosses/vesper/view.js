@@ -13,12 +13,12 @@ mothBody.addPath(mothWing);
 mothBody.addPath(mothWing,new DOMMatrix([-1,0,0,1,1672,0]));
 
 BOSSES.vesper.View=class VesperArena extends Arena{
-  phaseHint(){return 'CYAN  /  PARRY      GOLD  /  REDIRECT'}
+  phaseHint(){return BOSS_TEXT.vesper.jump}
   event(name,e){
     if(name==='crack'){
       const {x,y}=e;
       this.burst(x,y,aqua,28);
-      this.effect('text',1.25,{label:'LENS BREAK',x,y:y+146,color:aqua});
+      this.effect('text',1.25,{label:BOSS_TEXT.vesper.break,x,y:y+146,color:aqua});
     }
     super.event(name,e);
   }
@@ -94,8 +94,8 @@ BOSSES.vesper.View=class VesperArena extends Arena{
     const start=listen?VESPER_CALL:second?VESPER_REPEAT:VESPER_ECHO;
     const ready=!listen&&r.time<start;
     const cursor=(r.time-start)/VESPER_STEP;
-    const echo=d.phase?(second?'ECHO 2/2':'ECHO 1/2'):'ECHO';
-    const label=r.index===r.beats.length?(d.cleanEcho?'CLEAR':'MISS'):listen?'LISTEN':ready?'READY':echo;
+    const echo=d.phase?(second?BOSS_TEXT.vesper.secondEcho:BOSS_TEXT.vesper.firstEcho):BOSS_TEXT.vesper.echo;
+    const label=r.index===r.beats.length?(d.cleanEcho?BOSS_TEXT.vesper.clear:BOSS_TEXT.vesper.miss):listen?BOSS_TEXT.vesper.listen:ready?BOSS_TEXT.vesper.ready:echo;
     this.box(366,71,544,41,ink+'f2',listen?purple:aqua);
     this.text(label,440,92,20,listen?purple:aqua,'center',true);
     for(let i=0;i<8;i++){
@@ -106,7 +106,9 @@ BOSSES.vesper.View=class VesperArena extends Arena{
       const color=done?(done==='miss'?pink:aqua):key==='K'?gold:pendingParry;
       if(key==='K')this.path([[x-17,91],[x,76],[x+17,91],[x,106]],color);
       else this.circle(x,91,13,color);
-      this.text(done==='miss'?'×':this.touch?(key==='K'?'R':'P'):key,x,92,17,ink,'center',true);
+      const note=key==='K'?(this.touch?HUD.ring.touchRedirect:HUD.ring.redirect):
+        (this.touch?HUD.ring.touchParry:HUD.ring.parry);
+      this.text(done==='miss'?HUD.ring.miss:note,x,92,17,ink,'center',true);
     }
     const marker=537+48*clamp(cursor,-2,7.6);
     this.path([[marker-6,109],[marker,102],[marker+6,109]],'#fff');
@@ -115,12 +117,13 @@ BOSSES.vesper.View=class VesperArena extends Arena{
       const redirect=next.key==='K',col=redirect?gold:aqua;
       const x=clamp(d.p.x,94,1186);
       this.box(x-76,d.p.y-109,146,26,ink,col);
-      this.text((this.touch?'':next.key+'  ')+(redirect?'REDIRECT':'PARRY'),x,d.p.y-96,16,col,'center',true);
+      this.text(this.promptLabel(redirect?'redirect':'parry'),x,d.p.y-96,16,col,'center',true);
     }
   }
-  active(d,name,key){
+  active(d,name){
+    const key=name==='parry'?'J':name==='redirect'?'K':null;
     const r=d.rhythm;
-    return d.special?.kind===name||(r&&r.index<vesperLimit(d)&&key===r.slots[r.index]?.key);
+    return d.special?.kind===name||(r&&r.index<vesperLimit(d)&&key&&key===r.slots[r.index]?.key);
   }
   rhythm(d){
     if(!d.rhythm)return;

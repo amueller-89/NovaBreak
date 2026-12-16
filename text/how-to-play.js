@@ -1,0 +1,50 @@
+// How to Play. Edit the words in double quotes. The order here follows the page.
+const MANUAL = {
+  title: "How to play",
+  subtitle: "Combat manual",
+
+  opening: "Return attacks to deal damage.",
+  warning: "Two hits kill you.",
+  healing: "Both hearts refill between phases.",
+  infiniteHealth: "Infinite health is on. Hits count without costing hearts.",
+
+  // The last sentence changes when you open the manual during a fight.
+  tips: {
+    general: "Follow the lit notes. Dark slots are rests.",
+    vesper: [
+      "Echo the melody after two counts of rest.",
+      "Echo twice. Rest two counts before each Echo."
+    ],
+    redline: "Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.",
+    deadair: "Only the LIVE TV can hit you. Hollow shots turn solid when the host snaps to their channel."
+  },
+
+  move: {
+    key: "WASD",
+    name: "Move",
+    keyboard: "Move with WASD or the arrow keys.",
+    touch: "Drag anywhere to steer.",
+    hitbox: "The gray outline on your back marks your hitbox."
+  },
+  parry: {
+    key: "J",
+    name: "Parry",
+    description: "One tap per cyan bullet. For closing cyan rings, tap once per beat as each ring hits the marks. Rolls won’t help.",
+    deadair: "Tap once per solid cyan shot. The trail shows which TV fired it."
+  },
+  roll: {
+    key: "Space",
+    name: "Roll",
+    description: "Roll through red orbs or move around them. They cannot be parried. Leave striped lanes before they ignite."
+  },
+  redirect: {
+    key: "K",
+    name: "Redirect",
+    description: "Stay in the gold beam’s path. Tap when the closing ring flashes white to reflect it."
+  },
+  vault: {
+    key: "L",
+    name: "Vault",
+    description: "Tap when the violet arrows flash white to clear the descending wall of spikes."
+  }
+};

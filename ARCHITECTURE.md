@@ -6,7 +6,8 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 
 | Change | Files |
 | --- | --- |
-| Fight identity, HP, access, art, nameplate times, guide text and loss hints | `bosses/<folder>/boss.js` |
+| Words on screen, boss names, button labels and hints | [Text by screen](text/README.md) and [formatting](engine/text.js) |
+| Fight ID, HP, access, art and nameplate times | `bosses/<folder>/boss.js` |
 | Attack patterns, special movement, phase and death cues | `bosses/<folder>/attacks.js` |
 | Fight rendering, cinematic poses and soundtrack | `view.js`, `motion.js` and `audio.js` in the same folder |
 | Shared simulation, timing and controls | [duel](engine/duel.js), [rules](engine/rules.js), [input](engine/input.js), [pilot](engine/pilot.js), [projectiles](engine/projectiles.js), [rhythm](engine/rhythm.js) and [cinematics](engine/cinematic.js) |

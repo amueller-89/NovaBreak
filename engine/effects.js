@@ -48,7 +48,7 @@ class Effects{
         this.effect('flash',.29,{x,y,color:accents[kind],soft:true});
         this.effects=this.effects.filter(a=>a.type!=='text'||a.bonus);
         this.effect('text',e.beat?.23:.55,{x:clamp(x+(kind==='vault'?(x>1080?-115:115):0),96,1184),y:y-69,color:accents[kind],
-          label:({perfect:'PERFECT',parry:'PARRY',redirect:'REDIRECT',vault:'VAULT'})[kind]});
+          label:HUD.feedback[kind]});
         break;
     }
   }

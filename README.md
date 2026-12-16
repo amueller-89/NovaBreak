@@ -92,6 +92,10 @@ S starts at 95,000, A at 75,000, B at 55,000 and C at 40,000. Lower scores earn 
 
 For a top-ten clear, type three letters and press Enter to save. You can also move between letters with Left and Right, cycle letters with Up and Down, or tap the arrows. Escape moves the selection to Fight Again. High Scores on the main menu shows the top ten in this browser for this game file. Ties favor faster runs, then fewer hits, then more perfect parries. Identical results keep their original order. If browser storage is blocked, the board lasts until reload.
 
+## Editing game text
+
+Open [How to Play](text/how-to-play.js) or find another screen in the [text directory](text/README.md). Edit the quoted words, save and reload **index.html** to preview them.
+
 ## Working on the game
 
 - [Design notes](DESIGN.md) cover the shared combat rules, each boss's identity and open playtest questions.

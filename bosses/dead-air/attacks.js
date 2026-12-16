@@ -2,9 +2,9 @@
 const SCREENS=[288,640,992];
 const TV_HEIGHT=[208,262,208];
 const PROGRAMS=[
-  {name:'TIDAL',color:'#46e2ff',ticks:36,steps:18},
-  {name:'NEON',color:'#ff508d',ticks:40,steps:16},
-  {name:'VOLT',color:'#baff54',ticks:30,steps:16}
+  {color:'#46e2ff',ticks:36,steps:18},
+  {color:'#ff508d',ticks:40,steps:16},
+  {color:'#baff54',ticks:30,steps:16}
 ];
 const DIAL=[1,2,0,2,1,0];
 const SNAP_TICKS=120;

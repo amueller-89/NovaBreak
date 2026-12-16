@@ -164,13 +164,13 @@ class RedlineMotion{
     a.text(label,0,5,size,'#ab1725','center',true,8);
     a.text(label,0,-1,size,metal,'center',true);
     a.box(-141,-86,268,31,ink,gold,14);
-    a.text(phase?'PHASE  02':'THE LAST EXPRESS',0,-70,18,gold,'center',true);
+    a.text(phase?BOSS_TEXT.redline.phase:BOSSES.redline.title.toUpperCase(),0,-70,18,gold,'center',true);
     const glint=-w+2*w*smooth((t-start)/.63);
     a.glow(glint,54,34,'#fff495');a.path([[glint-92,54],[glint,51],[glint+92,54],[glint,57]],'white');
     c.restore();
     c.save();c.globalAlpha=enter*(1-leave);
-    const hint=phase?(a.touch?'MOVE TO CYAN   /   PARRY IN PAIRS':'MOVE TO CYAN     +     J   J   ·   J   J   ·'):
-      a.touch?'MOVE TO THE CYAN TRACK':'W / S   MOVE TO CYAN      SPACE   ROLL ONE TRACK';
+    const hint=phase?(a.touch?BOSS_TEXT.redline.phaseTouch:BOSS_TEXT.redline.phaseHint):
+      a.touch?BOSS_TEXT.redline.introTouch:BOSS_TEXT.redline.intro;
     a.text(hint,640,626,21,aqua,'center',false,7);
     c.restore();
   }

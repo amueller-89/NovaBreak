@@ -213,7 +213,7 @@ class Arena extends Effects{
       }
     }
     if(this.config.hints&&(!d.stage||d.stage.prompt(d)===s.kind)){
-      const label=(this.touch?'':laser?'K  ':'L  ')+(laser?'REDIRECT':'VAULT');
+      const label=this.promptLabel(s.kind);
       const left=clamp(p.x,110,1170);
       // Leave the incoming scales visible directly above the pilot.
       const y=s.volley&&p.y<560?p.y+78:p.y-(d.stage?112:83);
@@ -245,15 +245,19 @@ class Arena extends Effects{
     this.path(pts.map(([a,b])=>[x+a*4.3,y+b*4.3]),on?pink:'#22263d',on?'#ffd3cc':'#777c96',1.5);
     if(on){this.c.fillStyle='white';this.c.fillRect(x,y+4,7,4)}
   }
+  promptLabel(name){
+    const action=HUD.actions[name];
+    return this.touch?action:formatText(HUD.prompt,{key:HUD.keys[name],action});
+  }
   health(d){
     this.box(21,18,187,48,ink+'db','#506389',12);
     if(d.infiniteHealth){
       const hits=d.stats.hits;
-      this.text('∞ HP',48,42,21,gold,'left',true);
-      this.text(hits+(hits===1?' HIT':' HITS'),190,42,18,this.red?'white':aqua,'right');
+      this.text(HUD.infiniteHealth,48,42,21,gold,'left',true);
+      this.text(formatText(hits===1?HUD.oneHit:HUD.manyHits,{hits}),190,42,18,this.red?'white':aqua,'right');
       return;
     }
-    this.text('PILOT',47,42,19,aqua,'left',true);
+    this.text(HUD.pilot,47,42,19,aqua,'left',true);
     const age=d.phase&&d.change?d.change.time-d.change.recoverAt:Infinity;
     for(let i=0;i<2;i++){
       const x=122+38*i;
@@ -282,9 +286,9 @@ class Arena extends Effects{
     this.health(d);
     this.text(BOSSES[d.boss].name.toUpperCase(),338,30,26,'#fff','left',true,4);
     if(this.config.hints&&this.burnHint(d)){
-      this.text('RED  /  DODGE ONLY',1110,92,17,'#ff6576','center',true,4);
+      this.text(HUD.burn,1110,92,17,'#ff6576','center',true,4);
     }
-    this.text('PHASE 0'+(d.phase+1)+' / 02',947,30,17,'#ffdad2','right',false,3);
+    this.text(formatText(HUD.phase,{phase:'0'+(d.phase+1)}),947,30,17,'#ffdad2','right',false,3);
     this.box(332,48,608,15,ink,'#ffb0ac');
     const width=602*b.hp/b.max*(d.change?easePose((d.change.time-d.change.recoverAt)/.92):1);
     if(width>0){
@@ -294,11 +298,11 @@ class Arena extends Effects{
     for(let i=1;i<12;i++)this.path([[338+i*50,51],[334+i*50,60]],null,ink,2);
     this.text(clockText(d.elapsed),1178,42,23,'#fff','right',false,4);
     if(this.touch)return;
-    const actions=[['parry','J','PARRY'],['roll','SPACE','ROLL'],['redirect','K','REDIRECT'],['vault','L','VAULT']];
+    const actions=['parry','roll','redirect','vault'];
     for(let i=0;i<4;i++){
-      const [name,key,label]=actions[i],x=267+i*190,y=656;
+      const name=actions[i],key=HUD.keys[name],label=HUD.actions[name],x=267+i*190,y=656;
       const charge=Math.max(0,1-p.cd[name]/d.cooldown[name]),color=accents[name];
-      const active=this.active(d,name,key);
+      const active=this.active(d,name);
       this.box(x,y,164,43,active?color:ink+'ee',active?'white':'#647597',9);
       this.box(x+3,y+40,158*charge,3,color,null,1);
       const w=i===1?61:31;
@@ -306,8 +310,8 @@ class Arena extends Effects{
       this.text(key,x+19+w/2,y+21,16,active?color:ink);
       this.text(label,x+w+32,y+21,17,active?ink:charge===1?'#fff':'#8992a7','left',true);
     }
-    this.text('WASD   MOVE',46,679,17,'#bdd6f3','left',false,4);
-    this.text('ESC   PAUSE',1230,679,17,'#bdd6f3','right',false,4);
+    this.text(HUD.move,46,679,17,'#bdd6f3','left',false,4);
+    this.text(HUD.pause,1230,679,17,'#bdd6f3','right',false,4);
   }
   paint(d,{reveal=1,pilotDrop=0,pose=null}={}){
     const c=this.c;
@@ -336,7 +340,7 @@ class Arena extends Effects{
     const c=this.c;
     c.save();c.globalAlpha=clamp(d.intro*4,0,1);
     this.box(346,326,566,108,ink+'ec',aqua,24);
-    this.text('PHASE 0'+(d.phase+1),640,356,19,aqua);
+    this.text(formatText(HUD.phaseJump,{phase:'0'+(d.phase+1)}),640,356,19,aqua);
     this.text(d.definition.plate(d.phase),640,396,47,'white','center',true);
     if(this.phaseHint)this.text(this.phaseHint(),640,461,18,aqua,'center',false,5);
     c.restore();

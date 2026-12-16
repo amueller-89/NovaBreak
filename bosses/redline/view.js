@@ -6,7 +6,7 @@ BOSSES.redline.View=class RedlineArena extends Arena{
     super(art);
     this.railMotion=new RedlineMotion(this);
   }
-  phaseHint(){return this.touch?'MOVE TO CYAN   /   PARRY IN PAIRS':'W / S  TO CYAN     +     J   J   ·   J   J   ·'}
+  phaseHint(){return this.touch?BOSS_TEXT.redline.phaseTouch:BOSS_TEXT.redline.jump}
   paint(d){
     if(d.change||d.death||(d.state==='intro'&&!d.phase))return this.railMotion.paint(d);
     super.paint(d);
@@ -51,7 +51,7 @@ BOSSES.redline.View=class RedlineArena extends Arena{
       if(!s.hot||!blocked){
         for(const x of [70,1210]){
           this.box(x-48,y-15,91,30,ink+'ed',col);
-          this.text(blocked?'DANGER':'CLEAR',x,y,16,col,'center',true);
+          this.text(blocked?BOSS_TEXT.redline.danger:BOSS_TEXT.redline.clear,x,y,16,col,'center',true);
         }
       }
     }
@@ -161,13 +161,13 @@ BOSSES.redline.View=class RedlineArena extends Arena{
     const s=d.stage;
     if((s.bar<0&&!s.warmup)||d.state==='won'||d.change||d.death)return;
     const moving=s.crossing&&s.unsafe(d.p);
-    const label=s.break?(d.special?.kind.toUpperCase()||'OVERPASS'):
-      moving?(d.p.y>RAILS[s.safe]?'↑  MOVE UP':'↓  MOVE DOWN'):s.crossing?'ON TRACK':
-      s.bar===0&&!s.phase&&s.pos<3?'TAP IN PAIRS':'REDLINE';
+    const label=s.break?(HUD.actions[d.special?.kind]||BOSS_TEXT.redline.overpass):
+      moving?(d.p.y>RAILS[s.safe]?BOSS_TEXT.redline.up:BOSS_TEXT.redline.down):s.crossing?BOSS_TEXT.redline.safe:
+      s.bar===0&&!s.phase&&s.pos<3?BOSS_TEXT.redline.pairs:d.definition.name.toUpperCase();
     this.box(332,72,606,38,ink+'f2',moving?amber:aqua);
     this.text(label,410,91,17,moving?amber:aqua,'center',true);
-    if(s.warmup)this.text('CROSSING   '+s.warmup+' / '+OPENING_TRACKS.length+'     STAY ON CYAN',702,91,17,'white','center',true);
-    else if(s.break)this.text('DODGE   /   PARRY THE FANS',702,91,17,'white','center',true);
+    if(s.warmup)this.text(formatText(BOSS_TEXT.redline.crossing,{number:s.warmup,total:OPENING_TRACKS.length}),702,91,17,'white','center',true);
+    else if(s.break)this.text(BOSS_TEXT.redline.fans,702,91,17,'white','center',true);
     else{
       const pos=s.pos-3;
       for(let i=0;i<TAPS.length;i++){
@@ -175,11 +175,11 @@ BOSSES.redline.View=class RedlineArena extends Arena{
         if(TAPS[i]==='-'){this.circle(x,91,2.7,'#7384ab');continue}
         const col=result==='miss'?pink:accents[result]||pendingParry;
         this.box(x-10,79,18,23,col,Math.abs(pos-i)<.25?'white':null,3);
-        this.text(result==='miss'?'×':this.touch?'P':'J',x,91,15,ink,'center',true);
+        this.text(result==='miss'?HUD.ring.miss:this.touch?HUD.ring.touchParry:HUD.ring.parry,x,91,15,ink,'center',true);
       }
       const marker=503+24*clamp(pos,-.6,17.4);
       this.path([[marker-6,109],[marker,102],[marker+6,109]],'white');
     }
-    if(s.combo>1&&!d.shots.some(a=>a.dodge))this.text(s.combo+'  CHAIN',1110,92,18,aqua,'center',true,4);
+    if(s.combo>1&&!d.shots.some(a=>a.dodge))this.text(formatText(HUD.chain,{count:s.combo}),1110,92,18,aqua,'center',true,4);
   }
 };

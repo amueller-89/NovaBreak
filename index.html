@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#080e22">
-<title>Nova Break</title>
+<title></title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="assets/nova.svg">
-<link rel="stylesheet" href="style.css?v=5eb7d978">
+<link rel="stylesheet" href="style.css?v=06189571">
 <link rel="preload" as="image" href="assets/hero.png">
 </head>
 <body>
@@ -31,58 +31,65 @@
 </svg>
 <main id="game">
   <div id="cover">
-    <div id="illustration"><button id="hilt" aria-label="Toggle developer mode" aria-pressed="false"></button></div>
-    <span id="devBadge" hidden>DEV MODE</span>
+    <div id="illustration"><button id="hilt" aria-pressed="false"></button></div>
+    <span id="devBadge" hidden></span>
   </div>
   <div id="stars" aria-hidden="true"></div>
   <section id="title">
-    <h1><img src="assets/title.svg" alt="Nova Break" draggable="false"></h1>
-    <div class="subtitle" lang="ja">ノヴァブレイク</div>
-    <nav id="menu" aria-label="Main menu"></nav>
-    <div class="hints"><kbd>↑</kbd><kbd>↓</kbd> Select <kbd>Enter</kbd> Confirm</div>
+    <h1><img src="assets/title.svg" alt="" draggable="false"></h1>
+    <div class="subtitle" lang="ja"></div>
+    <nav id="menu"></nav>
+    <div class="hints"></div>
   </section>
   <div id="field" hidden>
-    <canvas id="screen" width="1280" height="720" aria-label="Nova Break combat arena"></canvas>
-    <aside id="transport" aria-label="Practice controls" hidden>
-      <span id="modeLabel">DEV</span>
-      <button id="freeze" aria-label="Freeze" title="Freeze (P)"></button>
-      <button id="advance" aria-label="Step forward" title="Step 1/60 s (.)"><svg><use href="#step"/></svg></button>
-      <button id="rate" title="Change speed ([ and ])">1×</button>
-      <button id="tweak" aria-label="Tuning" title="Tuning (T)"><svg><use href="#cog"/></svg></button>
+    <canvas id="screen" width="1280" height="720"></canvas>
+    <aside id="transport" hidden>
+      <span id="modeLabel"></span>
+      <button id="freeze"></button>
+      <button id="advance"><svg><use href="#step"/></svg></button>
+      <button id="rate"></button>
+      <button id="tweak"><svg><use href="#cog"/></svg></button>
     </aside>
     <div id="stick" hidden><div></div></div>
     <div id="touch">
-      <button data-action="roll">Roll</button><button data-action="parry">Parry</button>
-      <button data-action="redirect">Redirect</button><button data-action="vault">Vault</button>
+      <button data-action="roll"></button><button data-action="parry"></button>
+      <button data-action="redirect"></button><button data-action="vault"></button>
     </div>
   </div>
   <aside id="tools">
-    <button id="sfx" aria-label="Mute" title="Mute (M)"><svg><use href="#sound"/></svg></button>
-    <button id="full" aria-label="Fullscreen" title="Fullscreen (F)"><svg><use href="#expand"/></svg></button>
-    <button id="halt" aria-label="Pause" title="Pause (Esc)" hidden><svg><use href="#pause"/></svg></button>
+    <button id="sfx"><svg><use href="#sound"/></svg></button>
+    <button id="full"><svg><use href="#expand"/></svg></button>
+    <button id="halt" hidden><svg><use href="#pause"/></svg></button>
   </aside>
   <button id="defeat" hidden><span></span></button>
   <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
   <div id="crt"></div>
 </main>
 <!-- scripts -->
-<script src="engine/rules.js?v=cb3033de"></script>
-<script src="engine/registry.js?v=bc384485"></script>
+<script src="text/menus.js?v=44e6dbe7"></script>
+<script src="text/how-to-play.js?v=336c581c"></script>
+<script src="text/results.js?v=76d1529d"></script>
+<script src="text/practice.js?v=18899e1e"></script>
+<script src="text/combat.js?v=95dcac94"></script>
+<script src="text/bosses.js?v=73a873da"></script>
+<script src="engine/text.js?v=f1e60735"></script>
+<script src="engine/rules.js?v=b2368988"></script>
+<script src="engine/registry.js?v=692b2841"></script>
 <script src="bosses/oni-9/attacks.js?v=db67589c"></script>
 <script src="bosses/vesper/attacks.js?v=b3848b8d"></script>
 <script src="bosses/redline/attacks.js?v=70dba781"></script>
-<script src="bosses/dead-air/attacks.js?v=9bb1be8c"></script>
-<script src="bosses/oni-9/boss.js?v=d075c3ce"></script>
-<script src="bosses/vesper/boss.js?v=f2d86fe9"></script>
-<script src="bosses/redline/boss.js?v=1b20a830"></script>
-<script src="bosses/dead-air/boss.js?v=b846c438"></script>
+<script src="bosses/dead-air/attacks.js?v=021956bd"></script>
+<script src="bosses/oni-9/boss.js?v=c2c9f1be"></script>
+<script src="bosses/vesper/boss.js?v=042daee5"></script>
+<script src="bosses/redline/boss.js?v=1c10d656"></script>
+<script src="bosses/dead-air/boss.js?v=8d142b7c"></script>
 <script src="engine/input.js?v=01d3afa7"></script>
 <script src="engine/timeline.js?v=2094c661"></script>
 <script src="engine/pilot.js?v=1ab62dfd"></script>
 <script src="engine/projectiles.js?v=abd2608e"></script>
 <script src="engine/rhythm.js?v=3ec02917"></script>
 <script src="engine/cinematic.js?v=a134004c"></script>
-<script src="engine/duel.js?v=e648be82"></script>
+<script src="engine/duel.js?v=6768c6ec"></script>
 <script src="engine/scores.js?v=1f8c9742"></script>
 <script src="engine/audio.js?v=e4fd9c4d"></script>
 <script src="bosses/oni-9/audio.js?v=9c423eee"></script>
@@ -90,19 +97,19 @@
 <script src="bosses/redline/audio.js?v=bfb2da47"></script>
 <script src="bosses/dead-air/audio.js?v=d3cfeaeb"></script>
 <script src="engine/pilot-motion.js?v=f030d924"></script>
-<script src="engine/effects.js?v=b6188123"></script>
-<script src="engine/arena.js?v=9ccd3f53"></script>
+<script src="engine/effects.js?v=e0ecca55"></script>
+<script src="engine/arena.js?v=bd7064f8"></script>
 <script src="bosses/oni-9/motion.js?v=6ab141db"></script>
-<script src="bosses/vesper/motion.js?v=0df51344"></script>
-<script src="bosses/redline/motion.js?v=b56c95d4"></script>
-<script src="bosses/dead-air/motion.js?v=223a4ed3"></script>
-<script src="bosses/oni-9/view.js?v=64d9110d"></script>
-<script src="bosses/vesper/view.js?v=619020b9"></script>
-<script src="bosses/redline/view.js?v=b4c1c965"></script>
-<script src="bosses/dead-air/view.js?v=5819a68e"></script>
-<script src="dev/tuning.js?v=dbcb2162"></script>
-<script src="dev/practice.js?v=a774d916"></script>
-<script src="game.js?v=839b9de5"></script>
-<script>const NOVA_BUILD="35688e68876e1923";</script>
+<script src="bosses/vesper/motion.js?v=708e783b"></script>
+<script src="bosses/redline/motion.js?v=75585f6d"></script>
+<script src="bosses/dead-air/motion.js?v=0a36aa46"></script>
+<script src="bosses/oni-9/view.js?v=6570e316"></script>
+<script src="bosses/vesper/view.js?v=efeea674"></script>
+<script src="bosses/redline/view.js?v=caf3ed0e"></script>
+<script src="bosses/dead-air/view.js?v=31b77e79"></script>
+<script src="dev/tuning.js?v=99d046a0"></script>
+<script src="dev/practice.js?v=b17b7ecf"></script>
+<script src="game.js?v=f95f6c89"></script>
+<script>const NOVA_BUILD="ac9e526745a7197a";</script>
 <!-- /scripts -->
 </body></html>

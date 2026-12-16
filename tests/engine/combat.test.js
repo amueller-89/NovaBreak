@@ -162,7 +162,7 @@ for(const [boss,land] of [['oni',2.1],['vesper',2.1],['redline',2.15],['deadair'
   });
 }
 test('all four endings show the defeated boss before results',()=>{
-  for(const [boss,label] of [['oni','Oni-9 defeated'],['vesper','Vesper defeated'],['redline','Redline defeated'],['deadair','Dead Air defeated']]){
+  for(const boss of ['oni','vesper','redline','deadair']){
     const d=new Duel(undefined,{boss,retry:true});
     assert.equal(d.defeatLabel,'');
     d.phaseStart(1,null,true);
@@ -172,7 +172,7 @@ test('all four endings show the defeated boss before results',()=>{
     assert.equal(d.defeatLabel,'');
     advance(d,3.5);
     assert.equal(d.state,'won');
-    assert.equal(d.defeatLabel,label);
+    assert.equal(d.defeatLabel,d.definition.defeated);
     d.state='lost';
     assert.equal(d.defeatLabel,'');
   }

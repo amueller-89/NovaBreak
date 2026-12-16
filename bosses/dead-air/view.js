@@ -7,7 +7,7 @@ hostBody.addPath(leftGlove);
 hostBody.addPath(rightGlove);
 
 BOSSES.deadair.View=class BroadcastArena extends Arena{
-  phaseHint(){return 'PARRY CYAN   /   DODGE RED   /   SNAP SWITCHES TV'}
+  phaseHint(){return BOSS_TEXT.deadair.jump}
   paint(d){
     if(d.change||d.death||(d.state==='intro'&&!d.phase))return paintBroadcast(this,d);
     super.paint(d);
@@ -78,7 +78,7 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
     this.box(-52,-29,104,58,'#130e28',live?'white':col,0);
     this.box(-48,-24,80,48,live?col:ink,col,0);
     if(live||next){
-      this.text(live?'LIVE':'NEXT',-8,1,18,live?ink:col,'center',true);
+      this.text(live?BOSS_TEXT.deadair.live:BOSS_TEXT.deadair.next,-8,1,18,live?ink:col,'center',true);
     }else{
       for(let j=0;j<10;j++){
         c.fillStyle=col+'96';
@@ -114,10 +114,12 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
     const live=PROGRAMS[s.channel],next=PROGRAMS[s.nextChannel];
     this.box(332,72,606,38,ink+'f2',live.color);
     this.box(338,76,176,30,s.snapTicks?'#fff':live.color,null,4);
-    this.text(s.snapTicks?'SNAP!':'0'+(s.channel+1)+'   '+live.name,428,91,18,ink,'center',true);
-    this.text(this.config.hints?'PARRY CYAN / DODGE RED':'ON AIR',632,91,15,'#fff','center',true);
-    this.text('NEXT   0'+(s.nextChannel+1)+'   '+next.name,842,91,16,next.color,'center',true);
+    const labels=BOSS_TEXT.deadair;
+    const station=(template,i)=>formatText(template,{number:'0'+(i+1),station:labels.stations[i]});
+    this.text(s.snapTicks?labels.snap:station(labels.currentStation,s.channel),428,91,18,ink,'center',true);
+    this.text(this.config.hints?BOSS_TEXT.deadair.hint:BOSS_TEXT.deadair.onAir,632,91,15,'#fff','center',true);
+    this.text(station(labels.nextStation,s.nextChannel),842,91,16,next.color,'center',true);
     this.box(337,107,600*Math.max(0,1-s.pos/live.steps),3,live.color,null,0);
-    if(s.combo>1)this.text(s.combo+'  CHAIN',1110,92,18,aqua,'center',true,4);
+    if(s.combo>1)this.text(formatText(HUD.chain,{count:s.combo}),1110,92,18,aqua,'center',true,4);
   }
 };

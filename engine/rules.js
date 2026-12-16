@@ -10,19 +10,20 @@ const TAU = Math.PI * 2;
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 // All intervals on the practice panel are in milliseconds. Tuning is
 // copied into a duel so an experiment never mutates the ranked rules.
+// Each slider stores its default, minimum, maximum and step.
 const TUNING={
-  dodge:['Dodge-only orbs',15,0,100,1,'%'],
-  miss:['Missed parry lockout',RULES.cooldown.parry*1000,0,1000,10,'ms'],
-  window:['Parry window',RULES.duration.parry*1000,80,240,10,'ms'],
-  reach:['Parry reach',RULES.reach,26,80,1,'px'],
-  core:['Pilot hitbox radius',RULES.core,3,32,1,'px'],
-  roll:['Roll cooldown',RULES.cooldown.roll*1000,250,1500,10,'ms'],
-  move:['Movement speed',100,50,175,5,'%'],
-  speed:['Orb speed',100,50,175,5,'%'],
-  damage:['Return damage',100,25,300,5,'%']
+  dodge:[15,0,100,1],
+  miss:[RULES.cooldown.parry*1000,0,1000,10],
+  window:[RULES.duration.parry*1000,80,240,10],
+  reach:[RULES.reach,26,80,1],
+  core:[RULES.core,3,32,1],
+  roll:[RULES.cooldown.roll*1000,250,1500,10],
+  move:[100,50,175,5],
+  speed:[100,50,175,5],
+  damage:[100,25,300,5]
 };
 function tuneValues(values={}){
-  return Object.fromEntries(Object.entries(TUNING).map(([key,[,base,min,max,step]])=>{
+  return Object.fromEntries(Object.entries(TUNING).map(([key,[base,min,max,step]])=>{
     const raw=values?.[key];
     return [key,Number.isFinite(raw)?clamp(Math.round(raw/step)*step,min,max):base];
   }));

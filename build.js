@@ -8,6 +8,8 @@ const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const hash=file=>createHash('sha256').update(read(file)).digest('hex').slice(0,8);
 const forBosses=file=>BOSS_FOLDERS.map(folder=>'bosses/'+folder+'/'+file+'.js');
 const scripts=[
+  'text/menus.js','text/how-to-play.js','text/results.js','text/practice.js','text/combat.js','text/bosses.js',
+  'engine/text.js',
   'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
   'engine/input.js','engine/timeline.js','engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
   'engine/duel.js','engine/scores.js',
@@ -36,7 +38,9 @@ const js=index
   .replace('assets/nova.svg',data('nova.svg','image/svg+xml'))
   .replace(/<script src="([\w./-]+\.js)(?:\?v=[\w.-]+)?"><\/script>/g,(_,file)=>{
     const code=read(file).replace("'assets/'+name+'.png'",()=>JSON.stringify(art)+'[name]');
-    return '<script>'+code+'</script>';
+    // Text may contain literal HTML, including a closing script tag.
+    const inline=file.startsWith('text/')?code.replace(/<\/script/gi,match=>'<\\/'+match.slice(2)):code;
+    return '<script>'+inline+'</script>';
   });
 if(/<script\b[^>]*\bsrc\s*=/i.test(js))throw new Error('Offline build still has an external script.');
 if(js.includes('assets/'))throw new Error('Offline build still references the assets folder.');

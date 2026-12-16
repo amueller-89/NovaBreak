@@ -123,8 +123,8 @@ function airPlate(v,age,opening){
   v.text(label,0,-1,size,'white','center',true);
   c.restore();
   c.save();c.globalAlpha=enter*(1-out);
-  const hint=opening?'PARRY CYAN    /    DODGE RED    /    SNAP SWITCHES TV':
-    'PHASE 02';
+  const hint=opening?BOSS_TEXT.deadair.intro:
+    BOSS_TEXT.deadair.phase;
   v.text(hint,640,662,20,aqua,'center',false,6);
   c.restore();
 }

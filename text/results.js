@@ -1,0 +1,59 @@
+const RESULTS = {
+  victory: "Victory",
+  unlocked: "{boss} unlocked",
+  attempt: "{boss}  /  Attempt {attempt}",
+  total: "Total score",
+  bonus: "+{points}",
+  clearBonus: "Victory",
+  noHits: "No hits taken",
+  oneHit: "{hits} hit taken",
+  manyHits: "{hits} hits taken",
+  timeBonus: "Time · {time}",
+  precision: "{perfect} perfect parries",
+  summary: "{parries} parries  ·  {counters} specials  ·  {rolls} rolls",
+
+  startingLetters: "AAA",  // Three uppercase letters A–Z.
+  initials: "Enter initials",
+  touch: "Tap the arrows",
+  keyboard: "Type A–Z or use arrows",
+  next: "Next letter {number}",
+  previous: "Previous letter {number}",
+  save: "Save score",
+  saved: "Score recorded for {name}",
+  cutoff: "Top 10 cutoff · {points}",
+
+  // High scores
+  board: "{boss}  /  Local top 10",
+  record: "{boss}  /  Score recorded  /  {name}",
+  swap: "{boss} scores",
+  thresholds: "Rank thresholds",
+  grades: { S: "S", A: "A", B: "B", C: "C", D: "D" },
+  minimum: "{thousands}K+",
+  lowest: "<40K",
+  columns: ["No.", "Name", "Rank", "Time", "Score"],
+  blankName: "---",
+  blankScore: "—",
+  temporary: "Browser storage unavailable. Scores last until reload.",
+  local: "Saved in this browser",
+  first: "Defeat {boss} to set the first score.",
+
+  // Player defeat
+  lost: "Defeated",
+  lostAttempt: "Attempt {attempt}  /  Phase {phase}",
+  stats: ["Time", "Parries", "Perfect", "Specials"],
+  hints: {
+    dodge: "Red orbs cannot be parried. Move into a gap or roll through them. Keep parrying the cyan shots.",
+    shot: "One tap returns one bullet. Move into a gap before you parry a dense volley.",
+    beat: "Tap once per cyan ring as it reaches the marks. The rings follow you through rolls.",
+    redirect: "Redirect the gold beam when the ring flashes white, or roll out of its path.",
+    vault: "Vault when the violet arrows flash white, or roll through the falling spikes.",
+    lanes: "Roll sideways out of the striped lanes. Stay in the gap until the red light fades.",
+    duet: [
+      "Listen for eight counts, rest for two, then echo the melody. Parry cyan rings and redirect gold notes.",
+      "Echo the Call twice. Rest two counts before each Echo. Parry cyan rings and redirect gold notes."
+    ],
+    rail: "Move or roll into the cyan track before the train arrives. Stay there until the clear track changes.",
+    spark: "Tap twice, rest one count, repeat. Keep parrying the rings even as you roll between tracks.",
+    deadair: { shot: "Hollow shots are harmless until their TV takes over. Watch NEXT before the snap, then parry cyan and dodge red." }
+  }
+};

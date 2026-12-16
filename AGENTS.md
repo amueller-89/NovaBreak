@@ -13,6 +13,7 @@ The game uses plain JavaScript, HTML, CSS, Canvas 2D and Web Audio. There is no 
 | Files | Responsibility |
 | --- | --- |
 | `index.html`, `style.css`, `game.js` | Page structure, menus, keyboard and touch input, settings, unlocks and animation frame loop |
+| [`text/`](text/README.md) | Editable strings grouped by screen, including boss names and prompts |
 | `engine/` | Shared Duel, pilot, collisions, rhythm, cinematics, input, timeline, scoring, rendering and audio |
 | `bosses/<folder>/` | Each boss owns `boss.js`, `attacks.js`, `view.js`, `motion.js` and `audio.js` |
 | `dev/` | Practice controls and tuning preferences |
@@ -25,6 +26,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the file map, simulation lifecycle, r
 
 - Match the surrounding JavaScript style, generally two-space indentation, single quotes and small functions. Keep diffs focused because several threads edit the same files.
 - The simulation advances at 120 Hz in a 1280 × 720 world. Use seconds for combat clocks and convert millisecond tuning values at the boundary. Keep gameplay independent of frame rate. Use simulation events for synchronized visual and audio cues. Keep browser APIs out of the simulation so Node can test it.
+- Keep all player-facing words in `text/`. Use raw text on canvas and in `textContent`, and escaped copies for HTML. Keep action IDs, input bindings and simulation data independent of labels.
 - Browser scripts share a global scope and load in the order listed in `index.html`. Preserve the guarded CommonJS exports used by tests. Check new names for collisions and load dependencies before their consumers.
 - `build.js` inlines scripts, CSS, fonts and images using specific source patterns and each boss’s art list. Add boss sprites to its `boss.js`. Update the build when changing shared assets, load paths or tag formats. Preserve relative URLs for GitHub Pages and the standalone offline file. Keep bundled licenses intact.
 

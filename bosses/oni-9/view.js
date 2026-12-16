@@ -182,11 +182,11 @@ BOSSES.oni.View=class OniArena extends Arena{
         const fill=w*progress;
         c.fillStyle=imminent?'#ff284456':'#ff1b4629';
         c.fillRect(x-fill/2,0,fill,720);
-        this.text('!',x,330,42,imminent?'#fff':pink,'center',true,6);
+        this.text(BOSS_TEXT.oni.danger,x,330,42,imminent?'#fff':pink,'center',true,6);
       }
     }
     if(this.config.hints&&!hot){
-      this.text(this.touch?'ROLL OUT':'SPACE   ROLL OUT',clamp(l.origin,110,1170),375,19,'#fff','center',true,6);
+      this.text(this.touch?BOSS_TEXT.oni.rollTouch:BOSS_TEXT.oni.roll,clamp(l.origin,110,1170),375,19,'#fff','center',true,6);
     }
   }
   rhythm(d){
@@ -195,7 +195,7 @@ BOSSES.oni.View=class OniArena extends Arena{
     this.rings(d,r.beats.length,BEAT_LEAD);
     const start=624,space=34;
     this.box(338,72,597,38,ink+'ee',aqua);
-    this.text(this.config.hints?(this.touch?'PARRY':'J   PARRY'):'PULSE',413,91,20,aqua,'center',true);
+    this.text(this.config.hints?(this.touch?BOSS_TEXT.oni.parryTouch:BOSS_TEXT.oni.parry):BOSS_TEXT.oni.pulse,413,91,20,aqua,'center',true);
     this.path([[488,91],[899,91]],null,'#396071',2);
     for(let i=0;i<2;i++){
       const x=488+i*2*space;
@@ -270,8 +270,8 @@ BOSSES.oni.View=class OniArena extends Arena{
     this.path([[glint-86,-57],[glint,-60],[glint+86,-57],[glint,-54]],'white');
     c.restore();
     c.save();c.globalAlpha=enter*(1-exit);
-    const hint=overdrive?'PHASE 02':
-      this.touch?'TAP PARRY TO RETURN CYAN ORBS':'TAP  J  TO RETURN CYAN ORBS';
+    const hint=overdrive?BOSS_TEXT.oni.phase:
+      this.touch?BOSS_TEXT.oni.introTouch:BOSS_TEXT.oni.intro;
     this.text(hint,640,overdrive?479:640,21,aqua,'center',false,7);
     c.restore();
   }

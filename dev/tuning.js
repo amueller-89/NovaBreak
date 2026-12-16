@@ -15,18 +15,26 @@ function persistTuning(){
   if(frozen&&duel?.practice)view.paint(duel);
   transport();
 }
+function tuningUnit(key){
+  const units=PRACTICE.units;
+  if(['roll','window','miss'].includes(key))return units.milliseconds;
+  if(['core','reach'].includes(key))return units.pixels;
+  return units.percent;
+}
 function tuningPanel(){
+  const t=practiceText;
   const slider=(key,boss)=>{
-    const [label,,min,max,step,unit]=TUNING[key];
+    const [,min,max,step]=TUNING[key];
+    const label=t.sliders[key],unit=escapeHTML(tuningUnit(key));
     const value=boss?shares[boss]:settings[key];
-    return '<label class="dial"><span>'+(boss?BOSSES[boss].name:label)+'</span><output>'+value+' '+unit+'</output>'+
-      '<input type="range" aria-label="'+(boss?BOSSES[boss].name+' dodge-only orbs':label)+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-key="'+key+'" data-boss="'+(boss||'')+'"></label>';
+    return '<label class="dial"><span>'+(boss?bossName(boss):label)+'</span><output>'+value+' '+unit+'</output>'+
+      '<input type="range" aria-label="'+(boss?formatText(t.bossDodge,{boss:bossName(boss)}):label)+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-key="'+key+'" data-boss="'+(boss||'')+'"></label>';
   };
-  return '<div class="tune"><h3>Dodge-only orbs <small>Red</small></h3>'+
+  return '<div class="tune"><h3>'+t.sliders.dodge+' <small>'+t.red+'</small></h3>'+
     Object.keys(BOSSES).map(id=>slider('dodge',id)).join('')+
-    '<h3>All practice fights</h3>'+Object.keys(TUNING).filter(key=>key!=='dodge').map(key=>slider(key)).join('')+
-    '<label class="dial"><span>Game speed</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+n+'×</option>').join('')+'</select></label>'+healthToggle()+'</div>'+
-    '<p>Hitbox changes apply immediately. Lockout starts on press and lasts at least the parry window. Successful parries reset immediately.</p>';
+    '<h3>'+t.shared+'</h3>'+Object.keys(TUNING).filter(key=>key!=='dodge').map(key=>slider(key)).join('')+
+    '<label class="dial"><span>'+t.speed+'</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+formatText(t.rate,{speed:n})+'</option>').join('')+'</select></label>'+healthToggle()+'</div>'+
+    '<p>'+t.help+'</p>';
 }
 function bindTuning(){
   for(const slider of document.querySelectorAll('.dial input')){
@@ -34,7 +42,7 @@ function bindTuning(){
       const {key,boss}=slider.dataset;
       if(boss)shares[boss]=slider.valueAsNumber;
       else settings[key]=slider.valueAsNumber;
-      slider.previousElementSibling.value=slider.value+' '+TUNING[key][5];
+      slider.previousElementSibling.value=slider.value+' '+tuningUnit(key);
       persistTuning();
     };
   }
