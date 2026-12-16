@@ -101,7 +101,7 @@ const VesperFight={
       d.cleanEcho=false;
       d.lensBreak=0;
       d.goldSide=speed;
-      d.rhythm={time:0,end:vesperEnd(d.phase),melody,slots,beats,sound:'echo',miss:'duet',
+      d.rhythm={attack:d.attackId,time:0,end:vesperEnd(d.phase),melody,slots,beats,sound:'echo',miss:'duet',
         side:speed,call:0,index:0,results:[],count:0};
       d.emit('duet',d.rhythm);
     } else if(type==='scales'){

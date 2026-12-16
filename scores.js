@@ -18,7 +18,7 @@ function tally(ms,hits,perfect){
 }
 
 function scoreRun(duel){
-  if(duel.state!=='won'||duel.practice)return null;
+  if(duel.state!=='won'||duel.practice||duel.inspection)return null;
   return tally(Math.max(1,Math.round(duel.elapsed*1000)),duel.stats.hits,duel.stats.perfect);
 }
 

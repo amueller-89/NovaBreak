@@ -85,6 +85,7 @@ class Broadcast{
     for(let i=0;i<3;i++){
       const gap=[77,67,61][i],at=this.tick-i*10;
       if(at<0||at%gap)continue;
+      d.markAttack('fan',i+'/'+at/gap);
       const volley=at/gap,x=SCREENS[i],y=TV_HEIGHT[i];
       const aim=Math.atan2(d.p.y-y,d.p.x-x);
       const center=Math.max(.44,Math.min(Math.PI-.44,aim));

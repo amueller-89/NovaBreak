@@ -101,15 +101,17 @@ class RailStage{
       if(!step){
         this.bar++;
         this.break=cycle===48;
+        d.markAttack(this.break?'break':'run',this.bar);
         this.combo=0;
         this.results={};
         if(!this.break){
           const taps=Array.from(TAPS,(key,i)=>key==='J'?i:-1).filter(i=>i>=0);
-          d.rhythm={train:true,externalClock:true,sound:'spark',miss:'spark',beats:taps.map(i=>(3+i)*RAIL_COUNT),time:0,index:0,count:2,results:[],taps};
+          d.rhythm={attack:d.attackId,train:true,externalClock:true,sound:'spark',miss:'spark',beats:taps.map(i=>(3+i)*RAIL_COUNT),time:0,index:0,count:2,results:[],taps};
         }
       }
       if(this.break){
         if([0,2,4].includes(step)){
+          d.markAttack('fan',this.tick);
           const {x,y}=d.b,aim=Math.atan2(d.p.y-y,d.p.x-x);
           for(let i=-6;i<=6;i++)d.fire(x,y,aim+i*.16,394,i?7:11);
           d.emit('ring',{x,y});
@@ -136,6 +138,7 @@ class RailStage{
         this.safe=[1,0,1,2][this.crossings++%4];
         this.dir=this.crossings%2?1:-1;
       }
+      this.crossingId=d.markAttack('crossing',this.tick);
       d.emit('crossing',{dir:this.dir,opening:!!this.warmup});
     }
     this.warning=Math.max(0,1-local/lead);
@@ -143,7 +146,7 @@ class RailStage{
     this.passage=(local-lead)/(period-lead);
     if(this.hot){
       if(local===lead)d.emit('depart',{dir:this.dir});
-      if(this.unsafe(d.p))d.hurt('rail');
+      if(this.unsafe(d.p))d.hurt('rail',this.crossingId);
     }
   }
 }

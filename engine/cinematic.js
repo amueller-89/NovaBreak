@@ -6,6 +6,7 @@ const Cinematic={
     if(this.state!=='intro'||this.phase)return false;
     const {entrance,titleAt,holdAt}=this.definition;
     if(this.entryTime<titleAt-1e-8||this.intro<=entrance-holdAt+1e-8)return false;
+    this.timeline?.command(this,'releaseNameplate');
     this.intro=entrance-holdAt;
     return true;
   },
@@ -14,6 +15,8 @@ const Cinematic={
     this.change=change;
     this.death=null;
     this.phase=phase;
+    this.attackId=null;
+    this.loop=0;
     this.intro=retry?0:change?1.5:phase?2:boss.entrance+NAMEPLATE_HOLD;
     this.state=this.intro?'intro':'fight';
     this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,

@@ -15,7 +15,7 @@ let board=boards.oni;
 let unlocked=Object.values(boards).some(b=>b.rows.length>0),justUnlocked=false;
 try{unlocked=unlocked||localStorage.novaVesperUnlocked==='1'}catch{}
 function unlockRoster(){
-  if(duel.practice||duel.state!=='won'||duel.boss!=='oni')return;
+  if(duel.inspection||duel.practice||duel.state!=='won'||duel.boss!=='oni')return;
   justUnlocked=!unlocked;
   unlocked=true;
   try{localStorage.novaVesperUnlocked='1'}catch{}
@@ -87,7 +87,6 @@ $('hilt').onclick=()=>{
 };
 const keys=new Set();
 let ui='title',backTo='title',duel,attempt=0,selected=0,choices=[],endDelay=0;
-let buffer=null;
 let moveId=null,ox=0,oy=0,ax=0,ay=0;
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const menuButton=(id,label,symbol)=>'<button data-cmd="'+id+'">'+icon(symbol)+label+'</button>';
@@ -165,7 +164,7 @@ function setInfiniteHealth(on){
   if(!developer)return;
   infiniteHealth=on;
   if(duel?.practice){
-    duel.infiniteHealth=on;
+    duel.setInfiniteHealth(on);
     view.paint(duel);
     transport();
   }
@@ -203,7 +202,7 @@ function select(i,beep=false){
   choices.forEach((b,j)=>b.classList.toggle('chosen',j===next));
 }
 function resetInput(){
-  keys.clear();moveId=null;ax=ay=0;buffer=null;
+  keys.clear();moveId=null;ax=ay=0;duel?.clearBuffer();
   $('stick').hidden=true;
 }
 function show(next,index=0){
@@ -518,18 +517,7 @@ function move(){
   return [ax+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),ay+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')];
 }
 function action(name){
-  if(duel.state!=='fight')return;
-  // Keep one tap made during the short impact freeze or end of recovery.
-  buffer={name,life:.078};
-  consumeInput();
-}
-function consumeInput(){
-  const {name}=buffer;
-  if(name==='roll'){
-    const [x,y]=move(),scale=Math.max(1,Math.hypot(x,y));
-    duel.p.vx=x/scale;duel.p.vy=y/scale;
-  }
-  if(duel.act(name))buffer=null;
+  duel.press(name,...move());
 }
 $('field').addEventListener('pointerdown',e=>{
   if(ui!=='fight'||frozen||e.target.closest('#transport'))return;
@@ -564,11 +552,6 @@ function frame(now){
     const [mx,my]=move();
     while(bank>=RULES.step) {
       bank-=RULES.step;
-      if(buffer){
-        buffer.life-=RULES.step;
-        if(buffer.life<=0)buffer=null;
-        else consumeInput();
-      }
       if(!endDelay)duel.step(RULES.step,mx,my);
       if(!duel.held)view.advance(RULES.step,duel);
     }

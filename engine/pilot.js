@@ -1,7 +1,19 @@
 'use strict';
 const pilotClamp=typeof module==='undefined'?clamp:require('./rules.js').clamp;
 const Pilot={
-  act(action) {
+  tryAction(action){
+    if(!Object.hasOwn(this.duration,action))return false;
+    const ok=this.beginAction(action);
+    if(this.timeline?.inspect){
+      const p=this.p;
+      const reason=this.state!=='fight'?this.state:this.held?'held':this.freeze>0?'freeze':
+        p.cd[action]>0?'lockout':'busy';
+      this.timeline.mark(this,ok?'accepted':'rejected',{action,reason:ok?null:reason,
+        remaining:ok?0:p.cd[action],window:this.duration[action]});
+    }
+    return ok;
+  },
+  beginAction(action) {
     const p=this.p;
     if(this.state!=='fight'||p.cd[action]!==0||this.freeze>0||this.held)return false;
     if(action==='roll'&&this.stage?.startRoll)return this.stage.startRoll(this);
@@ -17,7 +29,7 @@ const Pilot={
     this.emit(action,p);
     return true;
   },
-  hurt(cause) {
+  hurt(cause,attack) {
     const p=this.p;
     const beat=cause==='beat'||cause==='duet'||cause==='spark';
     if(p.guard>0||(!beat&&(p.action==='roll'||p.railRoll))) return;
@@ -25,6 +37,7 @@ const Pilot={
     if(!this.infiniteHealth)p.hp--;
     this.stats.hits++;
     this.cause=cause;
+    this.hitSource=attack;
     this.freeze=beat||this.stage?0:.082;
     if(this.stage)this.stage.combo=0;
     this.emit('hurt',p);

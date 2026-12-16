@@ -140,11 +140,11 @@ const OniFight={
       // Separate positioning tests from timing tests. The boss recalls any
       // stragglers once, before the count-in, never on a successful parry.
       duel.shots=[];
-      duel.rhythm={time:0,beats:n.map(i=>BEAT_LEAD+i*EIGHTH),index:0,results:[],count:0};
+      duel.rhythm={attack:duel.attackId,time:0,beats:n.map(i=>BEAT_LEAD+i*EIGHTH),index:0,results:[],count:0};
       duel.emit('rhythm',duel.rhythm);
     } else if(type==='lanes') {
       // Always leave a safe corridor one roll away, even against either edge.
-      duel.lanes={origin:p.x,spacing:duel.phase?365:436,width:duel.phase?222:252,
+      duel.lanes={attack:duel.attackId,origin:p.x,spacing:duel.phase?365:436,width:duel.phase?222:252,
         left:n,duration:n};
       duel.emit('lanes',duel.lanes);
     } else if(type==='fan') {
@@ -174,7 +174,7 @@ const OniFight={
     if(l.left>0)return;
     if(wasWarning)d.emit('strike',l);
     const x=(d.p.x-l.origin)/l.spacing;
-    if(Math.abs(x-Math.round(x))*l.spacing<l.width/2+d.p.core)d.hurt('lanes');
+    if(Math.abs(x-Math.round(x))*l.spacing<l.width/2+d.p.core)d.hurt('lanes',l.attack);
     if(l.left<-.48)d.lanes=null;
   }
 };

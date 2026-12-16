@@ -3,8 +3,10 @@ const duelRules=typeof module==='undefined'?{RULES,TUNING,tuneValues,clamp}:requ
 const rosterData=typeof module==='undefined'?BOSSES:require('./registry.js').BOSSES;
 
 class Duel {
-  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,retry=false,invulnerable=false,infiniteHealth=invulnerable,tuning}={}) {
-    this.emit=emit;
+  static stepSeconds=duelRules.RULES.step;
+  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,retry=false,invulnerable=false,infiniteHealth=invulnerable,tuning,timeline=null,inspection=false}={}) {
+    this.tick=0;
+    this.buffer=null;this.moveX=0;this.moveY=0;
     this.boss=boss;
     this.practice=practice||phase!==0||infiniteHealth||!!rosterData[boss].devOnly;
     this.infiniteHealth=infiniteHealth;
@@ -12,11 +14,37 @@ class Duel {
     this.elapsed=0;
     this.stats={parries:0,perfect:0,counters:0,rolls:0,hits:0};
     this.freeze=0;
+    this.phase=phase;
+    this.attach(emit,timeline,inspection);
+    timeline?.start(this,retry);
     this.phaseStart(phase,null,retry);
+  }
+  attach(emit,timeline,inspection){
+    this.inspection=inspection;
+    this.timeline=timeline;
+    this.emit=timeline?(name,data)=>{
+      timeline.cue(this,name,data);
+      emit(name,data);
+    }:emit;
+  }
+  // Clone the entire data graph, including pending inputs and aliased notes.
+  // Browser resources, callbacks and observer history are outside that graph.
+  capture(){
+    const {emit,timeline,inspection,...state}=this;
+    return structuredClone(state);
+  }
+  static restore(snapshot,emit=()=>{}){
+    const d=Object.assign(Object.create(Duel.prototype),structuredClone(snapshot));
+    if(d.stage)Object.setPrototypeOf(d.stage,d.fight.Stage.prototype);
+    d.attach(emit,null,true);
+    return d;
   }
   tune(values){
     const t=this.tuning=duelRules.tuneValues(this.practice?values:undefined);
-    if(this.p)this.p.core=t.core;
+    if(this.p){
+      this.p.core=t.core;
+      this.timeline?.command(this,'tune',t);
+    }
     this.duration={...duelRules.RULES.duration,parry:t.window/1000};
     this.cooldown={...duelRules.RULES.cooldown,parry:Math.max(t.miss,t.window)/1000,roll:t.roll/1000};
   }
@@ -33,10 +61,18 @@ class Duel {
   get definition(){return rosterData[this.boss]}
   get fight(){return this.definition.fight}
   get held(){return !!this.stage?.held}
+  // The key identifies a scheduled attack across attempts on the same build.
+  markAttack(kind,key){
+    this.attackId=this.boss+'/'+this.phase+'/'+kind+'/'+key;
+    this.timeline?.mark(this,'attack',{attack:this.attackId});
+    return this.attackId;
+  }
   event(event){
     const {type,args:[n,speed,offset]}=event;
     const b=this.b;
+    const attack=this.markAttack(type,this.stage?.tick??(this.loop+'/'+this.index));
     if(type==='loop') {
+      this.loop++;
       this.t=0;
       this.index=0;
     } else if(type==='move') {
@@ -44,11 +80,13 @@ class Duel {
     } else if(type==='special') {
       const volley=!!offset;
       if(this.fight.skipSpecial?.(this,offset))return;
-      this.special={kind:n,left:speed,duration:speed,angle:0,volley};
+      this.special={attack,kind:n,left:speed,duration:speed,angle:0,volley};
       this.emit('warn',this.special);
     }else this.fight.attack?.(this,event);
   }
   step(dt,dx=0,dy=0){
+    this.sampleInput(dt,dx,dy);
+    this.tick++;
     if(this.state!=='fight'||this.freeze>0)return this.scene(dt);
     if(this.stage?.hold?.(this))return;
     this.t+=dt;
@@ -81,7 +119,10 @@ class Duel {
     this.updateShots(dt);
     if(p.action) {
       p.left-=dt;
-      if(p.left<=0) p.action=null;
+      if(p.left<=0){
+        if(p.action==='parry')this.timeline?.mark(this,'whiff',{lockout:p.cd.parry});
+        p.action=null;
+      }
     }
     if(this.state==='fight') this.updateReturns(dt);
   }
@@ -90,9 +131,9 @@ class Duel {
 // Keep one simulation object. These methods all operate on the same tick
 // and state, in the explicit order above.
 if(typeof module==='undefined'){
-  Object.assign(Duel.prototype,Pilot,Projectiles,Rhythm,Cinematic);
+  Object.assign(Duel.prototype,DuelInput,Pilot,Projectiles,Rhythm,Cinematic);
 }else{
-  Object.assign(Duel.prototype,require('./pilot.js'),require('./projectiles.js'),
+  Object.assign(Duel.prototype,require('./input.js'),require('./pilot.js'),require('./projectiles.js'),
     require('./rhythm.js'),require('./cinematic.js'));
 }
 

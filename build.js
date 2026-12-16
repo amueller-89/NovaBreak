@@ -9,12 +9,14 @@ const hash=file=>createHash('sha256').update(read(file)).digest('hex').slice(0,8
 const forBosses=file=>BOSS_FOLDERS.map(folder=>'bosses/'+folder+'/'+file+'.js');
 const scripts=[
   'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
-  'engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
+  'engine/input.js','engine/timeline.js','engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
   'engine/duel.js','scores.js',
   'engine/audio.js',...forBosses('audio'),'engine/pilot-motion.js','engine/effects.js','engine/arena.js',
   ...forBosses('motion'),...forBosses('view'),'game.js'
 ];
 const tags=scripts.map(file=>'<script src="'+file+'?v='+hash(file)+'"></script>');
+const buildId=createHash('sha256').update(tags.join('\n')).digest('hex').slice(0,16);
+tags.push('<script>const NOVA_BUILD="'+buildId+'";</script>');
 const source=read('index.html');
 const index=source.replace(/style\.css\?v=\w+/,'style.css?v='+hash('style.css'))
   .replace(/<!-- scripts -->[\s\S]*?<!-- \/scripts -->/,['<!-- scripts -->',...tags,'<!-- /scripts -->'].join('\n'));

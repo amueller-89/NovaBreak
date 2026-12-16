@@ -30,8 +30,10 @@ const Rhythm={
       this.counter(kind,action==='redirect'?20:perfect?11:7);
     } else if(late>=window/2) {
       r.results.push('miss');
-      this.hurt(r.miss||'beat');
+      this.hurt(r.miss||'beat',r.attack);
     } else return;
+    this.timeline?.mark(this,'judgement',{attack:r.attack,index:r.index,action,window,due,
+      offset:r.results.at(-1)==='miss'?null:offset,result:r.results.at(-1)});
     this.fight.judged?.(this,r);
     r.index++;
     r.sounded=false;
@@ -60,7 +62,7 @@ const Rhythm={
     if(this.stage&&hit&&!success&&s.left>-.06&&p.action!=='roll'&&!p.railRoll)return;
     this.emit('impact',{...s,impactY:s.kind==='vault'?p.y:y,success});
     if(success)this.counter(s.kind,20);
-    else if(hit) this.hurt(s.kind);
+    else if(hit) this.hurt(s.kind,s.attack);
     this.special=null;
   }
 };

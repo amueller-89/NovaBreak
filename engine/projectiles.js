@@ -10,7 +10,7 @@ const Projectiles={
       if(this.orbShare>=100){dodge=true;this.orbShare-=100}
       speed*=this.tuning.speed/100;
     }
-    this.shots.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r,curve,age:0,dodge,scale});
+    this.shots.push({attack:this.attackId,x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r,curve,age:0,dodge,scale});
   },
   clearNear(radius) {
     for(const a of this.shots) {
@@ -51,7 +51,7 @@ const Projectiles={
     // Other bullets can still strike on the same tick, even inside reach.
     for(const a of this.shots){
       if(!a.dead&&this.liveShot(a)&&(a.x-p.x)**2+(a.y-p.y)**2<=(p.core+a.r)**2){
-        this.hurt(a.dodge?'dodge':'shot');
+        this.hurt(a.dodge?'dodge':'shot',a.attack);
         break;
       }
     }
