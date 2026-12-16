@@ -16,6 +16,7 @@ function persistTuning(){
   transport();
 }
 function tuningUnit(key){
+  if(key==='lives')return '';
   const units=PRACTICE.units;
   if(['roll','window','miss'].includes(key))return units.milliseconds;
   if(['core','reach'].includes(key))return units.pixels;
@@ -32,8 +33,9 @@ function tuningPanel(){
   };
   return '<div class="tune"><h3>'+t.sliders.dodge+' <small>'+t.red+'</small></h3>'+
     Object.keys(BOSSES).map(id=>slider('dodge',id)).join('')+
-    '<h3>'+t.shared+'</h3>'+Object.keys(TUNING).filter(key=>key!=='dodge').map(key=>slider(key)).join('')+
-    '<label class="dial"><span>'+t.speed+'</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+formatText(t.rate,{speed:n})+'</option>').join('')+'</select></label>'+healthToggle()+'</div>'+
+    '<h3>'+t.shared+'</h3>'+slider('lives')+healthToggle()+
+    Object.keys(TUNING).filter(key=>key!=='dodge'&&key!=='lives').map(key=>slider(key)).join('')+
+    '<label class="dial"><span>'+t.speed+'</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+formatText(t.rate,{speed:n})+'</option>').join('')+'</select></label></div>'+
     '<p>'+t.help+'</p>';
 }
 function bindTuning(){

@@ -250,7 +250,10 @@ class Arena extends Effects{
     return this.touch?action:formatText(HUD.prompt,{key:HUD.keys[name],action});
   }
   health(d){
-    this.box(21,18,187,48,ink+'db','#506389',12);
+    const lives=d.tuning.lives;
+    const spacing=Math.min(38,180/lives);
+    const width=d.infiniteHealth?187:Math.max(187,111+lives*spacing);
+    this.box(21,18,width,48,ink+'db','#506389',12);
     if(d.infiniteHealth){
       const hits=d.stats.hits;
       this.text(HUD.infiniteHealth,48,42,21,gold,'left',true);
@@ -259,21 +262,22 @@ class Arena extends Effects{
     }
     this.text(HUD.pilot,47,42,19,aqua,'left',true);
     const age=d.phase&&d.change?d.change.time-d.change.recoverAt:Infinity;
-    for(let i=0;i<2;i++){
-      const x=122+38*i;
-      if(age>=.68||d.p.hp<=i){
-        this.heart(x,30,d.p.hp>i);
-        continue;
-      }
-      const t=clamp((age-i*.12)/.56,0,1);
-      const pulse=Math.sin(Math.PI*t);
+    for(let i=0;i<lives;i++){
+      const x=113+spacing*(i+.5),filled=d.p.hp>i;
+      const delay=.12*i/Math.max(1,lives-1);
+      const t=clamp((age-delay)/.56,0,1);
+      const pulse=filled&&t>0&&t<1?Math.sin(Math.PI*t):0;
       const c=this.c;
       c.save();
-      c.translate(x+10,43);
-      this.glow(0,0,26+6*pulse,'#ff577d66');
-      const scale=1+pulse*(i?.33:.19);
+      c.translate(x,43);
+      const scale=spacing/38;
       c.scale(scale,scale);
-      this.heart(-10,-13,true);
+      if(pulse){
+        this.glow(0,0,26+6*pulse,'#ff577d66');
+        const pop=1+pulse*(i?.33:.19);
+        c.scale(pop,pop);
+      }
+      this.heart(-10,-13,filled);
       c.restore();
     }
   }

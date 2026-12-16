@@ -31,6 +31,7 @@ const PRACTICE = {
   help: "Hitbox changes apply immediately. Lockout starts on press and lasts at least the parry window. Successful parries reset immediately.",
   sliders: {
     dodge: "Dodge-only orbs",
+    lives: "Lives per phase",
     miss: "Missed parry lockout",
     window: "Parry window",
     reach: "Parry reach",

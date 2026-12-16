@@ -9,6 +9,7 @@
 
 ## Completed
 
+- [x] **Practice lives.** Set 1–9 hearts per phase in [Tuning](README.md#developer-practice). The HUD, phase refill and replay follow the setting. Ranked health stays fixed.
 - [x] **Directional rolls.** Double-tap WASD or an arrow key within 240 ms. The keyboard binding and help text can [restore Space together](ARCHITECTURE.md#keyboard-rolls). Touch retains its Roll button.
 - [x] **Phrase test timing.** Allow three active seconds for the last projectiles and returns before leaving or repeating a Phrase test.
 

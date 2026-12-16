@@ -8,7 +8,7 @@ To play locally, open **index.html** from a copy of the repository. No server or
 
 Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, double-tap left or right to roll into a gap and stay there until the lanes fade.
 
-Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). Two hits in one phase end the run. Breaking the first health bar restores both hearts, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
+Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). Losing your last heart ends the run. Breaking the first health bar refills your health, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
 
 Each parry catches the single closest bullet within reach. The others keep flying, so choose a gap before you counter a dense volley. A successful parry resets immediately and grants no invulnerability.
 
@@ -54,7 +54,9 @@ Click the sword hilt on the title screen to practice either phase of any boss, i
 
 Leave Seed blank for a fresh seed or enter an unsigned 32-bit number. Original profiles retain their fixed patterns. Custom profiles can draw from a Type. In Review, open **Inspect** for the tick, fight clock, attack and hit selector, collision outlines, simultaneous threats and input log. Use **Reuse seed** for subsequent practice starts. Set A and B, enter a lead-in and select **Loop** to study a passage. To compare responses, take control twice from the same saved tick. During combat you can set boss HP or apply your practice tuning and infinite health on takeover.
 
-Toggle **Infinite health** at phase selection, in **Tuning** (T), or under **Esc → Settings** during practice. Hits still flash, sound, interrupt combos and trigger normal recovery. The hit counter replaces the hearts while enabled. Turning it off resumes damage with the hearts you had left. Phase changes still refill both hearts. The toggle carries over on retry and resets when you leave developer mode, reload or choose Reset All.
+Set **Lives per phase** in **Tuning** (T) to start each practice phase with 1–9 hearts. Changing the slider mid-fight adjusts your remaining hearts immediately. Lowering it always leaves a surviving pilot at least one heart. This setting also applies to Pattern tests.
+
+Toggle **Infinite health** at phase selection, in **Tuning** (T), or under **Esc → Settings** during practice. Hits still flash, sound, interrupt combos and trigger normal recovery. The hit counter replaces the hearts while enabled. Turning it off resumes damage with the hearts you had left. Each phase starts at full health. The toggle carries over on retry and resets when you leave developer mode, reload or choose Reset All.
 
 Use the controls below the hearts to study a fight. **P** freezes the arena without covering it. Press **.** to advance 1/60 of a second and stay frozen. **[** and **]** adjust game speed between ¼, ½, ¾ and full speed. Esc still opens the pause menu.
 
@@ -119,7 +121,7 @@ Only regular victories earn a score. Each boss has a separate local top ten. The
 
 | Bonus | Points |
 | --- | --- |
-| Damage avoided across both phases | 30,000 for no hits, 12,000 for one hit, 0 for two hits |
+| Damage avoided across both phases | 30,000 for no hits, 12,000 for one hit, 0 otherwise |
 | Clear speed | 1,600,000 divided by active combat seconds, rounded down |
 | Perfect parries | 750 each, including perfect ring counters |
 

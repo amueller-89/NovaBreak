@@ -208,3 +208,25 @@ test('a roll between movement samples shows its recorded direction on the press 
   r.seek(2);
   assert.deepEqual(r.inputsAtCursor(),{});
 });
+test('recorded lives rewind with their tuning, including upgrades from older tapes',()=>{
+  const d=start({practice:true,retry:true,tuning:{lives:8}});
+  step(d);
+  d.tune({lives:5});
+  step(d);
+  const tape=save(d),reader=load(tape);
+  assert.equal(reader.seek(0).p.hp,8);
+  assert.equal(reader.seek(2).p.hp,5);
+  for(const bad of [0,10,1.5,undefined]){
+    const copy=structuredClone(tape);
+    copy.initial.tuning.lives=bad;
+    assert.throws(()=>load(copy),/invalid/);
+  }
+  for(const name of ['vesper-legacy-k','vesper-legacy-lives']){
+    const text=require('node:fs').readFileSync(require.resolve('../fixtures/'+name+'.nbr'),'utf8');
+    const old=load(JSON.parse(text));
+    const fork=old.branch(300);
+    fork.tune({...fork.tuning,lives:7});
+    for(let i=0;i<200;i++)step(fork);
+    assert.equal(load(save(fork)).duel.p.hp,7);
+  }
+});

@@ -2,8 +2,7 @@
 // A checkpoint is the state after N steps, before commands at tick N.
 // The endpoint also includes commands issued since the final step.
 const ReplayLog=typeof module==='undefined'?Timeline:require('./timeline.js');
-// Only this pair of builds differs solely in the cooldown after a successful
-// K. Reproduce the old rule on playback and takeover, including after seek.
+// Preserve the original K cooldown on historical playback and takeover.
 function priorRedirectRule(Base){
   return class extends Base{
     counter(kind,damage){
@@ -19,6 +18,7 @@ function priorRedirectRule(Base){
 class Replay{
   static compatible(recorded,current){
     return !!current&&(recorded===current||
+      (current==='d289fc2ef7e936706683ae3c'&&ReplayLog.predatesLives(recorded))||
       (recorded==='3fcf9e0f76ad0c7da87fd281'&&current==='a92a101fe293b80c36407ac2'));
   }
   constructor(tape,simulation,{emit=()=>{},inspect=false,defer=false}={}){
@@ -27,8 +27,8 @@ class Replay{
     this.tape=tape;
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
     if(tape.initial.pattern)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
-    if(tape.simulation!==simulation)this.Simulation=priorRedirectRule(this.Simulation);
-    this.log=new ReplayLog({index:true,inspect});
+    if(tape.simulation==='3fcf9e0f76ad0c7da87fd281')this.Simulation=priorRedirectRule(this.Simulation);
+    this.log=new ReplayLog({index:true,inspect,simulation:tape.simulation});
     this.next=0;
     this.verified={hits:0,decisions:0};
     this.duel=new this.Simulation(emit,{...tape.initial,timeline:this.log,inspection:true});
@@ -92,7 +92,7 @@ class Replay{
     this.verifyEvents(this.log.checks.at(-1)[0],d.tick);
     if(this.next!==t.commands.length||
        this.log.checks.length!==t.checks.length||!same(ReplayLog.outcome(d),t.end)||
-       ReplayLog.digest(d.capture())!==t.final)this.divergence(this.log.checks.at(-1)[0],d.tick);
+       this.log.stateDigest(d.capture())!==t.final)this.divergence(this.log.checks.at(-1)[0],d.tick);
     this.ready=true;
     return true;
   }

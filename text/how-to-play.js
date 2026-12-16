@@ -4,8 +4,8 @@ const MANUAL = {
   subtitle: "Combat manual",
 
   opening: "Return attacks to deal damage.",
-  //warning: "Two hits kill you.",
-  healing: "Both hearts refill between phases.",
+  warning: "",
+  healing: "Health refills between phases.",
   infiniteHealth: "Infinite health is on. Hits count without costing hearts.",
 
   // The last sentence changes when you open the manual during a fight.

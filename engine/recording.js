@@ -13,7 +13,9 @@ const Recording={
     const int=(n,max=0xffffffff)=>Number.isInteger(n)&&n>=0&&n<=max;
     const fields=(o,keys)=>check(o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.split(' ').length&&keys.split(' ').every(k=>Object.hasOwn(o,k)));
+    const log=typeof module==='undefined'?Timeline:require('./timeline.js');
     const settings=o=>{
+      if(log.predatesLives(t?.simulation)&&o&&!Object.hasOwn(o,'lives'))o={...o,lives:2};
       fields(o,Object.keys(tuning).join(' '));
       for(const [k,[,min,max,step]] of Object.entries(tuning))check(Number.isFinite(o[k])&&o[k]>=min&&o[k]<=max&&o[k]%step===0);
     };
@@ -69,7 +71,7 @@ const Recording={
     const e=t.end;
     fields(e,'state phase elapsed hearts hp stats');
     check(['intro','transition','fight','lost','dying','won'].includes(e.state)&&int(e.phase,1)&&
-      Number.isFinite(e.elapsed)&&e.elapsed>=0&&int(e.hearts,2)&&int(e.hp,9999));
+      Number.isFinite(e.elapsed)&&e.elapsed>=0&&int(e.hearts,tuning.lives[2])&&int(e.hp,9999));
     fields(e.stats,'parries perfect counters rolls hits');
     check(Object.values(e.stats).every(v=>int(v)));
     return t;

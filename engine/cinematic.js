@@ -19,7 +19,7 @@ const Cinematic={
     this.loop=0;
     this.intro=retry?0:change?1.5:phase?2:boss.entrance+NAMEPLATE_HOLD;
     this.state=this.intro?'intro':'fight';
-    this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
+    this.p={x:640,y:546,core:this.tuning.core,hp:this.tuning.lives,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
     const hp=this.definition.hp[phase];
     this.b={x:640,y:167,hp,max:hp,flash:0};

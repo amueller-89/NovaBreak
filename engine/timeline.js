@@ -33,7 +33,7 @@ class Timeline{
     if(!boundary&&d.tick%240)return;
     this.phase=d.phase;
     const state=d.capture();
-    this.checks.push([d.tick,Timeline.digest(state)]);
+    this.checks.push([d.tick,this.stateDigest(state)]);
     if(!boundary&&d.tick%this.stride)return;
     this.snapshots.push({state,boundary,next:this.commands.length});
     // Retain every phase boundary. Thin the cache, never the input history.
@@ -41,6 +41,18 @@ class Timeline{
       this.stride*=2;
       this.snapshots=this.snapshots.filter(s=>s.boundary||s.state.tick%this.stride===0);
     }
+  }
+  static predatesLives(simulation){
+    return simulation==='3fcf9e0f76ad0c7da87fd281'||simulation==='a92a101fe293b80c36407ac2';
+  }
+  stateDigest(state){
+    // Historical checkpoints omitted the lives setting. Keep full modern
+    // snapshots for seeking and include non-default lives on new branches.
+    if(Timeline.predatesLives(this.simulation)&&state.tuning.lives===2){
+      const {lives,...tuning}=state.tuning;
+      return Timeline.digest({...state,tuning});
+    }
+    return Timeline.digest(state);
   }
   static digest(state){
     let h=2166136261;
@@ -86,7 +98,7 @@ class Timeline{
   tape(d){
     if(!this.record||d.timeline!==this)throw Error('No matching recording');
     return structuredClone({format:1,simulation:this.simulation,decisions:this.decisions,checks:this.checks,
-      final:Timeline.digest(d.capture()),build:this.build,initial:this.initial,commands:this.commands,
+      final:this.stateDigest(d.capture()),build:this.build,initial:this.initial,commands:this.commands,
       hits:this.hits,ticks:d.tick,end:Timeline.outcome(d)});
   }
   static outcome(d){

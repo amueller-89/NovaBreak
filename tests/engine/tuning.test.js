@@ -134,3 +134,35 @@ test('practice changes movement, roll recovery, projectile velocity, reach and d
   assert.equal(d.p.cd.roll,.35);
   assert.deepEqual(tuneValues({move:null,miss:Infinity,dodge:300,damage:-5}),{...tuneValues(),dodge:100,damage:25});
 });
+test('practice lives determine defeat and the phase refill without changing ranked health',()=>{
+  assert.equal(tuneValues({lives:0}).lives,1);
+  assert.equal(tuneValues({lives:200}).lives,9);
+  assert.equal(tuneValues({lives:3.9}).lives,4);
+  const ranked=new Duel(undefined,{tuning:{lives:7}});
+  assert.equal(ranked.p.hp,2);
+  ranked.phaseStart(1);
+  assert.equal(ranked.p.hp,2);
+  const single=practice({lives:1});
+  single.hurt('shot');
+  assert.equal(single.state,'lost');
+  for(const boss of ['oni','vesper','redline','deadair']){
+    const d=practice({lives:4},boss);
+    d.hurt('shot');
+    assert.equal(d.p.hp,3);
+    d.tune({lives:6});
+    assert.equal(d.p.hp,5);
+    d.setInfiniteHealth(true);
+    d.p.guard=0;d.hurt('shot');
+    assert.equal(d.p.hp,5);
+    d.setInfiniteHealth(false);
+    d.phaseStart(1,null,true);
+    assert.deepEqual([d.p.hp,d.stats.hits],[6,2]);
+    for(let i=0;i<5;i++){d.p.guard=0;d.hurt('shot')}
+    d.tune({lives:1});
+    assert.deepEqual([d.p.hp,d.state],[1,'fight']);
+    d.p.guard=0;d.hurt('shot');
+    assert.equal(d.state,'lost');
+    d.tune({lives:9});
+    assert.equal(d.p.hp,0);
+  }
+});

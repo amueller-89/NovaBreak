@@ -13,6 +13,7 @@ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 // Each slider stores its default, minimum, maximum and step.
 const TUNING={
   dodge:[15,0,100,1],
+  lives:[2,1,9,1],
   miss:[RULES.cooldown.parry*1000,0,1000,10],
   window:[RULES.duration.parry*1000,80,240,10],
   reach:[RULES.reach,26,80,1],
