@@ -36,7 +36,7 @@ The winning hit stops the clock and shorts out his armor. Small explosions race 
 
 ### [Vesper](design/vesper.md)
 
-Make the fight feel like a duet. Play eight counts, fold the wings for two counts, then echo eight. Phase two repeats the echo immediately, with no second call or breath. Both phases mix J, K and rests. A clean duet cracks a lens. A miss brings falling scales and three quick K counters after the final echo. The fan close behind a vault stays live until it clears. The next call waits. Keep the music moody, ethereal and menacing.
+Make the fight feel like a duet. Play one eight-count Call. Fold the wings for two counts before each eight-count Echo. Phase one has one Echo and phase two has two. Both phases mix J, K and rests. A clean duet cracks a lens. A miss brings falling scales and three quick K counters after the final echo. The fan close behind a vault stays live until it clears. The next call waits. Keep the music moody, ethereal and menacing.
 
 **Playtest question** — With phase one at 280 HP, how often does a clean run get past the third echo? Keep the reward for perfect returns.
 

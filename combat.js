@@ -50,13 +50,16 @@ function tuneValues(values={}){
 }
 
 const VESPER_STROKES=[.76,1.33,1.9], VESPER_SEAL=2.4;
-// One call, a two-count breath, then one or two consecutive answers.
+// Each eight-count answer gets its own two-count breath.
 const VESPER_STEP=.25;
 const VESPER_BAR=8*VESPER_STEP;
+const VESPER_BREATH=2*VESPER_STEP;
 const VESPER_CALL=.4;
 const VESPER_REST=VESPER_CALL+VESPER_BAR;
-const VESPER_ECHO=VESPER_REST+2*VESPER_STEP;
-const vesperEnd=phase=>VESPER_ECHO+(phase?2:1)*VESPER_BAR;
+const VESPER_ECHO=VESPER_REST+VESPER_BREATH;
+const VESPER_REPEAT_REST=VESPER_ECHO+VESPER_BAR;
+const VESPER_REPEAT=VESPER_REPEAT_REST+VESPER_BREATH;
+const vesperEnd=phase=>(phase?VESPER_REPEAT:VESPER_ECHO)+VESPER_BAR;
 function vesperScore(phase){
   const phrases=phase?
     ['JJ-K--JJ','J-K-JJK-','K-JJK-JJ','JJK-J-KJ']:
@@ -290,7 +293,7 @@ class Duel {
     } else if(type==='duet'){
       const melody=[...n].map((key,i)=>({key,i})).filter(note=>note.key!=='-');
       const slots=this.phase?melody.concat(melody):melody;
-      const beats=slots.map(({i},j)=>VESPER_ECHO+i*VESPER_STEP+(j>=melody.length?VESPER_BAR:0));
+      const beats=slots.map(({i},j)=>(j>=melody.length?VESPER_REPEAT:VESPER_ECHO)+i*VESPER_STEP);
       this.cleanEcho=false;
       this.lensBreak=0;
       this.goldSide=speed;

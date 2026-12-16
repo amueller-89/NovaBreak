@@ -491,7 +491,7 @@ test('infinite health keeps roll protection and missed Ring feedback across phas
 });
 
 for(const phase of [0,1]){
-  test(`Vesper phase ${phase+1} rests for two counts before echoing the mixed preview`,()=>{
+  test(`Vesper phase ${phase+1} rests for two counts before each Echo`,()=>{
     const calls=[],answers=[],warnings=[],cracks=[];
     const d=new Duel((event,data)=>{
       if(event==='chime')calls.push([data.key,d.elapsed]);
@@ -505,9 +505,10 @@ for(const phase of [0,1]){
     assert.equal(d.shots.length,0);
     assert.deepEqual(calls.map(([key])=>key),[...phrase.replaceAll('-','')]);
     assert.deepEqual(answers,[]);
-    const r=d.rhythm;
     const repeats=phase?2:1;
-    for(const [i,key] of [...phrase.repeat(repeats)].entries()){
+    const reply=phase?phrase+'--'+phrase:phrase;
+    const r=d.rhythm;
+    for(const [i,key] of [...reply].entries()){
       while(r.time<2.89+i*.25)d.step(tick);
       if(key!=='-')assert.ok(d.act(key==='J'?'parry':'redirect'));
     }
@@ -516,8 +517,10 @@ for(const phase of [0,1]){
     answers.forEach(([key,t],i)=>{
       const [called,at]=calls[i%calls.length];
       assert.equal(key,called);
-      assert.ok(Math.abs(t-at-2.5-2*Math.floor(i/calls.length))<tick*1.1);
+      const delay=i<calls.length?2.5:5;
+      assert.ok(Math.abs(t-at-delay)<tick*1.1);
     });
+    if(phase)assert.ok(Math.abs(answers[5][1]-answers[4][1]-.75)<tick*1.1);
     assert.deepEqual(cracks,[answers.length]);
     assert.equal(d.stats.perfect,phase?8:3);
     assert.equal(d.stats.counters,repeats);
@@ -527,7 +530,7 @@ for(const phase of [0,1]){
   for(const miss of phase?[2,7]:[2]){
     test(`Vesper phase ${phase+1} punishes a miss on note ${miss+1} with three counterable beams after the duet`,()=>{
       const impacts=[];
-      const extra=phase?2:0;
+      const extra=phase?2.5:0;
       const d=new Duel((event,data)=>{
         if(event==='scales'||event==='warn')assert.ok(d.t>=5.1+extra);
         if(event==='impact'){
@@ -591,9 +594,9 @@ test('Vesper loops both scores, swaps the lead wing and keeps practice unranked'
       assert.ok(r.melody.some(n=>n.key==='K'));
       assert.ok(r.melody.some(n=>n.key==='J'));
       assert.deepEqual(r.slots,phase?[...r.melody,...r.melody]:r.melody);
-      if(phase)r.melody.forEach((_,i)=>assert.equal(r.beats[i+r.melody.length],r.beats[i]+2));
+      if(phase)r.melody.forEach((_,i)=>assert.equal(r.beats[i+r.melody.length],r.beats[i]+2.5));
     },{boss:'vesper',phase,invulnerable:true});
-    advance(d,d.intro+(phase?54:46));
+    advance(d,d.intro+(phase?56:46));
     assert.deepEqual(calls,[1,1,1,-1,1]);
     assert.equal(d.p.hp,2);
     assert.ok(d.practice);

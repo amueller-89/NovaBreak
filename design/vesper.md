@@ -7,7 +7,7 @@ Vesper unlocks after Oni-9. Make the player feel like a duet partner. Listen to 
 Both phases use eighth notes at 120 BPM (250 ms per count). The Call lasts eight counts including Rests (`·`). Vesper folds her wings for two counts, so the first Echo starts **2.5 seconds after the Call begins**.
 
 - **Phase one · 280 HP** — Call, breath, Echo.
-- **Phase two · 515 HP · Counterpoint** — Call, breath, Echo, Echo. Repeat the same eight counts immediately. The track resets from `ECHO 1/2` to `ECHO 2/2` without another Call or breath.
+- **Phase two · 515 HP · Counterpoint** — Call, breath, Echo, breath, Echo. The wings fold and the track shows `READY` for two counts before each Echo. The second Echo starts 2.5 seconds after the first begins.
 
 | Duet | Phase one Call | Phase two Call | After the Echoes |
 | --- | --- | --- | --- |
@@ -44,12 +44,12 @@ The [cinematic poses](../vesper-motion.js) and [sound cues](../audio.js) follow 
 
 ## What changed
 
-The original J-only opening gave way to mixed J and K with a two-count breath. Phase two’s single Echo was replaced by the uninterrupted pair. Earlier Calls erased leftover shots, which could cut the post-vault Fan short.
+The original J-only opening gave way to mixed J and K. Phase two gained a second Echo, then a two-count breath between Echoes to split the opening duet’s four consecutive Js into `J J · · J J`. Earlier Calls erased leftover shots, which could cut the post-vault Fan short.
 
 ## Open playtest questions
 
 - Phase one rose from 215 to 280 HP to give clean runs room to finish the third Echo. How often do players reach its last note? Compare ordinary and perfect returns while preserving the perfect damage reward.
-- Can players hear and see the second Echo coming, especially across the four consecutive Js where the opening Phrase repeats?
+- Does the second wing fold give players enough warning to come back in on time, including when duet 3 restarts on K?
 
 **References** · [Design](../DESIGN.md) · [Glossary](../GLOSSARY.md) · [Player guide](../README.md#vesper-the-mourning-bell) · [Art](../ART.md)
 

@@ -2,6 +2,13 @@
 const aqua='#61fff1',gold='#ffd352',purple='#db8cff',pink='#ff4560',ink='#070c24';
 const accents={parry:aqua,perfect:gold,redirect:gold,vault:purple,roll:'#afd9ff'};
 const pendingParry='#2ac4ce';
+const vesperRepeating=d=>d.phase&&d.rhythm?.time>=VESPER_REPEAT_REST;
+// Reveal each Echo's Rings and prompts only when its two-count breath begins.
+function vesperLimit(d){
+  const r=d.rhythm;
+  if(r.time<VESPER_REST)return 0;
+  return vesperRepeating(d)?r.slots.length:r.melody.length;
+}
 const mothWing=new Path2D('M0 0H613L672 208L731 244L786 302L727 389L710 483L692 941H0Z');
 const mothBody=new Path2D();
 mothBody.rect(0,0,1672,941);
@@ -256,7 +263,8 @@ class Arena{
     const c=this.c,b=d.b,r=d.rhythm,img=this.vesper;
     if(!img.naturalWidth)return;
     const t=r?.time||0;
-    const fold=easePose((t-VESPER_REST)/.28)*(1-easePose((t-VESPER_ECHO+.13)/.19));
+    const echo=vesperRepeating(d)?VESPER_REPEAT:VESPER_ECHO;
+    const fold=easePose((t-echo+VESPER_BREATH)/.28)*(1-easePose((t-echo+.13)/.19));
     const entry=d.state==='intro'&&!d.change?easePose(d.intro/1.7):0;
     c.save();c.translate(b.x,b.y+14+fold*9-entry*100);
     this.glow(0,0,194,d.phase?'#f055994d':'#92ffe538');
@@ -432,9 +440,9 @@ class Arena{
   }
   melody(d){
     const r=d.rhythm;
-    const listen=r.time<VESPER_REST,ready=!listen&&r.time<VESPER_ECHO;
-    const second=d.phase&&r.time>=VESPER_ECHO+VESPER_BAR;
-    const start=listen?VESPER_CALL:VESPER_ECHO+(second?VESPER_BAR:0);
+    const listen=r.time<VESPER_REST,second=vesperRepeating(d);
+    const start=listen?VESPER_CALL:second?VESPER_REPEAT:VESPER_ECHO;
+    const ready=!listen&&r.time<start;
     const cursor=(r.time-start)/VESPER_STEP;
     const echo=d.phase?(second?'ECHO 2/2':'ECHO 1/2'):'ECHO';
     const label=r.index===r.beats.length?(d.cleanEcho?'CLEAR':'MISS'):listen?'LISTEN':ready?'READY':echo;
@@ -452,8 +460,8 @@ class Arena{
     }
     const marker=537+48*clamp(cursor,-2,7.6);
     this.path([[marker-6,109],[marker,102],[marker+6,109]],'#fff');
-    const next=r.slots[r.index];
-    if(!listen&&next&&r.beats[r.index]-r.time<.54&&this.config.hints){
+    const next=r.index<vesperLimit(d)&&r.slots[r.index];
+    if(next&&r.beats[r.index]-r.time<.54&&this.config.hints){
       const redirect=next.key==='K',col=redirect?gold:aqua;
       const x=clamp(d.p.x,94,1186);
       this.box(x-76,d.p.y-109,146,26,ink,col);
@@ -469,12 +477,12 @@ class Arena{
   rhythm(d){
     const r=d.rhythm;
     if(!r)return;
-    if(r.slots&&r.time<VESPER_REST)return this.melody(d);
+    const limit=r.slots?vesperLimit(d):r.beats.length;
     const c=this.c,{x,y}=d.p;
     const radius=52;
     // The entire wave follows the pilot. Spacing on screen is proportional
     // to the time between taps, even when the pilot moves or rolls.
-    for(let i=r.beats.length-1;i>=r.index;i--){
+    for(let i=limit-1;i>=r.index;i--){
       const left=r.beats[i]-r.time;
       if(left>BEAT_LEAD)continue;
       if(r.slots?.[i].key==='K'){
@@ -502,7 +510,7 @@ class Arena{
       }
       c.restore();
     }
-    if(r.index<r.beats.length){
+    if(r.index<limit){
       c.save();c.translate(x,y);
       const redirect=r.slots?.[r.index].key==='K';
       const cue=r.beats[r.index]-r.time<=d.duration[redirect?'redirect':'parry']/2;
@@ -696,7 +704,7 @@ class Arena{
       const charge=Math.max(0,1-p.cd[name]/d.cooldown[name]),color=accents[name];
       const next=d.rhythm?.slots?.[d.rhythm.index];
       const active=d.stage?(d.stage.prompt(d)===name||(name==='roll'&&d.stage.crossing&&d.stage.unsafe(p))):d.special?.kind===name||(d.rhythm?.slots?
-        d.rhythm.time>=VESPER_REST&&key===next?.key:d.rhythm&&name==='parry');
+        d.rhythm.index<vesperLimit(d)&&key===next?.key:d.rhythm&&name==='parry');
       this.box(x,y,164,43,active?color:ink+'ee',active?'white':'#647597',9);
       this.box(x+3,y+40,158*charge,3,color,null,1);
       const w=i===1?61:31;
