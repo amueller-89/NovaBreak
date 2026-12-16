@@ -9,6 +9,9 @@
 
 ## Completed
 
+- [x] **Directional rolls.** Double-tap WASD or an arrow key within 240 ms. The keyboard binding and help text can [restore Space together](ARCHITECTURE.md#keyboard-rolls). Touch retains its Roll button.
+- [x] **Phrase test timing.** Allow three active seconds for the last projectiles and returns before leaving or repeating a Phrase test.
+
 - [x] **[Developer pattern editor](README.md#pattern-editor).** The four bosses have 48 authored Phrase slots across eight phases. Edit on the beat grid, manage tagged profiles, set practice defaults and test seeded choices through Review. Shared edits default to the current profile. [Implementation notes](PATTERN-EDITOR-PLAN.md).
 
 - [x] **[Replays and rewind](README.md#rewind-and-save-a-fight).** Review after death or from pause, seek to any tick and try a new unranked response. The replay controls show movement and action presses at each tick. Save locally or exchange verified .nbr files.

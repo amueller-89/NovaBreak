@@ -241,3 +241,58 @@ test('successful beam K clears its own cooldown while a missed K and a successfu
   }
   assert.equal(d.stats.counters,2);
 });
+for(const boss of Object.keys(BOSSES)){
+  for(const scope of ['phrase','context','neighbors']){
+    test(boss+' '+scope+' ends with three active seconds and no new attacks or switches',()=>{
+      const profile=Patterns.original(boss);
+      const d=trial(profile,{},{scope,index:1});
+      for(let ticks=0;!d.tailTicks&&ticks<6500;ticks++)simulate(d,1);
+      assert.equal(d.tailTicks,360);
+      const {tick,elapsed,attackId}=d;
+      const station=d.stage?.station;
+      const shots=d.shots.length;
+      assert.equal(d.press('roll',0,-1),true);
+      simulate(d,359);
+      assert.equal(d.completed,false);
+      assert.equal(d.tailTicks,1);
+      simulate(d,1);
+      assert.equal(d.completed,true);
+      assert.ok(Math.abs(d.elapsed-elapsed-3)<1e-8);
+      assert.equal(d.attackId,attackId);
+      assert.equal(d.loop,0);
+      assert.equal(d.stage?.station,station);
+      assert.equal(d.held,false);
+      if(shots)assert.ok(d.shots.length<shots);
+      const r=roundTrip(d);
+      assert.equal(r.seek(tick+100).tailTicks,260);
+      const branch=r.branch(tick+100);
+      simulate(branch,260);
+      assert.equal(branch.completed,true);
+    });
+  }
+}
+test('Oni opening Fans can hit after the authored break and hit freezes preserve active time',()=>{
+  const d=trial(Patterns.original('oni'),{},{scope:'phrase'});
+  simulate(d,350);
+  assert.ok(d.tailTicks>0);
+  const hits=d.stats.hits;
+  simulate(d,50);
+  assert.ok(d.stats.hits>hits);
+  const {tick,elapsed}=d;
+  while(!d.completed&&d.tick<900)simulate(d,1);
+  assert.ok(d.completed);
+  assert.ok(Math.abs(d.elapsed-5.7)<=1/120+1e-8);
+  assert.ok(d.tick>5.7*120);
+  assert.ok(d.elapsed>elapsed&&d.tick>tick);
+  roundTrip(d);
+});
+test('old Phrase recordings, phase tests and full fights keep their previous loop boundaries',()=>{
+  const profile=Patterns.original('oni');
+  for(const settings of [{scope:'phrase',version:1},{scope:'phase'},{scope:'full'}]){
+    const d=trial(profile,{},settings);
+    for(let i=0;i<5000&&!d.loop;i++)simulate(d,1);
+    assert.equal(d.loop,1);
+    assert.equal(d.tailTicks,undefined);
+    roundTrip(d);
+  }
+});

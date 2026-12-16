@@ -6,7 +6,7 @@ To play locally, open **index.html** from a copy of the repository. No server or
 
 ## Oni-9
 
-Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, roll sideways into a gap and stay there until the lanes fade.
+Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, double-tap left or right to roll into a gap and stay there until the lanes fade.
 
 Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). Two hits in one phase end the run. Breaking the first health bar restores both hearts, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
 
@@ -32,7 +32,7 @@ Vesper's score layers slow synth chords, stereo bells and a bass pulse that quic
 
 Choose **Review** from pause or results, including after a loss. Drag the timeline or enter a position in seconds. Red diamonds mark hits and gold marks the phase break. The replay clock includes intros, freezes and the Snap. The fight clock counts scored time.
 
-The keycaps below the arena show movement and recorded J, K, L and Space presses, including attempts during Lockout. Arrows represent movement from any control scheme. Action keys flash briefly during playback. Pause or step to see the exact input tick.
+The keycaps below the arena show movement, J, K, L and Roll inputs, including attempts during Lockout. Arrows represent movement from any control scheme. Action keys flash briefly during playback. Pause or step to see the exact input tick.
 
 | Control | Action |
 | --- | --- |
@@ -69,7 +69,7 @@ Click the sword hilt, choose **Start Game → Patterns**, then select a boss. Al
 - **Arrange.** The top strip runs left to right. The Loop arrow marks the first repeating slot. Set the number of opening slots in the phase inspector. Select a saved phase to replace the current one or a Phrase to insert it after the selection. The duplicate slot button makes an independent copy. Use the arrows to reorder slots.
 - **Edit.** Click the grid to place the cursor, then click a Move or drag it onto the grid. Drag K or L by the body to snap its impact. Drag the leading edge to change the Tell. The gold handle adjusts the end of the break. Ripple shifts the remaining schedule. Turning it off compensates in the following Phrase. Click the notes of a Call to cycle through J, K and Rest. Echoes follow automatically.
 - **Keys.** Shift-click toggles individual Moves. The arrow keys nudge the selection or cursor, Delete removes Moves and Space tests the Phrase. Use Cmd or Ctrl with D to duplicate Moves, S to save, Z to undo and Shift-Z to redo. Use Free for single-tick placement.
-- **Test Phrase** starts the selected Phrase immediately, even before any edits. Neighbors includes the adjacent slots. For carry-over, check **From phase start** and test the Phrase. Earlier slots run with a stationary pilot and infinite health until the selected lead-in. Hits during that simulation remain in Review. Phase starts with its opening. Full fight starts in phase one and keeps the normal transition. The step control advances one 120 Hz tick in an editor test. Test HP, seed, speed, click and hitboxes stay outside the profile.
+- **Test Phrase** starts the selected Phrase immediately, even before any edits. Neighbors includes the adjacent slots. For carry-over, check **From phase start** and test the Phrase. Earlier slots run with a stationary pilot and infinite health until the selected lead-in. Hits during that simulation remain in Review. Phase starts with its opening. Full fight starts in phase one and keeps the normal transition. Phrase tests, including Neighbors and From phase start, give you three more seconds to dodge or return the last shots before returning to the editor or restarting a loop. No new attacks start during those seconds. Phase tests and full fights keep their original timing. The step control advances one 120 Hz tick in an editor test. Test HP, seed, speed, click and hitboxes stay outside the profile.
 - **Save.** The header saves the complete profile. Save Phrase and Save phase store reusable items independently. Click the profile name to change its name or keywords. Commas separate free keywords. The library searches names, keywords and Types. Use ••• for rename, duplicate, export, previous revision, archive and restore. The star chooses one saved default per boss for both practice starts. **Use Original** clears that choice. Ranked fights always use Original.
 - **Reuse.** When two profiles use a Phrase, saving an edit offers **Only this profile** and **Change this phrase in every profile**. The first detaches the changed Phrase. The second updates all listed custom profiles, including archived ones. The protected Original stays intact. A library save alone leaves profiles pinned until a profile save.
 - **Randomize.** Give several Phrases a shared Type, then open **Slot** to choose that Type and include candidates. Change weights on the Phrases, toggle repeat avoidance and reroll the seed. The strip previews the first pass. Refresh the pool to include newly eligible items. A lone candidate can repeat.
@@ -81,7 +81,7 @@ Phase one opens with two Crossings before any Rings appear. Move up to the middl
 
 Tap **J J ·** six times in a row at 90 BPM. Each count lasts a third of a second. Tap on the kick, tap on the snare, then rest. The rail clacks mark both taps even with music off. Watch the cyan rings meet the four markers around your pilot. The note strip turns gold for a perfect parry and cyan for a regular parry.
 
-While parrying, use W or S to move to the cyan track before the other two light up. Space plus a direction rolls one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
+While parrying, use W or S to move to the cyan track before the other two light up. Double-tap W or S, or the up or down arrow, to roll one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
 
 The clear track changes three times per run in phase one and five times in Switchback. After two runs, dodge or parry three ordinary fans, then redirect the headlight in phase one or vault the spikes in phase two.
 
@@ -103,7 +103,7 @@ The same rules apply in both phases. All three TVs use the ordinary orb tuning. 
 | --- | --- |
 | WASD or arrows | Move |
 | J or click in arena | Parry one cyan shot or one closing ring per press. |
-| Space | Roll in the current movement direction, or horizontally when stationary |
+| Double-tap a WASD or arrow key | Roll in the tapped direction. Release between taps and press twice within 240 ms. |
 | K | Redirect a gold beam or answer a gold note when the marks flash white |
 | L | Clear the descending violet spikes when the arrows flash white |
 | Esc or P | Pause or resume |

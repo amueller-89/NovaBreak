@@ -21,11 +21,19 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 
 Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosses/redline) and [dead-air](bosses/dead-air). Their IDs are `oni`, `vesper`, `redline` and `deadair`. Keep IDs stable across saves, tuning settings and recordings. The root `combat.js` and `scores.js` forward old Node imports to the engine.
 
+### Keyboard rolls
+
+[KeyboardRoll](engine/keyboard.js) recognizes two separate direction presses within 240 ms of real time. The second press sends the existing roll command and a direction vector. A held key cannot roll automatically. Input resets, phase transitions and Snaps clear pending taps. Review reads the recorded roll directly, so playback speed and the active keyboard binding cannot change the action.
+
+To restore Space alongside double taps, set `KeyboardRoll.space` to `true` in [engine/keyboard.js](engine/keyboard.js) and run `node build.js`. This switches the binding, manual, action bar and boss prompts together. The touch button, editor and Review shortcuts are independent. Check the keyboard path with `node tools/roll-check.js`.
+
 ### Pattern practice
 
 The public Duel keeps the shipped score and stage implementations. A profile stores two phases, slot order, opening count, embedded Phrase revisions and weighted candidate copies. Each boss adapter defines editable parameters and derives events or a stage subclass. Oni-9 and Vesper read their existing authored scores. Redline and Dead Air preserve native tick clocks. Check both stage adapters whenever their public schedules change.
 
 PatternDuel always starts in practice. It resolves the opening and first Loop at phase start, then draws each new Loop before its first cue. Dead Air preselects the following Loop during the final station so NEXT, the Snap and a restored branch agree. Candidate order and seed are part of the recording. Absolute seconds and full precision native tick conversions preserve off-grid attacks. Display rounding never rewrites an untouched field.
+
+Version 2 Phrase tests stop scheduling at the end of the selected passage and run another 360 active ticks with the field intact. Redline stops scheduling Crossings and Dead Air holds the Live channel without freezing shots. A hit freeze or pause leaves the remaining time unchanged. Phase tests, full fights and saved version 1 clips retain their original boundaries.
 
 Edited tapes carry a versioned, validated pattern in `initial.pattern` with scope, selected slot, lead, preview branch, revision and digest. Keep the existing simulation fingerprint for unchanged public fights. Bump the pattern version when breaking edited playback. Snapshots include the selected sequence, stage position and pending draws. Review needs no database access to recreate an edited test.
 

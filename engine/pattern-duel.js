@@ -2,19 +2,24 @@
 const patternModel=typeof module==='undefined'?Patterns:require('./patterns.js');
 const PatternBase=typeof module==='undefined'?Duel:require('./duel.js').Duel;
 class PatternDuel extends PatternBase{
+  static followThroughTicks=3*120;
+  static phraseScope(scope){return ['phrase','neighbors','context'].includes(scope)}
   static pack(profile,options={}){
     const settings={scope:'full',index:0,lead:0,branch:'auto',revision:0,...options};
-    const payload={version:1,profile:structuredClone(profile),...settings};
+    // Version 1 clips ended on the boundary. Keep their exact simulation and
+    // checkpoint shape for recordings made before the follow-through.
+    const version=this.phraseScope(settings.scope)?2:1;
+    const payload={version,profile:structuredClone(profile),...settings};
     const log=typeof module==='undefined'?Timeline:require('./timeline.js');
     return {...payload,hash:log.digest(payload)};
   }
   static verify(pattern,boss,n){
     const {profile,scope,index,lead,branch,revision,hash,version}=pattern;
-    if(version!==1||Object.keys(pattern).length!==8||profile.boss!==boss||
+    if(!(version===1||version===2&&this.phraseScope(scope))||Object.keys(pattern).length!==8||profile.boss!==boss||
       !['phrase','neighbors','phase','full','context'].includes(scope)||!['auto','clean','miss'].includes(branch)||
       !Number.isInteger(index)||index<0||index>=profile.phases[n].slots.length||
       !Number.isFinite(lead)||lead<0||lead>10||!Number.isSafeInteger(revision)||revision<0||
-      this.pack(profile,{scope,index,lead,branch,revision}).hash!==hash)throw Error('invalid');
+      this.pack(profile,{scope,index,lead,branch,revision,version}).hash!==hash)throw Error('invalid');
     patternModel.validate(boss,n,'profile',profile);
   }
   constructor(emit=()=>{},opts){
@@ -61,13 +66,20 @@ class PatternDuel extends PatternBase{
     this.lastPhrase=null;
     this.sequence=patternModel.draw(this,this.arrangement);
     this.completed=false;
-
+    if(this.pattern.version===2){
+      if(scope==='context')this.sequence.length=index+1;
+      const last=this.sequence.at(-1);
+      this.testEnd=last.at+last.p.duration;
+    }
     if(this.stage){
       Object.setPrototypeOf(this.stage,this.adapter.Stage.prototype);
       this.stageIndex=0;
       this.stageStart=0;
       this.stageSlot();
-    }else this.events=patternModel.compile(this);
+    }else{
+      this.events=patternModel.compile(this);
+      if(this.pattern.version===2)this.events=this.events.filter(e=>e.type!=='loop');
+    }
   }
   stageSlot(){
     const s=this.stage;
@@ -125,7 +137,22 @@ class PatternDuel extends PatternBase{
       this.leadTicks--;
       return;
     }
+    const before=this.elapsed;
     super.advanceTick(...args);
+    if(this.pattern.version===2){
+      // Count only active ticks. Pausing, hit freezes and earlier Snaps cost
+      // none of the time available to dodge or return the last volley.
+      if(this.elapsed===before||this.completed)return;
+      if(this.tailTicks){
+        this.tailTicks--;
+        this.completed=this.tailTicks===0;
+      }else if(this.stage){
+        const last=this.sequence.length-1;
+        if(this.stageIndex===last&&this.stage.tick-this.stageStart>=Math.round(this.sequence[last].p.duration*120))
+          this.tailTicks=PatternDuel.followThroughTicks;
+      }else if(this.t>=this.testEnd)this.tailTicks=PatternDuel.followThroughTicks;
+      return;
+    }
     if(this.pattern.scope==='context'&&!this.completed){
       const target=this.sequence[this.pattern.index];
       this.completed=this.stage?this.stageIndex>this.pattern.index:this.t>=target.at+target.p.duration;

@@ -116,8 +116,10 @@ class Replay{
     const ages={};
     let sampled=false;
     for(let j=i-1;j>=0&&rows[j][0]>=tick-trail;j--){
-      const [at,name,a,b]=rows[j];
+      const [at,name,a,b,c]=rows[j];
       if(name==='move'&&at===tick&&!sampled){x=a;y=b;sampled=true}
+      // A quick double tap can be released between consecutive movement samples.
+      if(at===tick&&name==='press'&&a==='roll'&&(b||c)){x=b;y=c;sampled=true}
       if(name==='press'||name==='act')ages[a]??=tick-at;
     }
     if(x<0)ages.left=0;

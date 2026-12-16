@@ -25,11 +25,17 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   const test=page.locator('[data-a="play/phrase"]');
   assert.ok((await test.boundingBox()).x>=0);
   assert.ok((await test.innerText()).includes(await page.evaluate(()=>PATTERN_TEXT.test)));
+  await field('infinite').check();
   await test.click({position:{x:24,y:12}});
   await frames(42);
   assert.deepEqual(await page.evaluate(()=>[ui,duel.boss,duel.phase,duel.shots.length>0]),['fight','oni',0,true]);
   await frames(150);
+  assert.deepEqual(await page.evaluate(()=>[ui,duel.tailTicks>0,duel.loop]),['fight',true,0]);
+  await frames(180);
   assert.equal(await screen(),'editor');
+  await act('watch');await page.locator('#watchBack').waitFor();
+  assert.ok(await page.evaluate(()=>review.tape.end.elapsed>=5.7&&review.tape.end.stats.hits>=2));
+  await click('#watchBack');
   await act('play/phase');
   await frames(45);
   assert.deepEqual(await page.evaluate(()=>[ui,duel.phase,duel.pattern.scope]),['fight',0,'phase']);

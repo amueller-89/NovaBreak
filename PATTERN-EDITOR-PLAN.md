@@ -29,7 +29,7 @@ Open a boss to see its **Profiles**, **Phases** and **Phrases**. Each level supp
 
 ## Test without losing your place
 
-From any selection, start a test directly against the current draft. No save or default change is required. Offer **Phrase**, **Phase** and **Full fight** scopes. A Phrase can repeat alone or play with its neighbors. Phase tests can loop at the phase end. Full fights use the real transition and healing rules. Standalone tests use a compatible boss and phase context.
+From any selection, start a test directly against the current draft. No save or default change is required. Offer **Phrase**, **Phase** and **Full fight** scopes. A Phrase can repeat alone or play with its neighbors. Each Phrase test ends with three active seconds for the final shots and returns to travel. New attacks, Crossings and station changes stop during this interval. The authored break stays unchanged. Phase tests can loop at the phase end. Full fights use the real transition and healing rules. Standalone tests use a compatible boss and phase context.
 
 Retry restores the same starting state and seed. Offer a separate reroll. Return from play, death or Review to the selected Move, playhead, zoom, filters and undo history. Keep practice overrides such as infinite health, speed and temporary HP separate from authored profile values.
 

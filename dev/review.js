@@ -223,7 +223,7 @@ function reviewFrame(delta){
 function replayKeys(){
   const key=(name,label)=>'<kbd data-key="'+name+'">'+label+'</kbd>';
   const arrows=Object.entries(replayText.directions).map(([name,label])=>key(name,label)).join('');
-  const actions=['parry','redirect','vault','roll'].map(name=>key(name,escapeHTML(HUD.keys[name]))).join('');
+  const actions=['parry','redirect','vault','roll'].map(name=>key(name,escapeHTML(name==='roll'?HUD.actions.roll:HUD.keys[name]))).join('');
   return '<div class="replayKeys" role="group" aria-label="'+replayText.inputs+'"><div>'+arrows+'</div>'+actions+'</div>';
 }
 function drawReplayKeys(r){

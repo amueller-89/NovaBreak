@@ -7,6 +7,12 @@
       const {tick}=this;
       this.hot=this.crossing=false;
       d.b.x=640+Math.sin(tick/280)*245;
+      if(d.tailTicks!==undefined){
+        this.warmup=0;
+        this.pos+=1/40;
+        if(d.rhythm)d.rhythm.time=this.pos/3;
+        return;
+      }
       const {p,local}=d.stageSlot();
       const step=Math.floor(local/40);
       this.pos=local/40;

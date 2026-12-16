@@ -33,9 +33,12 @@ const MANUAL = {
     deadair: "Tap once per solid shot. The trail shows which TV fired it."
   },
   roll: {
-    key: "Space",
+    key: "2×",
     name: "Roll",
-    description: "Roll through red orbs or move around them. They cannot be parried. Leave striped lanes before they ignite."
+    description: "Double-tap a movement key to roll that way. Roll through red orbs or move around them. Leave striped lanes before they ignite.",
+    touch: "Steer and tap Roll to pass through red orbs. Leave striped lanes before they ignite.",
+    spaceKey: "Space",
+    withSpace: "Press Space while moving or double-tap a direction to roll through red orbs. Leave striped lanes before they ignite."
   },
   redirect: {
     key: "K",

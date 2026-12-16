@@ -197,3 +197,14 @@ test('previous K rule stays exact on replay, seek and takeover',()=>{
   assert.deepEqual(new Replay(fork,current).duel.stats,branch.stats);
   assert.throws(()=>Recording.parse(text,'other'),/version/);
 });
+test('a roll between movement samples shows its recorded direction on the press tick',()=>{
+  const d=start({retry:true});
+  step(d);
+  d.press('roll',0,-1);
+  step(d);
+  const r=load(save(d));
+  r.seek(1);
+  assert.deepEqual(r.inputsAtCursor(),{roll:0,up:0});
+  r.seek(2);
+  assert.deepEqual(r.inputsAtCursor(),{});
+});

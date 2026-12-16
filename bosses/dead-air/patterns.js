@@ -7,12 +7,14 @@
     get nextChannel(){return this.upNext}
     get remaining(){return (this.limit-this.age)/120}
     hold(d){
+      if(d.tailTicks!==undefined)return false;
       const prev=this.station;
       const held=super.hold(d);
       if(this.station!==prev)d.stageSlot();
       return held;
     }
     broadcast(d){
+      if(d.tailTicks!==undefined)return;
       const {p}=d.stageSlot();
       const ch=this.channel;
       this.bar=this.station;

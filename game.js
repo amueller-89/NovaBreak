@@ -15,12 +15,19 @@ const nextBoard=()=>roster[(roster.indexOf(boardId())+1)%progress.count];
 let board=boards.oni,justUnlocked=null;
 let result=null,saved=null,letter=0,initials=RESULTS.startingLetters;
 let run={};
-const keys=new Set();
+const keys=new Set(),rollGesture=new KeyboardRoll();
 let ui='title',backTo='title',duel,attempt=0,selected=0,choices=[],endDelay=0;
 let moveId=null,ox=0,oy=0,ax=0,ay=0;
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const menuButton=(id,label,symbol)=>'<button data-cmd="'+id+'">'+icon(symbol)+label+'</button>';
 const menu=htmlText(MENUS),manual=htmlText(MANUAL),results=htmlText(RESULTS);
+if(KeyboardRoll.space){
+  manual.roll.key=manual.roll.spaceKey;
+  manual.roll.description=manual.roll.withSpace;
+  HUD.keys.roll=HUD.spaceRoll;
+  BOSS_TEXT.oni.roll=BOSS_TEXT.oni.spaceRoll;
+  BOSS_TEXT.redline.intro=BOSS_TEXT.redline.spaceIntro;
+}
 const practiceText=htmlText(PRACTICE);
 const bossName=id=>escapeHTML(BOSSES[id].name);
 document.title=MENUS.title;
@@ -123,6 +130,7 @@ function select(i,beep=false){
   choices.forEach((b,j)=>b.classList.toggle('chosen',j===next));
 }
 function resetInput(preserve=false){
+  rollGesture.reset();
   keys.clear();moveId=null;ax=ay=0;if(!preserve)duel?.clearBuffer();
   $('stick').hidden=true;
 }
@@ -194,7 +202,7 @@ function show(next,index=0,preserve=false){
     const {move,parry,roll,redirect,vault}=manual;
     body='<p>'+manualIntroHTML(manual,duel)+'</p><div class="guide">'+
       row(move,'white',(coarse?move.touch:move.keyboard)+' '+move.hitbox)+
-      row(parry,'var(--aqua)',parry[duel?.boss])+row(roll,'white')+
+      row(parry,'var(--aqua)',parry[duel?.boss])+row(roll,'white',coarse?roll.touch:roll.description)+
       row(redirect,'var(--gold)')+row(vault,'var(--purple)')+'</div>';
     buttons=menuButton('back',menu.back,'back');
   } else if(next==='scores'){
@@ -390,7 +398,8 @@ function trackChoice(event){
 }
 document.addEventListener('pointermove',trackChoice);
 document.addEventListener('focusin',trackChoice);
-const bindings={KeyJ:'parry',Space:'roll',KeyK:'redirect',KeyL:'vault'};
+const bindings={KeyJ:'parry',KeyK:'redirect',KeyL:'vault'};
+if(KeyboardRoll.space)bindings.Space='roll';
 document.addEventListener('keydown',e=>{
   if(ui==='editor')return editor.key(e);
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
@@ -437,8 +446,10 @@ document.addEventListener('keydown',e=>{
   if(key==='Escape'||key==='KeyP')return pause();
   if(ui==='fight') {
     if(endDelay||duel.releaseNameplate())return;
+    const roll=duel.state==='fight'&&!duel.held&&!duel.leadTicks&&rollGesture.down(key,e.timeStamp,keys);
     keys.add(key);
-    if(bindings[key])action(bindings[key]);
+    if(roll)duel.press('roll',...roll);
+    else if(bindings[key])action(bindings[key]);
   } else if(key==='Enter'||key==='Space'){
     const focused=document.activeElement;
     if(focused.tagName==='BUTTON'&&!choices.includes(focused))focused.click();
@@ -507,6 +518,7 @@ function frame(now){
       bank-=RULES.step;
       if(!endDelay&&!['won','lost'].includes(duel.state)){
         duel.step(RULES.step,mx,my);
+        if(duel.state!=='fight'||duel.held)rollGesture.reset();
         if(run.editor){
           editor.observe(duel);
           if(duel.completed&&duel.pattern.scope!=='full'){bank=0;break}

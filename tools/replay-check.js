@@ -140,6 +140,8 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await page.locator('#menu [data-cmd=start]').tap();
   await page.locator('.opponent:not(:disabled)').tap();
   await page.evaluate(()=>{while(duel.tick<900)duel.step(RULES.step)});
+  await page.locator('#touch [data-action=roll]').tap();
+  assert.equal(await page.evaluate(()=>duel.stats.rolls),1);
   await page.keyboard.down('ArrowLeft');
   await page.locator('#halt').tap();
   await page.locator('button[data-cmd=review]').tap();await watch();
