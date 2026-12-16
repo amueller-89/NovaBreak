@@ -1,6 +1,5 @@
 'use strict';
 BOSSES.oni.View=class OniArena extends Arena{
-  phaseHint(){return 'BOTH HEARTS RESTORED'}
   event(name,e){
     const {x,y}=e;
     switch(name){
@@ -271,7 +270,7 @@ BOSSES.oni.View=class OniArena extends Arena{
     this.path([[glint-86,-57],[glint,-60],[glint+86,-57],[glint,-54]],'white');
     c.restore();
     c.save();c.globalAlpha=enter*(1-exit);
-    const hint=overdrive?(d.infiniteHealth?'PHASE 02':'PHASE 02    /    BOTH HEARTS RESTORED'):
+    const hint=overdrive?'PHASE 02':
       this.touch?'TAP PARRY TO RETURN CYAN ORBS':'TAP  J  TO RETURN CYAN ORBS';
     this.text(hint,640,overdrive?479:640,21,aqua,'center',false,7);
     c.restore();

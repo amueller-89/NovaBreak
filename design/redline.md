@@ -1,6 +1,6 @@
 # Redline, the Last Express
 
-**Developer-only, unranked.** One hand keeps `J J ·` going while the other steers to the cyan track. The payoff is landing a perfect parry halfway through a roll and carrying the beat into the next pair.
+Redline unlocks after Vesper. The reference clear now earns a ranked score with unchanged combat timing. One hand keeps `J J ·` going while the other steers to the cyan track. The payoff is landing a perfect parry halfway through a roll and carrying the beat into the next pair.
 
 ## Current fight
 

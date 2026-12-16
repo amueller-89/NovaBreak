@@ -101,7 +101,7 @@ function airHost(v,t,zoom,age,opening,dying,roll){
   c.restore();
 }
 
-function airPlate(v,age,opening,infinite){
+function airPlate(v,age,opening){
   if(age<-.12||age>1.3)return;
   const c=v.c,neon=PROGRAMS[1].color;
   const out=smooth((age-(opening?1.06:.86))/.22);
@@ -124,7 +124,7 @@ function airPlate(v,age,opening,infinite){
   c.restore();
   c.save();c.globalAlpha=enter*(1-out);
   const hint=opening?'PARRY CYAN    /    DODGE RED    /    SNAP SWITCHES TV':
-    infinite?'PHASE 02    /    NEON LIVE':'PHASE 02    /    BOTH HEARTS RESTORED';
+    'PHASE 02';
   v.text(hint,640,662,20,aqua,'center',false,6);
   c.restore();
 }
@@ -186,8 +186,11 @@ function paintBroadcast(v,d){
       }
       c.restore();
     }
-    if(!dying)airPlate(v,age,opening,d.infiniteHealth);
+    if(!dying)airPlate(v,age,opening);
     const visible=opening?leave:1-zoom;
+    if(d.change&&!d.infiniteHealth&&visible<1){
+      c.save();c.globalAlpha=(1-visible)*smooth((age+.2)/.2);v.health(d);c.restore();
+    }
     if(visible>0){
       c.save();c.globalAlpha=visible;v.player(d);v.hud(d);c.restore();
     }

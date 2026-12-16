@@ -73,7 +73,7 @@ test('Redline catches the skid once, then derails with combat and the clock stop
   assert.ok(Math.abs(d.death.time+d.death.resultsDelay-3.5)<RULES.step);
   assert.equal(d.stage.tick,tick);
   assert.equal(d.elapsed,end);
-  assert.equal(scoreRun(d),null);
+  assert.equal(scoreRun(d).ms,Math.round(end*1000));
 });
 test('Redline enters safely, then teaches two Crossings before counting in',()=>{
   const events=[];

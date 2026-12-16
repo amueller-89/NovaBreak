@@ -4,7 +4,7 @@
   const boss={
     fight,
     id:'deadair',name:'Dead Air',title:'The Pirate Broadcaster',second:'SECOND SET',
-    hp:[320,465],devOnly:true,art:{deadair:'deadair',broadcast:'broadcast'},
+    hp:[320,465],devOnly:false,art:{deadair:'deadair',broadcast:'broadcast'},
     portrait:'deadair',
     guide:()=>'Only the LIVE TV can hit you. Hollow shots turn solid when the host snaps to their channel.',
     parryHint:'Tap once per solid cyan shot. The trail shows which TV fired it.',

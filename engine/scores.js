@@ -67,4 +67,33 @@ class Scoreboard{
     return entry;
   }
 }
-if(typeof module!=='undefined')module.exports={Scoreboard,grade,scoreRun,tally,SCORE_KEY};
+// Each clear persists immediately, even when initials are skipped.
+class Progression{
+  constructor(roster,boards,storage){
+    this.roster=roster;
+    this.storage=storage;
+    this.count=1;
+    // Legacy Vesper scores also prove Oni-9 was cleared. Older experimental
+    // boards stay intact without bypassing the new unlock order.
+    if(boards.vesper?.rows.length)this.count=3;
+    else if(boards.oni.rows.length)this.count=2;
+    while(this.count<roster.length){
+      try{if(storage().getItem(this.key(roster[this.count]))!=='1')break}
+      catch{break}
+      this.count++;
+    }
+  }
+  key(id){return id==='vesper'?'novaVesperUnlocked':'novaBreak.unlocked.'+id}
+  has(id){
+    const i=this.roster.indexOf(id);
+    return i>=0&&i<this.count;
+  }
+  clear(d){
+    const next=this.roster[this.count];
+    if(!next||d.boss!==this.roster[this.count-1]||!scoreRun(d))return null;
+    this.count++;
+    try{this.storage().setItem(this.key(next),'1')}catch{}
+    return next;
+  }
+}
+if(typeof module!=='undefined')module.exports={Progression,Scoreboard,grade,scoreRun,tally,SCORE_KEY};

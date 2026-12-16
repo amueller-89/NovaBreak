@@ -4,7 +4,7 @@
   const boss={
     fight,
     id:'redline',name:'Redline',title:'The Last Express',second:'SWITCHBACK',
-    hp:[340,515],devOnly:true,art:{redline:'redline',crossing:'crossing'},
+    hp:[340,515],devOnly:false,art:{redline:'redline',crossing:'crossing'},
     portrait:'redline',
     guide:()=>'Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.',
     hints:()=>({

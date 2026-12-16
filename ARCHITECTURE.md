@@ -25,7 +25,7 @@ Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosse
 3. The frame loop takes fixed steps of 1/120 s. `Duel.step` samples input, handles cinematic and frozen ticks, advances movement and attacks, judges defenses, resolves projectiles and applies returns. `d.tick` counts all simulation steps. `d.elapsed` counts scored fight time. Pausing stops steps. Rate changes adjust how quickly steps run.
 4. Oni-9 and Vesper supply scheduled events through `fight.score(phase)`. Redline and Dead Air supply a phase-local `fight.Stage` with its own clock. Each fight owns its state and emits cues through the duel. Views and tracks consume those cues. Keep browser objects, wall clocks and visual randomness out of simulation state.
 5. The engine owns intro holds, retries, phase jumps, healing, score freezes and victory flow. A boss specifies `titleAt`, `holdAt`, `entrance` and `recoverAt` in seconds. Use `d.entryTime` for opening poses and `definition.plate(phase)` for names. Each fight draws its own plate. A press can release the opening hold without becoming an attack. On victory the shared defeated label waits for fresh input before results.
-6. Developer-only fights, phase jumps and infinite health are unranked. Playback and restored snapshots carry `inspection` and cannot score or unlock Vesper. Keep changes to settings and progression in the browser layer.
+6. Developer-only fights, phase jumps and infinite health are unranked. Playback and restored snapshots carry `inspection` and cannot score or advance the roster. Keep changes to settings and progression in the browser layer.
 
 ### Inspect a run
 

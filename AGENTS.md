@@ -32,7 +32,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the file map, simulation lifecycle, r
 
 - One J press returns one Orb or answers one Ring. Success resets immediately. Burns require movement or a roll. Keep the cyan, red, gold and violet cues consistent.
 - Maintain the two-heart challenge, phase healing and total hit count across phases. Practice settings, infinite health, phase jumps, replay and restored simulations must stay isolated from ranked scores and unlocks.
-- Oni-9 unlocks Vesper. Redline and Dead Air remain developer-only. Preserve existing browser storage keys and saved scores, settings and unlocks when changing persistence.
+- Ranked clears unlock bosses in order — Oni-9, Vesper, Redline, Dead Air. Keep locked names and portraits hidden. Preserve existing browser storage keys and saved scores, settings and unlocks when changing persistence.
 
 ## Core handoff
 

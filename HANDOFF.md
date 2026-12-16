@@ -14,8 +14,8 @@ The player values learnable rhythms, clear cues and satisfying sound. Keep autom
 
 - [Oni-9](design/oni-9.md) teaches the counters. Its bespoke entrance, phase change and death already exist. Check the retry path before changing the intro.
 - [Vesper](design/vesper.md) unlocks after Oni-9. Preserve the space between eight-count Calls and the intended overlaps with K.
-- [Redline](design/redline.md) stays in developer mode. Test the lane changes and J rhythm together after the two opening Crossings.
-- [Dead Air](design/dead-air.md) stays in developer mode. The Snap switches the active TV, projectile color and music together. Phase two is still open for design.
+- [Redline](design/redline.md) unlocks after Vesper. Test the lane changes and J rhythm together after the two opening Crossings.
+- [Dead Air](design/dead-air.md) unlocks after Redline. The Snap switches the active TV, projectile color and music together. Phase two is still open for design.
 
 Use the sword hilt on the title screen to access developer mode. Infinite health retains hit feedback. Keep practice runs out of progression and leaderboards.
 

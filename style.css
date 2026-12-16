@@ -204,6 +204,9 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 .opponent.redline .portrait{display:flex;align-items:center;justify-content:center}
 .opponent.redline img{height:auto;max-height:178%;clip-path:inset(0 0 44% 0);transform:translateY(22%)}
 .opponent small{display:block;font:700 clamp(10px,1.7vh,15px) Console;letter-spacing:.04em}
+#panel nav .opponent.locked{cursor:default;color:#a6b5d3;font-size:clamp(14px,min(3.5vw,3vh),23px);opacity:1}
+.opponent.locked:before{background:#0b122c;border-color:#465574}
+.opponent.locked .portrait{display:grid;place-items:center;font-size:clamp(44px,11vh,96px);color:#788cb2;line-height:1}
 #panel nav .opponent:after{display:none}
 @media (max-width:620px){
  #panel[data-screen="practice"] nav{grid-template-columns:1fr}
@@ -216,4 +219,18 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
  .opponent .portrait{width:37%;height:75%}
  .opponent.redline .portrait{height:60%}
  #panel[data-screen="practice"] nav{gap:6px 16px}
+}
+
+@media (max-height:520px) and (orientation:landscape){
+ #panel[data-screen="bosses"]{padding:10px 24px}
+ #panel[data-screen="bosses"] .eyebrow{display:none}
+ #panel[data-screen="bosses"] .close{top:5px;right:9px}
+ #panel[data-screen="bosses"] h2{font-size:clamp(22px,6vh,30px);margin-bottom:10px}
+ #panel[data-screen="bosses"] nav{gap:7px 16px}
+ #panel[data-screen="bosses"] .opponent{height:clamp(72px,27vh,124px);flex-direction:row;font-size:clamp(14px,3vw,20px)}
+ #panel[data-screen="bosses"] .locked{font-size:clamp(12px,2.4vw,16px)}
+ #panel[data-screen="bosses"] .portrait{width:34%;height:76%}
+ #panel[data-screen="bosses"] .locked .portrait{font-size:clamp(36px,12vh,54px);width:22%}
+ #panel[data-screen="bosses"] .opponent small{font-size:clamp(8px,1.55vw,12px)}
+ #panel[data-screen="bosses"] nav button:last-child{height:34px}
 }

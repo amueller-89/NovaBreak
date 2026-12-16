@@ -2,7 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {Duel}=require('../../engine/duel.js');
-const {Scoreboard,grade,scoreRun,tally,SCORE_KEY}=require('../../engine/scores.js');
+const {Progression,Scoreboard,grade,scoreRun,tally,SCORE_KEY}=require('../../engine/scores.js');
 
 function memory(){
   const data=new Map();
@@ -84,4 +84,47 @@ test('the original Oni-9 board and Vesper board persist independently',()=>{
   new Scoreboard(()=>db,key).add(tally(61000,1,11),'VES');
   assert.deepEqual(new Scoreboard(()=>db).rows.map(r=>r.name),['ONI']);
   assert.deepEqual(new Scoreboard(()=>db,key).rows.map(r=>r.name),['VES']);
+});
+
+const roster=['oni','vesper','redline','deadair'];
+function progression(data={},existing=[]){
+  const boards=Object.fromEntries(roster.map(id=>[id,{rows:existing.includes(id)?[{}]:[]}]));
+  return new Progression(roster,boards,()=>({
+    getItem:key=>data[key],setItem:(key,value)=>{data[key]=value}
+  }));
+}
+function victory(boss,options={}){
+  const d=new Duel(undefined,{boss,...options});
+  d.state='won';d.elapsed=45;
+  return d;
+}
+test('ranked clears reveal one boss at a time even without saving initials',()=>{
+  const data={};
+  for(const [i,id] of roster.entries()){
+    const progress=progression(data);
+    assert.deepEqual(roster.filter(b=>progress.has(b)),roster.slice(0,i+1));
+    assert.equal(progress.clear(victory(id)),roster[i+1]??null);
+    assert.equal(progress.clear(victory(id)),null);
+  }
+  assert.equal(data.novaVesperUnlocked,'1');
+  assert.equal(progression(data).count,4);
+});
+test('legacy ranked clears count and experimental scores cannot bypass locks',()=>{
+  assert.equal(progression({},['oni']).count,2);
+  assert.equal(progression({},['vesper']).count,3);
+  assert.equal(progression({},['redline','deadair']).count,1);
+});
+test('practice, inspection, losses and out-of-order victories never advance progression',()=>{
+  const p=progression();
+  for(const id of roster){
+    for(const settings of [{practice:true},{phase:1},{infiniteHealth:true},{inspection:true}]){
+      const d=victory(id,settings);
+      assert.equal(scoreRun(d),null);
+      assert.equal(p.clear(d),null);
+    }
+    const loss=victory(id);loss.state='lost';
+    assert.equal(p.clear(loss),null);
+  }
+  assert.equal(p.clear(victory('vesper')),null);
+  assert.equal(p.count,1);
 });

@@ -10,16 +10,9 @@ const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
 const boards=Object.fromEntries(roster.map(id=>[id,new Scoreboard(()=>localStorage,
   id==='oni'?SCORE_KEY:'novaBreak.'+id+'.v1')]));
 const boardId=()=>roster.find(id=>board===boards[id]);
-const nextBoard=()=>roster[(roster.indexOf(boardId())+1)%roster.length];
-let board=boards.oni;
-let unlocked=Object.values(boards).some(b=>b.rows.length>0),justUnlocked=false;
-try{unlocked=unlocked||localStorage.novaVesperUnlocked==='1'}catch{}
-function unlockRoster(){
-  if(duel.inspection||duel.practice||duel.state!=='won'||duel.boss!=='oni')return;
-  justUnlocked=!unlocked;
-  unlocked=true;
-  try{localStorage.novaVesperUnlocked='1'}catch{}
-}
+const progress=new Progression(roster,boards,()=>localStorage);
+const nextBoard=()=>roster[(roster.indexOf(boardId())+1)%progress.count];
+let board=boards.oni,justUnlocked=null;
 let result=null,saved=null,letter=0,initials='AAA';
 let run={};
 const keys=new Set();
@@ -133,6 +126,10 @@ function show(next,index=0){
   if(next==='bosses'){
     wide=true;heading='Select boss';sub='Nova Break  /  Duel';
     for(const id of roster){
+      if(!progress.has(id)){
+        buttons+='<button class="opponent locked" disabled><div class="portrait">?</div><span>Unknown threat</span></button>';
+        continue;
+      }
       const boss=BOSSES[id];
       const img=art[boss.portrait];
       buttons+='<button class="opponent '+id+'" data-cmd="play/'+id+'/0"><div class="portrait"><img alt="" src="'+img.src+'"></div><span>'+boss.name+'<small>'+boss.title+'</small></span></button>';
@@ -162,7 +159,7 @@ function show(next,index=0){
     const row=(key,name,text,color)=>'<div class="row"><b style="--color:'+color+'">'+(coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
     const tip=duel?.definition.guide?.(duel.phase);
     const health=duel?.infiniteHealth?'Infinite health is on. Hits count without costing hearts.':'<strong>Two hits kill you.</strong> Both hearts refill between phases.';
-    body='<p>Return attacks to deal damage. '+health+' '+(tip||(unlocked||developer?'Follow the lit notes. Dark slots are rests.':'Beat Oni-9 to unlock Vesper.'))+'</p><div class="guide">'+
+    body='<p>Return attacks to deal damage. '+health+' '+(tip||'Follow the lit notes. Dark slots are rests.')+'</p><div class="guide">'+
       row('WASD','Move',(coarse?'Drag anywhere to steer.':'Move with WASD or the arrow keys.')+' The gray outline on your back marks your hitbox.','white')+
       row('J','Parry',duel?.definition.parryHint||'One tap per cyan bullet. For closing cyan rings, tap once per beat as each ring hits the marks. Rolls won’t help.','var(--aqua)')+
       row('Space','Roll','Roll through red orbs or move around them. They cannot be parried. Leave striped lanes before they ignite.','white')+
@@ -177,7 +174,7 @@ function show(next,index=0){
     sub=BOSSES[viewing].name+'  /  '+(saved&&board.rows.includes(saved)?'Score recorded  /  '+saved.name:'Local top 10');
     body=leaderTable();
     buttons=menuButton('back','Back','back');
-    if(unlocked)buttons+=menuButton('swap',BOSSES[nextBoard()].name+' scores','trophy');
+    if(progress.count>1)buttons+=menuButton('swap',BOSSES[nextBoard()].name+' scores','trophy');
   } else if(next==='won'&&duel.practice){
     heading='Clear';sub='Developer mode  /  Unranked';
     body='<p>'+BOSSES[duel.boss].name+' defeated in '+clockText(duel.elapsed)+'.</p>';
@@ -185,7 +182,7 @@ function show(next,index=0){
   } else if(next==='won'){
     const enter=!saved&&board.qualifies(result);
     heading='Victory';
-    sub=justUnlocked?'Vesper unlocked':BOSSES[duel.boss].name+'  /  Attempt '+pad(attempt);
+    sub=justUnlocked?BOSSES[justUnlocked].name+' unlocked':BOSSES[duel.boss].name+'  /  Attempt '+pad(attempt);
     body=scoreCard(enter);
     buttons=(enter?menuButton('save','Save score','save'):boardButton)+menuButton('retry','Fight again','retry')+homeButton;
   } else if(next==='lost'){
@@ -208,18 +205,18 @@ function show(next,index=0){
     (['guide','settings','scores','practice','bosses','tuning'].includes(next)?'<button class="close" aria-label="Close" data-cmd="back">'+icon('close')+'</button>':'')+
     '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
   if(next!=='settings') $('overlay').scrollTop=0;
-  choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button')];
+  choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button:enabled')];
   if(choices.length)select(index);
   if(next==='practice'||next==='tuning')$('invulnerable').onchange=e=>setInfiniteHealth(e.target.checked);
   if(next==='tuning')bindTuning();
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
 function begin(options,retry=false){
-  if(!developer&&(options.practice||!roster.includes(options.boss||'oni')))return;
+  if(!developer&&(options.practice||!progress.has(options.boss||'oni')||options.phase))return;
   run=options;
   frozen=false;stepFrames=0;bank=0;
   board=boards[run.boss]||boards.oni;
-  justUnlocked=false;
+  justUnlocked=null;
   attempt++;
   result=saved=null;
   const boss=BOSSES[run.boss||'oni'];
@@ -238,15 +235,14 @@ function command(cmd){
   audioEngine.effect('confirm');
   if(cmd.startsWith('play/')){
     const [,boss,phase]=cmd.split('/');
-    if(!developer&&(!unlocked||phase!=='0'||!roster.includes(boss)))return;
+    if(!developer&&(phase!=='0'||!progress.has(boss)))return;
     begin({boss,phase:Number(phase),practice:developer});
     return;
   }
   switch(cmd){
     case 'start':
       if(!developer){
-        if(unlocked){backTo='title';backIndex=0;show('bosses')}
-        else begin({});
+        backTo='title';backIndex=0;show('bosses');
         break;
       }
       // Developer sessions can launch any phase directly.
@@ -387,7 +383,7 @@ document.addEventListener('keydown',e=>{
     const columns=getComputedStyle(choices[0].parentNode).gridTemplateColumns.split(' ').length;
     const last=choices.length-1;
     const i=selected+step*(vertical?columns:1);
-    if(vertical&&selected===last)select(step>0?0:last-columns,true);
+    if(vertical&&selected===last)select(step>0?0:Math.floor((last-1)/columns)*columns,true);
     else if(vertical&&(i<0||i>=last))select(last,true);
     else select(i,true);
     choices[selected].scrollIntoView({block:'nearest'});
@@ -451,7 +447,7 @@ function frame(now){
       if(frozen){frozen=false;transport()}
       if(endDelay>(duel.death?.resultsDelay??(duel.death?1.12:.64))){
         result=scoreRun(duel);
-        unlockRoster();
+        justUnlocked=progress.clear(duel);
         if(result)board.load();
         show(duel.defeatLabel?'defeat':duel.state);
       }

@@ -1,6 +1,6 @@
 # Dead Air, the Pirate Broadcaster
 
-**Developer practice only, unranked.** The test is whether players can plan a route through a Snap. Phase two is open for discussion. Core coordinates releases.
+Dead Air unlocks after Redline. The reference clear now earns a ranked score with unchanged combat timing. The test is whether players can plan a route through a Snap. Phase two is open for discussion. Core coordinates releases.
 
 ## What the player should read
 

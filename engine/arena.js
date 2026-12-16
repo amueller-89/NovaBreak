@@ -254,18 +254,24 @@ class Arena extends Effects{
       return;
     }
     this.text('PILOT',47,42,19,aqua,'left',true);
-    const p=d.p;
-    this.heart(122,30,p.hp>0);
-    if(d.phase&&d.change&&d.change.time<d.change.recoverAt+.54){
-      const t=easePose((d.change.time-d.change.recoverAt)/.54);
-      this.circle(170,43,11+25*t,'#fff6',3*(1-t));
-      this.c.save();
-      this.c.translate(170,43);
-      const pulse=1+.38*Math.sin(t*Math.PI);
-      this.c.scale(pulse,pulse);
+    const age=d.phase&&d.change?d.change.time-d.change.recoverAt:Infinity;
+    for(let i=0;i<2;i++){
+      const x=122+38*i;
+      if(age>=.68||d.p.hp<=i){
+        this.heart(x,30,d.p.hp>i);
+        continue;
+      }
+      const t=clamp((age-i*.12)/.56,0,1);
+      const pulse=Math.sin(Math.PI*t);
+      const c=this.c;
+      c.save();
+      c.translate(x+10,43);
+      this.glow(0,0,26+6*pulse,'#ff577d66');
+      const scale=1+pulse*(i?.33:.19);
+      c.scale(scale,scale);
       this.heart(-10,-13,true);
-      this.c.restore();
-    }else this.heart(160,30,p.hp>1);
+      c.restore();
+    }
   }
   active(d,name){
     return d.special?.kind===name||(d.rhythm&&name==='parry');
@@ -332,7 +338,7 @@ class Arena extends Effects{
     this.box(346,326,566,108,ink+'ec',aqua,24);
     this.text('PHASE 0'+(d.phase+1),640,356,19,aqua);
     this.text(d.definition.plate(d.phase),640,396,47,'white','center',true);
-    this.text(this.phaseHint(),640,461,18,aqua,'center',false,5);
+    if(this.phaseHint)this.text(this.phaseHint(),640,461,18,aqua,'center',false,5);
     c.restore();
   }
 }

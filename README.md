@@ -1,6 +1,6 @@
 # Nova Break
 
-**[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a bullet hell boss rush where every parry sends a shot back. Beat Oni-9 to unlock Vesper. Start Battle then lets you pick either two-phase duel.
+**[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a bullet hell boss rush where every parry sends a shot back. Start Battle shows four slots. Clear each duel to reveal the next boss in order — Oni-9, Vesper, Redline and Dead Air.
 
 To play locally, open **index.html** from a copy of the repository. No server or dependencies are required. For a single portable file, run `node build.js` and open **Nova Break.html**. High scores stay in the browser, with separate records for the hosted and offline games.
 
@@ -30,7 +30,7 @@ Vesper's score layers slow synth chords, stereo bells and a bass pulse that quic
 
 ## Developer practice
 
-Redline and Dead Air are experimental. Both phases are available only in the unranked developer menu. Their earlier high scores stay in browser storage.
+Click the sword hilt on the title screen to practice either phase of any boss, including locked fights.
 
 Toggle **Infinite health** at phase selection, in **Tuning** (T), or under **Esc → Settings** during practice. Hits still flash, sound, interrupt combos and trigger normal recovery. The hit counter replaces the hearts while enabled. Turning it off resumes damage with the hearts you had left. Phase changes still refill both hearts. The toggle carries over on retry and resets when you leave developer mode, reload or choose Reset All.
 
@@ -40,7 +40,7 @@ Open **Tuning** from phase selection, the pause menu or with **T** during practi
 
 Hitbox changes apply immediately. Shot and action changes apply to new shots and actions. Settings persist in this browser and never affect scored play. Reset All restores the practice defaults.
 
-### Redline, the Last Express
+## Redline, the Last Express
 
 Phase one opens with two Crossings before any Rings appear. Move up to the middle track, then back down to the bottom track. Each Crossing lasts two seconds. Listen for the two clacks that count you into the first Run.
 
@@ -50,7 +50,7 @@ While parrying, use W or S to move to the cyan track before the other two light 
 
 The clear track changes three times per run in phase one and five times in Switchback. After two runs, dodge or parry three ordinary fans, then redirect the headlight in phase one or vault the spikes in phase two.
 
-### Dead Air, the Pirate Broadcaster
+## Dead Air, the Pirate Broadcaster
 
 All three TVs shoot at once. Only the LIVE TV's shots are solid. Parry solid cyan shots, dodge solid red ones and move freely through hollow shots. Trails and hollow outlines carry the TV color. The next TV lights up a second before the host snaps. The music cuts out and the whole arena freezes for one second. A short swell of radio static leads into the switch. When movement and the new track start together, every shot from the next TV becomes live, even if it is already near you. You have 300 ms of protection to move.
 
@@ -80,7 +80,7 @@ Touch controls support drag steering and four action buttons. The arena is desig
 
 ## Scoring and initials
 
-Only regular victories earn a score. Oni-9 and Vesper have separate local top tens. Vesper unlocks on your first Oni-9 win, even if you skip initials. Existing clears also count. Developer practice runs skip both scoring and unlocks. A clear is worth 10,000 points plus three bonuses.
+Only regular victories earn a score. Each boss has a separate local top ten. The next fight unlocks on victory even if you skip initials. Existing Oni-9 and Vesper scores count toward progression. Developer practice runs skip both scoring and unlocks. A clear is worth 10,000 points plus three bonuses.
 
 | Bonus | Points |
 | --- | --- |

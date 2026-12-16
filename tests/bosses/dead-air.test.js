@@ -23,8 +23,8 @@ test('Dead Air opens on Neon, with the same first Fans on retry or phase jump',(
 });
 test('Dead Air recovers on Neon and signs off without another Snap, shatter or score time',()=>{
   const events=[];
-  const d=fight('deadair',0,(name,e)=>events.push([e.cue??name,e.channel]));
-  d.infiniteHealth=true;
+  const d=new Duel((name,e)=>events.push([e.cue??name,e.channel]),{boss:'deadair',infiniteHealth:true});
+  while(d.state==='intro')d.step(RULES.step);
   step(d,796);
   assert.equal(d.stage.channel,2);
   const finish=()=>{

@@ -10,7 +10,7 @@ for(const boss of ['redline','deadair']){
       const d=playStage(boss,threshold);
       assert.equal(d.state,'won');
       assert.equal(d.phase,1);
-      assert.equal(scoreRun(d),null);
+      assert.ok(scoreRun(d).total>0);
       assert.ok(d.stats.parries>20);
       if(threshold===42)assert.ok(d.stats.perfect<d.stats.parries);
     }

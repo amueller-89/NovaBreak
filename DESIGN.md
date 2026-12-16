@@ -22,7 +22,7 @@ Use pose, sound and motion to announce an attack before impact. A player should 
 
 ## Bosses
 
-Oni-9 opens the game. Defeating him unlocks Vesper and lets the player choose either boss. Redline and Dead Air remain developer-only experiments. Each boss name links to its thread’s design notes.
+Start Battle shows all four slots. Each ranked victory reveals the next boss in order — Oni-9, Vesper, Redline and Dead Air. Locked slots show only a question mark and “Unknown threat”. Each boss name links to its thread’s design notes.
 
 ### [Oni-9](design/oni-9.md)
 
