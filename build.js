@@ -11,8 +11,8 @@ const scripts=[
   'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
   'engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
   'engine/duel.js','scores.js',
-  'audio.js','stage-audio.js','pilot-motion.js','oni-motion.js','view.js',
-  'vesper-motion.js','redline-motion.js','stage-view.js','dead-air-motion.js','game.js'
+  'audio.js','stage-audio.js','engine/pilot-motion.js','engine/effects.js','engine/arena.js',
+  ...forBosses('motion'),...forBosses('view'),'game.js'
 ];
 const tags=scripts.map(file=>'<script src="'+file+'?v='+hash(file)+'"></script>');
 const source=read('index.html');

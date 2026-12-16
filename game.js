@@ -4,7 +4,8 @@ const coarse=matchMedia('(pointer:coarse)').matches;
 const config={sound:true,music:true,shake:true,scanlines:true,hints:true};
 try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
 const audioEngine=new ArcadeSound(config);
-const view=new ConcertArena($('screen'),config,coarse);
+const art=new ArtBank($('screen'),config,coarse);
+let view=art;
 const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
 const boards=Object.fromEntries(roster.map(id=>[id,new Scoreboard(()=>localStorage,
   id==='oni'?SCORE_KEY:'novaBreak.'+id+'.v1')]));
@@ -233,12 +234,12 @@ function show(next,index=0){
     wide=true;heading='Select boss';sub='Nova Break  /  Duel';
     for(const id of roster){
       const boss=BOSSES[id];
-      const img=id==='oni'?view.boss:view[id];
+      const img=art[Object.keys(boss.art)[0]];
       buttons+='<button class="opponent '+id+'" data-cmd="play/'+id+'/0"><div class="portrait"><img alt="" src="'+img.src+'"></div><span>'+boss.name+'<small>'+boss.title+'</small></span></button>';
     }
     buttons+=menuButton('title','Back','back');
   } else if(next==='practice'){
-    view.loadPracticeArt();
+    art.loadPracticeArt();
     wide=true;heading='Start battle';sub='Developer mode  /  Unranked';
     body='<div class="practice">'+healthToggle()+'<button data-cmd="tuning">Tuning · '+rate+'×</button></div>';
     for(const [id,boss] of Object.entries(BOSSES)){
@@ -329,7 +330,9 @@ function begin(options,retry=false){
   justUnlocked=false;
   attempt++;
   result=saved=null;
-  view.reset();
+  const boss=BOSSES[run.boss||'oni'];
+  art.load(boss);
+  view=new boss.View(art);
   endDelay=0;
   audioEngine.restart(run.boss||'oni');
   // Vesper retries skip the intro event that normally sets the bass pulse.
@@ -569,7 +572,7 @@ function frame(now){
         else consumeInput();
       }
       if(!endDelay)duel.step(RULES.step,mx,my);
-      if(!duel.stage?.snapTicks)view.advance(RULES.step,duel);
+      if(!duel.held)view.advance(RULES.step,duel);
     }
     audioEngine.rhythm=!!duel.rhythm||!!duel.death;
     view.paint(duel);
