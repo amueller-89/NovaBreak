@@ -33,6 +33,17 @@ const DuelInput={
     this.timeline?.command(this,'setInfiniteHealth',on);
     this.infiniteHealth=!!on;
   },
+  takeControl(){
+    this.timeline?.command(this,'takeControl');
+    this.practice=true;
+    this.inspection=true;
+  },
+  setBossHP(hp){
+    if(!this.practice||!Number.isInteger(hp)||hp<1||hp>9999||this.state!=='fight')return;
+    this.timeline?.command(this,'setBossHP',hp);
+    this.b.hp=hp;
+    this.b.max=Math.max(this.b.max,hp);
+  },
   sampleInput(dt,x,y){
     if(x!==this.moveX||y!==this.moveY){
       this.moveX=x;this.moveY=y;

@@ -4,7 +4,8 @@ const rosterData=typeof module==='undefined'?BOSSES:require('./registry.js').BOS
 
 class Duel {
   static stepSeconds=duelRules.RULES.step;
-  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,retry=false,invulnerable=false,infiniteHealth=invulnerable,tuning,timeline=null,inspection=false}={}) {
+  constructor(emit=()=>{},{boss='oni',seed=0,phase=0,practice=false,retry=false,invulnerable=false,infiniteHealth=invulnerable,tuning,timeline=null,inspection=false}={}) {
+    this.seed=this.randomState=seed>>>0;
     this.tick=0;
     this.buffer=null;this.moveX=0;this.moveY=0;
     this.boss=boss;
@@ -18,6 +19,7 @@ class Duel {
     this.attach(emit,timeline,inspection);
     timeline?.start(this,retry);
     this.phaseStart(phase,null,retry);
+    timeline?.checkpoint(this);
   }
   attach(emit,timeline,inspection){
     this.inspection=inspection;
@@ -86,6 +88,10 @@ class Duel {
     }
   }
   step(dt,dx=0,dy=0){
+    this.advanceTick(dt,dx,dy);
+    this.timeline?.checkpoint(this);
+  }
+  advanceTick(dt,dx,dy){
     this.sampleInput(dt,dx,dy);
     this.tick++;
     if(this.state!=='fight'||this.freeze>0)return this.scene(dt);
@@ -132,9 +138,9 @@ class Duel {
 // Keep one simulation object. These methods all operate on the same tick
 // and state, in the explicit order above.
 if(typeof module==='undefined'){
-  Object.assign(Duel.prototype,DuelInput,Pilot,Projectiles,Rhythm,Cinematic);
+  Object.assign(Duel.prototype,DuelRandom,DuelInput,Pilot,Projectiles,Rhythm,Cinematic);
 }else{
-  Object.assign(Duel.prototype,require('./input.js'),require('./pilot.js'),require('./projectiles.js'),
+  Object.assign(Duel.prototype,require('./random.js'),require('./input.js'),require('./pilot.js'),require('./projectiles.js'),
     require('./rhythm.js'),require('./cinematic.js'));
 }
 

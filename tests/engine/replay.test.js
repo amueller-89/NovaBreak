@@ -1,0 +1,120 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {Duel,RULES}=require('../../engine/duel.js');
+const Timeline=require('../../engine/timeline.js');
+const Replay=require('../../engine/replay.js');
+const Recording=require('../../engine/recording.js');
+const {scoreRun}=require('../../engine/scores.js');
+const fingerprint=require('../../tools/version.js');
+const simulation=fingerprint();
+function start(options={}){
+  return new Duel(undefined,{timeline:new Timeline({record:true,build:'test',simulation}),...options});
+}
+const save=d=>d.timeline.tape(d);
+const load=t=>new Replay(Recording.parse(JSON.stringify(t),simulation),simulation,{inspect:true});
+const step=d=>d.step(RULES.step);
+test('compatibility excludes art, copy and audio but includes simulation code and metadata',()=>{
+  const base=fingerprint(()=>'-');
+  assert.equal(base,fingerprint(f=>/audio|text|view|motion/.test(f)?'changed':'-'));
+  assert.notEqual(base,fingerprint(f=>f.includes('attacks')?'changed':'-'));
+  const {BOSSES}=require('../../engine/registry.js');
+  assert.notEqual(base,fingerprint(()=>'-',{...BOSSES,oni:{...BOSSES.oni,hp:[1,2]}}));
+});
+for(const boss of ['oni','vesper','redline','deadair']){
+  test(boss+' seeks through a complete clear in either direction and preserves its original',()=>{
+    const d=start({boss}),{inputs,steps}=require('../fixtures/'+boss+'.json');
+    let n=0,x=0,y=0;
+    const states=new Map();
+    for(let i=0;i<steps;i++){
+      if(i%509===0||i%240===0||d.change&&i%27===0)states.set(i,d.capture());
+      if(inputs[n]?.[0]===i){
+        const [,a,b,k]=inputs[n++];x=a;y=b;if(k)d.act(k);
+      }
+      d.step(RULES.step,x,y);
+    }
+    const original=save(d),reader=load(original);
+    for(const [tick,state] of [...states].reverse())assert.deepEqual(reader.seek(tick).capture(),state);
+    assert.deepEqual(reader.seek(steps).capture(),d.capture());
+    assert.equal(scoreRun(reader.duel),null);
+    const branch=reader.branch(1891);
+    branch.setBossHP(900);branch.tune({window:190});branch.setInfiniteHealth(true);
+    for(let i=0;i<600;i++)step(branch);
+    assert.equal(branch.practice,true);
+    assert.deepEqual(load(save(branch)).duel.capture(),branch.capture());
+    assert.deepEqual(reader.tape,original);
+  });
+  test(boss+' death can be rewound and resumed',()=>{
+    const d=start({boss});
+    while(d.state!=='lost'&&d.tick<6000)step(d);
+    assert.equal(d.state,'lost');
+    const reader=load(save(d));
+    assert.throws(()=>reader.branch(d.tick));
+    const a=reader.branch(d.tick-1);
+    assert.equal(a.p.hp,1);
+    a.setInfiniteHealth(true);step(a);
+    assert.equal(a.p.hp,1);
+    assert.equal(reader.seek(d.tick).state,'lost');
+  });
+}
+test('randomized test encounter reproduces choices, pending draws and branching',()=>{
+  const fight=new Duel().fight;
+  const before=fight.hover;
+  fight.hover=d=>{
+    if(d.tick%61===1){
+      d.pending=[d.choose('move',['fan','ring']),d.choose('lane',[350,640,930])];
+      d.b.x=d.pending[1];
+    }
+  };
+  try{
+    function run(seed){
+      const d=start({seed,retry:true,infiniteHealth:true});
+      for(let i=0;i<1000;i++)step(d);
+      return save(d);
+    }
+    const t=run(0),reader=load(t);
+    assert.notDeepEqual(t.decisions,run(1).decisions);
+    const d=reader.branch(502);
+    while(d.tick<1000)step(d);
+    assert.deepEqual(save(d).decisions,t.decisions);
+    assert.deepEqual(load(save(d)).duel.capture(),d.capture());
+    t.decisions[0][2]='other';
+    assert.throws(()=>load(t),/diverged/);
+  }finally{if(before)fight.hover=before;else delete fight.hover}
+});
+test('buffered actions survive a checkpoint and same-tick commands stay ordered',()=>{
+  const d=start({retry:true,infiniteHealth:true});
+  while(d.tick<237)step(d);
+  d.press('parry');d.press('roll',1,0);
+  while(d.tick<240)step(d);
+  const state=d.capture();
+  assert.ok(state.buffer);
+  d.clearBuffer();d.press('vault');step(d);
+  const reader=load(save(d));
+  assert.deepEqual(reader.seek(240).capture(),state);
+  const a=reader.branch(240);
+  assert.deepEqual(a.buffer,state.buffer);
+  assert.deepEqual(load(save(a)).duel.capture(),a.capture());
+});
+test('bad files fail before playback and changed commands flag a precise interval',()=>{
+  const d=start({retry:true});for(let i=0;i<250;i++)step(d);
+  const t=save(d);
+  for(const x of [{format:0},{simulation:'wrong'},{commands:[[1,'constructor']]},{commands:[[0,'move',3,2]]},
+    {commands:[[1,'act','roll'],[0,'act','roll']]},{ticks:1e12},{unexpected:1},{initial:null}]){
+    assert.throws(()=>load({...t,...x}));
+  }
+  assert.throws(()=>Recording.parse('{',simulation));
+  assert.throws(()=>load({...t,commands:[[1,'move',1,0]]}),/0–240/);
+});
+test('a long practice run thins snapshots and still seeks exactly',()=>{
+  const d=start({boss:'redline',infiniteHealth:true});
+  const states=[];
+  while(d.tick<40000){
+    if([231,37821,39170,39999].includes(d.tick))states.push(d.capture());
+    if(d.tick%401===0)d.press('roll',0,1);
+    step(d);
+  }
+  assert.ok(d.timeline.snapshots.length<160);
+  const r=load(save(d));
+  for(const s of states)assert.deepEqual(r.seek(s.tick).capture(),s);
+});

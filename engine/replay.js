@@ -1,0 +1,92 @@
+'use strict';
+// A checkpoint is the state after N steps, before commands at tick N.
+// The endpoint also includes commands issued since the final step.
+const ReplayLog=typeof module==='undefined'?Timeline:require('./timeline.js');
+class Replay{
+  constructor(tape,simulation,{emit=()=>{},inspect=false,defer=false}={}){
+    if(!simulation||tape.simulation!==simulation)throw Error('Replay build mismatch');
+    if(!Number.isSafeInteger(tape.ticks)||tape.ticks<0)throw Error('Invalid recording length');
+    this.tape=tape;
+    this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
+    this.log=new ReplayLog({index:true,inspect});
+    this.next=0;
+    this.duel=new this.Simulation(emit,{...tape.initial,timeline:this.log,inspection:true});
+    this.verifyCheckpoint();
+    if(!defer)this.scan(tape.ticks);
+  }
+  divergence(from,to){
+    throw Error('Replay diverged at ticks '+from+'–'+to);
+  }
+  verifyCheckpoint(){
+    const checks=this.log.checks;
+    const i=checks.length-1;
+    const [tick,hash]=checks[i];
+    if(this.tape.checks[i]?.[0]!==tick||this.tape.checks[i][1]!==hash)
+      this.divergence(checks[i-1]?.[0]||0,tick);
+    const snap=this.log.snapshots.at(-1);
+    if(snap.state.tick===tick)snap.next=this.next;
+  }
+  commands(){
+    const d=this.duel,rows=this.tape.commands;
+    while(rows[this.next]?.[0]===d.tick){
+      const [,name,...args]=rows[this.next++];
+      switch(name){
+        case 'move':[d.moveX,d.moveY]=args;break;
+        case 'press':case 'act':case 'clearBuffer':case 'releaseNameplate':case 'takeControl':
+        case 'tune':case 'setInfiniteHealth':case 'setBossHP':d[name](...args);break;
+        default:throw Error('Unknown replay command');
+      }
+    }
+  }
+  step(){
+    const d=this.duel;
+    if(d.tick>=this.tape.ticks)return false;
+    this.commands();
+    const before=this.log.checks.length;
+    d.step(this.Simulation.stepSeconds,d.moveX,d.moveY);
+    if(this.log.checks.length!==before)this.verifyCheckpoint();
+    if(d.tick===this.tape.ticks)this.commands();
+    return true;
+  }
+  // Imported files can be indexed in small chunks between frames.
+  scan(steps){
+    const t=this.tape,d=this.duel;
+    for(let i=0;i<steps&&d.tick<t.ticks;i++)this.step();
+    if(d.tick<t.ticks)return false;
+    this.commands();
+    const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    if(this.next!==t.commands.length||!same(this.log.hits,t.hits)||!same(this.log.decisions,t.decisions)||
+       this.log.checks.length!==t.checks.length||!same(ReplayLog.outcome(d),t.end)||
+       ReplayLog.digest(d.capture())!==t.final)this.divergence(this.log.checks.at(-1)[0],d.tick);
+    this.ready=true;
+    return true;
+  }
+  seek(tick,emit=()=>{}){
+    if(!this.ready||!Number.isFinite(tick))throw Error('Invalid seek');
+    tick=Math.max(0,Math.min(this.tape.ticks,Math.round(tick)));
+    const snap=this.log.snapshots.findLast(s=>s.state.tick<=tick);
+    this.next=snap.next;
+    const d=this.duel=this.Simulation.restore(snap.state);
+    while(d.tick<tick)this.step();
+    if(tick===this.tape.ticks)this.commands();
+    d.attach(emit,null,true);
+    return d;
+  }
+  branch(tick,emit=()=>{}){
+    const d=this.seek(tick);
+    if(['won','lost','dying'].includes(d.state))throw Error('Rewind before the finishing hit');
+    const t=this.tape;
+    const log=new ReplayLog({build:t.build,simulation:t.simulation,record:true});
+    log.start(d,t.initial.retry);
+    log.initial=structuredClone(t.initial);
+    log.commands=t.commands.slice(0,this.next);
+    for(const key of ['hits','decisions','checks'])log[key]=t[key].filter(row=>row[0]<=d.tick);
+    log.snapshots=this.log.snapshots.filter(s=>s.state.tick<=d.tick);
+    log.stride=this.log.stride;
+    log.phase=d.phase;
+    d.attach(emit,log,true);
+    d.takeControl();
+    return d;
+  }
+}
+if(typeof module!=='undefined')module.exports=Replay;
