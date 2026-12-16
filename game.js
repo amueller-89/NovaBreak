@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 const config={sound:true,music:true,shake:true,scanlines:true,hints:true};
 try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
-const audioEngine=new ArcadeSound(config);
+const audioEngine=new Soundtrack(config);
 const art=new ArtBank($('screen'),config,coarse);
 let view=art;
 const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
@@ -334,9 +334,7 @@ function begin(options,retry=false){
   art.load(boss);
   view=new boss.View(art);
   endDelay=0;
-  audioEngine.restart(run.boss||'oni');
-  // Vesper retries skip the intro event that normally sets the bass pulse.
-  if(retry&&run.boss==='vesper')audioEngine.phase=run.phase||0;
+  audioEngine.restart(boss.id,run.phase||0);
   duel=new Duel((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
