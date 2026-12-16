@@ -252,7 +252,7 @@ test('Dead Air recovers on Neon and signs off without another Snap, shatter or s
   const events=[];
   const d=fight('deadair',0,(name,e)=>events.push([e.cue??name,e.channel]));
   d.infiniteHealth=true;
-  step(d,700);
+  step(d,796);
   assert.equal(d.stage.channel,2);
   const finish=()=>{
     events.length=0;
@@ -306,7 +306,7 @@ test('ghost shots pass through the pilot, never stealing a parry',()=>{
   assert.equal(d.stats.parries,1);
   assert.equal(d.p.hp,2);
 });
-test('snap holds the entire simulation for 200 ms, then promotes existing orbs',()=>{
+test('snap holds the entire simulation for one second, then promotes existing orbs',()=>{
   const events=[];
   const d=new Duel((name,e)=>{
     if(['station','snap'].includes(name))events.push([name,e.channel]);
@@ -319,16 +319,18 @@ test('snap holds the entire simulation for 200 ms, then promotes existing orbs',
   assert.ok(a&&!d.liveShot(a));
   const snapshot=()=>JSON.stringify([d.elapsed,d.t,d.p,d.b,d.shots,d.returns,s.tick]);
   const before=snapshot();
-  for(let i=0;i<24;i++)d.step(RULES.step,1,1);
+  for(let i=0;i<120;i++)d.step(RULES.step,1,1);
   assert.equal(snapshot(),before);
-  assert.equal(s.snapTicks,24);
+  assert.equal(s.snapTicks,120);
+  assert.equal(s.channel,1);
+  assert.equal(d.act('parry'),false);
   step(d,1);
   assert.deepEqual(events,[['station',1],['snap',undefined],['station',2]]);
   assert.ok(d.shots.includes(a)&&d.liveShot(a));
   assert.ok(d.p.guard>.25);
   assert.equal(s.snapTicks,0);
 });
-test('Dead Air switches Live after 200 ms but leaves a second between Snap and new music',()=>{
+test('Dead Air resumes gameplay and music together one second after every Snap',()=>{
   let tick=0;
   const events=[];
   const d=new Duel((name,e)=>{
@@ -336,13 +338,13 @@ test('Dead Air switches Live after 200 ms but leaves a second between Snap and n
       events.push([tick,name,e.channel]);
     }
   },{boss:'deadair',retry:true,infiniteHealth:true});
-  for(;tick<120*18;tick++)d.step(RULES.step);
+  for(;tick<120*19;tick++)d.step(RULES.step);
   const expected=[[0,'station',1],[0,'stationBeat',1]];
   let snap=640;
   for(const [ch,length] of [[2,480],[0,648],[2,480]]){
-    expected.push([snap,'snap',undefined],[snap+24,'station',ch],
-      [snap+96,'tuneIn',undefined],[snap+120,'stationBeat',ch]);
-    snap+=24+length;
+    expected.push([snap,'snap',undefined],[snap+96,'tuneIn',undefined],
+      [snap+120,'station',ch],[snap+120,'stationBeat',ch]);
+    snap+=120+length;
   }
   assert.deepEqual(events,expected);
 });
@@ -352,7 +354,7 @@ test('a switch gives a short grace period, then only the new TV can hurt',()=>{
   d.stage.tick=640;
   const a={x:d.p.x,y:d.p.y,vx:0,vy:0,r:8,age:0,channel:1};
   d.shots=[a,{...a,channel:2}];
-  step(d,24+30);
+  step(d,120+30);
   assert.equal(d.p.hp,2);
   step(d,9);
   assert.equal(d.p.hp,1);
@@ -385,7 +387,7 @@ for(const boss of ['redline','deadair']){
   test(boss+' practice loops without accumulating shots or stalling',()=>{
     const stations=[];
     const d=new Duel((name,e)=>{if(name==='station')stations.push(e.channel)},{boss,phase:1,invulnerable:true});
-    step(d,120*110);
+    step(d,120*(boss==='deadair'?130:110));
     assert.ok(d.stage.tick>12000);
     assert.ok(d.shots.length<300);
     assert.equal(d.p.hp,2);
