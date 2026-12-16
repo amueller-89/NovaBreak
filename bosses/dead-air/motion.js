@@ -106,7 +106,7 @@ function airPlate(v,age,opening,infinite){
   const c=v.c,neon=PROGRAMS[1].color;
   const out=smooth((age-(opening?1.06:.86))/.22);
   const enter=smooth((age+.12)/.12);
-  const label=opening?'DEAD AIR':'SECOND SET',size=opening?97:76;
+  const label=BOSSES.deadair.plate(!opening),size=opening?97:76;
   c.save();c.translate(640,556);c.rotate(-.045);
   c.scale(1+.15*(1-enter),.02+.98*enter*(1-out));
   c.globalAlpha=enter*(1-out);

@@ -331,7 +331,7 @@ class Arena extends Effects{
     c.save();c.globalAlpha=clamp(d.intro*4,0,1);
     this.box(346,326,566,108,ink+'ec',aqua,24);
     this.text('PHASE 0'+(d.phase+1),640,356,19,aqua);
-    this.text(d.definition.second,640,396,47,'white','center',true);
+    this.text(d.definition.plate(d.phase),640,396,47,'white','center',true);
     this.text(this.phaseHint(),640,461,18,aqua,'center',false,5);
     c.restore();
   }

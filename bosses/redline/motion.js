@@ -160,7 +160,7 @@ class RedlineMotion{
     a.box(-w-14,-44,w*2-12,80,'#290d25',null,31);
     const metal=c.createLinearGradient(0,-38,0,30);
     for(const [at,color] of [[0,'#fff'],[.48,'#fff8d7'],[.5,'#ffad65'],[1,'#fff3d8']])metal.addColorStop(at,color);
-    const label=phase?'SWITCHBACK':'REDLINE',size=phase?84:103;
+    const label=BOSSES.redline.plate(phase),size=phase?84:103;
     a.text(label,0,5,size,'#ab1725','center',true,8);
     a.text(label,0,-1,size,metal,'center',true);
     a.box(-141,-86,268,31,ink,gold,14);

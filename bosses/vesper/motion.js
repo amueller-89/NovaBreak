@@ -186,8 +186,8 @@ function vesperTitle(a,p,change){
   }
   const ivory=c.createLinearGradient(0,-35,0,39);
   for(const [at,col] of [[0,'#fffbe6'],[.48,'#fffef5'],[.5,'#9bdfde'],[1,'#c7a8f4']])ivory.addColorStop(at,col);
-  a.text(change?'COUNTERPOINT':'VESPER',0,2,change?60:89,ivory,'center',true);
-  a.text(change?'PHASE 02    /    ECHO TWICE':'THE MOURNING BELL',0,82,21,'#ffebc5','center',false,6);
+  a.text(BOSSES.vesper.plate(change),0,2,change?60:89,ivory,'center',true);
+  a.text(change?'PHASE 02    /    ECHO TWICE':BOSSES.vesper.title.toUpperCase(),0,82,21,'#ffebc5','center',false,6);
   if(!change){
     a.text(a.touch?'CYAN   /   PARRY':'J   /   PARRY',-96,122,19,aqua,'center',false,6);
     a.text(a.touch?'GOLD   /   REDIRECT':'K   /   REDIRECT',96,122,19,gold,'center',false,6);

@@ -25,7 +25,6 @@ const Cinematic={
     this.b={x:640,y:167,hp,max:hp,flash:0};
     this.special=null;
     this.rhythm=null;
-    this.lanes=null;
     this.shots=[];
     this.orbShare=0;
     this.returns=[];
@@ -39,7 +38,7 @@ const Cinematic={
   finish(){
     this.state='dying';
     this.shots=[];this.returns=[];
-    this.special=this.rhythm=this.lanes=null;
+    this.special=this.rhythm=null;
     this.p.action=null;
     this.death={time:0,x:this.b.x,y:this.b.y,py:this.p.y,resultsDelay:this.fight.resultsDelay};
     this.fight.finish(this);
@@ -52,7 +51,7 @@ const Cinematic={
     this.emit('phaseBreak',{x:b.x,y:b.y,shots:this.shots});
     this.shots=[];
     this.returns=[];
-    this.special=this.rhythm=this.lanes=null;
+    this.special=this.rhythm=null;
   },
   // One continuous clock spans the recoil, return to center and phase title.
   // No attack, input or score time advances during the handoff.

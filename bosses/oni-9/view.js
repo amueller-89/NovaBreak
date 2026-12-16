@@ -261,7 +261,7 @@ BOSSES.oni.View=class OniArena extends Arena{
     this.box(-w-20,-55,2*w,117,'#720e37',null,42);
     this.box(-w-20,-59,2*w,112,ink,gold,42);
     this.path([[-w+23,-57],[w+18,-57],[w+10,-37],[-w+3,-9]],'#471532');
-    const label=overdrive?'CORE OVERDRIVE':'ONI-9',size=overdrive?62:112;
+    const label=d.definition.plate(overdrive),size=overdrive?62:112;
     const metal=c.createLinearGradient(0,-38,0,39);
     for(const [at,col] of [[0,'white'],[.47,'#fffada'],[.49,'#ffb642'],[1,'#fff1a1']])metal.addColorStop(at,col);
     this.text(label,0,6,size,'#db1b39','center',true,10);

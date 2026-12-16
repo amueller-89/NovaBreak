@@ -101,6 +101,8 @@ function score(phase) {
 
 const OniFight={
   titleAt:ONI_SLAM,score,resultsDelay:1.12,
+  start(d){d.lanes=null},
+  break(d){d.lanes=null},
   entrance(d,before,t){
     for(const [at,cue] of [[.41,'oniEyes'],[.93,'oniArm'],[1.33,'oniArm'],[ONI_SLAM,'oniSlam']]){
       if(before<at-1e-8&&t>=at-1e-8)d.emit(cue,{});
@@ -110,6 +112,7 @@ const OniFight={
     if(t-dt<1&&t>=1)d.emit('oniCharge',{});
   },
   finish(d){
+    d.lanes=null;
     d.p.guard=d.p.vx=d.p.vy=0;
     d.death.next=0;
     d.emit('oniShort',d.b);

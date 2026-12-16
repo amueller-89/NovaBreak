@@ -16,7 +16,8 @@ class Soundtrack {
   volume(){if(this.ctx)this.out.gain.setTargetAtTime(this.config.sound?.44:0,this.ctx.currentTime,.01)}
   restart(boss='oni',phase=0){
     this.track?.disconnect();
-    this.rhythm=false;    this.track=new BOSSES[boss].Track(this,phase);
+    this.rhythm=false;
+    this.track=new BOSSES[boss].Track(this,phase);
   }
   set playing(value){
     this.active=value;
@@ -132,8 +133,6 @@ class Track{
         break;
       case 'hit':t(148,39,.2,.26,'square');break;
       case 'hurt':case 'shatter':t(290,27,.56,.35,'sawtooth');t(84,26,.75,.55);break;
-      case 'lanes':for(const offset of [0,.19,.38])t(280,190,.18,.12,'square',offset);break;
-      case 'strike':t(150,32,.59,.22,'sawtooth');break;
       case 'warn':t(data.kind==='vault'?220:440,880,data.duration,.13,'triangle');break;
       case 'cue':t(1175,1175,.18,.26,'square');break;
       case 'impact':t(330,40,.44,.28,'sawtooth');break;

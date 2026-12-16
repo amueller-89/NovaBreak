@@ -10,9 +10,9 @@ const forBosses=file=>BOSS_FOLDERS.map(folder=>'bosses/'+folder+'/'+file+'.js');
 const scripts=[
   'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
   'engine/input.js','engine/timeline.js','engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
-  'engine/duel.js','scores.js',
+  'engine/duel.js','engine/scores.js',
   'engine/audio.js',...forBosses('audio'),'engine/pilot-motion.js','engine/effects.js','engine/arena.js',
-  ...forBosses('motion'),...forBosses('view'),'game.js'
+  ...forBosses('motion'),...forBosses('view'),'dev/tuning.js','dev/practice.js','game.js'
 ];
 const tags=scripts.map(file=>'<script src="'+file+'?v='+hash(file)+'"></script>');
 const buildId=createHash('sha256').update(tags.join('\n')).digest('hex').slice(0,16);

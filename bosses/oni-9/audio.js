@@ -22,6 +22,14 @@ BOSSES.oni.Track=class OniTrack extends Track{
       t(52,82,1.3,.32,'triangle');
       return;
     }
+    if(name==='lanes'){
+      for(const offset of [0,.19,.38])t(280,190,.18,.12,'square',offset);
+      return;
+    }
+    if(name==='strike'){
+      t(150,32,.59,.22,'sawtooth');
+      return;
+    }
     if(name==='oniEyes'){
       t(660,1976,.39,.11);
       return;

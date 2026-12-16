@@ -302,7 +302,9 @@ for(const boss of ['oni','vesper','redline','deadair']){
     d.p.x=240;
     d.hurt('shot');
     d.fire(200,200,0,30);
-    d.event({type:'lanes',args:[1]});
+    if(boss==='oni')d.event({type:'lanes',args:[1]});
+    d.event({type:'special',args:['redirect',1]});
+    assert.ok(d.special);
     const finish=()=>d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp});
     finish();
     while(d.freeze>0)d.step(tick);
@@ -311,7 +313,8 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.p.x,240);
     assert.equal(d.b.hp,0);
     assert.equal(d.shots.length+d.returns.length,0);
-    assert.equal(d.lanes,null);
+    if(boss==='oni')assert.equal(d.lanes,null);
+    assert.equal(d.special,null);
     assert.equal(d.rhythm,null);
     const elapsed=d.elapsed;
     advance(d,.5);
