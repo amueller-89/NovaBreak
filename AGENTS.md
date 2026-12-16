@@ -13,25 +13,25 @@ The game uses plain JavaScript, HTML, CSS, Canvas 2D and Web Audio. There is no 
 | Files | Responsibility |
 | --- | --- |
 | `index.html`, `style.css`, `game.js` | Page structure, menus, keyboard and touch input, settings, unlocks and animation frame loop |
-| `combat.js` | `Duel`, shared rules and tuning, damage, phase flow, Oni-9 and Vesper attack schedules |
-| `encounters.js` | `Encounter` drives Redline and Dead Air inside the shared duel |
-| `view.js`, `stage-view.js` | `Arena` draws the fight. `ConcertArena` extends it for Redline and Dead Air |
-| `pilot-motion.js`, `oni-motion.js` | Pilot and Oni-9 animation |
-| `audio.js`, `stage-audio.js` | `Soundtrack` synthesizes music and effects. `ArcadeSound` adds the experimental bosses |
-| `scores.js` | Scoring, grades and per-boss local leaderboards |
-| `assets/`, `design/`, `tests/` | Bundled art, fonts and licenses, boss design documents, Node tests and simulated pilot inputs |
+| `engine/` | Shared Duel, pilot, collisions, rhythm, cinematics, input, timeline, scoring, rendering and audio |
+| `bosses/<folder>/` | Each boss owns `boss.js`, `attacks.js`, `view.js`, `motion.js` and `audio.js` |
+| `dev/` | Practice controls and tuning preferences |
+| `tests/bosses/`, `tests/engine/`, `tests/fixtures/` | Fight-specific checks, shared tests and fixed input clears |
+| `assets/`, `design/` | Bundled art, fonts and licenses, boss design documents |
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the file map, simulation lifecycle, recording and snapshot APIs, and reference clear workflow. Keep changes specific to one boss in its own folder and focused tests. Coordinate engine changes with Core.
 
 ## Conventions and constraints
 
 - Match the surrounding JavaScript style, generally two-space indentation, single quotes and small functions. Keep diffs focused because several threads edit the same files.
 - The simulation advances at 120 Hz in a 1280 × 720 world. Use seconds for combat clocks and convert millisecond tuning values at the boundary. Keep gameplay independent of frame rate. Use simulation events for synchronized visual and audio cues. Keep browser APIs out of the simulation so Node can test it.
 - Browser scripts share a global scope and load in the order listed in `index.html`. Preserve the guarded CommonJS exports used by tests. Check new names for collisions and load dependencies before their consumers.
-- `build.js` inlines scripts, CSS, fonts and images using specific source patterns and a sprite list. Update it when adding assets or changing load paths or tag formats. Preserve relative URLs for GitHub Pages and the standalone offline file. Keep bundled licenses intact.
+- `build.js` inlines scripts, CSS, fonts and images using specific source patterns and each boss’s art list. Add boss sprites to its `boss.js`. Update the build when changing shared assets, load paths or tag formats. Preserve relative URLs for GitHub Pages and the standalone offline file. Keep bundled licenses intact.
 
 ## Preserve unless the user requests a change
 
 - One J press returns one Orb or answers one Ring. Success resets immediately. Burns require movement or a roll. Keep the cyan, red, gold and violet cues consistent.
-- Maintain the two-heart challenge, phase healing and total hit count across phases. Practice settings, infinite health and phase jumps must stay isolated from ranked scores and unlocks.
+- Maintain the two-heart challenge, phase healing and total hit count across phases. Practice settings, infinite health, phase jumps, replay and restored simulations must stay isolated from ranked scores and unlocks.
 - Oni-9 unlocks Vesper. Redline and Dead Air remain developer-only. Preserve existing browser storage keys and saved scores, settings and unlocks when changing persistence.
 
 ## Core handoff
@@ -54,13 +54,13 @@ Each existing conversation has a dedicated checkout. Use the thread title to fin
 
 - Run edits, builds, tests, local servers and Git commands from your own checkout. If the chat opens elsewhere, use the matching worktree as the working directory. Leave other checkouts and unrelated edits untouched. Use separate ports and temporary files for concurrent playtests.
 - Start new work by fetching `origin` and integrating `origin/main` in your own clean checkout. Use `git merge --ff-only origin/main` when possible. If histories have diverged, merge normally and preserve both sets of changes.
-- Read [DESIGN.md](DESIGN.md) and the relevant [README](README.md) section for context. Shared files may change concurrently. Resolve mechanical conflicts yourself. Refresh asset version hashes in `index.html` for changed scripts and styles using the first eight hex digits of each merged file’s SHA-256. Ask the user when the intended behavior is ambiguous.
+- Read [DESIGN.md](DESIGN.md) and the relevant [README](README.md) section for context. Shared files may change concurrently. Resolve mechanical conflicts yourself. Run `node build.js` after merging source changes. This regenerates the script block and script and style hashes in `index.html` using the first eight hex digits of each file’s SHA-256. Commit the updated page. Ask the user when the intended behavior is ambiguous.
 
 ## Test and publish
 
 Unless the user asks otherwise, finish requested changes in the same thread, including integration and publication.
 
-- Add regression tests for changed behavior in the relevant `tests/*.test.js` file. For a focused run use, for example, `node --test tests/combat.test.js`. There is no configured linter. Use `git diff --check` for whitespace and `node --check game.js` for syntax, substituting each changed script.
+- Add regression tests for changed behavior under `tests/bosses/` or `tests/engine/`. For a focused run use `node --test tests/bosses/oni-9.test.js`. Investigate any divergence in fixed clears. Only update a fixture for an intentional change after reviewing the [comparison](ARCHITECTURE.md#review-a-timing-change). There is no configured linter. Use `git diff --check` for whitespace and `node --check game.js` for syntax, substituting each changed script.
 - For browser changes, exercise the affected path in the source and offline builds. Keep agent-run playtests silent unless explicitly asked to play audio. Use a separate muted browser (`--mute-audio` for Chromium) and analyze audio before the muted output or render offline. Leave the user's volume and saved sound settings alone.
 
 1. Run `node --test` and `node build.js` in your checkout. The generated offline `Nova Break.html` stays ignored. Commit only the relevant project changes.

@@ -40,7 +40,7 @@ Keep the nocturne ethereal and menacing. Slow chords in D minor continue under t
 - **Counterpoint, 3.4 s.** Vesper sinks, then three deep wingbeats lift her. The hindwings trail each downstroke. The third beat restores both hearts and reveals the title. Keep this motion distinct from the small two-count fold between Call and Echo.
 - **Defeat, about 3.5 s.** The winning hit stops the score clock and fades the nocturne. Vesper loses lift, folds around her rose crystal and retreats into silk on a low bell. The cocoon seals at 2.4 s and hangs quietly for 1.1 s before “Vesper defeated” appears below it. No shatter.
 
-The [cinematic poses](../vesper-motion.js) and [sound cues](../audio.js) follow the simulation clock in [combat.js](../combat.js).
+The [cinematic poses](../bosses/vesper/motion.js) and [sound cues](../bosses/vesper/audio.js) follow the simulation clock in [attack schedule](../bosses/vesper/attacks.js).
 
 ## What changed
 
@@ -53,4 +53,4 @@ The original J-only opening gave way to mixed J and K. Phase two gained a second
 
 **References** · [Design](../DESIGN.md) · [Glossary](../GLOSSARY.md) · [Player guide](../README.md#vesper-the-mourning-bell) · [Art](../ART.md)
 
-**Tuning** · [vesperScore and updateRhythm](../combat.js) · [Wing and track cues](../view.js) · [Nocturne](../audio.js) · [Combat tests](../tests/combat.test.js)
+**Tuning** · [vesperScore](../bosses/vesper/attacks.js) · [updateRhythm](../engine/rhythm.js) · [Wing and track cues](../bosses/vesper/view.js) · [Nocturne](../bosses/vesper/audio.js) · [Combat tests](../tests/bosses/vesper.test.js)

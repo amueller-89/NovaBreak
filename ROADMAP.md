@@ -6,10 +6,11 @@
 
 - [ ] **Oni-9 tutorial panels.** Teach the first fight in short steps. A new player should be able to tell an Orb from a Burn, recognize a Ring and know when to use K and L.
 - [ ] **Reduce on-screen clutter.** Make the pilot’s Core, incoming attacks and the next Tell easy to read together. Check the busiest moments with prompts on and off.
-- [ ] **General refactor for future development.** Make it easier to change one fight without breaking another or causing frequent merge conflicts. The approach is open.
 
 ## Completed
 
+- [x] **General refactor.** Each boss owns its patterns, visuals, soundtrack and tests. The [shared engine](ARCHITECTURE.md) handles combat, presentation timing, recording and snapshots. Fixed input clears check all four fights every time the tests run.
+- [x] **Nameplates and victory labels.** A press releases the longer intro hold. Each ending waits on the defeated boss’s name for a fresh press before results.
 - [x] **Boss animations.** Each boss has a distinct intro, phase switch and death. Retries skip the intro. Redline keeps both opening Crossings and the count-in.
 
 | Boss design | Intro | Phase switch | Death |
@@ -23,13 +24,9 @@
 
 ### Replay system
 
-Record player inputs and tuning changes against the 120 Hz simulation clock. Save the game version, boss, starting phase and initial settings with each run. Reproduce the fight on the matching build and flag any divergence in hit times or outcomes.
+[In-memory recording and playback](ARCHITECTURE.md#inspect-a-run) now cover the starting configuration, inputs, tuning changes, hit timing and outcome on a matching build. A player-facing feature would need controls for saving, reviewing and sharing runs, plus a way to validate imported data and handle version differences.
 
 For example, a player could share a replay marked “Vesper, 00:34, second K.” The boss thread could step through the Tell, button press, Lockout and impact to explain the hit. A small library of known clears could also catch unintended timing changes.
-
-### General refactor
-
-One option is to keep the pilot, collisions, timing, shared rendering and audio utilities in a common engine. Give each boss a folder for its attacks, visuals, music and tests. Move one fight at a time and compare the same inputs before and after each move. Preserve the portable offline build.
 
 ### Shared Codex skills
 
@@ -45,7 +42,7 @@ Package repeated checks as reusable instructions and scripts that any boss threa
 
 ### Developer playtest suite
 
-Build on the existing practice controls for pause, frame stepping, speed, tuning and infinite health.
+Build on the existing practice controls for pause, frame stepping, speed, tuning and infinite health. The engine now exposes detached snapshots and an optional event log with attack IDs, inputs, judgements and hit causes. The following tools remain proposals.
 
 - **Repeat a section.** Jump to an attack, a Phrase or a sequence like double L into K. Loop it with its lead-in or rewind five seconds.
 - **Inspect a hit.** Align inputs, Tells, hit windows and overlapping attacks on a timeline. Show the cause of the hit and how many milliseconds early or late the input was.

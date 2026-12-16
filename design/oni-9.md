@@ -24,7 +24,7 @@ Times are seconds of active combat from each Loop’s start. The first J lands 0
 
 **Core Overdrive · 360 HP · 31.53 s.** A Spiral overlaps two Fans before K and the first Phrase. Lanes, Petals and Fans lead into **double L into K**. Next come lanes with five alternating Fans, double K and the second Phrase. Finish with lanes, opposing Spirals from both hands, L, three Fans and K.
 
-Double L into K replaced the first solo L in phase two. Impacts at 11.97, 12.88 and 13.79 s leave two beats between counters, enough for L’s 680 ms cooldown. An extra eighth note after K gave both [simulated pilots](../tests/combat.test.js) room to clear the following Fans.
+Double L into K replaced the first solo L in phase two. Impacts at 11.97, 12.88 and 13.79 s leave two beats between counters, enough for L’s 680 ms cooldown. An extra eighth note after K gave both [simulated pilots](../tests/bosses/oni-9.test.js) room to clear the following Fans.
 
 ## Staging and sound
 
@@ -38,4 +38,4 @@ Frame the [horned mask and crimson armor](../ART.md#bosspng) against the night s
 
 Can a new player recognize the switch from dodging to J by the first count-in, including with sound muted? After double L into K, can they find the next gap as the alternating Fans start?
 
-See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](../README.md#starting-balance). In [combat.js](../combat.js), inspect the returned `score(phase)` after all timing shifts. The internal `ring` event fires a Bloom. `rhythm` starts a Ring Phrase.
+See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](../README.md#starting-balance). In [attack schedule](../bosses/oni-9/attacks.js), inspect the returned `score(phase)` after all timing shifts. The internal `ring` event fires a Bloom. `rhythm` starts a Ring Phrase.

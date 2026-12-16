@@ -1,10 +1,10 @@
 # Nova Break Core handoff
 
-Snapshot for 16 December 2026, following `ae47737` on `main`.
+Core notes for 16 December 2026. See [ARCHITECTURE.md](ARCHITECTURE.md) for the current layout and verification workflow.
 
 ## Current state
 
-All four boss branches are integrated. Their design notes landed together in `8de7ed8`. All four threads were idle with clean checkouts at handoff. No pending merges, user decisions or gameplay requests. Wait for the next request before starting roadmap work.
+All four cinematic sets and Vesper’s two-count rests are integrated. The shared intro hold can be released with a press. Each ending holds a defeated label until a fresh press. Preserve this pacing and keep the screens free of extra instructions. Check Git and the active threads for changes before starting work.
 
 Core owns the main checkout, shared mechanics, menus, tools and coordination. The four existing boss threads keep their own worktrees. They can publish directly, so fetch before relying on local state. Follow [AGENTS.md](AGENTS.md) for branch names, checks and publishing. The five Nova Break threads have permission to message each other about the project. Find them by their exact titles. Use the active Core for coordination.
 
@@ -21,7 +21,7 @@ Use the sword hilt on the title screen to access developer mode. Infinite health
 
 ## Next decisions
 
-The [roadmap](ROADMAP.md) tracks animation coverage, Oni-9 tutorial panels, visual clutter and a general refactor. Replay, shared skills and a development playtest suite are proposals. Consult the playtest questions in each boss document before proposing changes.
+The [roadmap](ROADMAP.md) tracks Oni-9 tutorial panels and visual clutter. The refactor includes internal recording, replay and snapshot APIs. Player-facing replay, shared skills and a development playtest suite remain proposals. Consult the playtest questions in each boss document before proposing changes.
 
 ## Releases
 

@@ -96,12 +96,9 @@ For a top-ten clear, type three letters and press Enter to save. You can also mo
 
 - [Design notes](DESIGN.md) cover the shared combat rules, each boss's identity and open playtest questions.
 - The [roadmap](ROADMAP.md) tracks open work, possible improvements and animation coverage for each boss.
-- Run `node --test` to check collisions, counters, recovery, phase changes, full simulated clears, scoring and high score storage.
-- Run `node build.js` to refresh the portable **Nova Break.html** after editing the source.
-- `combat.js` contains the fixed 120 Hz simulation. Edit `RULES` and `BOSSES` to tune health and timing, and `score(phase)` or `vesperScore(phase)` to change attack patterns.
-- `encounters.js` contains Redline's lane and ring patterns and Dead Air's channel schedule. `stage-view.js` and `stage-audio.js` draw and score those fights using the same clock.
-- `scores.js` contains the scoring formula, rank thresholds and local leaderboard.
-- `game.js` handles inputs, menus, pause, and the frame loop. `view.js` draws the arena. `audio.js` generates the synth track and effects using Web Audio.
+- The [architecture guide](ARCHITECTURE.md) maps the shared engine, [boss folders](bosses), [practice tools](dev) and [tests](tests). It includes an example of recording and inspecting a run.
+- Run `node build.js` to refresh script and style versions in **index.html** and generate the portable **Nova Break.html**.
+- Run `node --test` to check combat, cinematic timing, full clears, replay, snapshots, scoring and local storage.
 - [Artwork and prompts](ART.md) document the generated art. The title mark is an original SVG. Exo 2 and Chakra Petch are bundled with their licenses under `assets/`.
 
 ## Starting balance

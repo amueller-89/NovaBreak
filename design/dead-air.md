@@ -39,7 +39,7 @@ The host makes the same gesture three times. Watch the right glove and the face 
 - **Recovery · 3.4 s.** Clear the field and recenter the pilot as the picture rolls. The host struggles through the static. His snap at 1.9 s restores both hearts, locks all three screens and brings back the opening chord for Second Set.
 - **Sign-off · 3.5 s to “Dead Air defeated”.** The winning hit cuts the track. The same wind-up ends in a weak click at 0.95 s. Tidal and Volt go dark, the mic slips, then Neon dies. The host's face shrinks to a line and a fading dot. Leave the last 0.55 s dark and silent.
 
-Keep the [scene timing](../encounters.js), [host animation](../dead-air-motion.js) and [sound cues](../stage-audio.js) aligned when changing a pose.
+Keep the [scene timing](../bosses/dead-air/attacks.js), [host animation](../bosses/dead-air/motion.js) and [sound cues](../bosses/dead-air/audio.js) aligned when changing a pose.
 
 The [earlier Instant Replay design](https://github.com/amueller-89/NovaBreak/blob/d094c2c9828dabe9eaa4a257d40508e99d1464f8/README.md#dead-air-the-pirate-broadcaster) used beat-timed returns, reversed paths and TV blackouts. The current fight keeps all three TVs firing. There are no Rings, Ks or Ls.
 
@@ -49,4 +49,4 @@ The [earlier Instant Replay design](https://github.com/amueller-89/NovaBreak/blo
 - With sound on, do the snap, brief gap in music and new downbeat feel like one switch? Can players move clear before protection ends?
 - Does Second Set need a new positioning challenge, or does sustaining the same read for longer hold up?
 
-See the [design goals](../DESIGN.md#dead-air), [glossary](../GLOSSARY.md), [practice controls](../README.md#developer-practice) and [art references](../ART.md#dead-air-sprite). Check [station timing](../encounters.js), [visual cues](../stage-view.js), [music](../stage-audio.js) and [switch tests](../tests/encounters.test.js) together when tuning a Snap.
+See the [design goals](../DESIGN.md#dead-air), [glossary](../GLOSSARY.md), [practice controls](../README.md#developer-practice) and [art references](../ART.md#dead-air-sprite). Check [station timing](../bosses/dead-air/attacks.js), [visual cues](../bosses/dead-air/view.js), [music](../bosses/dead-air/audio.js) and [switch tests](../tests/bosses/dead-air.test.js) together when tuning a Snap.
