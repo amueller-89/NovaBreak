@@ -80,7 +80,7 @@ class ArcadeSound extends Soundtrack{
     src.buffer=this.snapSample;src.connect(this.out);src.start(c.currentTime);
   }
   tuneIn(duration){
-    if(!this.config.music||!this.stationBus)return;
+    if(!this.config.music||!this.bed)return;
     const c=this.ctx,t=c.currentTime,end=t+duration/this.rate;
     const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
     src.buffer=c.createBuffer(1,Math.ceil((end-t)*c.sampleRate),c.sampleRate);
@@ -92,7 +92,8 @@ class ArcadeSound extends Soundtrack{
     gain.gain.setValueAtTime(0,t);
     gain.gain.linearRampToValueAtTime(.32,end-.012);
     gain.gain.linearRampToValueAtTime(0,end);
-    src.connect(filter).connect(gain).connect(this.stationBus);
+    // The outgoing station is silent until the freeze ends.
+    src.connect(filter).connect(gain).connect(this.bed);
     src.start(t);
   }
   // Each station has its own meter, instruments, tempo and harmony.
@@ -324,13 +325,9 @@ class ArcadeSound extends Soundtrack{
       case 'snap':this.fingerSnap();return;
       case 'tuneIn':this.tuneIn(e.duration);return;
       case 'station':
-      case 'stationBeat':
-        // With music disabled the station chime still marks the Live switch.
-        if(this.config.music?e.step===0:name==='station'){
-          note([587.33,523.25,880][e.channel],.22,.13,(e.channel-1)*.55);
-        }
-        if(name==='stationBeat')this.stationBeat(e);
+        note([587.33,523.25,880][e.channel],.22,.13,(e.channel-1)*.55);
         return;
+      case 'stationBeat':this.stationBeat(e);return;
       case 'spark':return; // The pulse already plays the ring's clack.
       case 'counter':{
         // A low transient, metallic partials and a rising pitched answer.

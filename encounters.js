@@ -24,9 +24,8 @@ const PROGRAMS=[
   {name:'VOLT',color:'#baff54',ticks:30,steps:16}
 ];
 const DIAL=[1,2,0,2,1,0];
-const SNAP_TICKS=24;
+const SNAP_TICKS=120;
 const TUNE_IN_TICKS=24;
-const MUSIC_DELAY=120-SNAP_TICKS;
 // Cinematic cues run on duel time, never on a station's beat clock.
 const AIR_CUT={
   warm:[.15,.46,.77],lights:1.12,title:2.55,lock:1.9,miss:.95,
@@ -78,6 +77,7 @@ class Encounter {
   hold(d){
     if(this.rail||this.remaining>0)return false;
     if(!this.snapTicks)d.emit('snap',{x:d.b.x+143,y:d.b.y-16});
+    if(this.snapTicks===SNAP_TICKS-TUNE_IN_TICKS)d.emit('tuneIn',{duration:TUNE_IN_TICKS/120});
     if(this.snapTicks<SNAP_TICKS){
       this.snapTicks++;
       return true;
@@ -202,12 +202,8 @@ class Encounter {
     this.bar=this.station;
     this.pos=this.age/program.ticks;
     if(this.age===0)d.emit('station',{channel:ch});
-    // Keep the Live switch and Fans on their original clocks. Only the
-    // soundtrack waits out the remainder of the second after a Snap.
-    const musicTick=this.age-(this.station?MUSIC_DELAY:0);
-    if(musicTick===-TUNE_IN_TICKS)d.emit('tuneIn',{duration:TUNE_IN_TICKS/120});
-    if(musicTick>=0&&musicTick%program.ticks===0){
-      d.emit('stationBeat',{channel:ch,step:musicTick/program.ticks,verse:Math.floor(this.station/3)});
+    if(this.age%program.ticks===0){
+      d.emit('stationBeat',{channel:ch,step:this.pos,verse:Math.floor(this.station/3)});
     }
     // The emitters run on their own clocks. A station change never
     // restarts a pattern or changes a projectile's origin or velocity.
