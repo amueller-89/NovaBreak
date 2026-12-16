@@ -211,8 +211,8 @@ test('Oni-9 cues the nameplate once during the extended entrance and retries sta
   assert.deepEqual(first.shots,retry.shots);
   assert.equal(first.elapsed,retry.elapsed);
 });
-test('only the three new endings show the defeated boss before results',()=>{
-  for(const [boss,label] of [['oni',''],['vesper','Vesper defeated'],['redline','Redline defeated'],['deadair','Dead Air defeated']]){
+test('all four endings show the defeated boss before results',()=>{
+  for(const [boss,label] of [['oni','Oni-9 defeated'],['vesper','Vesper defeated'],['redline','Redline defeated'],['deadair','Dead Air defeated']]){
     const d=new Duel(undefined,{boss,retry:true});
     assert.equal(d.defeatLabel,'');
     d.phaseStart(1,null,true);

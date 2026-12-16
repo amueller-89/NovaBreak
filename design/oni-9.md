@@ -32,7 +32,7 @@ Frame the [horned mask and crimson armor](../ART.md#bosspng) against the night s
 
 - **Entrance.** The full entrance takes 6.52 s. Cock each gauntlet and swing wide. At 2.10 s the nameplate lands with a single flash, a metallic chord and a 450 ms freeze-frame. Retries skip it.
 - **Phase break.** He buckles, hangs head down, then reignites at 1.9 s with the entrance chord an octave lower. Restore both hearts and resume combat after about 3.4 s.
-- **Victory.** Clear danger and stop scoring on the winning hit. Electrical arcs and eleven accelerating blasts travel inward. The reactor blows at 2.5 s, leaving another second for debris before results.
+- **Victory.** Clear danger and stop scoring on the winning hit. Electrical arcs and eleven accelerating blasts travel inward. The reactor blows at 2.5 s, leaving another second for debris before “Oni-9 defeated” appears.
 
 ## Open playtest questions
 
