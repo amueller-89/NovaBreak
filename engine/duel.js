@@ -70,19 +70,20 @@ class Duel {
   event(event){
     const {type,args:[n,speed,offset]}=event;
     const b=this.b;
-    const attack=this.markAttack(type,this.stage?.tick??(this.loop+'/'+this.index));
     if(type==='loop') {
       this.loop++;
       this.t=0;
       this.index=0;
     } else if(type==='move') {
       b.move={from:b.x,to:n,duration:speed,age:0};
-    } else if(type==='special') {
+    }else{
+      if(this.fight.skip?.(this,event))return;
+      const attack=this.markAttack(type,this.stage?.tick??(this.loop+'/'+this.index));
+      if(type!=='special')return this.fight.attack?.(this,event);
       const volley=!!offset;
-      if(this.fight.skipSpecial?.(this,offset))return;
       this.special={attack,kind:n,left:speed,duration:speed,angle:0,volley};
       this.emit('warn',this.special);
-    }else this.fight.attack?.(this,event);
+    }
   }
   step(dt,dx=0,dy=0){
     this.sampleInput(dt,dx,dy);

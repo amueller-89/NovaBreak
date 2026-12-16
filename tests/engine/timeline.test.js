@@ -137,3 +137,19 @@ test('recorded and restored cinematic state keeps the original title and phase c
   assert.equal(d.phase,1);
   compare(b,d);
 });
+
+test('inspection excludes movement and Vesper attacks cancelled by a clean Echo',()=>{
+  const timeline=new Timeline({inspect:true});
+  const d=new Duel(undefined,{boss:'vesper',retry:true,timeline});
+  d.cleanEcho=true;
+  d.event({type:'move',args:[720]});
+  d.event({type:'scales',args:[1,0]});
+  d.event({type:'special',args:['redirect',.65,'scales']});
+  assert.equal(d.shots.length,0);
+  assert.equal(d.special,null);
+  assert.deepEqual(timeline.events.filter(e=>e.type==='attack'),[]);
+  d.event({type:'special',args:['vault',1.28]});
+  assert.deepEqual(timeline.events.map(e=>e.type),['attack','warn']);
+  assert.equal(timeline.events[0].attack,d.special.attack);
+  assert.equal(timeline.events[1].attack,d.special.attack);
+});

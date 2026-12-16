@@ -81,7 +81,9 @@ const VesperFight={
     d.lensBreak=r.side;
     d.emit('crack',{x:d.b.x+112*r.side,y:d.b.y-30});
   },
-  skipSpecial(d,source){return source==='scales'&&d.cleanEcho},
+  skip(d,{type,args}){
+    return d.cleanEcho&&(type==='scales'||(type==='special'&&args[2]==='scales'));
+  },
   wait(d,event){
     // Leave the last Fan live until it clears before beginning the Call.
     return event.type==='duet'&&d.shots.length>0;
@@ -105,7 +107,6 @@ const VesperFight={
         side:speed,call:0,index:0,results:[],count:0};
       d.emit('duet',d.rhythm);
     } else if(type==='scales'){
-      if(d.cleanEcho)return;
       const gap=d.phase?37:46;
       for(let j=-1;j<1280/gap+2;j++){
         if((j+speed)%6<2)continue;
