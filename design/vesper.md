@@ -58,3 +58,7 @@ The original J-only opening gave way to mixed J and K. Phase two gained a second
 **References** · [Design](../DESIGN.md) · [Glossary](../GLOSSARY.md) · [Player guide](../README.md#vesper-the-mourning-bell) · [Art](../ART.md)
 
 **Tuning** · [vesperScore](../bosses/vesper/attacks.js) · [updateRhythm](../engine/rhythm.js) · [Wing and track cues](../bosses/vesper/view.js) · [Nocturne](../bosses/vesper/audio.js) · [Combat tests](../tests/bosses/vesper.test.js)
+
+## Developer patterns
+
+The editor presents all eight Calls with derived Echoes. Clean and Missed test overrides select the Scales branch while preserving actual note judgements and combined return damage. See the [editor guide](../README.md#pattern-editor).

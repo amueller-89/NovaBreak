@@ -1,0 +1,72 @@
+'use strict';
+{
+  const P=typeof module==='undefined'?Patterns:require('../../engine/patterns.js');
+  const Base=typeof module==='undefined'?RailStage:require('./attacks.js').Stage;
+  class Track extends Base{
+    express(d){
+      const {tick}=this;
+      this.hot=this.crossing=false;
+      d.b.x=640+Math.sin(tick/280)*245;
+      const {p,local}=d.stageSlot();
+      const step=Math.floor(local/40);
+      this.pos=local/40;
+      const taps=p.moves.find(m=>m.kind==='taps');
+      const cross=p.moves.find(m=>m.kind==='cross'&&local>=Math.round(m.at*120)&&local<Math.round(m.at*120)+m.period*40*m.repeat);
+      this.warmup=cross?.track||0;
+      if(!local){
+        if(!this.warmup){
+          this.bar++;
+          this.break=!taps;
+          d.markAttack(this.break?'break':'run',this.bar);
+          this.combo=0;
+          this.results={};
+          this.patternTaps=taps?.notes||'';
+          this.tapStart=taps?Math.round(taps.at*3):0;
+          if(taps){
+            const notes=[...taps.notes].flatMap((key,i)=>key==='J'?[i]:[]);
+            d.rhythm={attack:d.attackId,train:true,externalClock:true,sound:'spark',miss:'spark',
+              beats:notes.map(i=>(this.tapStart+i)*(1/3)),time:0,index:0,count:2,results:[],taps:notes};
+          }
+        }
+      }
+      for(const m of p.moves){
+        if(Math.round(m.at*120)!==local)continue;
+        if(m.kind==='fan'){
+          d.markAttack('fan',tick);
+          const {x,y}=d.b,aim=Math.atan2(d.p.y-y,d.p.x-x);
+          for(let i=0;i<m.count;i++){
+            const offset=i-(m.count-1)/2;
+            d.fire(x,y,aim+offset*m.spread,m.speed,offset?7:11);
+          }
+          d.emit('ring',{x,y});
+        }
+        if(m.tell)d.event({type:'special',args:[m.kind==='K'?'redirect':'vault',m.tell]});
+      }
+      if(d.rhythm)d.rhythm.time=this.pos*(1/3);
+      if(!this.warmup){
+        if(!local&&this.firstRun===undefined)this.firstRun=tick;
+        if(!(local%40))d.emit('pulse',{n:Math.floor((tick-this.firstRun)/40),key:taps?taps.notes[step-this.tapStart]:null,break:this.break,phase:this.phase});
+      }
+      if(cross)this.cross(d,((local-Math.round(cross.at*120))%(cross.period*40))/40,cross.period,cross.lead);
+    }
+  }
+  P.adapters.redline={
+    Stage:Track,eighth:1/3,opening:n=>n?0:2,
+    catalog:{taps:{notes:['JJ-'.repeat(6)]},cross:{period:[6,2,12,1],lead:[3.25,.5,10,.025],repeat:[1,1,12,1],track:[0,[0,1,2]]},
+      fan:{count:[13,1,39,1],speed:[394,100,850,1],spread:[.16,.01,.8,.001]},K:P.spec.K,L:P.spec.L},
+    check(p,check,draft){
+      if(draft)return;
+      const taps=p.moves.filter(m=>m.kind==='taps');
+      check(taps.length<=1&&(!taps.length||Math.abs(taps[0].at*3-Math.round(taps[0].at*3))<1e-6),'track');
+      for(const m of p.moves)if(m.kind==='cross')
+        check(m.lead<m.period&&(!m.track||(!m.at&&m.repeat===1&&p.moves.length===1)),'track');
+    },
+    source(n){
+      const warm=n?[]:[1,2].map(track=>({duration:2,moves:[{kind:'cross',at:0,period:6,repeat:1,lead:track===1?4:3.25,track}]}));
+      const runs=[0,1].map(()=>({duration:8,moves:[{kind:'taps',at:1,notes:'JJ-'.repeat(6)},
+        {kind:'cross',at:(n?1:2)/3,period:n?4:6,repeat:n?5:3,lead:n?2.5:3.25,track:0}]}));
+      return [...warm,...runs,{duration:4,moves:[...[0,2,4].map(i=>({kind:'fan',at:i/3,count:13,speed:394,spread:.16})),
+        {kind:n?'L':'K',at:7/3,tell:.9}]}];
+    }
+  };
+}

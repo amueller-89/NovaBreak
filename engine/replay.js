@@ -8,6 +8,7 @@ class Replay{
     if(!Number.isSafeInteger(tape.ticks)||tape.ticks<0)throw Error('Invalid recording length');
     this.tape=tape;
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
+    if(tape.initial.pattern)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
     this.log=new ReplayLog({index:true,inspect});
     this.next=0;
     this.verified={hits:0,decisions:0};

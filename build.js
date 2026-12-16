@@ -8,14 +8,14 @@ const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const hash=file=>createHash('sha256').update(read(file)).digest('hex').slice(0,8);
 const forBosses=file=>BOSS_FOLDERS.map(folder=>'bosses/'+folder+'/'+file+'.js');
 const scripts=[
-  'text/replay.js','text/menus.js','text/how-to-play.js','text/results.js','text/practice.js','text/combat.js','text/bosses.js',
+  'text/patterns.js','text/replay.js','text/menus.js','text/how-to-play.js','text/results.js','text/practice.js','text/combat.js','text/bosses.js',
   'engine/text.js',
   'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
   'engine/random.js','engine/input.js','engine/timeline.js','engine/replay.js','engine/recording.js','engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
-  'engine/duel.js','engine/scores.js',
+  'engine/duel.js','engine/scores.js','engine/patterns.js',...forBosses('patterns'),'engine/pattern-duel.js',
   'engine/audio.js',...forBosses('audio'),'engine/pilot-motion.js','engine/effects.js','engine/arena.js',
   ...forBosses('motion'),...forBosses('view'),'dev/tuning.js','dev/practice.js',
-  'dev/library.js','dev/analysis.js','dev/review.js','game.js'
+  'dev/library.js','dev/analysis.js','dev/review.js','dev/pattern-library.js','dev/pattern-editor.js','game.js'
 ];
 const tags=scripts.map(file=>'<script src="'+file+'?v='+hash(file)+'"></script>');
 const buildId=createHash('sha256').update(tags.join('\n')).digest('hex').slice(0,16);

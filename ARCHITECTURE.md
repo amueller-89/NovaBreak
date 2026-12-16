@@ -16,9 +16,20 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Page, device input, menus, pause, unlocks and results | [game](game.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
 | Seeded choices, recording and playback | [random](engine/random.js), [timeline](engine/timeline.js), [reader](engine/replay.js), [validation](engine/recording.js), [tests](tests/engine/replay.test.js) |
+| Developer profiles, Move catalogs and schedules | [schema](engine/patterns.js), [practice simulation](engine/pattern-duel.js), each boss’s `patterns.js`, [library](dev/pattern-library.js), [editor](dev/pattern-editor.js) |
 | Viewer, IndexedDB and practice variations | [review](dev/review.js), [library](dev/library.js), [analysis](dev/analysis.js) |
 
 Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosses/redline) and [dead-air](bosses/dead-air). Their IDs are `oni`, `vesper`, `redline` and `deadair`. Keep IDs stable across saves, tuning settings and recordings. The root `combat.js` and `scores.js` forward old Node imports to the engine.
+
+### Pattern practice
+
+The public Duel keeps the shipped score and stage implementations. A profile stores two phases, slot order, opening count, embedded Phrase revisions and weighted candidate copies. Each boss adapter defines editable parameters and derives events or a stage subclass. Oni-9 and Vesper read their existing authored scores. Redline and Dead Air preserve native tick clocks. Check both stage adapters whenever their public schedules change.
+
+PatternDuel always starts in practice. It resolves the opening and first Loop at phase start, then draws each new Loop before its first cue. Dead Air preselects the following Loop during the final station so NEXT, the Snap and a restored branch agree. Candidate order and seed are part of the recording. Absolute seconds and full precision native tick conversions preserve off-grid attacks. Display rounding never rewrites an untouched field.
+
+Edited tapes carry a versioned, validated pattern in `initial.pattern` with scope, selected slot, lead, preview branch, revision and digest. Keep the existing simulation fingerprint for unchanged public fights. Bump the pattern version when breaking edited playback. Snapshots include the selected sequence, stage position and pending draws. Review needs no database access to recreate an edited test.
+
+The library writes the local workspace to `nova.patterns`. A profile save validates the entire batch before applying linked edits. Identifiers represent lineage and never resolve to live library data inside a simulation. Run `node --test tests/engine/patterns.test.js` for parity, persistence, adversarial imports and playback. Use `node tools/editor-check.js` with the same muted browser setup as the other UI checks.
 
 ### Fight lifecycle
 

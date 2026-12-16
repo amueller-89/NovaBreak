@@ -7,7 +7,7 @@ BOSSES.redline.Track=class RailTrack extends StageTrack{
     const t=this.ctx.currentTime,first=n%3===0,tap=key==='J';
     this.bed.gain.setTargetAtTime(this.config.music?1.55:0,t,.06);
     // Count in with a quieter pair. Leave the rest free of new attacks.
-    if(!solo&&n%3===2)return;
+    if(!solo&&!tap&&(key==='-'||n%3===2))return;
     this.voice(tap?(first?440:660):312,t,.002,.12,tap?.27:.11,first?-.2:.2,this.out,'triangle');
     this.hiss(first?2060:3320,.095,tap?.24:.075,t);
     if(!this.config.music)return;

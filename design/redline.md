@@ -42,3 +42,7 @@ The first hit that empties a health bar teaches the player what to expect on the
 - In Switchback, do players lose the beat when the Crossing Tell lands on a J, or when they roll?
 
 See the [controls](../README.md#redline-the-last-express), [art references](../ART.md#redline-and-dead-air), [schedule](../bosses/redline/attacks.js), [visuals](../bosses/redline/view.js), [music](../bosses/redline/audio.js) and [timing tests](../tests/bosses/redline.test.js).
+
+## Developer patterns
+
+The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Edited tap strings drive the note strip, judgement and clacks. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../README.md#pattern-editor).

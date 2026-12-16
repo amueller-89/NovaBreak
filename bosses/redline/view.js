@@ -163,21 +163,21 @@ BOSSES.redline.View=class RedlineArena extends Arena{
     const moving=s.crossing&&s.unsafe(d.p);
     const label=s.break?(HUD.actions[d.special?.kind]||BOSS_TEXT.redline.overpass):
       moving?(d.p.y>RAILS[s.safe]?BOSS_TEXT.redline.up:BOSS_TEXT.redline.down):s.crossing?BOSS_TEXT.redline.safe:
-      s.bar===0&&!s.phase&&s.pos<3?BOSS_TEXT.redline.pairs:d.definition.name.toUpperCase();
+      s.bar===0&&!s.phase&&s.pos<(s.tapStart??3)?BOSS_TEXT.redline.pairs:d.definition.name.toUpperCase();
     this.box(332,72,606,38,ink+'f2',moving?amber:aqua);
     this.text(label,410,91,17,moving?amber:aqua,'center',true);
     if(s.warmup)this.text(formatText(BOSS_TEXT.redline.crossing,{number:s.warmup,total:OPENING_TRACKS.length}),702,91,17,'white','center',true);
     else if(s.break)this.text(BOSS_TEXT.redline.fans,702,91,17,'white','center',true);
     else{
-      const pos=s.pos-3;
-      for(let i=0;i<TAPS.length;i++){
-        const x=503+i*24,result=s.results[i];
-        if(TAPS[i]==='-'){this.circle(x,91,2.7,'#7384ab');continue}
+      const pos=s.pos-(s.tapStart??3),taps=s.patternTaps??TAPS;
+      for(let i=0;i<taps.length;i++){
+        const x=503+i*Math.min(24,414/(taps.length-1)),result=s.results[i];
+        if(taps[i]==='-'){this.circle(x,91,2.7,'#7384ab');continue}
         const col=result==='miss'?pink:accents[result]||pendingParry;
         this.box(x-10,79,18,23,col,Math.abs(pos-i)<.25?'white':null,3);
         this.text(result==='miss'?HUD.ring.miss:this.touch?HUD.ring.touchParry:HUD.ring.parry,x,91,15,ink,'center',true);
       }
-      const marker=503+24*clamp(pos,-.6,17.4);
+      const marker=503+Math.min(24,414/(taps.length-1))*clamp(pos,-.6,taps.length-.6);
       this.path([[marker-6,109],[marker,102],[marker+6,109]],'white');
     }
     if(s.combo>1&&!d.shots.some(a=>a.dodge))this.text(formatText(HUD.chain,{count:s.combo}),1110,92,18,aqua,'center',true,4);

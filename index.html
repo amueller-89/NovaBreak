@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080e22">
 <title></title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="assets/nova.svg">
-<link rel="stylesheet" href="style.css?v=a3dedb63">
+<link rel="stylesheet" href="style.css?v=95cd04bd">
 <link rel="preload" as="image" href="assets/hero.png">
 </head>
 <body>
@@ -65,11 +65,13 @@
   <button id="defeat" hidden><span></span></button>
   <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
   <input id="replayFile" type="file" accept=".nbr" hidden>
+  <section id="editor" hidden></section>
   <section id="review" hidden></section>
   <div id="crt"></div>
 </main>
 <!-- scripts -->
-<script>const NOVA_BUILD="be864c3a464593b1", NOVA_SIM="3fcf9e0f76ad0c7da87fd281";</script>
+<script>const NOVA_BUILD="f068f8384dece66d", NOVA_SIM="3fcf9e0f76ad0c7da87fd281";</script>
+<script src="text/patterns.js?v=c608bc49"></script>
 <script src="text/replay.js?v=a66ae6d6"></script>
 <script src="text/menus.js?v=44e6dbe7"></script>
 <script src="text/how-to-play.js?v=9ae3d000"></script>
@@ -90,19 +92,25 @@
 <script src="bosses/dead-air/boss.js?v=8d142b7c"></script>
 <script src="engine/random.js?v=6278f6fe"></script>
 <script src="engine/input.js?v=10743556"></script>
-<script src="engine/timeline.js?v=1b03f65d"></script>
-<script src="engine/replay.js?v=074a63a1"></script>
-<script src="engine/recording.js?v=ee3701f7"></script>
+<script src="engine/timeline.js?v=d411574c"></script>
+<script src="engine/replay.js?v=b178d175"></script>
+<script src="engine/recording.js?v=beabf944"></script>
 <script src="engine/pilot.js?v=1ab62dfd"></script>
 <script src="engine/projectiles.js?v=cdbc0528"></script>
 <script src="engine/rhythm.js?v=3ec02917"></script>
 <script src="engine/cinematic.js?v=a134004c"></script>
 <script src="engine/duel.js?v=fe29440f"></script>
 <script src="engine/scores.js?v=1f8c9742"></script>
+<script src="engine/patterns.js?v=54e1c31b"></script>
+<script src="bosses/oni-9/patterns.js?v=f200d56c"></script>
+<script src="bosses/vesper/patterns.js?v=baa97e0b"></script>
+<script src="bosses/redline/patterns.js?v=1b890027"></script>
+<script src="bosses/dead-air/patterns.js?v=06ce7d3e"></script>
+<script src="engine/pattern-duel.js?v=acd60004"></script>
 <script src="engine/audio.js?v=528a6f00"></script>
 <script src="bosses/oni-9/audio.js?v=9c423eee"></script>
 <script src="bosses/vesper/audio.js?v=b0a1f0b9"></script>
-<script src="bosses/redline/audio.js?v=bfb2da47"></script>
+<script src="bosses/redline/audio.js?v=1cba9158"></script>
 <script src="bosses/dead-air/audio.js?v=eb87305e"></script>
 <script src="engine/pilot-motion.js?v=f030d924"></script>
 <script src="engine/effects.js?v=e0ecca55"></script>
@@ -113,13 +121,15 @@
 <script src="bosses/dead-air/motion.js?v=8c6067ea"></script>
 <script src="bosses/oni-9/view.js?v=0778292b"></script>
 <script src="bosses/vesper/view.js?v=5083a1da"></script>
-<script src="bosses/redline/view.js?v=caf3ed0e"></script>
-<script src="bosses/dead-air/view.js?v=88a1b013"></script>
+<script src="bosses/redline/view.js?v=52f058f8"></script>
+<script src="bosses/dead-air/view.js?v=550d68e3"></script>
 <script src="dev/tuning.js?v=99d046a0"></script>
-<script src="dev/practice.js?v=5f3ee339"></script>
+<script src="dev/practice.js?v=8e29a972"></script>
 <script src="dev/library.js?v=c4809b76"></script>
-<script src="dev/analysis.js?v=050169b5"></script>
-<script src="dev/review.js?v=93af5e74"></script>
-<script src="game.js?v=3bc53d07"></script>
+<script src="dev/analysis.js?v=29a470d6"></script>
+<script src="dev/review.js?v=dcc8b665"></script>
+<script src="dev/pattern-library.js?v=d6d26535"></script>
+<script src="dev/pattern-editor.js?v=9caac550"></script>
+<script src="game.js?v=9590d65d"></script>
 <!-- /scripts -->
 </body></html>

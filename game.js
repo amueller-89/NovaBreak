@@ -112,6 +112,8 @@ function options(){
   audioEngine.volume();
   try{localStorage.novaBreakOptions=JSON.stringify(config);}catch{}
 }
+const editor=createPatternEditor($('editor'));
+editor.ready.then(()=>{if(ui==='practice')show('practice',selected)});
 setupPractice();
 options();
 function select(i,beep=false){
@@ -128,6 +130,7 @@ function show(next,index=0,preserve=false){
   scanId++;
   resetInput(preserve);
   ui=next;
+  if(next!=='editor')$('editor').hidden=true;
   const title=duel==null;
   const modal=next!=='title'&&next!=='fight';
   $('title').hidden=$('stars').hidden=$('cover').hidden=!title;
@@ -223,6 +226,9 @@ function show(next,index=0,preserve=false){
       results.stats.map((label,i)=>'<div><b>'+values[i]+'</b>'+label+'</div>').join('')+'</div>';
     buttons=retryButton+reviewButton+guideButton+homeButton;
   }
+  if(run.editor&&developer&&['pause','lost','won'].includes(next)){
+    buttons+=menuButton('patterns',escapeHTML(PATTERN_TEXT.return),'back');
+  }
   $('panel').classList.toggle('wide',wide);
   $('panel').dataset.screen=next;
   $('panel').innerHTML=modal?
@@ -243,6 +249,7 @@ function begin(options,retry=false){
   captureAttempt();
   attemptTape=branchPoint=null;
   run=options;
+  if(run.pattern)run.seed??=practiceSeed??recordingId();
   frozen=false;stepFrames=0;bank=0;
   board=boards[run.boss]||boards.oni;
   justUnlocked=null;
@@ -253,12 +260,26 @@ function begin(options,retry=false){
   view=new boss.View(art);
   endDelay=0;
   audioEngine.restart(boss.id,run.phase||0);
-  duel=new Duel((type,info)=>{
+  duel=new (run.pattern?PatternDuel:Duel)((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
   },{seed:run.practice&&practiceSeed!==null?practiceSeed:recordingId(),
-    timeline:new Timeline({record:true,build:NOVA_BUILD,simulation:NOVA_SIM}),
+    timeline:new Timeline({record:true,inspect:!!run.editor,build:NOVA_BUILD,simulation:NOVA_SIM}),
     ...run,retry,infiniteHealth:run.practice&&infiniteHealth,tuning:bossTuning(run.boss)});
+  if(run.testHP)duel.setBossHP(run.testHP);
+  if(run.pattern?.scope==='context'){
+    // Advance the actual phase, retaining target selection, crossings, Ghosts
+    // and recorded inputs. No sound or presentation debt during the fast pass.
+    const d=duel,log=d.timeline,sink=d.emit;
+    d.emit=(type,data)=>log.cue(d,type,data);
+    const immune=d.infiniteHealth;
+    if(!immune)d.setInfiniteHealth(true);
+    while(d.beforeSelection()&&d.tick<120*60*20)d.step(RULES.step);
+    if(!immune)d.setInfiniteHealth(false);
+    d.emit=sink;
+    restorePose(view,d,log.events);
+    audioEngine.resync(d);
+  }
   show('fight');
 }
 function command(cmd){
@@ -269,10 +290,17 @@ function command(cmd){
   if(cmd.startsWith('play/')){
     const [,boss,phase]=cmd.split('/');
     if(!developer&&(phase!=='0'||!progress.has(boss)))return;
-    begin({boss,phase:Number(phase),practice:developer});
+    const row=developer&&editor.store.current(boss);
+    const pattern=row?PatternDuel.pack(row.data,{revision:row.revision}):null;
+    begin({boss,phase:Number(phase),practice:developer,pattern});
     return;
   }
   switch(cmd){
+    case 'patterns':
+      if(!developer)return;
+      editor.collect(duel);
+      captureAttempt();duel=result=saved=branchPoint=attemptTape=null;
+      show('editor');$('overlay').hidden=true;editor.open();break;
     case 'start':
       if(!developer){
         backTo='title';backIndex=0;show('bosses');
@@ -281,7 +309,7 @@ function command(cmd){
       // Developer sessions can launch any phase directly.
     case 'practice':
       if(!developer)return;
-      captureAttempt();duel=result=saved=branchPoint=attemptTape=null;backTo='title';backIndex=0;show('practice');break;
+      captureAttempt();duel=result=saved=branchPoint=attemptTape=null;run={};backTo='title';backIndex=0;show('practice');break;
     case 'retry':
       if(branchPoint){captureAttempt();resumeBranch(branchPoint)}
       else begin(run,true);
@@ -297,7 +325,7 @@ function command(cmd){
     case 'defaults':
       if(ui!=='tuning')return;
       resetTuning();show('tuning');break;
-    case 'title':captureAttempt();duel=result=saved=branchPoint=attemptTape=null;show('title');break;
+    case 'title':captureAttempt();duel=result=saved=branchPoint=attemptTape=null;run={};show('title');break;
     case 'back':
       if(ui==='tuning'){show(tuningReturn);break}
       if(ui==='scores'&&duel)board=boards[duel.boss];
@@ -364,6 +392,7 @@ document.addEventListener('pointermove',trackChoice);
 document.addEventListener('focusin',trackChoice);
 const bindings={KeyJ:'parry',Space:'roll',KeyK:'redirect',KeyL:'vault'};
 document.addEventListener('keydown',e=>{
+  if(ui==='editor')return editor.key(e);
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
   if(review)return reviewKey(e);
   if(e.target.id==='practiceSeed'&&e.code!=='Escape')return;
@@ -471,19 +500,31 @@ function frame(now){
   if(review)reviewFrame(delta);
   else if(ui==='fight'&&(!frozen||stepFrames)){
     if(frozen)stepFrames--;
-    const dt=frozen?2*RULES.step:delta*(duel.practice&&developer?rate:1);
+    const dt=frozen?(run.editor?1:2)*RULES.step:delta*(duel.practice&&developer?rate:1);
     bank+=dt;
     const [mx,my]=move();
     while(bank>=RULES.step) {
       bank-=RULES.step;
       if(!endDelay&&!['won','lost'].includes(duel.state)){
         duel.step(RULES.step,mx,my);
+        if(run.editor){
+          editor.observe(duel);
+          if(duel.completed&&duel.pattern.scope!=='full'){bank=0;break}
+        }
         if(duel.state==='lost'||duel.state==='won')captureAttempt();
       }
       if(!duel.held)view.advance(RULES.step,duel);
     }
     audioEngine.rhythm=!!duel.rhythm||!!duel.death;
     view.paint(duel);
+    if(run.editor&&developer){
+      if(editor.boxes)drawHitboxes(view,duel);
+      if(duel.pattern?.scope!=='full'&&(duel.completed||['transition','dying'].includes(duel.state))&&duel.state!=='lost'){
+        if(editor.repeat)begin(run,true);
+        else command('patterns');
+        requestAnimationFrame(frame);return;
+      }
+    }
     if(duel.state==='lost'||duel.state==='won'){
       endDelay+=dt;
       if(frozen){frozen=false;transport()}

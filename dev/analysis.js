@@ -65,9 +65,8 @@ function bindAnalysis(){
   };
   bounds();
 }
-function drawAnalysis(r,d){
-  if(r.hitboxes){
-    const c=r.screen.c;
+function drawHitboxes(screen,d){
+    const c=screen.c;
     c.save();
     const circle=(a,radius,color)=>{
       c.lineWidth=1.6;c.strokeStyle=color;
@@ -86,7 +85,9 @@ function drawAnalysis(r,d){
     for(const a of d.shots)if(!a.dead&&d.liveShot(a))circle(a,a.r,a.dodge?pink:aqua);
     circle(d.p,d.tuning.reach,gold);circle(d.p,d.p.core,'white');
     c.restore();
-  }
+}
+function drawAnalysis(r,d){
+  if(r.hitboxes)drawHitboxes(r.screen,d);
   if($('analysis').hidden)return;
   const t=REPLAY_TEXT;
   if(document.activeElement!==$('jumpTick'))$('jumpTick').value=d.tick;

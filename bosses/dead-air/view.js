@@ -118,7 +118,7 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
     this.text(s.snapTicks?labels.snap:station(labels.currentStation,s.channel),428,91,18,ink,'center',true);
     this.text(this.config.hints?BOSS_TEXT.deadair.hint:BOSS_TEXT.deadair.onAir,632,91,15,'#fff','center',true);
     this.text(station(labels.nextStation,s.nextChannel),842,91,16,next.color,'center',true);
-    this.box(337,107,600*Math.max(0,1-s.pos/live.steps),3,live.color,null,0);
+    this.box(337,107,600*Math.max(0,1-s.pos/(s.limit?s.limit/live.ticks:live.steps)),3,live.color,null,0);
     if(s.combo>1)this.text(formatText(HUD.chain,{count:s.combo}),1110,92,18,aqua,'center',true,4);
   }
 };

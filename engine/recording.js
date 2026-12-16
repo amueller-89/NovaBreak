@@ -22,7 +22,15 @@ const Recording={
     check(typeof t.build==='string'&&t.build.length<=80&&int(t.final));
     if(!int(t.ticks,this.maxTicks))throw Error('size');
     const init=t.initial;
-    fields(init,'seed boss phase practice retry infiniteHealth tuning');
+    const custom=Object.hasOwn(init,'pattern');
+    fields(init,'seed boss phase practice retry infiniteHealth tuning'+(custom?' pattern':''));
+    if(custom){
+      check(init.practice===true);
+      try{
+        const simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
+        simulation.verify(init.pattern,init.boss,init.phase);
+      }catch{throw Error('invalid')}
+    }
     check(int(init.seed)&&typeof init.boss==='string'&&Object.hasOwn(roster,init.boss)&&int(init.phase,1));
     for(const k of ['practice','retry','infiniteHealth'])check(typeof init[k]==='boolean');
     settings(init.tuning);

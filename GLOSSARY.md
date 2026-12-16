@@ -27,11 +27,17 @@ Use the keys as attack names. “More Ks after the second Echo” means more gol
 | **Bloom** | Projectiles spreading outward in all directions. |
 | **Spiral** | Successive Blooms that rotate. |
 | **Petals** | Curving, flower-shaped pattern. |
-| **Phrase** | Rhythmic sequence of counters. |
+| **Move** | One editable action, such as a Fan, a Crossing or a reposition. |
+| **Ring sequence** | A rhythmic series of Rings and Rests. |
+| **Phrase** | A named group of Moves and the break before the next group. |
+| **Break** | Time after the final scheduled action. Projectiles can still be in flight. |
+| **Type** | A role assigned to a Phrase for seeded draws. Keywords are for searching. |
+| **Slot** | A position in a phase that plays a fixed Phrase or draws from a Type. |
+| **Profile** | Both phases of one boss, including HP, opening, Loop and pinned choices. |
 | **Rest** | One empty count, written `·`. |
 | **Loop** | Full repeating attack sequence. |
 
-Write one symbol per count. `J J · J J · K ·` is an eight-count Phrase. Use spaces between counts and omit bar separators.
+Write one symbol per count. `J J · J J · K ·` is an eight-count Call. Use spaces between counts and omit bar separators.
 
 ## Boss terms
 

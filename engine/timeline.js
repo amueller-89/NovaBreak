@@ -21,6 +21,7 @@ class Timeline{
     this.stride=240;
     this.initial={seed:d.seed,boss:d.boss,phase:d.phase,practice:d.practice,retry,
       infiniteHealth:d.infiniteHealth,tuning:{...d.tuning}};
+    if(d.pattern)this.initial.pattern=structuredClone(d.pattern);
   }
   decision(d,id,value){
     this.decisions.push([d.tick,id,value]);
@@ -52,6 +53,13 @@ class Timeline{
     const event={tick:d.tick,pose:d.motionTicks,elapsed:d.elapsed,phase:d.phase,type,...details};
     // A stage can replace the standard roll with its own movement clock.
     if(type==='accepted'&&event.action==='roll'&&d.p.railRoll)event.window=d.p.railRoll.duration;
+    if(d.pattern&&d.sequence){
+      const segment=d.stage?d.sequence[d.stageIndex]:d.sequence.findLast(q=>q.at<=d.t);
+      if(segment){
+        event.patternIndex=segment.i;
+        event.patternTime=d.stage?(d.stage.tick-d.stageStart)/120:d.t-segment.at;
+      }
+    }
     this.events.push(event);
   }
   command(d,name,...args){

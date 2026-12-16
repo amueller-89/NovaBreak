@@ -98,6 +98,7 @@ async function openReview(tape,entry,imported=false){
   review={from,choice,tape,entry,reader,screen,playing:false,speed:1,bank:0,
     start:0,end:tape.ticks,lead:0,loop:false,hitboxes:false,events:reader.log.events};
   ui='watch';
+  $('editor').hidden=true;
   audioEngine.playing=false;
   for(const id of ['title','cover','stars','overlay','touch','transport','tools'])$(id).hidden=true;
   $('field').hidden=false;
@@ -116,6 +117,7 @@ function exitReview(){
   $('review').replaceChildren();
   audioEngine.playing=false;
   show(r.from,r.choice);
+  if(r.from==='editor'){$('overlay').hidden=true;editor.open()}
   audioEngine.resync(duel);
   if(duel)view.paint(duel);
 }
@@ -145,7 +147,12 @@ function resumeBranch(point){
   attempt++;
   bank=endDelay=stepFrames=0;
   frozen=false;
-  run={boss:boss.id,practice:true};
+  run={boss:boss.id,practice:true,editor:!!(run.editor&&duel.pattern&&developer)};
+  if(run.editor){
+    const {pattern,seed,phase}=reader.tape.initial;
+    Object.assign(run,{pattern,seed,phase});
+    duel.timeline.inspect=true;
+  }
   board=boards[boss.id];
   show('fight',0,true);
   audioEngine.resync(duel);

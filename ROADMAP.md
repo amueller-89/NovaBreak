@@ -9,6 +9,8 @@
 
 ## Completed
 
+- [x] **[Developer pattern editor](README.md#pattern-editor).** The four bosses have 48 authored Phrase slots across eight phases. Edit on the beat grid, manage tagged profiles, set practice defaults and test seeded choices through Review. Shared edits default to the current profile. [Implementation notes](PATTERN-EDITOR-PLAN.md).
+
 - [x] **[Replays and rewind](README.md#rewind-and-save-a-fight).** Review after death or from pause, seek to any tick and try a new unranked response. The replay controls show movement and action presses at each tick. Save locally or exchange verified .nbr files.
 - [x] **Developer analysis.** Jump to an attack, hit or Phrase, loop with a lead-in, inspect the Core and threats, reuse seeds, and branch with HP and tuning changes.
 - [x] **[Shared Codex skills](ARCHITECTURE.md#shared-tools).** `$playtest`, `$publish`, `$replay`, `$balance`, `$audio-review` and `$boss-review`.
@@ -23,7 +25,3 @@
 | [Vesper](design/vesper.md) | Folded descent and full wingspan on a bell | Three wingbeats lift her into Counterpoint | A last bell fades as silk seals the suspended cocoon |
 | [Redline](design/redline.md) | Horn, skyline rush and headlight pose | Near derailment, wheel slam and renewed traction | Coupling snaps, cars tumble and engine breaks apart |
 | [Dead Air](design/dead-air.md) | Three CRTs warm up, host snaps Neon live | Rolling picture snaps back into sync for Second Set | Failed snap, mic drop and CRT fade to black |
-
-## Potential
-
-- **[Developer pattern editor](PATTERN-EDITOR-PLAN.md).** Proposed for review. Build Phrases on a beat grid, save and tag Phrases, phases and boss profiles, and choose a practice default per boss. Test drafts directly and try seeded choices by Type. Public pattern changes require a separate decision.
