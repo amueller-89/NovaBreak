@@ -24,7 +24,7 @@ Listen for eight counts while Vesper's wing lenses play a melody. Echo the patte
 
 When the final Echo ends, Vesper takes one hit for the combined damage of every note you answered correctly. Hit every note to crack a lens and cancel the next shower of falling scales and gold beams. If you miss, steer through the gaps and watch for three beams, three counts apart. Tap K as each circle flashes white. Watch for crossing fans and descending spikes between melodies. In the last duet, the wings swap roles.
 
-Vesper fires a fast fan just as you vault the spikes. From the center, expect the first parry about three counts after the vault. The next melody waits until the last shot clears and your returns land.
+Vesper fires a fast fan just as you vault the spikes. From the center, expect the first parry about three counts after the vault. In phase two the fan gets denser and a second L lands five counts after the first. On the far side, the last J can arrive just as you need to vault again. The next melody waits until the last shot clears and your returns land.
 
 Vesper's score layers slow synth chords, stereo bells and a bass pulse that quickens in phase two. Turning Music off keeps the wing cues audible. The visual track works with all sound muted.
 

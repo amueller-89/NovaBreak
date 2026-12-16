@@ -156,13 +156,14 @@ for(const phase of [0,1]){
     });
   }
   test(`Vesper phase ${phase+1} follows the vault with a live fan before the next call`,()=>{
-    let impact,launch,parry,nextCall;
+    const vaults=[];
+    let launch,parry,nextCall;
     const d=new Duel((event,data)=>{
       if(event==='impact'&&data.kind==='vault'){
         assert.ok(data.success);
-        impact=d.elapsed;
+        vaults.push(d.elapsed);
       }
-      if(impact&&event==='ring'&&!launch)launch=d.elapsed;
+      if(vaults.length&&event==='ring'&&!launch)launch=d.elapsed;
       if(launch&&event==='counter'&&data.kind==='perfect')parry=d.elapsed;
       if(launch&&event==='duet')nextCall=d.elapsed;
     },{boss:'vesper',phase,invulnerable:true});
@@ -174,13 +175,51 @@ for(const phase of [0,1]){
       }
       const live=d.shots;
       d.step(tick);
+      if(launch===d.elapsed&&!d.freeze)assert.equal(d.shots.length,phase?26:22);
       if(nextCall)assert.equal(live.length,0,'the next call must wait for the remaining shots');
     }
+    assert.equal(vaults.length,phase?2:1);
+    const [impact,second]=vaults;
     assert.ok(launch>impact&&launch-impact<.06);
     assert.ok(parry-impact>.56&&parry-impact<.95);
     assert.ok(nextCall>parry);
+    if(phase){
+      assert.ok(Math.abs(second-impact-1.25)<tick);
+      assert.ok(parry<second&&second<nextCall);
+    }
   });
 }
+test('Vesper phase two brings the far Orb into the second L Tell on either wing',()=>{
+  const vaults=[],parries=[];
+  const d=new Duel((name,e)=>{
+    if(name==='impact'&&e.kind==='vault'){
+      assert.ok(e.success);
+      vaults.push(d.elapsed);
+    }
+    if(vaults.length%2&&name==='counter'&&['parry','perfect'].includes(e.kind)){
+      assert.ok(d.special.cued);
+      parries.push(d.elapsed);
+    }
+    if(vaults.length%2&&name==='hurt')assert.fail('J then L should clear the overlap');
+  },{boss:'vesper',phase:1,retry:true,invulnerable:true});
+  for(let i=0;i<120*56&&vaults.length<4;i++){
+    const s=d.special;
+    if(s?.kind==='vault'){
+      if(s.left<.05&&!d.p.action)d.press('vault');
+      else if(vaults.length%2&&d.shots.some(a=>!a.dodge&&Math.hypot(a.x-d.p.x,a.y-d.p.y)-a.r<35)){
+        d.press('parry');
+      }
+    }
+    const target=d.goldSide===1?360:920;
+    d.step(tick,Math.abs(target-d.p.x)>2?Math.sign(target-d.p.x):0);
+  }
+  assert.equal(vaults.length,4);
+  assert.equal(parries.length,2);
+  parries.forEach((time,i)=>{
+    const gap=vaults[2*i+1]-time;
+    assert.ok(gap>0&&gap<.1);
+  });
+});
 test('Vesper lets a final Fan return land before starting a new Call',()=>{
   const d=new Duel(undefined,{boss:'vesper',retry:true});
   d.b.hp=1;

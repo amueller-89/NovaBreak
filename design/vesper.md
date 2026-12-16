@@ -28,7 +28,9 @@ Tap J for a Ring (±85 ms, perfect within ±38 ms) or K for gold (±110 ms). Los
 
 **Miss in any Echo.** After the final Echo, three rows of Scales fall two counts apart. Steer into a gap for three Ks, the first landing 0.8 seconds after the Echo ends. Their three-count spacing (750 ms) leaves just 70 ms beyond K’s cooldown. This sequence happens once per missed duet.
 
-**Both outcomes lead to the same follow-up.** Crossing Fans fire 420 ms apart, four volleys in phase one and five in phase two. On alternate duets the L Tell lasts 1.28 seconds in phase one and 1.05 in phase two. The fast Fan launches 40 ms after impact so the vault can’t erase it. From center, expect the first parry about three counts after L. The next Call waits until every shot clears and all returns land.
+**Between duets.** Crossing Fans fire 420 ms apart, four volleys in phase one and five in phase two. After duets 2 and 4 the L Tell lasts 1.28 seconds in phase one and 1.05 in phase two. The fast Fan launches 40 ms after impact so the vault can’t erase it. The next Call waits until every shot clears and all returns land.
+
+**Phase two double L.** The fast Fan grows from 22 shots to 26 across the same arc. One count after the first L, a four-count Tell begins over the live Fan. From center, expect two quick Js around counts three and four, then L on count five. Farther from the aiming wing, an Orb can arrive inside the last 100 ms before L. Move early or answer J then L in quick succession. The reference clear now counters the extra L, which can clear nearby shots and bring the next Call forward.
 
 ## Look and sound
 

@@ -32,7 +32,11 @@ function vesperScore(phase){
       at(start,'special','vault',windup);
       // Launch just after the vault clears nearby shots. The aimed fan
       // reaches a centered pilot roughly three counts after the spikes.
-      at(start+windup+.04,'silk',side,0,1.9);
+      const impact=start+windup;
+      at(impact+.04,'silk',side,0,1.9);
+      // Start the second Tell over the live Fan. The far side gets its
+      // aimed Orb just as the second L comes due.
+      if(phase)at(impact+VESPER_STEP,'special','vault',4*VESPER_STEP,'silk');
     }else{
       for(let j=0;j<(phase?5:4);j++)at(end+1.66+j*.42,'silk',j%2?-side:side,j);
     }
@@ -127,13 +131,17 @@ const VesperFight={
       }
       d.emit('scales',{x:b.x,y:b.y});
     } else if(type==='silk'){
-      const speedScale=offset??1;
-      for(const wing of [-1,1]){
+      const speedScale=offset??1,dense=d.phase&&speedScale>1;
+      // Fire the curved wing first on both sides so the aimed center
+      // stays cyan on the second and fourth duets at the default Burn rate.
+      for(const wing of dense?[-n,n]:[-1,1]){
         const px=b.x+wing*112,py=b.y-30;
         const aim=Math.atan2(p.y-py,p.x-px);
-        const count=wing===n?6:4;
+        const half=wing===n?6:4,count=dense?half+1:half;
+        const spacing=(wing===n?.155:.176)*(half/count);
+        const center=wing===n?aim:Math.PI/2+wing*(.18+speed*.16);
         for(let j=-count;j<=count;j++){
-          const angle=wing===n?aim+j*.155:Math.PI/2+wing*(.18+speed*.16)+j*.176;
+          const angle=center+j*spacing;
           d.fire(px,py,angle,(wing===n?328:237)*speedScale,wing===n&&j===0?11:7,wing===n?0:-wing*.42);
         }
         d.emit('ring',{x:px,y:py});

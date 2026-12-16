@@ -52,7 +52,7 @@ BOSSES.vesper.View=class VesperArena extends Arena{
       const entrance=r?1-easePose((t-(side===r.side?.24:.04))/.32):0;
       const open=1-.73*fold-.34*entrance;
       const col=goldWing?gold:aqua;
-      let pulse=goldWing&&d.special?.volley?1-d.special.left/d.special.duration:0;
+      let pulse=goldWing&&d.special?.volley&&d.special.kind==='redirect'?1-d.special.left/d.special.duration:0;
       if(r)r.slots.forEach(({i,key},j)=>{
         if((key==='K')!==goldWing)return;
         const age=t-(t>=VESPER_ECHO?r.beats[j]:VESPER_CALL+i*VESPER_STEP);
