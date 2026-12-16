@@ -38,7 +38,7 @@ Keep the nocturne ethereal and menacing. Slow chords in D minor continue under t
 
 - **Full entrance, 6.5 s.** A folded silhouette descends across the eclipse. The wings open to full span on the bell at 2.1 s. Hold the nameplate, then pull back. Retries go straight to combat. Direct phase two practice keeps its short introduction.
 - **Counterpoint, 3.4 s.** Vesper sinks, then three deep wingbeats lift her. The hindwings trail each downstroke. The third beat restores both hearts and reveals the title. Keep this motion distinct from the small two-count fold between Call and Echo.
-- **Defeat, about 3.5 s.** The winning hit stops the score clock and fades the nocturne. Vesper loses lift, folds around her rose crystal and retreats into silk on a low bell. The cocoon seals at 2.4 s and hangs quietly through the results delay. No shatter.
+- **Defeat, about 3.5 s.** The winning hit stops the score clock and fades the nocturne. Vesper loses lift, folds around her rose crystal and retreats into silk on a low bell. The cocoon seals at 2.4 s and hangs quietly for 1.1 s before “Vesper defeated” appears below it. No shatter.
 
 The [cinematic poses](../vesper-motion.js) and [sound cues](../audio.js) follow the simulation clock in [combat.js](../combat.js).
 

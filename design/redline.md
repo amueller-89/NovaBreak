@@ -27,7 +27,7 @@ Keep the whole Core clear of red while the trains pass. A vertical roll moves on
 The first hit that empties a health bar teaches the player what to expect on the last one. Keep the train facing the direction it was traveling. Lift the nose around the rear wheel and shower the track with sparks. The combat clock stops on impact.
 
 - **Switchback.** The wheels slam back onto the rail at 1.9 s. Both hearts refill, the headlight flares and the accelerating clacks lead into phase two at about 3.4 s. A direct phase-two practice jump keeps its short title and starts at the Run.
-- **Victory.** This time the coupling snaps at 1.31 s. The cars tumble away and the engine rolls past vertical. The cab, jaw and wheel assembly split apart before the blast at 2.4 s. Let the wreckage fall through the smoke until results at about 3.5 s.
+- **Victory.** This time the coupling snaps at 1.31 s. The cars tumble away and the engine rolls past vertical. The cab, jaw and wheel assembly split apart before the blast at 2.4 s. Let the wreckage fall through the smoke until “Redline defeated” appears at about 3.5 s.
 
 [Redline motion](../redline-motion.js) draws both outcomes from the same wheel pivot. [Encounter cues](../encounters.js) drive the sounds and impacts at simulation speed.
 

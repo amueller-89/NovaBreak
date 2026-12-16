@@ -211,6 +211,22 @@ test('Oni-9 cues the nameplate once during the extended entrance and retries sta
   assert.deepEqual(first.shots,retry.shots);
   assert.equal(first.elapsed,retry.elapsed);
 });
+test('only the three new endings show the defeated boss before results',()=>{
+  for(const [boss,label] of [['oni',''],['vesper','Vesper defeated'],['redline','Redline defeated'],['deadair','Dead Air defeated']]){
+    const d=new Duel(undefined,{boss,retry:true});
+    assert.equal(d.defeatLabel,'');
+    d.phaseStart(1,null,true);
+    d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp});
+    d.step(tick);
+    assert.equal(d.state,'dying');
+    assert.equal(d.defeatLabel,'');
+    advance(d,3.5);
+    assert.equal(d.state,'won');
+    assert.equal(d.defeatLabel,label);
+    d.state='lost';
+    assert.equal(d.defeatLabel,'');
+  }
+});
 test('the winning hit clears the field before the first short circuit',()=>{
   const d=new Duel(undefined,{phase:1,retry:true});
   d.fire(200,100,0,20);

@@ -38,7 +38,7 @@ The host makes the same gesture three times. Watch the right glove and the face 
 
 - **Full entrance · 6.5 s.** The sets warm up left to right with three panned tones. The spotlights find the host, he raises the mic and the snap at 2.55 s locks the nameplate and Neon LIVE into place. Hold the pose before pulling back. A direct phase-two jump keeps the short Second Set card. Retries enter combat immediately.
 - **Recovery · 3.4 s.** Clear the field and recenter the pilot as the picture rolls. The host struggles through the static. His snap at 1.9 s restores both hearts, locks all three screens and brings back the opening chord for Second Set.
-- **Sign-off · 3.5 s to results.** The winning hit cuts the track. The same wind-up ends in a weak click at 0.95 s. Tidal and Volt go dark, the mic slips, then Neon dies. The host's face shrinks to a line and a fading dot. Leave the last 0.55 s dark and silent.
+- **Sign-off · 3.5 s to “Dead Air defeated”.** The winning hit cuts the track. The same wind-up ends in a weak click at 0.95 s. Tidal and Volt go dark, the mic slips, then Neon dies. The host's face shrinks to a line and a fading dot. Leave the last 0.55 s dark and silent.
 
 Keep the [scene timing](../encounters.js), [host animation](../dead-air-motion.js) and [sound cues](../stage-audio.js) aligned when changing a pose.
 

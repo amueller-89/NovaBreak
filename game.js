@@ -39,7 +39,7 @@ function persistTuning(){
   transport();
 }
 function transport(){
-  const practice=duel?.practice&&developer;
+  const practice=duel?.practice&&developer&&ui!=='defeat';
   $('transport').hidden=!practice;
   audioEngine.rate=practice?rate:1;
   $('halt').innerHTML=icon(practice?'bars':'pause');
@@ -216,7 +216,14 @@ function show(next,index=0){
   $('full').hidden=!document.fullscreenEnabled||!title;
   $('halt').hidden=title;
   $('sfx').hidden=!title;
-  $('overlay').hidden=!modal;
+  const defeat=next==='defeat';
+  $('overlay').hidden=!modal||defeat;
+  $('touch').hidden=defeat;
+  $('defeat').hidden=!defeat;
+  if(defeat){
+    $('defeat').dataset.boss=duel.boss;
+    $('defeat').firstChild.textContent=duel.defeatLabel;
+  }
   $('cover').inert=$('title').inert=$('field').inert=modal;
   audioEngine.playing=next==='fight'&&!frozen;
   transport();
@@ -417,6 +424,7 @@ document.addEventListener('fullscreenchange',()=>{
 $('sfx').onclick=mute;
 $('full').onclick=fullscreen;
 $('halt').onclick=pause;
+$('defeat').onclick=()=>{if(ui==='defeat')show('won')};
 for(const id of ['freeze','advance','rate','tweak'])$(id).onclick=()=>{$(id).blur();practiceControl(id)};
 document.addEventListener('click',event=>{
   const slot=event.target.closest('button[data-slot]');
@@ -446,6 +454,11 @@ document.addEventListener('keydown',e=>{
   if(key==='Space'&&document.activeElement?.type==='checkbox')return;
   if(['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(key))e.preventDefault();
   if(e.repeat)return;
+  if(ui==='defeat'){
+    e.preventDefault();
+    show('won');
+    return;
+  }
   if(ui==='won'&&document.querySelector('.entry')){
     const ch=e.key.toUpperCase();
     if(/^[A-Z]$/.test(ch)){
@@ -567,7 +580,7 @@ function frame(now){
         result=scoreRun(duel);
         unlockRoster();
         if(result)board.load();
-        show(duel.state);
+        show(duel.defeatLabel?'defeat':duel.state);
       }
     }
   }

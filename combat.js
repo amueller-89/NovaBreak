@@ -198,6 +198,9 @@ class Duel {
     this.duration={...RULES.duration,parry:t.window/1000};
     this.cooldown={...RULES.cooldown,parry:Math.max(t.miss,t.window)/1000,roll:t.roll/1000};
   }
+  get defeatLabel(){
+    return this.state==='won'&&this.boss!=='oni'?BOSSES[this.boss].name+' defeated':'';
+  }
   // The countdown includes the hold. Animation and sound share the original
   // timeline so a longer read never stretches the approach or the pullback.
   get entryTime(){
