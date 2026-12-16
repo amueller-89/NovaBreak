@@ -16,6 +16,24 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   const screenshot=name=>page.screenshot({path:dir+'/'+mode+'-'+name+'.png'});
   const watch=()=>page.waitForFunction(()=>!!review,null,{polling:40});
   const tick=()=>page.evaluate(()=>review.reader.duel.tick);
+  const checkMarkers=async()=>{
+    const positions=await page.evaluate(async()=>{
+      await document.fonts.ready;
+      const scrub=$('scrub'),start=scrub.value;
+      const marks=[...document.querySelectorAll('.track i')];
+      return [start,0,133,277,1000,start].map(value=>{
+        scrub.value=value;
+        scrub.dispatchEvent(new Event('input'));
+        nextFrame(prev+16);
+        return marks.map(mark=>{
+          const {x,y}=mark.getBoundingClientRect();
+          return [x,y];
+        });
+      });
+    });
+    assert.ok(positions[0].length);
+    for(const points of positions)assert.deepEqual(points,positions[0],'Markers moved while scrubbing');
+  };
   const download=async name=>{
     const pending=page.waitForEvent('download');
     await click('#export');
@@ -34,6 +52,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   });
   assert.equal(await page.evaluate(()=>ui),'lost');
   await cmd('review');await watch();
+  await checkMarkers();
   const {t,file}=await download('death');
   assert.equal(t.end.state,'lost');
   assert.equal(await tick(),t.ticks);
@@ -43,6 +62,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   assert.equal(await tick(),t.ticks-601);
   await screenshot('watch');
   await page.setViewportSize({width:390,height:844});
+  await checkMarkers();
   await screenshot('mobile');
   await page.setViewportSize({width:1280,height:720});
   await click('#keep');

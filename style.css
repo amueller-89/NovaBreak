@@ -276,7 +276,9 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 .watchControls{bottom:0;height:var(--foot);border-top:1px solid #405681;display:grid;grid-template-columns:1fr auto auto 1fr;align-content:center;row-gap:6px}
 .rail,.watchButtons{width:100%;max-width:1080px;margin:auto;justify-content:center;font-variant-numeric:tabular-nums}
 .rail{grid-column:1/-1;color:#c6d9fc;gap:1em}
-#watchTime{color:var(--aqua)}
+/* Proportional clock digits must never resize the scrub track. */
+.rail>span{flex:0 0 5em;white-space:nowrap}
+#watchTime{color:var(--aqua);text-align:right}
 .track{position:relative;flex:1;height:30px}
 #scrub{width:100%;margin:0;height:100%;accent-color:var(--aqua);cursor:pointer;touch-action:none}
 .track i{position:absolute;pointer-events:none;top:0;width:6px;height:6px;transform:translateX(-50%) rotate(45deg);background:var(--red)}
