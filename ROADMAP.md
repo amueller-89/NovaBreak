@@ -22,6 +22,8 @@
 
 ## Potential
 
+The [replay and developer tooling plan](REPLAY-PLAN.md) proposes the implementation order and acceptance checks for the following three items. It awaits sign-off.
+
 ### Replay system
 
 [In-memory recording and playback](ARCHITECTURE.md#inspect-a-run) now cover the starting configuration, inputs, tuning changes, hit timing and outcome on a matching build. A player-facing feature would need controls for saving, reviewing and sharing runs, plus a way to validate imported data and handle version differences.
