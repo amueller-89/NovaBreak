@@ -9,6 +9,10 @@
 
 ## Completed
 
+- [x] **[Replays and rewind](README.md#rewind-and-save-a-fight).** Review after death or from pause, seek to any tick and try a new unranked response. Save locally or exchange verified .nbr files.
+- [x] **Developer analysis.** Jump to an attack, hit or Phrase, loop with a lead-in, inspect the Core and threats, reuse seeds, and branch with HP and tuning changes.
+- [x] **[Shared Codex skills](ARCHITECTURE.md#shared-tools).** `$playtest`, `$publish`, `$replay`, `$balance`, `$audio-review` and `$boss-review`.
+
 - [x] **General refactor.** Each boss owns its patterns, visuals, soundtrack and tests. The [shared engine](ARCHITECTURE.md) handles combat, presentation timing, recording and snapshots. Fixed input clears check all four fights every time the tests run.
 - [x] **Nameplates and victory labels.** A press releases the longer intro hold. Each ending waits on the defeated boss’s name for a fresh press before results.
 - [x] **Boss animations.** Each boss has a distinct intro, phase switch and death. Retries skip the intro. Redline keeps both opening Crossings and the count-in.
@@ -22,30 +26,5 @@
 
 ## Potential
 
-The [replay and developer tooling plan](REPLAY-PLAN.md) proposes the implementation order and acceptance checks for the following three items. It awaits sign-off.
-
-### Replay system
-
-[In-memory recording and playback](ARCHITECTURE.md#inspect-a-run) now cover the starting configuration, inputs, tuning changes, hit timing and outcome on a matching build. A player-facing feature would need controls for saving, reviewing and sharing runs, plus a way to validate imported data and handle version differences.
-
-For example, a player could share a replay marked “Vesper, 00:34, second K.” The boss thread could step through the Tell, button press, Lockout and impact to explain the hit. A small library of known clears could also catch unintended timing changes.
-
-### Shared Codex skills
-
-Package repeated checks as reusable instructions and scripts that any boss thread could run. These names are proposals.
-
-| Skill | What it would do |
-| --- | --- |
-| `$playtest` | Launch a silent test browser, play selected fights and capture screenshots or a reproducible failure. |
-| `$audio-review` | Render audio offline, check levels and clipping, and compare audible cues with impact times. |
-| `$balance` | Vary reaction time and accuracy across simulated runs. Compare clear times, hit counts and where runs end. |
-| `$publish` | Sync with main, check asset versions, run tests, build offline, publish and verify the live game. |
-| `$boss-review` | Independently assess Tells, fairness, pacing and visual clutter. Report findings with timestamps. |
-
-### Developer playtest suite
-
-Build on the existing practice controls for pause, frame stepping, speed, tuning and infinite health. The engine now exposes detached snapshots and an optional event log with attack IDs, inputs, judgements and hit causes. The following tools remain proposals.
-
-- **Repeat a section.** Jump to an attack, a Phrase or a sequence like double L into K. Loop it with its lead-in or rewind five seconds.
-- **Inspect a hit.** Align inputs, Tells, hit windows and overlapping attacks on a timeline. Show the cause of the hit and how many milliseconds early or late the input was.
-- **Try a variation.** Adjust boss HP or edit a Phrase in practice, then compare attempts from the same starting state. Keep experiments isolated from ranked play.
+- **Practice Phrase editing.** Define and validate a format for each applicable boss before accepting edited patterns. Keep variations recorded and unranked.
+- **Seeded pattern variation.** The [replay system](REPLAY-PLAN.md) supports verified choices. Decide on new patterns per boss and compare results across seeds.

@@ -15,7 +15,8 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Shared mixer, music scheduler and audio primitives | [audio](engine/audio.js) |
 | Page, device input, menus, pause, unlocks and results | [game](game.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
-| Diagnostics and recording | [timeline](engine/timeline.js) and [tests](tests/engine/timeline.test.js) |
+| Seeded choices, recording and playback | [random](engine/random.js), [timeline](engine/timeline.js), [reader](engine/replay.js), [validation](engine/recording.js), [tests](tests/engine/replay.test.js) |
+| Viewer, IndexedDB and practice variations | [review](dev/review.js), [library](dev/library.js), [analysis](dev/analysis.js) |
 
 Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosses/redline) and [dead-air](bosses/dead-air). Their IDs are `oni`, `vesper`, `redline` and `deadair`. Keep IDs stable across saves, tuning settings and recordings. The root `combat.js` and `scores.js` forward old Node imports to the engine.
 
@@ -34,21 +35,41 @@ The following example works in the source or offline page console. It creates an
 
 ```js
 {
-  const log = new Timeline({build: NOVA_BUILD, record: true, inspect: true})
+  const log = new Timeline({build: NOVA_BUILD, simulation: NOVA_SIM, record: true, inspect: true})
   const run = new Duel(undefined, {boss: 'vesper', practice: true, retry: true, timeline: log})
   for (let i = 0; i < 210; i++) run.step(RULES.step)
   const checkpoint = run.capture()
   run.press('parry')
   for (let i = 0; i < 240; i++) run.step(RULES.step)
-  const replay = Timeline.replay(log.tape(run), NOVA_BUILD)
+  const replay = Timeline.replay(log.tape(run), NOVA_SIM)
   const branch = Duel.restore(checkpoint)
   console.table(log.events.filter(e => ['input', 'judgement', 'hurt'].includes(e.type)))
 }
 ```
 
-- Leave `timeline` unset for ordinary play. Use one Timeline per attempt. `record` stores ordered commands. `inspect` collects events with tick, phase and elapsed time. Attack IDs connect a scheduled event with the threat that hit the pilot. Rhythm judgements include the window and signed offset in seconds for accepted taps. Misses have no matched offset.
+- Browser play records one Timeline per attempt. Node callers can omit it. `record` stores ordered commands. `inspect` collects events with tick, phase and elapsed time. Attack IDs connect a scheduled event with the threat that hit the pilot. Rhythm judgements include the window and signed offset in seconds for accepted taps. Misses have no matched offset.
 - Use `press(name, x, y)` for buffered actions and `step(RULES.step, x, y)` for movement. `act(name)` is an immediate attempt used by simulated pilots. A command at tick N precedes step N+1. Tuning and infinite health changes are recorded. Pause duration, audio, particles and menu activity are outside the simulation.
-- `Timeline.replay` checks the script build identifier, hit ticks, causes and final outcome. It accepts trusted in-memory data. The build identifier is generated from versioned script tags. Rebuild after edits. `capture` clones simulation state including buffered input and linked notes. `Duel.restore` creates an independent copy and reattaches the stage prototype. Snapshots are for the current code in memory. There is no replay file format, library, sharing service or rewind interface.
+- `Timeline.replay(tape, NOVA_SIM)` verifies an entire attempt. Use `new Replay(tape, NOVA_SIM, {inspect:true})` for repeated seeks. The browser indexes in batches of 3,600 ticks. Checkpoints compare state digests, decisions and attack-linked hits. The final state and outcome are checked again. Diagnostics use one-based phases in reports and zero-based phases in state and attack IDs.
+- `reader.seek(n)` restores the nearest snapshot, including pending presses, linked notes, generator state and stage prototype. Tick N is before commands at N except at the endpoint, which includes any final commands. The index retains tick zero and phase boundaries, initially samples every 240 ticks and doubles its stride above 160 entries. The saved file contains no snapshots.
+- `reader.branch(n)` copies the command prefix, attaches a new recorder and marks practice. Takeover clears device inputs and retains the simulation buffer. Boss HP and practice changes become replay commands. A view rebuilds the pilot pose and audio bus from the target state. Cosmetics and pre-seek sound tails are disposable.
+- For future gameplay choices use `d.choose('lane', [330, 460, 590])` with a stable ID and scalar values. Store pending choices on the duel or stage. Never use wall time or cosmetic randomness to schedule combat. The seed belongs to the attempt. Playback verifies the recorded choices, and branches continue drawing from restored state.
+- Read external files with `Recording.parse(text, NOVA_SIM)` before constructing a reader. Check file size before reading. Version 1 accepts only bounded JSON data. `NOVA_BUILD` identifies the scripts, and [the simulation fingerprint](tools/version.js) covers rules, simulation code, boss attacks and relevant metadata. Include new combat dependencies there. Change the format version when changing file semantics or digest rules. Verify files as data only.
+- Browser storage uses `novaBreak.replays` in IndexedDB with separate IDs for recent and explicit saves. Session memory and downloads still work on storage failure. Never write replay results to scores or progression.
+
+### Shared tools
+
+Use Node 22 or newer. Browser checks additionally use an external installation of `playwright-core` on NODE_PATH and installed Chrome or CHROME_PATH. [The browser helper](tools/browser.js) launches a separate muted profile. These tools add no game dependencies. The [project skills](.agents/skills) describe each workflow.
+
+| Command | What it checks |
+| --- | --- |
+| `node tools/playtest.js all both` | All four clear fixtures in source and offline builds. Add `live` after both for Pages. |
+| `node tools/replay-check.js` | Death, tick stepping, branch retry, storage failures, touch, loops, exports, imports and all four endings. Pass `live` to target Pages. |
+| `node tools/replay.js run.nbr --hit 2` | Input, Tell, windows and attack ID. Also accepts `--phase 2`, `--tick 2475` or `--from 12 --to 15` in seconds. |
+| `node tools/boss-review.js run.nbr --hit 2` | Report and screenshots around the attack and impact with collision outlines. |
+| `node tools/balance.js all 0,1,42` | Compare simulated pilots and failure points on the same seeds. |
+| `node tools/audio-review.js deadair 1540` | Offline stereo levels with music on and off, cue lead times and a seek to tick 1540. Accepts a recording in place of a boss ID. |
+| `node tools/seek-benchmark.js` | Ten minutes of Dead Air, including a 4× CPU slowdown in Chrome. |
+| `node tools/publish.js` | Local checks only. The explicit `--publish` mode follows AGENTS.md for authorized releases from clean, integrated branches. |
 
 ### Review a timing change
 

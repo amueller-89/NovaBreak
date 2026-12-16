@@ -15,8 +15,8 @@ function defend({p,shots},threshold){
 
 
 // Use only ordinary movement and action inputs, sampled at 30 Hz.
-function play(roll,threshold,boss='oni',timeline){
-  const d=new Duel(undefined,{boss,timeline});
+function play(roll,threshold,boss='oni',timeline,seed=0){
+  const d=new Duel(undefined,{boss,timeline,seed});
   for(let i=0;i<120*100;i++){
     const {p,special:s,lanes:l,rhythm:r}=d;
     if(i%4===0){
@@ -43,8 +43,8 @@ function steer(d){
   const delta=330+s.safe*130-d.p.y;
   return Math.abs(delta)>3?Math.sign(delta):0;
 }
-function playStage(boss,threshold,timeline){
-  const d=new Duel(undefined,{boss,timeline});
+function playStage(boss,threshold,timeline,seed=0){
+  const d=new Duel(undefined,{boss,timeline,seed});
   for(let i=0;i<120*140&&d.state!=='won'&&d.state!=='lost';i++){
     const {p,special:s,rhythm:r}=d;
     const live={p,shots:d.shots.filter(a=>d.liveShot(a))};

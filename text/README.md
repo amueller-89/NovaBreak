@@ -10,6 +10,7 @@ To rewrite the manual, open [how-to-play.js](how-to-play.js). The sections follo
 | Boss names, nameplates, defeated banner, fight prompts, TV stations | [bosses.js](bosses.js) |
 | Defeat advice, victory breakdown, initials, grades and scoreboards | [results.js](results.js) |
 | Developer mode, practice controls, tuning labels and units | [practice.js](practice.js) |
+| Replay library, playback, file errors and analysis controls | [replay.js](replay.js) |
 
 ## A few editing tips
 

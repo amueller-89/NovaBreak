@@ -28,9 +28,29 @@ Vesper fires a fast fan just as you vault the spikes. From the center, expect th
 
 Vesper's score layers slow synth chords, stereo bells and a bass pulse that quickens in phase two. Turning Music off keeps the wing cues audible. The visual track works with all sound muted.
 
+## Rewind and save a fight
+
+Choose **Review** from pause or results, including after a loss. Drag the timeline or enter a position in seconds. Red diamonds mark hits and gold marks the phase break. The replay clock includes intros, freezes and the Snap. The fight clock counts scored time.
+
+| Control | Action |
+| --- | --- |
+| Space or P | Play or pause |
+| R | Rewind five seconds |
+| Left or Right | Step one simulation tick (1/120 second) |
+| [ or ] | Jump to the previous or next hit |
+| Esc | Return to the previous menu |
+
+Choose **Take control** before the finishing hit to try again from that point. Retry goes back to your chosen point. The original recording stays available. **Rewinding a paused fight makes it unranked**, even if you return to pause and resume. Reviewing a completed fight preserves its score and unlocks. A new Start Battle outside developer mode starts a fresh ranked attempt.
+
+Open **Replays** on the title screen for the ten most recent recordings. **Save** keeps a separate copy under Saved. To delete that copy, open it and confirm Remove. Recordings stay in this browser, and local files and the hosted game may have separate libraries. If storage is unavailable or full, use **Export** before leaving the session.
+
+**Export** downloads a .nbr file. **Open .nbr** checks it and opens the viewer. Files contain game inputs, starting options, seed, decisions and verification data. They exclude initials, unrelated keys, screenshots and sound. Imports require compatible combat code and support up to one hour and 16 MiB. Longer local runs can still be rewound. A saved replay from an incompatible version remains available for download.
+
 ## Developer practice
 
 Click the sword hilt on the title screen to practice either phase of any boss, including locked fights.
+
+Leave Seed blank for a fresh seed or enter an unsigned 32-bit number. The current bosses retain their fixed patterns. In Review, open **Inspect** for the tick, fight clock, attack and hit selector, collision outlines, simultaneous threats and input log. Use **Reuse seed** for subsequent practice starts. Set A and B, enter a lead-in and select **Loop** to study a passage. To compare responses, take control twice from the same saved tick. During combat you can set boss HP or apply your practice tuning and infinite health on takeover.
 
 Toggle **Infinite health** at phase selection, in **Tuning** (T), or under **Esc → Settings** during practice. Hits still flash, sound, interrupt combos and trigger normal recovery. The hit counter replaces the hearts while enabled. Turning it off resumes damage with the hearts you had left. Phase changes still refill both hearts. The toggle carries over on retry and resets when you leave developer mode, reload or choose Reset All.
 

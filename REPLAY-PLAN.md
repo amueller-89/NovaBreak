@@ -1,6 +1,6 @@
 # Replay, rewind and development tools
 
-**Proposed for sign-off.** Core owns the recorder, replay viewer, practice tools and shared Codex skills. The four boss threads supply fight-specific cues and regression cases. Boss pattern changes require separate design decisions.
+**Implemented.** See the [player controls](README.md#rewind-and-save-a-fight) and [verification commands](ARCHITECTURE.md#shared-tools). Phrase editing depends on future validated boss formats. Core owns the recorder, replay viewer, practice tools and shared Codex skills. The four boss threads supply fight-specific cues and regression cases. Boss pattern changes require separate design decisions.
 
 ## What should be possible
 
@@ -78,4 +78,4 @@ Use a versioned `.nbr` file with plain JSON for the first release. Include versi
 
 Keep each milestone independently testable. Run the existing suite and the four unchanged reference clears throughout. Test source and offline builds silently before publishing. Verify Pages after any public change. Keep replay controls behind developer mode during development. For the first public release, expose review and save from pause and results, plus access to saved runs. Keep diagnostics and encounter editing in developer mode. Use [the text directory](text/README.md) for all new labels.
 
-This plan proposes no account system, online replay hosting, video export, cross-version emulation or changes to the current boss patterns.
+The release includes no account system, online replay hosting, video export, cross-version emulation or changes to the current boss patterns.

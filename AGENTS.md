@@ -16,7 +16,8 @@ The game uses plain JavaScript, HTML, CSS, Canvas 2D and Web Audio. There is no 
 | [`text/`](text/README.md) | Editable strings grouped by screen, including boss names and prompts |
 | `engine/` | Shared Duel, pilot, collisions, rhythm, cinematics, input, timeline, scoring, rendering and audio |
 | `bosses/<folder>/` | Each boss owns `boss.js`, `attacks.js`, `view.js`, `motion.js` and `audio.js` |
-| `dev/` | Practice controls and tuning preferences |
+| `dev/` | Practice controls, tuning preferences, replay library, viewer and analysis |
+| `tools/`, `.agents/skills/` | Shared playtest, replay, balance, audio, boss review and release checks |
 | `tests/bosses/`, `tests/engine/`, `tests/fixtures/` | Fight-specific checks, shared tests and fixed input clears |
 | `assets/`, `design/` | Bundled art, fonts and licenses, boss design documents |
 
@@ -26,6 +27,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the file map, simulation lifecycle, r
 
 - Match the surrounding JavaScript style, generally two-space indentation, single quotes and small functions. Keep diffs focused because several threads edit the same files.
 - The simulation advances at 120 Hz in a 1280 × 720 world. Use seconds for combat clocks and convert millisecond tuning values at the boundary. Keep gameplay independent of frame rate. Use simulation events for synchronized visual and audio cues. Keep browser APIs out of the simulation so Node can test it.
+- Record gameplay choices through `d.choose(id, options)` using stable IDs and scalar values. Add new combat dependencies to `tools/version.js`. See [shared tools](ARCHITECTURE.md#shared-tools) for replay and release checks.
 - Keep all player-facing words in `text/`. Use raw text on canvas and in `textContent`, and escaped copies for HTML. Keep action IDs, input bindings and simulation data independent of labels.
 - Browser scripts share a global scope and load in the order listed in `index.html`. Preserve the guarded CommonJS exports used by tests. Check new names for collisions and load dependencies before their consumers.
 - `build.js` inlines scripts, CSS, fonts and images using specific source patterns and each boss’s art list. Add boss sprites to its `boss.js`. Update the build when changing shared assets, load paths or tag formats. Preserve relative URLs for GitHub Pages and the standalone offline file. Keep bundled licenses intact.
