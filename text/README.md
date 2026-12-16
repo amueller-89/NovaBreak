@@ -16,6 +16,7 @@ To rewrite the manual, open [how-to-play.js](how-to-play.js). The sections follo
 
 - Keep the keys on the left, commas, brackets and outer quotes. Apostrophes are fine. For quotation marks inside a line use `“like this”` or `\"like this\"`. Text displays literally, including angle brackets.
 - A word in braces gets filled in by the game. Change `"{boss} defeated"` to `"Victory over {boss}"` to move the name. Keep the spelling inside the braces.
+- In How to Play, use `""` to hide the health warning or an individual phase tip. Keeping the empty quotes in a list preserves the position of the next phase.
 - For Vesper’s two tips and two Duet loss messages, the first line is phase one and the second is phase two. Short prompts have fixed space on the canvas. Check long lines in play.
 - The drawn title is [SVG artwork](../assets/title.svg). Set `logoText` in [menus.js](menus.js) to display your own title in the game font. Leave it empty to use the illustration. The `title` entry sets the browser tab and the image description.
 - Editing key labels, ranks or units only changes what you see. Actual controls, thresholds, player initials and live numbers come from the game.

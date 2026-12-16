@@ -49,10 +49,10 @@ const RESULTS = {
     vault: "Vault when the violet arrows flash white, or roll through the falling spikes.",
     lanes: "Roll sideways out of the striped lanes. Stay in the gap until the red light fades.",
     duet: [
-      "Listen for eight counts, rest for two, then echo the melody. Parry cyan rings and redirect gold notes.",
-      "Echo the Call twice. Rest two counts before each Echo. Parry cyan rings and redirect gold notes."
+      "Listen for eight counts, then echo the melody. Parry cyan rings and redirect gold notes.",
+      "Echo the Call twice. Parry cyan rings and redirect gold notes."
     ],
-    rail: "Move or roll into the cyan track before the train arrives. Stay there until the clear track changes.",
+    rail: "Move or roll into the safe track before the train arrives. Stay there until the clear track changes.",
     spark: "Tap twice, rest one count, repeat. Keep parrying the rings even as you roll between tracks.",
     deadair: { shot: "Hollow shots are harmless until their TV takes over. Watch NEXT before the snap, then parry cyan and dodge red." }
   }

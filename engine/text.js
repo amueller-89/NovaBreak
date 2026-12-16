@@ -16,4 +16,12 @@ function htmlText(data){
   if(Array.isArray(data))return data.map(htmlText);
   return Object.fromEntries(Object.entries(data).map(([key,value])=>[key,htmlText(value)]));
 }
-if(typeof module!=='undefined')module.exports={formatText,htmlText};
+// The manual is already escaped by htmlText. Omit optional lines left blank
+// or commented out without substituting a tip from the other phase.
+function manualIntroHTML(manual,duel){
+  const {opening,warning,healing,infiniteHealth,tips}=manual;
+  const tip=tips[duel?.boss]??tips.general;
+  const health=duel?.infiniteHealth?[infiniteHealth]:[warning&&'<strong>'+warning+'</strong>',healing];
+  return [opening,...health,Array.isArray(tip)?tip[duel.phase]:tip].filter(Boolean).join(' ');
+}
+if(typeof module!=='undefined')module.exports={formatText,htmlText,manualIntroHTML};

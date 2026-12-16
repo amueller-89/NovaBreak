@@ -4,7 +4,7 @@ const MANUAL = {
   subtitle: "Combat manual",
 
   opening: "Return attacks to deal damage.",
-  warning: "Two hits kill you.",
+  //warning: "Two hits kill you.",
   healing: "Both hearts refill between phases.",
   infiniteHealth: "Infinite health is on. Hits count without costing hearts.",
 
@@ -13,10 +13,10 @@ const MANUAL = {
     general: "Follow the lit notes. Dark slots are rests.",
     vesper: [
       "Echo the melody after two counts of rest.",
-      "Echo twice. Rest two counts before each Echo."
+     // "Echo twice. Rest two counts before each Echo."
     ],
     redline: "Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.",
-    deadair: "Only the LIVE TV can hit you. Hollow shots turn solid when the host snaps to their channel."
+    deadair: "Only the LIVE TV can hit you. Hollow shots turn solid when Dead Air snaps to their channel."
   },
 
   move: {
@@ -29,8 +29,8 @@ const MANUAL = {
   parry: {
     key: "J",
     name: "Parry",
-    description: "One tap per cyan bullet. For closing cyan rings, tap once per beat as each ring hits the marks. Rolls won’t help.",
-    deadair: "Tap once per solid cyan shot. The trail shows which TV fired it."
+    description: "One tap per cyan bullet. For closing rings, tap once per beat as each ring hits the marks. Rolls won’t help.",
+    deadair: "Tap once per solid shot. The trail shows which TV fired it."
   },
   roll: {
     key: "Space",

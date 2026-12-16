@@ -188,10 +188,8 @@ function show(next,index=0,preserve=false){
     wide=true;heading=manual.title;sub=manual.subtitle;
     const row=({key,name,description},color,text=description)=>'<div class="row"><b style="--color:'+color+'">'+
       (coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
-    const {opening,warning,healing,infiniteHealth,tips,move,parry,roll,redirect,vault}=manual;
-    const tip=tips[duel?.boss]??tips.general;
-    const health=duel?.infiniteHealth?infiniteHealth:'<strong>'+warning+'</strong> '+healing;
-    body='<p>'+opening+' '+health+' '+(Array.isArray(tip)?tip[duel.phase]:tip)+'</p><div class="guide">'+
+    const {move,parry,roll,redirect,vault}=manual;
+    body='<p>'+manualIntroHTML(manual,duel)+'</p><div class="guide">'+
       row(move,'white',(coarse?move.touch:move.keyboard)+' '+move.hitbox)+
       row(parry,'var(--aqua)',parry[duel?.boss])+row(roll,'white')+
       row(redirect,'var(--gold)')+row(vault,'var(--purple)')+'</div>';
