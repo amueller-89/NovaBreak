@@ -32,6 +32,8 @@ Vesper's score layers slow synth chords, stereo bells and a bass pulse that quic
 
 Choose **Review** from pause or results, including after a loss. Drag the timeline or enter a position in seconds. Red diamonds mark hits and gold marks the phase break. The replay clock includes intros, freezes and the Snap. The fight clock counts scored time.
 
+The keycaps below the arena show movement and recorded J, K, L and Space presses, including attempts during Lockout. Arrows represent movement from any control scheme. Action keys flash briefly during playback. Pause or step to see the exact input tick.
+
 | Control | Action |
 | --- | --- |
 | Space or P | Play or pause |

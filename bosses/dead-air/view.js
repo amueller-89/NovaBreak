@@ -106,7 +106,6 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
       this.drawOrb(a);
     }
   }
-  burnHint(){return false}
   hud(d){
     super.hud(d);
     const s=d.stage;

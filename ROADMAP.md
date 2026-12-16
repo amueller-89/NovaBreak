@@ -5,11 +5,11 @@
 ## Open
 
 - [ ] **Oni-9 tutorial panels.** Teach the first fight in short steps. A new player should be able to tell an Orb from a Burn, recognize a Ring and know when to use K and L.
-- [ ] **Reduce on-screen clutter.** Make the pilot’s Core, incoming attacks and the next Tell easy to read together. Check the busiest moments with prompts on and off.
+- [ ] **Reduce on-screen clutter.** Make the pilot’s Core, incoming attacks and the next Tell easy to read together. The recurring red dodge reminder has been removed. Check the busiest moments with prompts on and off.
 
 ## Completed
 
-- [x] **[Replays and rewind](README.md#rewind-and-save-a-fight).** Review after death or from pause, seek to any tick and try a new unranked response. Save locally or exchange verified .nbr files.
+- [x] **[Replays and rewind](README.md#rewind-and-save-a-fight).** Review after death or from pause, seek to any tick and try a new unranked response. The replay controls show movement and action presses at each tick. Save locally or exchange verified .nbr files.
 - [x] **Developer analysis.** Jump to an attack, hit or Phrase, loop with a lead-in, inspect the Core and threats, reuse seeds, and branch with HP and tuning changes.
 - [x] **[Shared Codex skills](ARCHITECTURE.md#shared-tools).** `$playtest`, `$publish`, `$replay`, `$balance`, `$audio-review` and `$boss-review`.
 

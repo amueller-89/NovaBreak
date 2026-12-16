@@ -87,6 +87,25 @@ class Replay{
     d.attach(emit,null,true);
     return d;
   }
+  // Show inputs at the command tick, including rejected and buffered presses.
+  // The cursor normally precedes this tick's commands. At the end it follows them.
+  inputsAtCursor(trail=0){
+    const {tick,moveX,moveY}=this.duel,rows=this.tape.commands;
+    let x=moveX,y=moveY,i=this.next;
+    while(rows[i]?.[0]===tick)i++;
+    const ages={};
+    let sampled=false;
+    for(let j=i-1;j>=0&&rows[j][0]>=tick-trail;j--){
+      const [at,name,a,b]=rows[j];
+      if(name==='move'&&at===tick&&!sampled){x=a;y=b;sampled=true}
+      if(name==='press'||name==='act')ages[a]??=tick-at;
+    }
+    if(x<0)ages.left=0;
+    if(x>0)ages.right=0;
+    if(y<0)ages.up=0;
+    if(y>0)ages.down=0;
+    return ages;
+  }
   branch(tick,emit=()=>{}){
     const d=this.seek(tick);
     if(['won','lost','dying'].includes(d.state))throw Error('Rewind before the finishing hit');

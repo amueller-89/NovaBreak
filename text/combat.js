@@ -3,7 +3,6 @@ const HUD = {
   infiniteHealth: "∞ HP",
   oneHit: "{hits} HIT",
   manyHits: "{hits} HITS",
-  burn: "RED  /  DODGE ONLY",
   phase: "PHASE {phase} / 02",
   phaseJump: "PHASE {phase}",
   move: "WASD   MOVE",

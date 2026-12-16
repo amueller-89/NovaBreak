@@ -169,6 +169,7 @@ function watchPlay(on){
   audioEngine.rate=r.speed;
   audioEngine.playing=on;
   audioEngine.resync(r.reader.duel);
+  drawReplayKeys(r);
   $('watchPlay').innerHTML=icon(on?'pause':'play');
   $('watchPlay').title=$('watchPlay').ariaLabel=on?REPLAY_TEXT.pause:REPLAY_TEXT.play;
 }
@@ -212,6 +213,23 @@ function reviewFrame(delta){
   }
   drawReview();
 }
+function replayKeys(){
+  const key=(name,label)=>'<kbd data-key="'+name+'">'+label+'</kbd>';
+  const arrows=Object.entries(replayText.directions).map(([name,label])=>key(name,label)).join('');
+  const actions=['parry','redirect','vault','roll'].map(name=>key(name,escapeHTML(HUD.keys[name]))).join('');
+  return '<div class="replayKeys" role="group" aria-label="'+replayText.inputs+'"><div>'+arrows+'</div>'+actions+'</div>';
+}
+function drawReplayKeys(r){
+  const trail=18;
+  const ages=r.reader.inputsAtCursor(r.playing?trail:0);
+  for(const key of r.keycaps){
+    const age=ages[key.dataset.key];
+    // Use replay time so a seek or loop cannot leave the previous keys lit.
+    const light=age===undefined?0:Math.min(1,(trail-age)/13);
+    key.classList.toggle('lit',light>=.5);
+    key.style.setProperty('--light',light);
+  }
+}
 function reviewControls(){
   const r=review,t=replayText,total=r.tape.ticks;
   const btn=(id,label,content=label)=>'<button id="'+id+'" type="button" aria-label="'+label+'" title="'+label+'">'+content+'</button>';
@@ -225,12 +243,13 @@ function reviewControls(){
     (developer?btn('inspect',t.inspect):'')+btn('keep',pinned?t.remove:t.save)+btn('export',t.export)+'</div>'+
     '<div class="watchControls"><div class="rail"><span id="watchTime"></span><div class="track">'+markers+
     '<input aria-label="'+t.timeline+'" id="scrub" type="range" min="0" max="'+total+'" value="0"></div><span>'+duration+'</span></div>'+
-    '<div class="watchButtons">'+btn('rewind',t.rewind)+btn('prevHit',t.previousHit,t.previousSymbol)+btn('prevTick',t.previousTick,t.minusTick)+
+    replayKeys()+'<div class="watchButtons">'+btn('rewind',t.rewind)+btn('prevHit',t.previousHit,t.previousSymbol)+btn('prevTick',t.previousTick,t.minusTick)+
     btn('watchPlay',t.play,icon('play'))+btn('nextTick',t.nextTick,t.plusTick)+btn('nextHit',t.nextHit,t.nextSymbol)+
     '<select id="watchSpeed" aria-label="'+t.speed+'">'+[.25,.5,.75,1,1.5,2].map(n=>'<option value="'+n+'" '+(n===1?'selected':'')+'>'+formatText(practiceText.rate,{speed:n})+'</option>').join('')+'</select>'+
     '<input id="jump" aria-label="'+t.time+'" title="'+t.time+'" type="number" step="any" min="0" max="'+total/120+'">'+
     btn('takeOver',t.take,t.take+'<small>'+t.unranked+'</small>')+'</div></div>'+
     (developer?analysisPanel():'');
+  r.keycaps=$('review').querySelectorAll('.replayKeys kbd');
   $('watchBack').onclick=exitReview;
   $('watchPlay').onclick=()=>watchPlay(!r.playing);
   const jump=n=>seekReview(r.reader.duel.tick+n);
@@ -266,6 +285,7 @@ function reviewControls(){
 function drawReview(){
   const r=review,d=r.reader.duel;
   r.screen.paint(d);
+  drawReplayKeys(r);
   $('watchTime').textContent=replayTime(d.tick);
   $('scrub').value=d.tick;
   if(document.activeElement!==$('jump'))$('jump').value=(d.tick/120).toFixed(3);

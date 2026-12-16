@@ -41,6 +41,8 @@ const REPLAY_TEXT = {
   speed: "Playback speed",
   time: "Jump to seconds",
   timeline: "Replay position",
+  inputs: "Recorded inputs",
+  directions: { left: "←", up: "↑", down: "↓", right: "→" },
   marker: "Phase {phase}",
   inspect: "Inspect",
   analysis: "Fight analysis",

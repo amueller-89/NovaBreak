@@ -280,14 +280,10 @@ class Arena extends Effects{
   active(d,name){
     return d.special?.kind===name||(d.rhythm&&name==='parry');
   }
-  burnHint(d){return d.shots.some(a=>a.dodge)}
   hud(d){
     const {p,b}=d;
     this.health(d);
     this.text(BOSSES[d.boss].name.toUpperCase(),338,30,26,'#fff','left',true,4);
-    if(this.config.hints&&this.burnHint(d)){
-      this.text(HUD.burn,1110,92,17,'#ff6576','center',true,4);
-    }
     this.text(formatText(HUD.phase,{phase:'0'+(d.phase+1)}),947,30,17,'#ffdad2','right',false,3);
     this.box(332,48,608,15,ink,'#ffb0ac');
     const width=602*b.hp/b.max*(d.change?easePose((d.change.time-d.change.recoverAt)/.92):1);

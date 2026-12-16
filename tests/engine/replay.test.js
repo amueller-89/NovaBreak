@@ -154,3 +154,28 @@ test('the inspector reports the actual stage roll window',()=>{
     assert.equal(roll.window,duration);
   }
 });
+test('input display follows sampled movement, raw presses and same-tick actions across seeks',()=>{
+  const d=start({retry:true});
+  while(d.tick<239)step(d);
+  d.press('parry');
+  d.step(RULES.step,-1,1);
+  assert.equal(d.press('parry'),false);
+  d.press('redirect');
+  d.step(RULES.step,-1,1);
+  d.act('vault');
+  d.step(RULES.step,0,0);
+  d.press('roll');
+  const r=load(save(d));
+  assert.deepEqual(r.inputsAtCursor(),{roll:0});
+  r.seek(240);
+  assert.deepEqual(r.inputsAtCursor(),{left:0,down:0,parry:0,redirect:0});
+  r.step();
+  assert.deepEqual(r.inputsAtCursor(),{vault:0});
+  assert.deepEqual(r.inputsAtCursor(18),{vault:0,parry:1,redirect:1});
+  r.seek(238);
+  assert.deepEqual(r.inputsAtCursor(18),{});
+  r.step();
+  assert.deepEqual(r.inputsAtCursor(),{left:0,down:0,parry:0});
+  r.seek(242);
+  assert.deepEqual(r.inputsAtCursor(),{roll:0});
+});
