@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {Duel,RULES,tuneValues}=require('../combat.js');
-const {scoreRun}=require('../scores.js');
+const {Duel,RULES,tuneValues}=require('../../engine/duel.js');
+const {scoreRun}=require('../../engine/scores.js');
 
 function practice(tuning,boss='oni'){
   const d=new Duel(undefined,{boss,practice:true,tuning});

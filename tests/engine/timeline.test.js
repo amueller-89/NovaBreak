@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {Duel,RULES}=require('../../engine/duel.js');
 const Timeline=require('../../engine/timeline.js');
-const {scoreRun}=require('../../scores.js');
+const {scoreRun}=require('../../engine/scores.js');
 const build='test-version';
 const step=(d,n)=>{for(let i=0;i<n;i++)d.step(RULES.step,d.moveX,d.moveY)};
 const compare=(d,copy)=>assert.deepEqual(copy.capture(),d.capture());

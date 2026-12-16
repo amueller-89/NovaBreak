@@ -1,4 +1,5 @@
 'use strict';
+const {Duel,RULES,tick}=require('./helpers.js');
 // Estimate the crossing point from the visible velocity. Move toward the
 // middle to avoid red shots and roll if one gets too close.
 function sidestep({p,shots}){
@@ -11,4 +12,52 @@ function defend({p,shots},threshold){
   if(shots.some(a=>a.dodge&&close(a,p.core+13)&&(a.x-p.x)*a.vx+(a.y-p.y)*a.vy<0))return 'roll';
   if(shots.some(a=>!a.dodge&&close(a,threshold)))return 'parry';
 }
-module.exports={sidestep,defend};
+
+
+// Use only ordinary movement and action inputs, sampled at 30 Hz.
+function play(roll,threshold,boss='oni',timeline){
+  const d=new Duel(undefined,{boss,timeline});
+  for(let i=0;i<120*100;i++){
+    const {p,special:s,lanes:l,rhythm:r}=d;
+    if(i%4===0){
+      const action=defend(d,threshold);
+      if(roll&&l&&l.left<.65&&l.left>.25&&Math.abs(p.x-l.origin)<75)d.act('roll');
+      else if(s&&s.left<.15)d.act(s.kind);
+      else if(r&&r.beats[r.index]-r.time<=(threshold>50?.08:.03))
+        d.act(r.slots?.[r.index].key==='K'?'redirect':'parry');
+      else if(action&&(action!=='roll'||roll||boss==='vesper'))d.act(action);
+    }
+    const moving=roll&&l&&l.left<.7&&l.left>.5;
+    // Use Vesper's call to recenter before the next fan.
+    const center=r?.melody&&r.time<2&&Math.abs(p.x-640)>3;
+    const dx=moving?(l.origin>640?-1:1):center?Math.sign(640-p.x):roll||boss==='vesper'?sidestep(d):0;
+    d.step(tick,dx,0);
+    if(['won','lost'].includes(d.state))break;
+  }
+  return d;
+}
+
+function steer(d){
+  const s=d.stage;
+  if(!s.crossing)return 0;
+  const delta=330+s.safe*130-d.p.y;
+  return Math.abs(delta)>3?Math.sign(delta):0;
+}
+function playStage(boss,threshold,timeline){
+  const d=new Duel(undefined,{boss,timeline});
+  for(let i=0;i<120*140&&d.state!=='won'&&d.state!=='lost';i++){
+    const {p,special:s,rhythm:r}=d;
+    const live={p,shots:d.shots.filter(a=>d.liveShot(a))};
+    if(!p.action&&i%4===0){
+      if(s&&s.left<.15)d.act(s.kind);
+      else if(r&&r.beats[r.index]-r.time<.024)d.act('parry');
+      else{
+        const action=defend(live,threshold);
+        if(action)d.act(action);
+      }
+    }
+    d.step(RULES.step,sidestep(live),steer(d));
+  }
+  return d;
+}
+module.exports={sidestep,defend,play,steer,playStage};

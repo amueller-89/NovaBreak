@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {Duel}=require('../combat.js');
-const {Scoreboard,grade,scoreRun,tally,SCORE_KEY}=require('../scores.js');
+const {Duel}=require('../../engine/duel.js');
+const {Scoreboard,grade,scoreRun,tally,SCORE_KEY}=require('../../engine/scores.js');
 
 function memory(){
   const data=new Map();
