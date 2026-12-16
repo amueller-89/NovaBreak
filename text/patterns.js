@@ -14,6 +14,7 @@ const PATTERN_TEXT={
   savePhase:'Save phase',savePhrase:'Save phrase',undo:'Undo',redo:'Redo',duplicate:'Duplicate',delete:'Delete',
   default:'Set default',current:'Practice default',draft:'Draft',saved:'Saved',backup:'Backup',import:'Import',
   export:'Export',archive:'Archive',restore:'Restore',rollback:'Restore previous',rename:'Rename',cancel:'Cancel',
+  importProfiles:'Import profiles only',noProfiles:'This file contains tuning only.',
   invalid:'Unsupported pattern data.',unnamed:'Give every item a name.',length:'Extend the Phrase to fit all Moves.',
   overlap:'Overlapping Tells or actions. Move one apart.',range:'Check the parameter limits.',notes:'Add a note to each rhythm.',
   track:'Check Crossing lead, track and tap alignment.',emitter:'Use one emitter per channel.',empty:'Add a Move to every Phrase.',

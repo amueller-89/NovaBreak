@@ -15,7 +15,7 @@ html,body,#game{width:100%;height:100%;margin:0;overflow:hidden;background:#0509
 @media(min-aspect-ratio:2/1){#illustration{top:80%;transform:translate(-54%,-80%)}}
 .practice,.health{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(14px,2vh,18px)}
 .practice{margin:0 auto 16px;flex-wrap:wrap;gap:12px 26px}
-.practice button{padding:7px 14px;border:1px solid #65ceda99;background:#122d48;color:var(--aqua);border-radius:4px}
+.practice button{display:flex;gap:.5em;align-items:center;padding:7px 14px;border:1px solid #65ceda99;background:#122d48;color:var(--aqua);border-radius:4px}
 .health{cursor:pointer}
 .health input{width:24px;height:24px;accent-color:var(--aqua);cursor:pointer;margin:0}
 .tune .health{justify-content:space-between;flex-direction:row-reverse}
@@ -237,11 +237,46 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
  #panel[data-screen="bosses"] nav button:last-child{height:34px}
 }
 
+/* Developer release export */
+#panel[data-screen="release"]{width:min(100vw - 24px,740px);padding:clamp(20px,3.3vh,36px) clamp(18px,4vw,48px)}
+#panel[data-screen="release"] h2{margin-bottom:.4em;font-size:clamp(23px,min(6vw,5.6vh),46px)}
+#panel[data-screen="release"] nav{display:grid;grid-template-columns:2fr 3fr;gap:6%}
+#panel[data-screen="release"] nav button{font-size:clamp(13px,min(3.2vw,2.4vh),20px)}
+#panel[data-screen="release"] nav button:disabled{opacity:.45;cursor:default}
+#releaseForm{text-align:left;margin-bottom:clamp(12px,2.6vh,28px);font-size:clamp(14px,2vh,17px)}
+#releaseForm :is(h3,h4){margin:0;color:var(--aqua);font-size:.92em;letter-spacing:.13em;text-transform:uppercase}
+#releaseForm h4{font-size:.84em;color:#adc3e8;margin:1em 0 .45em}
+.releaseProfiles,.releaseValues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;row-gap:3px}
+.releaseProfiles{margin:.65em 0 1.15em;row-gap:8px}
+.releaseProfiles label,.releaseValues label,.releaseHead{display:flex;align-items:center;gap:.6em}
+.releaseProfiles label{display:grid;grid-template-columns:5em minmax(0,1fr)}
+.releaseProfiles select{width:100%;text-overflow:ellipsis;cursor:pointer}
+.releaseProfiles select:has(option:checked[value=""]){color:#a7bad8}
+.releaseProfiles select:hover,.releaseProfiles select:focus{border-color:var(--aqua)}
+.releaseHead{border-bottom:1px solid #415376;padding-bottom:.5em;margin-bottom:.5em}
+#releaseForm .releaseHead h3{margin-right:auto}
+.releaseHead button{padding:.32em .7em;border:1px solid #536a99;border-radius:4px;font-size:.95em}
+.releaseHead button:hover,.practice button:hover{border-color:var(--aqua);color:var(--aqua);background:#193458}
+.releaseValues label{cursor:pointer;min-height:clamp(30px,4.35vh,40px);padding:4px 7px;border-radius:4px}
+.releaseValues label:hover{background:#193458}
+.releaseValues label:has(:checked){background:#163749;box-shadow:inset 2px 0 var(--aqua)}
+.releaseValues input{margin:0;width:18px;height:18px;accent-color:var(--aqua);cursor:pointer}
+.releaseValues span{margin-left:auto;color:var(--gold);white-space:nowrap}
+.releaseValues small{color:#b4c6de;font-size:.92em}
+#releaseError:not(:empty){margin-top:10px;color:var(--gold)}
+@media(max-width:670px){
+ .releaseProfiles,.releaseValues{grid-template-columns:minmax(0,1fr)}
+ .releaseHead{gap:4px}
+ .releaseHead button{padding:.5em .4em}
+ .releaseValues label{min-height:38px}
+ #panel[data-screen="release"] nav button:after{display:none}
+}
+
 /* Replay library */
 #menu button:nth-child(5){left:-12%}
 #menu{margin-top:1.75%}
-.seed{display:block;color:var(--aqua);margin:0 auto 16px}
-.seed input,.archiveTabs button,.dial select,#review :is(button,select,input[type=number]){
+.seed{display:block;color:var(--aqua)}
+.releaseProfiles select,.seed input,.archiveTabs button,.dial select,#review :is(button,select,input[type=number]){
   border:1px solid #536a99;border-radius:4px;background:#101d39;color:white;
   font:700 1em Console,Arial,sans-serif;padding:.48em .82em
 }

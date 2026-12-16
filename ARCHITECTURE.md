@@ -15,6 +15,7 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Shared mixer, music scheduler and audio primitives | [audio](engine/audio.js) |
 | Page, device input, menus, pause, unlocks and results | [game](game.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
+| Release proposals and selective JSON downloads | [validation and encoding](dev/release.js), [selection panel](dev/release-panel.js), [inspection](tools/inspect-release.js) |
 | Seeded choices, recording and playback | [random](engine/random.js), [timeline](engine/timeline.js), [reader](engine/replay.js), [validation](engine/recording.js), [tests](tests/engine/replay.test.js) |
 | Developer profiles, Move catalogs and schedules | [schema](engine/patterns.js), [practice simulation](engine/pattern-duel.js), each boss’s `patterns.js`, [library](dev/pattern-library.js), [editor](dev/pattern-editor.js) |
 | Viewer, IndexedDB and practice variations | [review](dev/review.js), [library](dev/library.js), [analysis](dev/analysis.js) |
@@ -26,6 +27,12 @@ Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosse
 [KeyboardRoll](engine/keyboard.js) recognizes two separate direction presses within 240 ms of real time. The second press sends the existing roll command and a direction vector. A held key cannot roll automatically. Input resets, phase transitions and Snaps clear pending taps. Review reads the recorded roll directly, so playback speed and the active keyboard binding cannot change the action.
 
 To restore Space alongside double taps, set `KeyboardRoll.space` to `true` in [engine/keyboard.js](engine/keyboard.js) and run `node build.js`. This switches the binding, manual, action bar and boss prompts together. The touch button, editor and Review shortcuts are independent. Check the keyboard path with `node tools/roll-check.js`.
+
+### Release files
+
+[Export for release](README.md#export-for-release) produces local `nova-release` JSON, version 1. The top-level `build` and `simulation` identify the source version. They provide context and do not authenticate the sender. Each entry in `profiles` maps a boss ID to `{revision, data}` with a self-contained profile. `tuning` contains only selected slider keys in their stored units, including a sparse `dodge` map keyed by boss. Omitted entries mean leave unchanged. The file must contain at least one selection and fit within 8 MiB.
+
+Review a shared file with `node tools/inspect-release.js path/to/file.json`. This validates it and compares each selected phase and tuning value with the checkout. Phase comparisons include IDs, names and keywords, so inspect the actual moves before drawing gameplay conclusions. The pattern editor accepts profile copies after confirmation and ignores tuning. No export or import changes public balance. For a requested release, port the agreed changes to the game, check any simulation or replay impact, test and publish through the normal Git workflow.
 
 ### Pattern practice
 
@@ -83,6 +90,7 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | Command | What it checks |
 | --- | --- |
 | `node tools/playtest.js all both` | All four clear fixtures in source and offline builds. Add `live` after both for Pages. |
+| `node tools/release-check.js` | Selective JSON downloads, profile imports and practice isolation. Pass `live` for Pages. |
 | `node tools/replay-check.js` | Death, tick stepping, branch retry, storage failures, touch, loops, exports, imports and all four endings. Pass `live` to target Pages. |
 | `node tools/replay.js run.nbr --hit 2` | Input, Tell, windows and attack ID. Also accepts `--phase 2`, `--tick 2475` or `--from 12 --to 15` in seconds. |
 | `node tools/boss-review.js run.nbr --hit 2` | Report and screenshots around the attack and impact with collision outlines. |

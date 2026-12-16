@@ -64,9 +64,21 @@ Open **Tuning** from phase selection, the pause menu or with **T** during practi
 
 Hitbox changes apply immediately. Shot and action changes apply to new shots and actions. Settings persist in this browser and never affect scored play. Reset All restores the practice defaults.
 
+## Export for release
+
+Click the sword hilt, then **Start battle → Export for release**. Anyone can use it without an account. **Download JSON** saves a file on this device, usually in Downloads. The game sends nothing to a server. Exporting a file never publishes changes.
+
+1. Choose up to one profile per boss. **Skip** leaves that boss out. The star marks the practice default. Choose Original or a saved revision. Save any draft in Patterns first.
+2. Check any tuning values you want to share, including individual bosses’ dodge-only rates. **Changed only** selects values that differ from the shipped defaults. **All** and **None** also affect tuning alone. You can export just profiles, just tuning, or both.
+3. Download the file and send it to a friend or attach it to the project chat with the changes you want to publish. The filename starts with `nova-release-` and includes the selected bosses or `tuning` and a timestamp.
+
+Each profile includes both phases, names, keywords and weighted Phrase pools. The file also identifies the game build and simulation. Drafts, revision history, infinite health, game speed, test seeds, scores and replays stay out.
+
+To try a friend’s profiles, choose **Patterns → Import** and confirm **Import as copies**. Your tuning and defaults stay as they were. A tuning-only file can be reviewed directly in a text editor.
+
 ## Pattern editor
 
-Click the sword hilt, choose **Start Game → Patterns**, then select a boss. All eight phases open with their original schedules. Try **Oni-9 → Phase 02 → Double L into K**. Select K, tap → once to move it one eighth later and hit Space. Esc opens the pause menu with **Back to Patterns**. Use **Review test** after a passage finishes.
+Click the sword hilt, choose **Start battle → Patterns**, then select a boss. All eight phases open with their original schedules. Try **Oni-9 → Phase 02 → Double L into K**. Select K, tap → once to move it one eighth later and hit Space. Esc opens the pause menu with **Back to Patterns**. Use **Review test** after a passage finishes.
 
 - **Arrange.** The top strip runs left to right. The Loop arrow marks the first repeating slot. Set the number of opening slots in the phase inspector. Select a saved phase to replace the current one or a Phrase to insert it after the selection. The duplicate slot button makes an independent copy. Use the arrows to reorder slots.
 - **Edit.** Click the grid to place the cursor, then click a Move or drag it onto the grid. Drag K or L by the body to snap its impact. Drag the leading edge to change the Tell. The gold handle adjusts the end of the break. Ripple shifts the remaining schedule. Turning it off compensates in the following Phrase. Click the notes of a Call to cycle through J, K and Rest. Echoes follow automatically.

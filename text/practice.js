@@ -18,6 +18,20 @@ const PRACTICE = {
   speedShortcut: "Change speed ([ and ])",
   rate: "{speed}×",
 
+  release: {
+    title: "Export for release",
+    subtitle: "Local file · No upload",
+    profiles: "Boss profiles",
+    skip: "Skip",
+    tuning: "Tuning",
+    changed: "Changed only",
+    all: "All",
+    none: "None",
+    download: "Download JSON",
+    failed: "Couldn’t create the export. Check your saved profiles.",
+    size: "File too large. Export fewer profiles at once."
+  },
+
   tuning: "Tuning",
   tuningShortcut: "Tuning (T)",
   tuningButton: "Tuning · {speed}×",

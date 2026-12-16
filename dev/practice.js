@@ -53,8 +53,11 @@ function setInfiniteHealth(on){
 }
 function practicePanel(){
   art.loadPracticeArt();
-  const body='<div class="practice"><button data-cmd="patterns">'+escapeHTML(PATTERN_TEXT.title)+'</button>'+healthToggle()+'<button data-cmd="tuning">'+formatText(practiceText.tuningButton,{speed:rate})+'</button></div>'+
-    '<label class="seed">'+replayText.seed+' <input type="number" min="0" max="4294967295" id="practiceSeed" value="'+(practiceSeed??'')+'"></label>';
+  const body='<div class="practice"><button data-cmd="patterns">'+escapeHTML(PATTERN_TEXT.title)+'</button>'+
+    '<button data-cmd="tuning">'+formatText(practiceText.tuningButton,{speed:rate})+'</button>'+
+    '<button data-cmd="release">'+icon('download')+practiceText.release.title+'</button></div>'+
+    '<div class="practice">'+healthToggle()+
+    '<label class="seed">'+replayText.seed+' <input type="number" min="0" max="4294967295" id="practiceSeed" value="'+(practiceSeed??'')+'"></label></div>';
   let buttons='';
   for(const [id,boss] of Object.entries(BOSSES)){
     const profile=editor.store.current(id);

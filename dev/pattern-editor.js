@@ -157,10 +157,7 @@ function createPatternEditor(root){
     else finish(data.name);
   }
   function download(items){
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([store.bundle(items)],{type:'application/json'}));
-    a.download='nova-'+(items?items[0].boss:'patterns')+'.json';a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    downloadJSON('nova-'+(items?items[0].boss:'patterns')+'.json',store.bundle(items));
   }
   async function importFile(file){
     if(!file)return;
@@ -168,7 +165,7 @@ function createPatternEditor(root){
       if(file.size>8*1024*1024)throw Error('budget');
       const items=store.parse(await file.text());
       const conflicts=items.filter(r=>store.state.rows.some(q=>q.boss===r.boss&&q.kind===r.kind&&q.data.name===r.data.name));
-      confirm(t.import+' · '+items.length,()=>{
+      confirm((items.every(r=>r.kind==='profile')?t.importProfiles:t.import)+' · '+items.length,()=>{
         store.state.rows.push(...items);store.write();tab=items[0].kind;filter='custom';query='';render();
       },'<p>'+t.conflicts+' · '+conflicts.length+'</p>'+items.map(r=>'<p>'+bossName(r.boss)+' / '+t[r.kind]+' / '+esc(r.data.name)+'</p>').join(''),t.keep);
     }catch(e){message=error(e);status()}

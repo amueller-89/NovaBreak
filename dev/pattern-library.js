@@ -123,7 +123,14 @@ class PatternLibrary{
   }
   parse(source){
     if(typeof source!=='string'||source.length>8*1024*1024)throw Error('budget');
-    const blob=JSON.parse(source);
+    let blob=JSON.parse(source);
+    if(blob?.format==='nova-release'){
+      const release=typeof module==='undefined'?ReleaseFile:require('./release.js');
+      const profiles=Object.entries(release.validate(blob).profiles);
+      if(!profiles.length)throw Error('noProfiles');
+      // Import as ordinary copies. Never apply preferences or change defaults.
+      blob={format:'nova-patterns',version:1,items:profiles.map(([boss,{data}])=>({kind:'profile',boss,n:0,data}))};
+    }
     if(blob.format!=='nova-patterns'||blob.version!==1||!Array.isArray(blob.items)||!blob.items.length||blob.items.length>1000)throw Error('invalid');
     const ids=new Map();
     const remap=o=>{

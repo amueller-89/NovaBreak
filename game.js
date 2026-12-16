@@ -159,7 +159,7 @@ function show(next,index=0,preserve=false){
   audioEngine.playing=next==='fight'&&!frozen;
   transport();
   document.activeElement?.blur();
-  let heading='',sub='',body='',buttons='',wide=false;
+  let heading='',sub='',body='',buttons='',wide=false,bind;
   if(next==='library'){
     heading=replayText.library;sub=menu.title;wide=true;
     ({body,buttons}=replayPanel());
@@ -182,9 +182,12 @@ function show(next,index=0,preserve=false){
     heading=menu.paused;sub=formatText(menu.phase,{boss:bossName(duel.boss),phase:pad(duel.phase+1)});
     if(duel.practice&&!developer)sub+=' · '+replayText.unranked;
     buttons=menuButton('resume',menu.resume,'play')+retryButton+reviewButton+(duel.practice&&developer?tuningButton:'')+guideButton+settingsButton+homeButton;
+  } else if(next==='release'){
+    wide=true;heading=practiceText.release.title;sub=practiceText.release.subtitle;
+    ({body,buttons,bind}=releasePanel(editor.store));
   } else if(next==='tuning'){
     wide=true;heading=practiceText.tuning;sub=practiceText.subtitle;
-    body=tuningPanel();
+    body=tuningPanel();bind=bindTuning;
     buttons=menuButton('back',practiceText.done,'back')+menuButton('defaults',practiceText.defaults,'retry');
   } else if(next==='settings'){
     heading=menu.settings;sub=menu.title;
@@ -240,7 +243,7 @@ function show(next,index=0,preserve=false){
   $('panel').classList.toggle('wide',wide);
   $('panel').dataset.screen=next;
   $('panel').innerHTML=modal?
-    (['guide','settings','scores','practice','bosses','tuning','library'].includes(next)?'<button class="close" aria-label="'+menu.close+'" data-cmd="back">'+icon('close')+'</button>':'')+
+    (['guide','settings','scores','practice','bosses','tuning','release','library'].includes(next)?'<button class="close" aria-label="'+menu.close+'" data-cmd="back">'+icon('close')+'</button>':'')+
     '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
   if(next!=='settings') $('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button:enabled')];
@@ -249,7 +252,7 @@ function show(next,index=0,preserve=false){
   if(next==='practice')$('practiceSeed').oninput=e=>{
     practiceSeed=e.target.validity.valid&&e.target.value!==''?e.target.valueAsNumber:null;
   };
-  if(next==='tuning')bindTuning();
+  bind?.();
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
 function begin(options,retry=false){
@@ -323,6 +326,11 @@ function command(cmd){
       else begin(run,true);
       break;
     case 'resume':frozen=false;show('fight');break;
+    case 'release':
+      if(developer&&ui==='practice')editor.ready.then(()=>{
+        if(developer&&ui==='practice')show('release');
+      });
+      break;
     case 'tuning':
       if(!developer||!['practice','pause','fight'].includes(ui))return;
       tuningReturn=ui;show('tuning');break;
@@ -335,6 +343,7 @@ function command(cmd){
       resetTuning();show('tuning');break;
     case 'title':captureAttempt();duel=result=saved=branchPoint=attemptTape=null;run={};show('title');break;
     case 'back':
+      if(ui==='release'){show('practice');break}
       if(ui==='tuning'){show(tuningReturn);break}
       if(ui==='scores'&&duel)board=boards[duel.boss];
       show(backTo,backIndex);break;
@@ -362,7 +371,7 @@ let backIndex=0;
 function pause(){
   if(ui==='fight'&&!endDelay) show('pause');
   else if(ui==='pause') show('fight');
-  else if(['guide','settings','scores','practice','bosses','tuning','library'].includes(ui))command('back');
+  else if(['guide','settings','scores','practice','bosses','tuning','release','library'].includes(ui))command('back');
 }
 function mute(){
   config.sound=!config.sound;audioEngine.unlock();options();
@@ -406,6 +415,7 @@ document.addEventListener('keydown',e=>{
   if(review)return reviewKey(e);
   if(e.target.id==='practiceSeed'&&e.code!=='Escape')return;
   const key=e.code;
+  if(ui==='release'&&key!=='Escape'&&e.target.closest?.('#releaseForm'))return;
   if(ui==='tuning'&&key!=='Escape'&&key!=='KeyT'&&e.target.matches?.('input,select'))return;
   if((key==='Space'||key==='Enter')&&e.target.closest?.('#transport'))return;
   if(key==='KeyT'&&developer&&['tuning','practice','pause','fight'].includes(ui)){
