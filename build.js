@@ -23,6 +23,8 @@ const source=read('index.html');
 const index=source.replace(/style\.css\?v=\w+/,'style.css?v='+hash('style.css'))
   .replace(/<!-- scripts -->[\s\S]*?<!-- \/scripts -->/,['<!-- scripts -->',...tags,'<!-- /scripts -->'].join('\n'));
 if(!tags.every(tag=>index.includes(tag)))throw Error('Missing script list in index.html');
+const checkOnly=process.argv.includes('--check');
+if(checkOnly&&index!==source)throw Error('Refresh index.html with node build.js');
 if(index!==source)fs.writeFileSync(path.join(__dirname,'index.html'),index);
 
 const data=(name,mime)=>'data:'+mime+';base64,'+fs.readFileSync(path.join(__dirname,'assets',name)).toString('base64');
@@ -45,4 +47,4 @@ const js=index
 if(/<script\b[^>]*\bsrc\s*=/i.test(js))throw new Error('Offline build still has an external script.');
 if(js.includes('assets/'))throw new Error('Offline build still references the assets folder.');
 const licenses=['chakra','exo'].map(font=>read('assets/'+font+'-license.txt')).join('\n');
-fs.writeFileSync(path.join(__dirname,'Nova Break.html'),js+'\n<!-- Font licenses\n'+licenses+'\n-->\n');
+if(!checkOnly)fs.writeFileSync(path.join(__dirname,'Nova Break.html'),js+'\n<!-- Font licenses\n'+licenses+'\n-->\n');
