@@ -29,8 +29,8 @@ test('Vesper opens on one bell, skips retries and keeps the first Call on time',
 test('Vesper seals the cocoon after a last bell with combat and score time stopped',()=>{
   const events=[];
   const d=new Duel(name=>events.push(name),{boss:'vesper',phase:1,retry:true});
-  advance(d,1);
-  assert.ok(d.rhythm);
+  advance(d,.1);
+  assert.equal(d.rhythm,null);
   d.fire(200,100,0,20);
   d.event({type:'special',args:['vault',.6]});
   d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp},{x:640,y:530,damage:20});
@@ -56,6 +56,35 @@ test('Vesper seals the cocoon after a last bell with combat and score time stopp
   assert.equal(events.includes('oniBlast'),false);
 });
 for(const phase of [0,1]){
+  test(`Vesper phase ${phase+1} waits for the full duet before taking lethal damage`,()=>{
+    const hits=[];
+    const d=new Duel((name,shot)=>{
+      if(name==='hit')hits.push(shot.damage);
+    },{boss:'vesper',phase,retry:true});
+    d.b.hp=1;
+    d.p.x=40;
+    d.p.y=620;
+    advance(d,3);
+    const r=d.rhythm;
+    for(const [i,due] of r.beats.entries()){
+      while(r.time<due-.01&&d.state==='fight')d.step(tick);
+      assert.equal(d.state,'fight');
+      assert.ok(d.act(r.slots[i].key==='K'?'redirect':'parry'));
+    }
+    while(r.time+tick<r.end&&d.state==='fight')d.step(tick);
+    assert.equal(d.b.hp,1);
+    assert.equal(r.index,phase?10:4);
+    assert.deepEqual(hits,[]);
+    if(phase)assert.ok(d.returns.length,'a distant final return is still flying');
+    const resumed=Duel.restore(d.capture());
+    d.step(tick);
+    resumed.step(tick);
+    assert.deepEqual(hits,[phase?128:53]);
+    assert.equal(d.b.hp,0);
+    assert.equal(d.returns.length,0);
+    assert.equal(d.state,phase?'dying':'transition');
+    assert.equal(resumed.state,d.state);
+  });
   test(`Vesper phase ${phase+1} rests for two counts before each Echo`,()=>{
     const calls=[],answers=[],warnings=[],cracks=[];
     const d=new Duel((event,data)=>{
@@ -94,9 +123,10 @@ for(const phase of [0,1]){
   });
   for(const miss of phase?[2,7]:[2]){
     test(`Vesper phase ${phase+1} punishes a miss on note ${miss+1} with three counterable beams after the duet`,()=>{
-      const impacts=[];
+      const impacts=[],hits=[];
       const extra=phase?2.5:0;
       const d=new Duel((event,data)=>{
+        if(event==='hit')hits.push(data.damage);
         if(event==='scales'||event==='warn')assert.ok(d.t>=5.1+extra);
         if(event==='impact'){
           assert.equal(data.kind,'redirect');
@@ -119,6 +149,7 @@ for(const phase of [0,1]){
       }
       assert.deepEqual(r.results,[...expected].map((key,i)=>i===miss?'miss':key==='K'?'redirect':'perfect'));
       assert.equal(d.p.hp,1);
+      assert.equal(hits[0],phase?108:33,'only the missed K loses its damage');
       assert.equal(d.lensBreak,0);
       assert.equal(impacts.length,3);
       for(let i=1;i<3;i++)assert.ok(Math.abs(impacts[i]-impacts[i-1]-.75)<tick*1.1);
@@ -150,6 +181,14 @@ for(const phase of [0,1]){
     assert.ok(nextCall>parry);
   });
 }
+test('Vesper lets a final Fan return land before starting a new Call',()=>{
+  const d=new Duel(undefined,{boss:'vesper',retry:true});
+  d.b.hp=1;
+  d.returns.push({x:d.p.x,y:d.p.y,damage:7});
+  advance(d,.4);
+  assert.equal(d.state,'transition');
+  assert.equal(d.index,0);
+});
 test('Vesper loops both scores, swaps the lead wing and keeps practice unranked',()=>{
   for(const phase of [0,1]){
     const calls=[];

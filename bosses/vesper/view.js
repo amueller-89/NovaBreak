@@ -13,7 +13,6 @@ mothBody.addPath(mothWing);
 mothBody.addPath(mothWing,new DOMMatrix([-1,0,0,1,1672,0]));
 
 BOSSES.vesper.View=class VesperArena extends Arena{
-  phaseHint(){return BOSS_TEXT.vesper.jump}
   event(name,e){
     if(name==='crack'){
       const {x,y}=e;

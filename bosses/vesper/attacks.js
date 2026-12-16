@@ -70,7 +70,19 @@ const VesperFight={
     if(t-dt<.95&&t>=.95)d.emit('vesperBell',b);
     if(t>=VESPER_SEAL-1e-8)d.state='won';
   },
+  deferReturn(d,shot){
+    if(!d.rhythm)return false;
+    d.rhythm.damage+=shot.damage;
+    return true;
+  },
   countIn(d,r){
+    if(r.time>=r.end){
+      // Resolve the full duet as one hit, even if the last note is still in flight.
+      const damage=d.returns.reduce((sum,shot)=>sum+shot.damage,r.damage);
+      d.returns.length=0;
+      if(damage)d.returns.push({x:d.b.x,y:d.b.y,kind:'duet',damage,attack:r.attack});
+      return;
+    }
     const note=r.melody[r.call];
     if(note&&r.time>=VESPER_CALL+note.i*VESPER_STEP){
       d.emit('chime',{...note,side:r.side,index:r.call++});
@@ -85,8 +97,8 @@ const VesperFight={
     return d.cleanEcho&&(type==='scales'||(type==='special'&&args[2]==='scales'));
   },
   wait(d,event){
-    // Leave the last Fan live until it clears before beginning the Call.
-    return event.type==='duet'&&d.shots.length>0;
+    // Let Fan returns land before the next Call starts collecting note damage.
+    return event.type==='duet'&&(d.shots.length>0||d.returns.length>0);
   },
   hover(d){
     if(d.rhythm?.slots){
@@ -104,7 +116,7 @@ const VesperFight={
       d.lensBreak=0;
       d.goldSide=speed;
       d.rhythm={attack:d.attackId,time:0,end:vesperEnd(d.phase),melody,slots,beats,sound:'echo',miss:'duet',
-        side:speed,call:0,index:0,results:[],count:0};
+        side:speed,call:0,index:0,results:[],count:0,damage:0};
       d.emit('duet',d.rhythm);
     } else if(type==='scales'){
       const gap=d.phase?37:46;

@@ -62,9 +62,10 @@ const Projectiles={
     for(const a of this.returns) {
       const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),step=dt*1450;
       if(d<step+22) {
+        a.done=true;
+        if(this.fight.deferReturn?.(this,a))continue;
         b.hp=Math.max(0,b.hp-a.damage);
         b.flash=.11;
-        a.done=true;
         this.emit('hit',a);
         if(!b.hp) {
           if(this.phase)this.finish();

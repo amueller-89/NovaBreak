@@ -22,11 +22,13 @@ The gold lens starts on the player’s right. The wings swap roles for duet 4, t
 
 Tap J for a Ring (±85 ms, perfect within ±38 ms) or K for gold (±110 ms). Losing a heart to a missed note grants 320 ms of protection. The next note stays on time.
 
+**Damage.** Each successful note sends a return immediately. Vesper takes the combined damage once the last Echo finishes all eight counts, including trailing Rests. This keeps a lethal return from cutting off the last note or the second Echo. The reference clear now plays the final J. A miss still costs a heart immediately and leaves the other notes’ damage intact.
+
 **Clean duet.** Hit every note across all required Echoes to crack the gold lens once and skip the Scales and three Ks.
 
 **Miss in any Echo.** After the final Echo, three rows of Scales fall two counts apart. Steer into a gap for three Ks, the first landing 0.8 seconds after the Echo ends. Their three-count spacing (750 ms) leaves just 70 ms beyond K’s cooldown. This sequence happens once per missed duet.
 
-**Both outcomes lead to the same follow-up.** Crossing Fans fire 420 ms apart, four volleys in phase one and five in phase two. On alternate duets the L Tell lasts 1.28 seconds in phase one and 1.05 in phase two. The fast Fan launches 40 ms after impact so the vault can’t erase it. From center, expect the first parry about three counts after L. The next Call waits until every shot clears.
+**Both outcomes lead to the same follow-up.** Crossing Fans fire 420 ms apart, four volleys in phase one and five in phase two. On alternate duets the L Tell lasts 1.28 seconds in phase one and 1.05 in phase two. The fast Fan launches 40 ms after impact so the vault can’t erase it. From center, expect the first parry about three counts after L. The next Call waits until every shot clears and all returns land.
 
 ## Look and sound
 

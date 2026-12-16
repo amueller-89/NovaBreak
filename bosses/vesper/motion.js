@@ -188,10 +188,6 @@ function vesperTitle(a,p,change){
   for(const [at,col] of [[0,'#fffbe6'],[.48,'#fffef5'],[.5,'#9bdfde'],[1,'#c7a8f4']])ivory.addColorStop(at,col);
   a.text(BOSSES.vesper.plate(change),0,2,change?60:89,ivory,'center',true);
   a.text(change?BOSS_TEXT.vesper.phase:BOSSES.vesper.title.toUpperCase(),0,82,21,'#ffebc5','center',false,6);
-  if(!change){
-    a.text(a.touch?BOSS_TEXT.vesper.parryTouch:BOSS_TEXT.vesper.parry,-96,122,19,aqua,'center',false,6);
-    a.text(a.touch?BOSS_TEXT.vesper.redirectTouch:BOSS_TEXT.vesper.redirect,96,122,19,gold,'center',false,6);
-  }
   c.restore();
 }
 
