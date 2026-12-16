@@ -26,4 +26,4 @@
 
 ## Potential
 
-- **[Developer pattern editor](PATTERN-EDITOR-PLAN.md).** Proposed for review. Edit the existing fights on a beat grid, build Phrases from Moves and test seeded choices by Type in unranked practice. Public pattern changes require a separate decision.
+- **[Developer pattern editor](PATTERN-EDITOR-PLAN.md).** Proposed for review. Build Phrases on a beat grid, save and tag Phrases, phases and boss profiles, and choose a practice default per boss. Test drafts directly and try seeded choices by Type. Public pattern changes require a separate decision.

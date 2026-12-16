@@ -9,6 +9,7 @@
 | Move | One attack or action with editable parameters. A Move can have a Tell, one or more impacts and a recovery. | An L with a 1.16 s Tell, an aimed Fan, a Crossing or a boss reposition |
 | Phrase | A named group of Moves with a breather at the end. Moves can overlap, repeat or depend on an earlier result. | Double L into K, then a short gap to reposition |
 | Phase | An opening followed by an ordered Loop of Phrase slots. Each slot plays a specific Phrase or draws from a Type. | Redline opens with two Crossings, then repeats two Runs and a Fan passage |
+| Boss profile | A named, playable fight for one boss. It combines two saved phases, their HP and the rules and candidate lists for random slots. | Original Oni-9 phase one plus an experimental Core Overdrive |
 
 A **Rest** is an empty count inside a rhythm. A **break** is the space before the next Phrase. Give the break a draggable end handle and allow a wait condition such as “until all returns land.” Existing attacks can keep traveling through it. Show their remaining danger over the boundary. Preserve short or continuous transitions in the originals without inserting extra time. Allow splitting and joining Phrases without moving their contents.
 
@@ -16,9 +17,27 @@ A **Type** is a user-defined role such as *opener*, *lane pressure* or *finisher
 
 Update [the glossary](GLOSSARY.md) on implementation. Use **Ring sequence** for the narrower rhythm previously called a Phrase. J, K and L keep their current meanings.
 
+## Profiles and saved work
+
+Open a boss to see its **Profiles**, **Phases** and **Phrases**. Each level supports independent save, rename, duplicate, search, archive, restore and export. Start with one protected Original profile per boss. Duplicate it to experiment, or assemble a new profile from compatible saved phases. A standalone Phrase or phase can be tested and saved before it belongs to a profile.
+
+- **Free keywords** work on all three levels. Suggest existing keywords while typing and allow new ones, including multiword labels. Combine filters, ignore case and sort by last edited or last tested. Tags such as `too fast` and `try with music` are for finding work. Only explicit Type assignments and eligibility rules affect randomization.
+- **One practice default per boss.** Mark a valid saved profile as the default. Show its name in phase selection. Remember it across sessions for both full fights and phase jumps. Opening, importing or testing another profile leaves the default alone. Offer one-click return to Original. If the default is archived, missing or incompatible, use Original and explain why in the library. Public play always loads Original.
+- **Drafts and saves.** Autosave unfinished edits separately, even if they cannot run yet. Recover the draft on reopening. Save creates a revision. Saving the current default profile updates subsequent practice launches. Save As creates a separate profile. Retain the previous saved revision for rollback. Show whether a draft or saved revision is being tested.
+- **Safe reuse.** Saved phases reference specific Phrase revisions. Profiles pin phase revisions and random candidate lists. Saving a Phrase or adding a new candidate cannot silently change existing profiles. Show where an item is used, offer an explicit update with a list of affected uses and keep archived dependencies available to existing saves. Saving a profile captures pending nested edits together without requiring a chain of save dialogs.
+- **Portable libraries.** Store locally in IndexedDB. Export a single item with its dependencies or back up the entire library. Preview import conflicts and default to keeping both copies. Keep defaults local. If storage fails, preserve the draft in memory and offer export. Do not mark an unsuccessful write as saved.
+
+## Test without losing your place
+
+From any selection, start a test directly against the current draft. No save or default change is required. Offer **Phrase**, **Phase** and **Full fight** scopes. A Phrase can repeat alone or play with its neighbors. Phase tests can loop at the phase end. Full fights use the real transition and healing rules. Standalone tests use a compatible boss and phase context.
+
+Retry restores the same starting state and seed. Offer a separate reroll. Return from play, death or Review to the selected Move, playhead, zoom, filters and undo history. Keep practice overrides such as infinite health, speed and temporary HP separate from authored profile values.
+
+For comparison, let the user switch between the draft and last saved revision with the same seed, lead-in, tuning and start conditions. Rebuild the lead-in if earlier events changed. Link a test replay to the profile revision and selected Phrase occurrence. Keep the replay self-contained even when a draft was never saved.
+
 ## How it should feel
 
-- **Library on the left.** Filter by boss, phase, Type and built-in or custom. Each row previews the rhythm, duration and break. Show where a Phrase is used. Duplicate a built-in or start empty. When editing a reused Phrase, default to changing only this instance and offer an explicit edit-all action.
+- **Library on the left.** Filter by boss, phase, Type, keywords and built-in or custom. Phrase rows preview the rhythm, duration and break. When editing a reused Phrase, default to changing only this instance and offer an explicit update to selected uses.
 - **Timeline in the center.** A compact phase overview shows the opening and Loop. Zoom into a Phrase for lanes covering boss movement, volleys and hazards, Rings and counters, and conditional events. Drag from the Move palette, resize Tells and breaks, multi-select, duplicate, delete, undo and redo. Let the user move the following Phrases together or keep their start times fixed and flag collisions.
 - **Inspector on the right.** Show only relevant fields. A Fan exposes origin, aim, spread, count and speed. A Ring sequence exposes a row of editable notes and Rests. A Vesper Call generates its matching Echoes. Keep common repeated figures such as a Spiral editable as a group with their individual emissions visible.
 - **Test strip below.** Play from the selection with an adjustable lead-in, test with neighboring Phrases, loop, step a tick or play the whole phase. Reuse speed, seed, HP, infinite health, hitboxes and replay controls. Add an optional click and let the existing soundtrack play. Return to the same selection after death or Review. No extra HUD in normal play.
@@ -60,7 +79,7 @@ For a faithful preview halfway through a Loop, simulate the lead-in or restore a
 
 1. **Fixed by default.** Choose a specific Phrase or a Type for each slot. A random slot filters by boss, phase, prerequisites and timing constraints, then draws by weight. Support excluding the previous Phrase. If that leaves only one legal candidate, allow the repeat. Flag an empty pool before play. Show the candidate list and preview a full sequence by seed.
 2. **Choose at the right moment.** Resolve the next slot before its first Tell or preview cue. Dead Air needs its next station known while NEXT is visible. Use stable IDs, stable candidate ordering and the existing duel RNG. Record slot, occurrence, tick and choice. Keep the next choice in snapshots. A restored branch keeps already announced choices.
-3. **Keep originals safe.** Store editable drafts locally, support duplicate, revert and versioned JSON import and export, and allow file export if browser storage fails. Validate allowed Move types, parameters, sizes and event budgets. Never evaluate imported code. A draft can only become a shipped fight through a separate reviewed change.
+3. **Keep originals safe.** Validate versioned JSON imports, dependency references, allowed Move types, parameters, sizes and event budgets. Never evaluate imported code. A draft can only become a shipped fight through a separate reviewed change.
 4. **Reproduce the exact test.** Freeze the draft when testing. Extend the replay format for edited runs with a compact validated copy of the referenced pattern data, all eligible alternatives, a content hash and decision log. Reopening must work after the draft is edited or deleted. Reuse the existing compatibility checks. Keep ordinary recordings small. Disclose any simulation fingerprint change before migrating a shipped fight.
 5. **Catch mistakes early.** Block malformed data, unsupported overlaps that overwrite active moves, invalid tracks, unbounded loops and provably impossible schedules. Warn about tight Lockouts, short Tells, lingering Burns and unsafe joins. Check neighboring choices and the Loop seam. Use simulated pilots and human playtests for fairness.
 
@@ -68,9 +87,9 @@ For a faithful preview halfway through a Loop, simulate the lead-in or restore a
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
-| 1 | Freeze baselines and inventory the eight phases. Define the shared format and per-boss Move catalogs. | Every authored event maps to an editable Move or a documented derived event. Capture multiple Loops, clean and missed Echoes, late-phase attacks and station switches. |
-| 2 | Build a complete Oni-9 prototype, including the library, Type assignment, timeline, save, undo and practice preview. | Duplicate double L into K, move K by one eighth, hear the difference, test from before the first Tell, rewind, retry and restore the original. Verify the untouched score against baseline. |
-| 3 | Connect validated draft import, export, Review and takeover. Add Vesper, Redline and Dead Air in that order. | All eight phases open populated. Unedited attacks, cues, damage, hits and the four fixed clears match. An edited example from each boss survives a save, reload, replay and branch. |
+| 1 | Freeze baselines and inventory the eight phases. Define profile, phase and Phrase revisions, the shared format and per-boss Move catalogs. | Every authored event maps to an editable Move or a documented derived event. Capture multiple Loops, clean and missed Echoes, late-phase attacks and station switches. |
+| 2 | Build the Oni-9 prototype with profile management, keywords, Type assignment, timeline, undo and all three test scopes. | Duplicate double L into K, move K by one eighth, test before saving and return to the edit. Save the Phrase and phase, set a custom profile as default, reload and launch it. Verify draft recovery, independent copies, rollback and Original. |
+| 3 | Connect library backup, import, export, Review and takeover. Add Vesper, Redline and Dead Air in that order. | All eight phases open populated. Check independent defaults, archive fallback, import conflicts and storage failure. Unedited attacks, cues, damage, hits and the four fixed clears match. Reproduce a test after replacing its source draft. |
 | 4 | Enable Type draws in developer practice. Add candidate previews, weights, repeat rules and join checks. | Identical seeds and inputs reproduce the same choices. Different seeds can vary them. Verify early announcements and carry-over on both sides of a boundary. |
 | 5 | Verify and document the release. | Run the full suite, silent browser and offline audio checks, source and standalone builds, then Pages. Confirm developer-only access, untouched progression and replay isolation. Update the manual for developers, architecture, glossary, boss documents and roadmap. |
 
