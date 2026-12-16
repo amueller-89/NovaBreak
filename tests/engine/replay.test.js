@@ -179,3 +179,21 @@ test('input display follows sampled movement, raw presses and same-tick actions 
   r.seek(242);
   assert.deepEqual(r.inputsAtCursor(),{roll:0});
 });
+test('previous K rule stays exact on replay, seek and takeover',()=>{
+  const text=require('node:fs').readFileSync(require.resolve('../fixtures/vesper-legacy-k.nbr'),'utf8');
+  const current='a92a101fe293b80c36407ac2';
+  const tape=Recording.parse(text,current);
+  const reader=new Replay(tape,current);
+  assert.ok(reader.duel.p.cd.redirect>0);
+  assert.ok(reader.seek(510).p.cd.redirect>0);
+  const branch=reader.branch(480);
+  for(let i=480;i<530;i++){
+    if(i===492)branch.press('redirect');
+    step(branch);
+  }
+  assert.ok(branch.p.cd.redirect>0);
+  const fork=save(branch);
+  assert.equal(fork.simulation,tape.simulation);
+  assert.deepEqual(new Replay(fork,current).duel.stats,branch.stats);
+  assert.throws(()=>Recording.parse(text,'other'),/version/);
+});

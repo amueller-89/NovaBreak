@@ -2,13 +2,32 @@
 // A checkpoint is the state after N steps, before commands at tick N.
 // The endpoint also includes commands issued since the final step.
 const ReplayLog=typeof module==='undefined'?Timeline:require('./timeline.js');
+// Only this pair of builds differs solely in the cooldown after a successful
+// K. Reproduce the old rule on playback and takeover, including after seek.
+function priorRedirectRule(Base){
+  return class extends Base{
+    counter(kind,damage){
+      const remaining=this.p.cd.redirect;
+      super.counter(kind,damage);
+      if(kind==='redirect')this.p.cd.redirect=remaining;
+    }
+    static restore(snapshot,emit){
+      return Object.setPrototypeOf(super.restore(snapshot,emit),this.prototype);
+    }
+  };
+}
 class Replay{
+  static compatible(recorded,current){
+    return !!current&&(recorded===current||
+      (recorded==='3fcf9e0f76ad0c7da87fd281'&&current==='a92a101fe293b80c36407ac2'));
+  }
   constructor(tape,simulation,{emit=()=>{},inspect=false,defer=false}={}){
-    if(!simulation||tape.simulation!==simulation)throw Error('Replay build mismatch');
+    if(!Replay.compatible(tape.simulation,simulation))throw Error('Replay build mismatch');
     if(!Number.isSafeInteger(tape.ticks)||tape.ticks<0)throw Error('Invalid recording length');
     this.tape=tape;
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
     if(tape.initial.pattern)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
+    if(tape.simulation!==simulation)this.Simulation=priorRedirectRule(this.Simulation);
     this.log=new ReplayLog({index:true,inspect});
     this.next=0;
     this.verified={hits:0,decisions:0};

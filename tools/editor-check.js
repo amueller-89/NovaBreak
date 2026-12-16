@@ -21,6 +21,19 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await click('#hilt');
   await cmd('start');
   await cmd('patterns');await field('boss').waitFor();
+  // A fresh editor must run the untouched opening without a selection or edit.
+  const test=page.locator('[data-a="play/phrase"]');
+  assert.ok((await test.boundingBox()).x>=0);
+  assert.ok((await test.innerText()).includes(await page.evaluate(()=>PATTERN_TEXT.test)));
+  await test.click({position:{x:24,y:12}});
+  await frames(42);
+  assert.deepEqual(await page.evaluate(()=>[ui,duel.boss,duel.phase,duel.shots.length>0]),['fight','oni',0,true]);
+  await frames(150);
+  assert.equal(await screen(),'editor');
+  await act('play/phase');
+  await frames(45);
+  assert.deepEqual(await page.evaluate(()=>[ui,duel.phase,duel.pattern.scope]),['fight',0,'phase']);
+  await page.keyboard.press('Escape');await cmd('patterns');
   await act('phase/1');await act('slot/3');
   await snap('chain');
   const clip=page.locator('[data-clip="2"]');
@@ -76,6 +89,22 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await frames(30);await page.keyboard.press('Escape');await cmd('title');
   await cmd('start');await cmd('patterns');await field('boss').waitFor();
   assert.equal(await field('phrase.tags').inputValue(),'unfinished');
+  // Edit the actual note grid, then send distinct keyboard presses one eighth apart.
+  await field('boss').selectOption('vesper');
+  await click('[data-clip="0"]');
+  await act('note/0');await act('note/1');await act('note/1');
+  await act('play/phrase');
+  for(const tick of [372,402]){
+    await page.evaluate(tick=>{
+      for(let i=0;i<tick&&duel.tick<tick&&ui==='fight';i++)nextFrame(prev+9);
+    },tick);
+    await page.keyboard.press('k');
+    await frames(2);
+    assert.equal(await page.evaluate(()=>duel.p.cd.redirect),0);
+  }
+  assert.deepEqual(await page.evaluate(()=>duel.rhythm.results),['redirect','redirect']);
+  await page.keyboard.press('Escape');await cmd('patterns');
+  await act('undo');await act('undo');await act('undo');
   for(const boss of ['vesper','redline','deadair']){
     await field('boss').selectOption(boss);
     for(const n of [0,1]){

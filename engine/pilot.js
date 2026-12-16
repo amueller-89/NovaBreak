@@ -52,6 +52,7 @@ const Pilot={
       p.cd.parry=0;
     } else {
       this.stats.counters++;
+      if(kind==='redirect')p.cd.redirect=0;
       if(!this.rhythm&&!this.stage)p.guard=Math.max(kind==='vault'?.56:.3,p.guard);
       this.clearNear(kind==='vault'?300:140);
     }

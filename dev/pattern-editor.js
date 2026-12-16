@@ -96,7 +96,7 @@ function createPatternEditor(root){
     if(!problem)try{P.validate(boss,w.n,'profile',profile())}catch(e){problem=error(e)}
     const warn=P.warning(phase(),w.i);
     const warning=warn?t[warn]:'';
-    out.innerHTML=store.memory?t.memory:problem||(store.fallback.has(boss)?t.fallback:warning);
+    out.innerHTML=problem||(store.memory?t.memory:store.fallback.has(boss)?t.fallback:warning);
     out.classList.toggle('error',!!problem||store.memory);
     for(const b of root.querySelectorAll('[data-a="default"]'))b.disabled=w.dirty;
     root.querySelector('[data-a="undo"]').disabled=!undo.length;
@@ -365,7 +365,7 @@ function createPatternEditor(root){
       '<div class="pt-fields">'+html+'</div>'+list('tags')+list('types')+'</aside>';
   }
   function strip(){
-    return '<footer>'+row('<b>'+t.test+'</b>'+button('play/phrase','▶ '+t.phrase,'primary')+button('play/neighbors',t.neighbors)+
+    return '<footer>'+row(button('play/phrase','▶ '+t.test+' '+t.phrase,'primary')+button('play/neighbors',t.neighbors)+
       button('play/phase',t.phase)+button('play/full',t.full)+button('step','▸|','',t.step)+toggle('repeat',repeat,t.loop)+
       label(t.lead,num('lead',lead,0,10))+label(t.seed,num('seed',seed,0,4294967295,1))+button('reroll','⚄','',t.reroll)+
       pick('rate',rate,rates,rates.map(v=>v+'×'))+toggle('infinite',infiniteHealth,t.infinite))+
@@ -613,7 +613,13 @@ function createPatternEditor(root){
       audioEngine.unlock();
       begin({practice:true,boss,pattern,phase:n,seed,editor:true,testHP:hp},true);
       if(step)practiceControl('advance');
-    }catch(e){root.hidden=false;message=error(e);status()}
+    }catch(e){
+      root.hidden=false;
+      message=error(e);
+      status();
+      const out=root.querySelector('.pt-status');
+      out.animate?.([{opacity:0},{opacity:1}],{duration:200});
+    }
   }
   function observe(d){
     if(!d.pattern||!run.editor||d.state!=='fight'||d.leadTicks)return;

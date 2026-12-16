@@ -205,3 +205,39 @@ test('custom Redline clacks and Ring judgements share the same tap positions',()
   simulate(d,420);
   assert.deepEqual(events,[5,6,8]);
 });
+test('adjacent Ks in a Vesper Echo work with separate presses and survive rewind',()=>{
+  const profile=Patterns.original('vesper');
+  profile.phases[0].slots[0].phrase.moves[0].notes='KK------';
+  const d=trial(profile,{},{scope:'phrase'});
+  simulate(d,372);
+  assert.equal(d.press('redirect'),true);
+  simulate(d,30);
+  assert.deepEqual(d.rhythm.results,['redirect']);
+  assert.equal(d.p.cd.redirect,0);
+  assert.equal(d.press('redirect'),true);
+  simulate(d,20);
+  assert.deepEqual(d.rhythm.results,['redirect','redirect']);
+  assert.equal(d.p.cd.redirect,0);
+  assert.equal(d.stats.hits,0);
+  const r=roundTrip(d);
+  assert.equal(r.seek(400).p.cd.redirect,0);
+  assert.deepEqual(r.seek(422).rhythm.results,['redirect','redirect']);
+});
+test('successful beam K clears its own cooldown while a missed K and a successful L keep theirs',()=>{
+  const d=new Duel(undefined,{retry:true});
+  assert.equal(d.press('redirect'),true);
+  simulate(d,30);
+  assert.equal(d.press('redirect'),false);
+  assert.ok(d.p.cd.redirect>0);
+  simulate(d,60);
+  for(const kind of ['redirect','vault']){
+    d.event({type:'special',args:[kind,.5]});
+    simulate(d,50);
+    assert.equal(d.press(kind),true);
+    simulate(d,10);
+    assert.equal(d.special,null);
+    assert.equal(d.p.cd[kind]>0,kind==='vault');
+    simulate(d,12);
+  }
+  assert.equal(d.stats.counters,2);
+});

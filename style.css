@@ -4,7 +4,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden],.symbols{display:none!important}
 html,body,#game{width:100%;height:100%;margin:0;overflow:hidden;background:#05091a;color:white;font:700 16px Console,Arial,sans-serif;user-select:none;touch-action:none}
-#game{position:relative;isolation:isolate}
+#game{position:relative;isolation:isolate;overflow:clip}
 #cover,#stars,#title,#overlay,#crt{position:absolute;inset:0}
 #illustration{position:absolute;width:max(100vw,177.684vh);aspect-ratio:1672/941;top:50%;left:54%;transform:translate(-54%,-50%);background:url(assets/hero.png) center/100% 100%}
 #cover:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#02082466,transparent 11%);pointer-events:none}

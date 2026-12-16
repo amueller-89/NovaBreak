@@ -26,7 +26,7 @@ Tap J for a Ring (±85 ms, perfect within ±38 ms) or K for gold (±110 ms). Los
 
 **Clean duet.** Hit every note across all required Echoes to crack the gold lens once and skip the Scales and three Ks.
 
-**Miss in any Echo.** After the final Echo, three rows of Scales fall two counts apart. Steer into a gap for three Ks, the first landing 0.8 seconds after the Echo ends. Their three-count spacing (750 ms) leaves just 70 ms beyond K’s cooldown. This sequence happens once per missed duet.
+**Miss in any Echo.** After the final Echo, three rows of Scales fall two counts apart. Steer into a gap for three Ks, the first landing 0.8 seconds after the Echo ends. A successful K resets immediately, including adjacent Ks in an edited Echo. A missed K keeps its 680 ms cooldown, leaving 70 ms to recover before the next K in this passage. This sequence happens once per missed duet.
 
 **Between duets.** Crossing Fans fire 420 ms apart, four volleys in phase one and five in phase two. After duets 2 and 4 the L Tell lasts 1.28 seconds in phase one and 1.05 in phase two. The fast Fan launches 40 ms after impact so the vault can’t erase it. The next Call waits until every shot clears and all returns land.
 

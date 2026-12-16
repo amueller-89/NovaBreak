@@ -17,7 +17,8 @@ const Recording={
       fields(o,Object.keys(tuning).join(' '));
       for(const [k,[,min,max,step]] of Object.entries(tuning))check(Number.isFinite(o[k])&&o[k]>=min&&o[k]<=max&&o[k]%step===0);
     };
-    if(t?.format!==1||!simulation||t.simulation!==simulation)throw Error('version');
+    const reader=typeof module==='undefined'?Replay:require('./replay.js');
+    if(t?.format!==1||!reader.compatible(t.simulation,simulation))throw Error('version');
     fields(t,'format simulation decisions checks final build initial commands hits ticks end');
     check(typeof t.build==='string'&&t.build.length<=80&&int(t.final));
     if(!int(t.ticks,this.maxTicks))throw Error('size');
