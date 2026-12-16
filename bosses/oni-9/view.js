@@ -265,6 +265,7 @@ BOSSES.oni.View=class OniArena extends Arena{
     for(const [at,col] of [[0,'white'],[.47,'#fffada'],[.49,'#ffb642'],[1,'#fff1a1']])metal.addColorStop(at,col);
     this.text(label,0,6,size,'#db1b39','center',true,10);
     this.text(label,0,0,size,metal,'center',true);
+    if(!overdrive)this.nameSubtitle(BOSS_TEXT.oni.subtitle,86);
     const glint=-w+2*w*easePose((t-.13)/.46);
     this.glow(glint,-57,35,'#fff9c7');
     this.path([[glint-86,-57],[glint,-60],[glint+86,-57],[glint,-54]],'white');
@@ -272,7 +273,7 @@ BOSSES.oni.View=class OniArena extends Arena{
     c.save();c.globalAlpha=enter*(1-exit);
     const hint=overdrive?BOSS_TEXT.oni.phase:
       this.touch?BOSS_TEXT.oni.introTouch:BOSS_TEXT.oni.intro;
-    this.text(hint,640,overdrive?479:640,21,aqua,'center',false,7);
+    this.text(hint,640,overdrive?479:658,21,aqua,'center',false,7);
     c.restore();
   }
   paint(d){

@@ -4,6 +4,7 @@ const BOSS_TEXT = {
 
   oni: {
     name: "Oni-9",
+    subtitle: "オニ・ナイン",
     title: "Core Overdrive",
     second: "CORE OVERDRIVE",
     intro: "TAP  J  TO RETURN CYAN ORBS",
@@ -19,6 +20,7 @@ const BOSS_TEXT = {
 
   vesper: {
     name: "Vesper",
+    subtitle: "ヴェスパー",
     title: "The Mourning Bell",
     second: "COUNTERPOINT",
     phase: "PHASE 02    /    ECHO TWICE",
@@ -34,6 +36,7 @@ const BOSS_TEXT = {
 
   redline: {
     name: "Redline",
+    subtitle: "レッドライン",
     title: "The Last Express",
     second: "SWITCHBACK",
     intro: "W / S   MOVE TO CYAN      SPACE   ROLL ONE TRACK",
@@ -55,6 +58,7 @@ const BOSS_TEXT = {
 
   deadair: {
     name: "Dead Air",
+    subtitle: "デッド・エア",
     title: "The Pirate Broadcaster",
     second: "SECOND SET",
     intro: "PARRY CYAN    /    DODGE RED    /    SNAP SWITCHES TV",

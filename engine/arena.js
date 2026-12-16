@@ -331,6 +331,34 @@ class Arena extends Effects{
       c.save();c.globalAlpha=this.red||this.white;c.fillStyle=this.red?pink:'white';c.fillRect(0,0,1280,720);c.restore();
     }
   }
+  // Inherit each plate's entrance, tilt and opacity.
+  nameSubtitle(label,y){
+    if(!label)return;
+    const c=this.c;
+    c.save();
+    c.translate(0,y);
+    c.transform(1,0,-.2,1,0,0);
+    c.font='900 22px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+    c.textAlign='center';c.textBaseline='middle';
+    c.letterSpacing='7px';
+    const half=Math.min(155,c.measureText(label).width/2)+12;
+    // Keep the kana readable over bright armor during the close-up.
+    c.save();c.scale(half+116,24);
+    const shade=c.createRadialGradient(0,0,0,0,0,1);
+    shade.addColorStop(0,ink+'db');shade.addColorStop(.52,ink+'aa');shade.addColorStop(1,ink+'00');
+    c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
+    const line=c.createLinearGradient(half,0,half+105,0);
+    line.addColorStop(0,aqua);line.addColorStop(1,aqua+'00');
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);
+      c.fillStyle=line;c.fillRect(half,-1,105,2);
+      c.restore();
+    }
+    c.lineJoin='round';c.lineWidth=5;c.strokeStyle=ink;
+    c.strokeText(label,3,0,310);
+    c.fillStyle=aqua;c.fillText(label,3,0,310);
+    c.restore();
+  }
   title(d){
     if(d.state!=='intro')return;
     const c=this.c;

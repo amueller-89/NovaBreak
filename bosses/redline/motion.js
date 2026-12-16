@@ -165,13 +165,14 @@ class RedlineMotion{
     a.text(label,0,-1,size,metal,'center',true);
     a.box(-141,-86,268,31,ink,gold,14);
     a.text(phase?BOSS_TEXT.redline.phase:BOSSES.redline.title.toUpperCase(),0,-70,18,gold,'center',true);
+    if(!phase)a.nameSubtitle(BOSS_TEXT.redline.subtitle,90);
     const glint=-w+2*w*smooth((t-start)/.63);
     a.glow(glint,54,34,'#fff495');a.path([[glint-92,54],[glint,51],[glint+92,54],[glint,57]],'white');
     c.restore();
     c.save();c.globalAlpha=enter*(1-leave);
     const hint=phase?(a.touch?BOSS_TEXT.redline.phaseTouch:BOSS_TEXT.redline.phaseHint):
       a.touch?BOSS_TEXT.redline.introTouch:BOSS_TEXT.redline.intro;
-    a.text(hint,640,626,21,aqua,'center',false,7);
+    a.text(hint,640,phase?626:642,21,aqua,'center',false,7);
     c.restore();
   }
   skid(d,q,t){

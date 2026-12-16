@@ -121,11 +121,12 @@ function airPlate(v,age,opening){
   v.text(label,-split,-4,size,PROGRAMS[0].color,'center',true);
   v.text(label,split,3,size,neon,'center',true);
   v.text(label,0,-1,size,'white','center',true);
+  if(opening)v.nameSubtitle(BOSS_TEXT.deadair.subtitle,87);
   c.restore();
   c.save();c.globalAlpha=enter*(1-out);
   const hint=opening?BOSS_TEXT.deadair.intro:
     BOSS_TEXT.deadair.phase;
-  v.text(hint,640,662,20,aqua,'center',false,6);
+  v.text(hint,640,opening?680:662,20,aqua,'center',false,6);
   c.restore();
 }
 

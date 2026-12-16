@@ -40,7 +40,7 @@ function fullscreenLabel(){
   $('full').title=formatText(MENUS.fullscreenShortcut,{action});
 }
 fullscreenLabel();
-const reviewButton=menuButton('review',replayText.review,'retry');
+const reviewButton=menuButton('review',replayText.review,'film');
 $('replayFile').onchange=e=>{const file=e.target.files[0];e.target.value='';importRun(file)};
 const guideButton=menuButton('guide',manual.title,'book');
 const settingsButton=menuButton('settings',menu.settings,'cog');
@@ -48,7 +48,7 @@ const homeButton=menuButton('title',menu.main,'home');
 const retryButton=menuButton('retry',menu.retry,'retry');
 const boardButton=menuButton('scores',menu.scores,'trophy');
 const tuningButton=menuButton('tuning',practiceText.tuning,'cog');
-$('menu').innerHTML=menuButton('start',menu.start,'play')+guideButton+boardButton+menuButton('library',replayText.library,'step')+settingsButton;
+$('menu').innerHTML=menuButton('start',menu.start,'play')+guideButton+boardButton+menuButton('library',replayText.library,'film')+settingsButton;
 const points=value=>value.toLocaleString('en-US');
 const runTime=ms=>clockText(ms/1000)+'.'+String(ms%1000).padStart(3,'0').slice(0,2);
 const pad=n=>String(n).padStart(2,'0');

@@ -95,8 +95,8 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 .tune h3{margin:6px 0 2px;grid-column:1/-1;color:var(--aqua);font-size:14px;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid #415376;padding-bottom:7px}
 .tune small{float:right;color:var(--red);font-size:inherit}
 .dial{display:grid;grid-template-columns:auto auto;align-content:center;align-items:center;font-size:clamp(14px,2vh,18px)}
-.dial output,.dial select{justify-self:end;color:var(--gold)}
-.dial select{font:inherit;background:var(--ink);border:1px solid #677b9b;border-radius:4px;padding:.3em .6em}
+.dial output{justify-self:end;color:var(--gold)}
+.dial select{justify-self:end;height:2.85em}
 .dial input{accent-color:var(--aqua);grid-column:1/-1;width:100%;margin:0;cursor:pointer;min-height:22px;touch-action:pan-y}
 @media(max-width:540px){
  .tune{grid-template-columns:1fr}
@@ -240,7 +240,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 #menu button:nth-child(5){left:-12%}
 #menu{margin-top:1.75%}
 .seed{display:block;color:var(--aqua);margin:0 auto 16px}
-.seed input,.archiveTabs button,#review :is(button,select,input[type=number]){
+.seed input,.archiveTabs button,.dial select,#review :is(button,select,input[type=number]){
   border:1px solid #536a99;border-radius:4px;background:#101d39;color:white;
   font:700 1em Console,Arial,sans-serif;padding:.48em .82em
 }
@@ -269,7 +269,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 .watchHead strong,#analysis strong{color:var(--aqua);font:italic 900 1.15em Arcade;text-transform:uppercase;letter-spacing:.04em}
 #reviewStatus{flex:1;color:var(--gold);font-size:.85em}
 #review button,#review select{min-height:2.4em;display:inline-flex;align-items:center;justify-content:center}
-#review button:hover,.archiveTabs button:hover,#review select:hover{border-color:var(--aqua);color:var(--aqua);background:#193458}
+#review button:hover,.archiveTabs button:hover,.dial select:hover,#review select:hover{border-color:var(--aqua);color:var(--aqua);background:#193458}
 #review button:disabled{opacity:.42;cursor:default}
 #review #watchPlay,#review button[aria-pressed=true],.archiveTabs button[aria-pressed=true]{background:var(--aqua);color:var(--ink);border-color:#baffff}
 #review svg{width:1.25em;height:1.25em}
@@ -317,7 +317,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 @media(max-height:540px),(max-width:740px){
  .watching{--head:40px;--foot:80px}
  #review{font-size:12px}
- #review :is(button,select,input[type=number]){padding:.25em .48em}
+ .dial select,#review :is(button,select,input[type=number]){padding:.25em .48em}
  .watchControls{gap:0}
  .watchButtons,.watchHead{gap:4px}
 }

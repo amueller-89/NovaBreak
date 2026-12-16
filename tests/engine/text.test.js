@@ -45,6 +45,7 @@ test('editable text covers controls, tuning, scores and boss nameplates',()=>{
   assert.equal(results.columns.length,5);
   for(const id in BOSSES){
     assert.equal(BOSSES[id].name,bosses[id].name);
+    assert.equal(typeof bosses[id].subtitle,'string');
     assert.equal(BOSSES[id].defeated,formatText(bosses.defeated,{boss:bosses[id].name}));
   }
 });
