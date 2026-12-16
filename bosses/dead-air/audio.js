@@ -109,6 +109,9 @@ BOSSES.deadair.Track=class BroadcastTrack extends StageTrack{
       }
     }
   }
+  resumeAt(d){
+    if(!d.held&&d.state==='fight')this.observe('station',{channel:d.stage.channel});
+  }
   observe(name,e){
     // Change buses even when muted or frame-stepping over a snap.
     if(this.bed){

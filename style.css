@@ -235,3 +235,84 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
  #panel[data-screen="bosses"] .opponent small{font-size:clamp(8px,1.55vw,12px)}
  #panel[data-screen="bosses"] nav button:last-child{height:34px}
 }
+
+/* Replay library */
+#menu button:nth-child(5){left:-12%}
+#menu{margin-top:1.75%}
+.seed{display:block;color:var(--aqua);margin:0 auto 16px}
+.seed input,.archiveTabs button,#review :is(button,select,input[type=number]){
+  border:1px solid #536a99;border-radius:4px;background:#101d39;color:white;
+  font:700 1em Console,Arial,sans-serif;padding:.48em .82em
+}
+.seed input{width:11em;margin-left:.6em}
+.archiveTabs,.watchHead,.watchButtons,.rail{display:flex;align-items:center;gap:.5em}
+.archiveTabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:.4em;white-space:nowrap;min-height:40px}
+.archiveTabs{margin-bottom:18px;font-size:clamp(12px,3vw,16px)}
+#archiveStatus:not(:empty){margin-bottom:14px;color:var(--gold)}
+#panel nav .runRow{height:60px;font-size:clamp(15px,3vw,20px);padding:0 6%}
+#panel nav .runRow:after{display:none}
+.runRow span:last-child{margin-left:auto;text-align:right}
+.runRow small{display:block;margin-top:3px;font:700 12px Console,Arial,sans-serif;opacity:.81;letter-spacing:0;text-transform:none}
+
+/* Keep the entire arena visible between the two replay control strips. */
+.watching{--head:54px;--foot:106px;--side:0px;--tray:0px}
+.watching.inspecting{--side:clamp(245px,24vw,390px)}
+.watching #field{
+  --w:calc(100vw - var(--side));--h:calc(100vh - var(--head) - var(--foot) - var(--tray));
+  inset:var(--head) var(--side) calc(var(--foot) + var(--tray)) 0;
+  width:min(var(--w),var(--h) * 16 / 9);height:min(var(--w) * 9 / 16,var(--h))
+}
+#review{position:absolute;inset:0;pointer-events:none;z-index:5;font-size:clamp(13px,1.14vw,17px)}
+#review>*,#review select,#review input{pointer-events:auto}
+.watchHead,.watchControls,#analysis{position:absolute;left:0;right:0;background:linear-gradient(115deg,#121f40,#070d22);padding:0 2vw}
+.watchHead{height:var(--head);border-bottom:1px solid #33476b}
+.watchHead strong,#analysis strong{color:var(--aqua);font:italic 900 1.15em Arcade;text-transform:uppercase;letter-spacing:.04em}
+#reviewStatus{flex:1;color:var(--gold);font-size:.85em}
+#review button,#review select{min-height:2.4em;display:inline-flex;align-items:center;justify-content:center}
+#review button:hover,.archiveTabs button:hover,#review select:hover{border-color:var(--aqua);color:var(--aqua);background:#193458}
+#review button:disabled{opacity:.42;cursor:default}
+#review #watchPlay,#review button[aria-pressed=true],.archiveTabs button[aria-pressed=true]{background:var(--aqua);color:var(--ink);border-color:#baffff}
+#review svg{width:1.25em;height:1.25em}
+.watchControls{bottom:0;height:var(--foot);border-top:1px solid #405681;display:grid;align-content:center;gap:6px}
+.rail,.watchButtons{width:100%;max-width:1080px;margin:auto;justify-content:center;font-variant-numeric:tabular-nums}
+.rail{color:#c6d9fc;gap:1em}
+#watchTime{color:var(--aqua)}
+.track{position:relative;flex:1;height:30px}
+#scrub{width:100%;margin:0;height:100%;accent-color:var(--aqua);cursor:pointer;touch-action:none}
+.track i{position:absolute;pointer-events:none;top:0;width:6px;height:6px;transform:translateX(-50%) rotate(45deg);background:var(--red)}
+.track .phase{background:var(--gold)}
+#review .watchButtons>*{height:2.85em;min-width:3.3em}
+#review #watchPlay{width:5em}
+#review #takeOver{color:var(--gold);border-color:var(--gold);flex-direction:column;line-height:1.05;white-space:nowrap}
+#takeOver small{font-size:.7em;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+#jump{width:7em}
+#analysis{top:var(--head);bottom:var(--foot);left:auto;width:var(--side);overflow:auto;touch-action:pan-y;
+  padding:14px;border-left:1px solid #33476b;display:flex;flex-direction:column;gap:10px;font-size:.92em}
+#analysis>*{flex:none}
+#analysis output{color:#bed4f6}
+#analysis input{accent-color:var(--aqua);vertical-align:middle}
+#analysis input[type=number]{width:6em}
+#analysis button{padding:.35em .52em}
+#trace button{width:100%;font:12px/1.35 monospace;text-align:left;overflow-wrap:anywhere;justify-content:flex-start;margin-bottom:3px}
+@media(max-height:540px),(max-width:740px){
+ .watching{--head:40px;--foot:80px}
+ #review{font-size:12px}
+ #review :is(button,select,input[type=number]){padding:.25em .48em}
+ .watchControls{gap:0}
+ .watchButtons,.watchHead{gap:4px}
+}
+@media(max-width:560px){
+ .watching{--foot:130px}
+ .watchButtons{flex-wrap:wrap;max-width:365px}
+ .watchHead strong{display:none}
+ #reviewStatus{font-size:9px}
+ .archiveTabs button{padding:.4em}
+}
+@media(max-aspect-ratio:4/5){
+ .watching.inspecting{--side:0px;--tray:min(38vh,300px)}
+ #analysis{width:100%;height:var(--tray);top:auto;border-top:1px solid #33476b}
+}
+@media(min-aspect-ratio:4/5){
+ #menu button{height:calc(3.43 * var(--u))}
+}
+@media(min-aspect-ratio:11/6),(max-height:510px){.hints{display:none}}

@@ -10,6 +10,7 @@ class Replay{
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
     this.log=new ReplayLog({index:true,inspect});
     this.next=0;
+    this.verified={hits:0,decisions:0};
     this.duel=new this.Simulation(emit,{...tape.initial,timeline:this.log,inspection:true});
     this.verifyCheckpoint();
     if(!defer)this.scan(tape.ticks);
@@ -17,12 +18,25 @@ class Replay{
   divergence(from,to){
     throw Error('Replay diverged at ticks '+from+'–'+to);
   }
+  verifyEvents(from,to){
+    for(const key of ['hits','decisions']){
+      const expected=this.tape[key],actual=this.log[key];
+      let i=this.verified[key];
+      while(i<actual.length){
+        if(JSON.stringify(actual[i])!==JSON.stringify(expected[i]))this.divergence(from,to);
+        i++;
+      }
+      if(expected[i]?.[0]<=to)this.divergence(from,to);
+      this.verified[key]=i;
+    }
+  }
   verifyCheckpoint(){
     const checks=this.log.checks;
     const i=checks.length-1;
     const [tick,hash]=checks[i];
     if(this.tape.checks[i]?.[0]!==tick||this.tape.checks[i][1]!==hash)
       this.divergence(checks[i-1]?.[0]||0,tick);
+    this.verifyEvents(checks[i-1]?.[0]||0,tick);
     const snap=this.log.snapshots.at(-1);
     if(snap.state.tick===tick)snap.next=this.next;
   }
@@ -55,7 +69,8 @@ class Replay{
     if(d.tick<t.ticks)return false;
     this.commands();
     const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-    if(this.next!==t.commands.length||!same(this.log.hits,t.hits)||!same(this.log.decisions,t.decisions)||
+    this.verifyEvents(this.log.checks.at(-1)[0],d.tick);
+    if(this.next!==t.commands.length||
        this.log.checks.length!==t.checks.length||!same(ReplayLog.outcome(d),t.end)||
        ReplayLog.digest(d.capture())!==t.final)this.divergence(this.log.checks.at(-1)[0],d.tick);
     this.ready=true;

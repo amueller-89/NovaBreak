@@ -48,7 +48,7 @@ class Timeline{
     return h>>>0;
   }
   mark(d,type,details){
-    if(this.inspect)this.events.push({tick:d.tick,elapsed:d.elapsed,phase:d.phase,type,...details});
+    if(this.inspect)this.events.push({tick:d.tick,pose:d.motionTicks,elapsed:d.elapsed,phase:d.phase,type,...details});
   }
   command(d,name,...args){
     if(this.record)this.commands.push([d.tick,name,...structuredClone(args)]);
@@ -62,11 +62,13 @@ class Timeline{
     for(const key of ['kind','index','channel','cue','success','duration','side','key','damage','x','y']){
       if(data?.[key]!==undefined)details[key]=data[key];
     }
+    if(data?.railRoll)details.railRoll=true;
     if(type==='hurt'){
+      details.hearts=d.p.hp;
       details.cause=d.cause;
       details.attack=d.hitSource;
     }
-    if(type==='warn'||type==='cue'||type==='impact')details.attack=data.attack;
+    if(data?.attack)details.attack=data.attack;
     this.mark(d,type,details);
   }
   tape(d){

@@ -17,7 +17,7 @@ function transport(){
   $('rate').textContent=formatText(PRACTICE.rate,{speed:rate});
 }
 function practiceControl(cmd){
-  if(ui!=='fight'||!duel.practice||endDelay)return;
+  if(ui!=='fight'||!developer||!duel.practice||endDelay)return;
   if(cmd==='tweak'){command('tuning');return}
   if(cmd==='rate'||cmd==='faster'||cmd==='slower'){
     const index=rates.indexOf(rate);
@@ -53,7 +53,8 @@ function setInfiniteHealth(on){
 }
 function practicePanel(){
   art.loadPracticeArt();
-  const body='<div class="practice">'+healthToggle()+'<button data-cmd="tuning">'+formatText(practiceText.tuningButton,{speed:rate})+'</button></div>';
+  const body='<div class="practice">'+healthToggle()+'<button data-cmd="tuning">'+formatText(practiceText.tuningButton,{speed:rate})+'</button></div>'+
+    '<label class="seed">'+replayText.seed+' <input type="number" min="0" max="4294967295" id="practiceSeed" value="'+(practiceSeed??'')+'"></label>';
   let buttons='';
   for(const [id,boss] of Object.entries(BOSSES)){
     boss.hp.forEach((_,i)=>buttons+=menuButton('play/'+id+'/'+i,formatText(menu.phase,{boss:bossName(id),phase:pad(i+1)}),'play'));

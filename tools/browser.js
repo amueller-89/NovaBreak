@@ -5,14 +5,14 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 const fs=require('node:fs');
 const os=require('node:os');
-async function browserCheck(modes,check){
+async function browserCheck(modes,check,options={}){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nova-'));
   console.log('Artifacts',dir);
   const browser=await chromium.launch({channel:process.env.CHROME_PATH?undefined:'chrome',
     executablePath:process.env.CHROME_PATH,headless:true,args:['--mute-audio']});
   try{
     for(const mode of modes){
-      const page=await browser.newPage({viewport:{width:1280,height:720}});
+      const page=await browser.newPage({viewport:{width:1280,height:720},...options});
       const errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(()=>{window.requestAnimationFrame=cb=>window.nextFrame=cb});

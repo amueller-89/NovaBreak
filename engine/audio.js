@@ -19,6 +19,26 @@ class Soundtrack {
     this.rhythm=false;
     this.track=new BOSSES[boss].Track(this,phase);
   }
+  // Replacing the output bus silences scheduled voices and effect tails.
+  resync(d){
+    if(this.ctx){
+      this.out.disconnect();
+      this.out=this.ctx.createGain();
+      this.out.connect(this.ctx.destination);
+      this.volume();
+    }
+    this.restart(d?.boss,d?.phase);
+    if(!d)return;
+    const t=this.track;
+    this.rhythm=!!d.rhythm||!!d.death;
+    if(t.interval&&this.ctx){
+      const beat=(d.tick-(t.sustain?0:d.rhythmTicks))/120/t.interval;
+      t.beat=Math.ceil(beat);
+      t.next=this.ctx.currentTime+(t.beat-beat)*t.interval/this.rate;
+    }
+    t.volume();
+    t.resumeAt?.(d);
+  }
   set playing(value){
     this.active=value;
     this.track?.volume();

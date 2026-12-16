@@ -6,7 +6,7 @@ class Duel {
   static stepSeconds=duelRules.RULES.step;
   constructor(emit=()=>{},{boss='oni',seed=0,phase=0,practice=false,retry=false,invulnerable=false,infiniteHealth=invulnerable,tuning,timeline=null,inspection=false}={}) {
     this.seed=this.randomState=seed>>>0;
-    this.tick=0;
+    this.motionTicks=this.rhythmTicks=this.tick=0;
     this.buffer=null;this.moveX=0;this.moveY=0;
     this.boss=boss;
     this.practice=practice||phase!==0||infiniteHealth||!!rosterData[boss].devOnly;
@@ -89,6 +89,8 @@ class Duel {
   }
   step(dt,dx=0,dy=0){
     this.advanceTick(dt,dx,dy);
+    if(!this.held)this.motionTicks++;
+    if(this.rhythm)this.rhythmTicks++;
     this.timeline?.checkpoint(this);
   }
   advanceTick(dt,dx,dy){

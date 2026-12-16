@@ -118,3 +118,28 @@ test('a long practice run thins snapshots and still seeks exactly',()=>{
   const r=load(save(d));
   for(const s of states)assert.deepEqual(r.seek(s.tick).capture(),s);
 });
+test('a session without storage retains ten recent runs and separate explicit saves',async()=>{
+  const Library=require('../../dev/library.js');
+  const lib=new Library();
+  const saved=await lib.add(save(start()),true);
+  assert.equal(lib.temporary,true);
+  for(let i=0;i<13;i++)await lib.add(save(start({seed:i})));
+  assert.equal(lib.rows.length,11);
+  assert.equal(lib.rows[9].tape.initial.seed,3);
+  assert.equal(lib.rows[10],saved);
+  lib.remove(saved.id);
+  assert.equal(lib.rows.length,10);
+});
+test('import budgets reject oversized data and excessive same-tick commands',()=>{
+  const t=save(start());
+  assert.throws(()=>Recording.parse(' '.repeat(Recording.maxBytes+1),simulation),/size/);
+  assert.throws(()=>load({...t,commands:Array(257).fill([0,'clearBuffer'])}),/invalid/);
+});
+test('a tampered hit fails in its original interval even on a long run',()=>{
+  const d=start({infiniteHealth:true,retry:true});
+  while(d.tick<3200)step(d);
+  const t=save(d);
+  t.hits[0][1]='changed';
+  const end=Math.ceil(t.hits[0][0]/240)*240;
+  assert.throws(()=>load(t),new RegExp((end-240)+'–'+end));
+});

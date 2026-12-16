@@ -40,13 +40,15 @@ function fullscreenLabel(){
   $('full').title=formatText(MENUS.fullscreenShortcut,{action});
 }
 fullscreenLabel();
+const reviewButton=menuButton('review',replayText.review,'retry');
+$('replayFile').onchange=e=>{const file=e.target.files[0];e.target.value='';importRun(file)};
 const guideButton=menuButton('guide',manual.title,'book');
 const settingsButton=menuButton('settings',menu.settings,'cog');
 const homeButton=menuButton('title',menu.main,'home');
 const retryButton=menuButton('retry',menu.retry,'retry');
 const boardButton=menuButton('scores',menu.scores,'trophy');
 const tuningButton=menuButton('tuning',practiceText.tuning,'cog');
-$('menu').innerHTML=menuButton('start',menu.start,'play')+guideButton+boardButton+settingsButton;
+$('menu').innerHTML=menuButton('start',menu.start,'play')+guideButton+boardButton+menuButton('library',replayText.library,'step')+settingsButton;
 const points=value=>value.toLocaleString('en-US');
 const runTime=ms=>clockText(ms/1000)+'.'+String(ms%1000).padStart(3,'0').slice(0,2);
 const pad=n=>String(n).padStart(2,'0');
@@ -118,12 +120,13 @@ function select(i,beep=false){
   selected=next;
   choices.forEach((b,j)=>b.classList.toggle('chosen',j===next));
 }
-function resetInput(){
-  keys.clear();moveId=null;ax=ay=0;duel?.clearBuffer();
+function resetInput(preserve=false){
+  keys.clear();moveId=null;ax=ay=0;if(!preserve)duel?.clearBuffer();
   $('stick').hidden=true;
 }
-function show(next,index=0){
-  resetInput();
+function show(next,index=0,preserve=false){
+  scanId++;
+  resetInput(preserve);
   ui=next;
   const title=duel==null;
   const modal=next!=='title'&&next!=='fight';
@@ -146,7 +149,10 @@ function show(next,index=0){
   transport();
   document.activeElement?.blur();
   let heading='',sub='',body='',buttons='',wide=false;
-  if(next==='bosses'){
+  if(next==='library'){
+    heading=replayText.library;sub=menu.title;wide=true;
+    ({body,buttons}=replayPanel());
+  }else if(next==='bosses'){
     wide=true;heading=menu.selectBoss;sub=menu.duel;
     for(const id of roster){
       if(!progress.has(id)){
@@ -163,7 +169,8 @@ function show(next,index=0){
     ({body,buttons}=practicePanel());
   } else if(next==='pause'){
     heading=menu.paused;sub=formatText(menu.phase,{boss:bossName(duel.boss),phase:pad(duel.phase+1)});
-    buttons=menuButton('resume',menu.resume,'play')+retryButton+(duel.practice?tuningButton:'')+guideButton+settingsButton+homeButton;
+    if(duel.practice&&!developer)sub+=' · '+replayText.unranked;
+    buttons=menuButton('resume',menu.resume,'play')+retryButton+reviewButton+(duel.practice&&developer?tuningButton:'')+guideButton+settingsButton+homeButton;
   } else if(next==='tuning'){
     wide=true;heading=practiceText.tuning;sub=practiceText.subtitle;
     body=tuningPanel();
@@ -171,7 +178,7 @@ function show(next,index=0){
   } else if(next==='settings'){
     heading=menu.settings;sub=menu.title;
     const labels={...menu.options};
-    if(duel?.practice)labels.infiniteHealth=practiceText.infiniteHealth;
+    if(duel?.practice&&developer)labels.infiniteHealth=practiceText.infiniteHealth;
     for(const [k,name] of Object.entries(labels)){
       const on=k==='infiniteHealth'?infiniteHealth:config[k];
       buttons+='<button class="setting" aria-pressed="'+on+'" data-cmd="'+k+'">'+name+'<b>'+(on?menu.on:menu.off)+'</b></button>';
@@ -198,15 +205,15 @@ function show(next,index=0){
     buttons=menuButton('back',menu.back,'back');
     if(progress.count>1)buttons+=menuButton('swap',formatText(results.swap,{boss:bossName(nextBoard())}),'trophy');
   } else if(next==='won'&&duel.practice){
-    heading=practiceText.clear;sub=practiceText.unranked;
+    heading=practiceText.clear;sub=developer?practiceText.unranked:replayText.unranked;
     body='<p>'+formatText(practiceText.result,{boss:bossName(duel.boss),time:clockText(duel.elapsed)})+'</p>';
-    buttons=menuButton('retry',menu.again,'retry')+menuButton('practice',practiceText.select,'play')+homeButton;
+    buttons=menuButton('retry',menu.again,'retry')+reviewButton+(developer?menuButton('practice',practiceText.select,'play'):'')+homeButton;
   } else if(next==='won'){
     const enter=!saved&&board.qualifies(result);
     heading=results.victory;
     sub=justUnlocked?formatText(results.unlocked,{boss:bossName(justUnlocked)}):formatText(results.attempt,{boss:bossName(duel.boss),attempt:pad(attempt)});
     body=scoreCard(enter);
-    buttons=(enter?menuButton('save',results.save,'save'):boardButton)+menuButton('retry',menu.again,'retry')+homeButton;
+    buttons=(enter?menuButton('save',results.save,'save'):boardButton)+menuButton('retry',menu.again,'retry')+reviewButton+homeButton;
   } else if(next==='lost'){
     const s=duel.stats;
     heading=results.lost;
@@ -216,22 +223,27 @@ function show(next,index=0){
     const values=[clockText(duel.elapsed),s.parries,s.perfect,s.counters];
     body='<p>'+(Array.isArray(hint)?hint[duel.phase]:hint)+'</p><div class="stats">'+
       results.stats.map((label,i)=>'<div><b>'+values[i]+'</b>'+label+'</div>').join('')+'</div>';
-    buttons=retryButton+guideButton+homeButton;
+    buttons=retryButton+reviewButton+guideButton+homeButton;
   }
   $('panel').classList.toggle('wide',wide);
   $('panel').dataset.screen=next;
   $('panel').innerHTML=modal?
-    (['guide','settings','scores','practice','bosses','tuning'].includes(next)?'<button class="close" aria-label="'+menu.close+'" data-cmd="back">'+icon('close')+'</button>':'')+
+    (['guide','settings','scores','practice','bosses','tuning','library'].includes(next)?'<button class="close" aria-label="'+menu.close+'" data-cmd="back">'+icon('close')+'</button>':'')+
     '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
   if(next!=='settings') $('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button:enabled')];
   if(choices.length)select(index);
   if(next==='practice'||next==='tuning')$('invulnerable').onchange=e=>setInfiniteHealth(e.target.checked);
+  if(next==='practice')$('practiceSeed').oninput=e=>{
+    practiceSeed=e.target.validity.valid&&e.target.value!==''?e.target.valueAsNumber:null;
+  };
   if(next==='tuning')bindTuning();
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
 function begin(options,retry=false){
-  if(!developer&&(options.practice||!progress.has(options.boss||'oni')||options.phase))return;
+  if(!developer&&((options.practice&&!(retry&&options===run&&run.practice))||!progress.has(options.boss||'oni')||options.phase))return;
+  captureAttempt();
+  attemptTape=branchPoint=null;
   run=options;
   frozen=false;stepFrames=0;bank=0;
   board=boards[run.boss]||boards.oni;
@@ -246,12 +258,16 @@ function begin(options,retry=false){
   duel=new Duel((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
-  },{...run,retry,infiniteHealth:run.practice&&infiniteHealth,tuning:bossTuning(run.boss)});
+  },{seed:run.practice&&practiceSeed!==null?practiceSeed:recordingId(),
+    timeline:new Timeline({record:true,build:NOVA_BUILD,simulation:NOVA_SIM}),
+    ...run,retry,infiniteHealth:run.practice&&infiniteHealth,tuning:bossTuning(run.boss)});
   show('fight');
 }
 function command(cmd){
+  if(review)return;
   audioEngine.unlock();
   audioEngine.effect('confirm');
+  if(replayCommand(cmd))return;
   if(cmd.startsWith('play/')){
     const [,boss,phase]=cmd.split('/');
     if(!developer&&(phase!=='0'||!progress.has(boss)))return;
@@ -267,8 +283,11 @@ function command(cmd){
       // Developer sessions can launch any phase directly.
     case 'practice':
       if(!developer)return;
-      duel=result=saved=null;backTo='title';backIndex=0;show('practice');break;
-    case 'retry':begin(run,true);break;
+      captureAttempt();duel=result=saved=branchPoint=attemptTape=null;backTo='title';backIndex=0;show('practice');break;
+    case 'retry':
+      if(branchPoint){captureAttempt();resumeBranch(branchPoint)}
+      else begin(run,true);
+      break;
     case 'resume':frozen=false;show('fight');break;
     case 'tuning':
       if(!developer||!['practice','pause','fight'].includes(ui))return;
@@ -280,7 +299,7 @@ function command(cmd){
     case 'defaults':
       if(ui!=='tuning')return;
       resetTuning();show('tuning');break;
-    case 'title':duel=result=saved=null;show('title');break;
+    case 'title':captureAttempt();duel=result=saved=branchPoint=attemptTape=null;show('title');break;
     case 'back':
       if(ui==='tuning'){show(tuningReturn);break}
       if(ui==='scores'&&duel)board=boards[duel.boss];
@@ -309,7 +328,7 @@ let backIndex=0;
 function pause(){
   if(ui==='fight'&&!endDelay) show('pause');
   else if(ui==='pause') show('fight');
-  else if(['guide','settings','scores','practice','bosses','tuning'].includes(ui))command('back');
+  else if(['guide','settings','scores','practice','bosses','tuning','library'].includes(ui))command('back');
 }
 function mute(){
   config.sound=!config.sound;audioEngine.unlock();options();
@@ -348,6 +367,8 @@ document.addEventListener('focusin',trackChoice);
 const bindings={KeyJ:'parry',Space:'roll',KeyK:'redirect',KeyL:'vault'};
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
+  if(review)return reviewKey(e);
+  if(e.target.id==='practiceSeed'&&e.code!=='Escape')return;
   const key=e.code;
   if(ui==='tuning'&&key!=='Escape'&&key!=='KeyT'&&e.target.matches?.('input,select'))return;
   if((key==='Space'||key==='Enter')&&e.target.closest?.('#transport'))return;
@@ -381,7 +402,7 @@ document.addEventListener('keydown',e=>{
   }
   if(key==='KeyM')return mute();
   if(key==='KeyF')return fullscreen();
-  if(ui==='fight'&&duel.practice){
+  if(ui==='fight'&&developer&&duel.practice){
     const cmd={KeyP:'freeze',Period:'advance',BracketLeft:'slower',BracketRight:'faster'}[key];
     if(cmd)return practiceControl(cmd);
     if(frozen&&key!=='Escape')return;
@@ -413,9 +434,9 @@ document.addEventListener('keydown',e=>{
   } else if(key==='KeyR'&&['pause','lost','won'].includes(ui))command('retry');
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{resetInput();if(ui==='fight'&&!frozen)pause()});
-window.addEventListener('resize',()=>{if(duel)view.paint(duel)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui==='fight'&&!frozen)pause()});
+window.addEventListener('blur',()=>{if(review)return watchPlay(false);resetInput();if(ui==='fight'&&!frozen)pause()});
+window.addEventListener('resize',()=>{if(review)drawReview();else if(duel)view.paint(duel)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&review)return watchPlay(false);if(document.hidden&&ui==='fight'&&!frozen)pause()});
 function move(){
   const held=(a,b)=>Number(keys.has(a)||keys.has(b));
   return [ax+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),ay+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')];
@@ -449,14 +470,18 @@ let prev=0,bank=0;
 function frame(now){
   const delta=Math.min(.075,(now-prev)/1000);
   prev=now;
-  if(ui==='fight'&&(!frozen||stepFrames)){
+  if(review)reviewFrame(delta);
+  else if(ui==='fight'&&(!frozen||stepFrames)){
     if(frozen)stepFrames--;
-    const dt=frozen?2*RULES.step:delta*(duel.practice?rate:1);
+    const dt=frozen?2*RULES.step:delta*(duel.practice&&developer?rate:1);
     bank+=dt;
     const [mx,my]=move();
     while(bank>=RULES.step) {
       bank-=RULES.step;
-      if(!endDelay)duel.step(RULES.step,mx,my);
+      if(!endDelay&&!['won','lost'].includes(duel.state)){
+        duel.step(RULES.step,mx,my);
+        if(duel.state==='lost'||duel.state==='won')captureAttempt();
+      }
       if(!duel.held)view.advance(RULES.step,duel);
     }
     audioEngine.rhythm=!!duel.rhythm||!!duel.death;
@@ -465,6 +490,7 @@ function frame(now){
       endDelay+=dt;
       if(frozen){frozen=false;transport()}
       if(endDelay>(duel.death?.resultsDelay??(duel.death?1.12:.64))){
+        captureAttempt();
         result=scoreRun(duel);
         justUnlocked=progress.clear(duel);
         if(result)board.load();

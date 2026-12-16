@@ -15,6 +15,10 @@ BOSSES.vesper.Track=class VesperTrack extends Track{
     super.disconnect();
     this.vesperCues?.disconnect();
   }
+  resumeAt(d){
+    this.ending=!!d.death;
+    this.vesperSolo=!!d.change||(!d.index&&!d.loop&&(!d.phase||d.elapsed>0));
+  }
   observe(name,data){
     if(name==='phaseBreak'||name==='intro'&&!data.phase)this.vesperSolo=true;
     if(name==='duet')this.vesperSolo=false;
