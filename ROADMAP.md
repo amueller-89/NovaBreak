@@ -26,5 +26,4 @@
 
 ## Potential
 
-- **Practice Phrase editing.** Define and validate a format for each applicable boss before accepting edited patterns. Keep variations recorded and unranked.
-- **Seeded pattern variation.** The [replay system](REPLAY-PLAN.md) supports verified choices. Decide on new patterns per boss and compare results across seeds.
+- **[Developer pattern editor](PATTERN-EDITOR-PLAN.md).** Proposed for review. Edit the existing fights on a beat grid, build Phrases from Moves and test seeded choices by Type in unranked practice. Public pattern changes require a separate decision.
