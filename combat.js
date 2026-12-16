@@ -18,17 +18,10 @@ const ONI_BLASTS=[
 const BeatFight=typeof module==='undefined'?Encounter:require('./encounters.js');
 const VESPER_REVEAL=2.1;
 const NAMEPLATE_HOLD=2;
-// Stop on the settled drawing just before each plate leaves the screen.
-const BOSSES={
-  oni:{name:'Oni-9',title:'Core Overdrive',hp:RULES.hp,score,
-    titleAt:ONI_SLAM,holdAt:3.4,entrance:4.52,recoverAt:1.9},
-  vesper:{name:'Vesper',title:'The Mourning Bell',hp:[280,515],score:vesperScore,
-    titleAt:VESPER_REVEAL,holdAt:3.08,entrance:4.5,recoverAt:1.9},
-  redline:{name:'Redline',title:'The Last Express',hp:[340,515],stage:BeatFight,devOnly:true,
-    titleAt:BeatFight.railTitle,holdAt:3.55,entrance:4.5,recoverAt:1.9},
-  deadair:{name:'Dead Air',title:'The Pirate Broadcaster',hp:[320,465],stage:BeatFight,devOnly:true,
-    titleAt:BeatFight.airTitle,holdAt:3.6,entrance:4.5,recoverAt:BeatFight.airLock}
-};
+const rosterData=typeof module==='undefined'?BOSSES:require('./engine/registry.js').BOSSES;
+rosterData.oni.score=score;
+rosterData.vesper.score=vesperScore;
+rosterData.redline.stage=rosterData.deadair.stage=BeatFight;
 // All intervals on the practice panel are in milliseconds. Tuning is
 // copied into a duel so an experiment never mutates the ranked rules.
 const TUNING={
@@ -187,7 +180,7 @@ class Duel {
   constructor(emit=()=>{},{boss='oni',phase=0,practice=false,retry=false,invulnerable=false,infiniteHealth=invulnerable,tuning}={}) {
     this.emit=emit;
     this.boss=boss;
-    this.practice=practice||phase!==0||infiniteHealth||!!BOSSES[boss].devOnly;
+    this.practice=practice||phase!==0||infiniteHealth||!!rosterData[boss].devOnly;
     this.infiniteHealth=infiniteHealth;
     this.tune(tuning);
     this.elapsed=0;
@@ -202,24 +195,24 @@ class Duel {
     this.cooldown={...RULES.cooldown,parry:Math.max(t.miss,t.window)/1000,roll:t.roll/1000};
   }
   get defeatLabel(){
-    return this.state==='won'?BOSSES[this.boss].name+' defeated':'';
+    return this.state==='won'?rosterData[this.boss].name+' defeated':'';
   }
   // The countdown includes the hold. Animation and sound share the original
   // timeline so a longer read never stretches the approach or the pullback.
   get entryTime(){
-    const boss=BOSSES[this.boss];
+    const boss=rosterData[this.boss];
     const t=boss.entrance+NAMEPLATE_HOLD-this.intro;
     return t-clamp(t-boss.holdAt,0,NAMEPLATE_HOLD);
   }
   releaseNameplate(){
     if(this.state!=='intro'||this.phase)return false;
-    const {entrance,titleAt,holdAt}=BOSSES[this.boss];
+    const {entrance,titleAt,holdAt}=rosterData[this.boss];
     if(this.entryTime<titleAt-1e-8||this.intro<=entrance-holdAt+1e-8)return false;
     this.intro=entrance-holdAt;
     return true;
   }
   phaseStart(phase,change=null,retry=false) {
-    const boss=BOSSES[this.boss];
+    const boss=rosterData[this.boss];
     this.change=change;
     this.death=null;
     this.phase=phase;
@@ -227,7 +220,7 @@ class Duel {
     this.state=this.intro?'intro':'fight';
     this.p={x:640,y:546,core:this.tuning.core,hp:2,vx:0,vy:0,face:1,guard:0,action:null,left:0,
       cd:{roll:0,parry:0,redirect:0,vault:0}};
-    const hp=BOSSES[this.boss].hp[phase];
+    const hp=rosterData[this.boss].hp[phase];
     this.b={x:640,y:167,hp,max:hp,flash:0};
     this.special=null;
     this.rhythm=null;
@@ -597,7 +590,7 @@ class Duel {
   phaseBreak(){
     const {b,p}=this;
     this.state='transition';
-    this.change={time:0,recoverAt:BOSSES[this.boss].recoverAt??1,x:b.x,y:b.y,px:p.x,py:p.y,vx:p.vx};
+    this.change={time:0,recoverAt:rosterData[this.boss].recoverAt??1,x:b.x,y:b.y,px:p.x,py:p.y,vx:p.vx};
     if(this.stage?.rail)this.change.dir=this.stage.dir||1;
     this.emit('phaseBreak',{x:b.x,y:b.y,shots:this.shots});
     this.shots=[];

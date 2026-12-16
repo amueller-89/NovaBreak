@@ -1,19 +1,36 @@
-// Bundle the local game into one offline HTML file without third-party tooling.
+'use strict';
+// Regenerate the script list for direct local play, then inline the same files.
 const fs=require('node:fs');
 const path=require('node:path');
+const {createHash}=require('node:crypto');
+const {BOSS_FOLDERS,BOSSES}=require('./engine/registry.js');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+const hash=file=>createHash('sha256').update(read(file)).digest('hex').slice(0,8);
+const forBosses=file=>BOSS_FOLDERS.map(folder=>'bosses/'+folder+'/'+file+'.js');
+const scripts=[
+  'engine/registry.js',...forBosses('boss'),'encounters.js','combat.js','scores.js',
+  'audio.js','stage-audio.js','pilot-motion.js','oni-motion.js','view.js',
+  'vesper-motion.js','redline-motion.js','stage-view.js','dead-air-motion.js','game.js'
+];
+const tags=scripts.map(file=>'<script src="'+file+'?v='+hash(file)+'"></script>');
+const source=read('index.html');
+const index=source.replace(/style\.css\?v=\w+/,'style.css?v='+hash('style.css'))
+  .replace(/<!-- scripts -->[\s\S]*?<!-- \/scripts -->/,['<!-- scripts -->',...tags,'<!-- /scripts -->'].join('\n'));
+if(!tags.every(tag=>index.includes(tag)))throw Error('Missing script list in index.html');
+if(index!==source)fs.writeFileSync(path.join(__dirname,'index.html'),index);
+
 const data=(name,mime)=>'data:'+mime+';base64,'+fs.readFileSync(path.join(__dirname,'assets',name)).toString('base64');
-const sprites=['arena','boss','pilot','observatory','vesper','redline','deadair','broadcast','crossing'];
-const art=Object.fromEntries(sprites.map(k=>[k,data(k+'.png','image/png')]));
+const sprites=new Set(['pilot',...Object.values(BOSSES).flatMap(b=>Object.values(b.art))]);
+const art=Object.fromEntries([...sprites].map(k=>[k,data(k+'.png','image/png')]));
 const css=read('style.css')
   .replace('assets/hero.png',data('hero.png','image/png'))
   .replace(/assets\/(\w+\.woff2)/g,(_,name)=>data(name,'font/woff2'));
-const js=read('index.html')
+const js=index
   .replace(/<link rel="stylesheet" href="style\.css(?:\?v=[\w.-]+)?">/,()=>'<style>'+css+'</style>')
   .replace('<link rel="preload" as="image" href="assets/hero.png">','')
   .replace('assets/title.svg',data('title.svg','image/svg+xml'))
   .replace('assets/nova.svg',data('nova.svg','image/svg+xml'))
-  .replace(/<script src="([\w.-]+\.js)(?:\?v=[\w.-]+)?"><\/script>/g,(_,file)=>{
+  .replace(/<script src="([\w./-]+\.js)(?:\?v=[\w.-]+)?"><\/script>/g,(_,file)=>{
     const code=read(file).replace("'assets/'+name+'.png'",()=>JSON.stringify(art)+'[name]');
     return '<script>'+code+'</script>';
   });
