@@ -8,7 +8,9 @@ const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const hash=file=>createHash('sha256').update(read(file)).digest('hex').slice(0,8);
 const forBosses=file=>BOSS_FOLDERS.map(folder=>'bosses/'+folder+'/'+file+'.js');
 const scripts=[
-  'engine/registry.js',...forBosses('boss'),'encounters.js','combat.js','scores.js',
+  'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
+  'engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
+  'engine/duel.js','scores.js',
   'audio.js','stage-audio.js','pilot-motion.js','oni-motion.js','view.js',
   'vesper-motion.js','redline-motion.js','stage-view.js','dead-air-motion.js','game.js'
 ];

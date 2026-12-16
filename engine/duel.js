@@ -1,0 +1,99 @@
+'use strict';
+const duelRules=typeof module==='undefined'?{RULES,TUNING,tuneValues,clamp}:require('./rules.js');
+const rosterData=typeof module==='undefined'?BOSSES:require('./registry.js').BOSSES;
+
+class Duel {
+  constructor(emit=()=>{},{boss='oni',phase=0,practice=false,retry=false,invulnerable=false,infiniteHealth=invulnerable,tuning}={}) {
+    this.emit=emit;
+    this.boss=boss;
+    this.practice=practice||phase!==0||infiniteHealth||!!rosterData[boss].devOnly;
+    this.infiniteHealth=infiniteHealth;
+    this.tune(tuning);
+    this.elapsed=0;
+    this.stats={parries:0,perfect:0,counters:0,rolls:0,hits:0};
+    this.freeze=0;
+    this.phaseStart(phase,null,retry);
+  }
+  tune(values){
+    const t=this.tuning=duelRules.tuneValues(this.practice?values:undefined);
+    if(this.p)this.p.core=t.core;
+    this.duration={...duelRules.RULES.duration,parry:t.window/1000};
+    this.cooldown={...duelRules.RULES.cooldown,parry:Math.max(t.miss,t.window)/1000,roll:t.roll/1000};
+  }
+  get defeatLabel(){
+    return this.state==='won'?rosterData[this.boss].name+' defeated':'';
+  }
+  // The countdown includes the hold. Animation and sound share the original
+  // timeline so a longer read never stretches the approach or the pullback.
+  get entryTime(){
+    const boss=rosterData[this.boss];
+    const t=boss.entrance+this.holdDuration-this.intro;
+    return t-duelRules.clamp(t-boss.holdAt,0,this.holdDuration);
+  }
+  get definition(){return rosterData[this.boss]}
+  get fight(){return this.definition.fight}
+  get held(){return !!this.stage?.held}
+  event(event){
+    const {type,args:[n,speed,offset]}=event;
+    const b=this.b;
+    if(type==='loop') {
+      this.t=0;
+      this.index=0;
+    } else if(type==='move') {
+      b.move={from:b.x,to:n,duration:speed,age:0};
+    } else if(type==='special') {
+      const volley=!!offset;
+      if(this.fight.skipSpecial?.(this,offset))return;
+      this.special={kind:n,left:speed,duration:speed,angle:0,volley};
+      this.emit('warn',this.special);
+    }else this.fight.attack?.(this,event);
+  }
+  step(dt,dx=0,dy=0){
+    if(this.state!=='fight'||this.freeze>0)return this.scene(dt);
+    if(this.stage?.hold?.(this))return;
+    this.t+=dt;
+    this.elapsed+=dt;
+    const {p,b}=this;
+    b.flash=Math.max(0,b.flash-dt);
+    b.y=167+Math.sin(this.elapsed*2.7)*10;
+    this.fight.hover?.(this);
+    if(b.move) {
+      const m=b.move;
+      m.age+=dt;
+      const f=Math.min(1,m.age/m.duration);
+      b.x=m.from+(m.to-m.from)*f*f*(3-2*f);
+      if(f===1) b.move=null;
+    }
+    this.movePilot(dt,dx,dy);
+    if(this.stage)this.stage.advance(this);
+    while(this.events[this.index]?.time<=this.t){
+      const next=this.events[this.index];
+      if(this.fight.wait?.(this,next)){
+        this.t=next.time;
+        break;
+      }
+      this.index++;
+      this.event(next);
+    }
+    this.fight.hazards?.(this,dt);
+    this.updateSpecial(dt);
+    this.updateRhythm(dt);
+    this.updateShots(dt);
+    if(p.action) {
+      p.left-=dt;
+      if(p.left<=0) p.action=null;
+    }
+    if(this.state==='fight') this.updateReturns(dt);
+  }
+}
+
+// Keep one simulation object. These methods all operate on the same tick
+// and state, in the explicit order above.
+if(typeof module==='undefined'){
+  Object.assign(Duel.prototype,Pilot,Projectiles,Rhythm,Cinematic);
+}else{
+  Object.assign(Duel.prototype,require('./pilot.js'),require('./projectiles.js'),
+    require('./rhythm.js'),require('./cinematic.js'));
+}
+
+if(typeof module!=='undefined')module.exports={Duel,...duelRules,score:rosterData.oni.fight.score};

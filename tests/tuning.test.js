@@ -97,8 +97,9 @@ test('a closer red orb cannot steal a parry from a cyan orb',()=>{
 });
 test('100% dodge-only affects all TV shots but preserves rhythm rings and scales',()=>{
   const d=practice({dodge:100,speed:175});
-  d.event({type:'scales',args:[1,0]});
-  assert.ok(d.shots.length&&d.shots.every(a=>a.scale&&!a.dodge&&Math.abs(Math.hypot(a.vx,a.vy)-285)<.01));
+  const moth=practice({dodge:100,speed:175},'vesper');
+  moth.event({type:'scales',args:[1,0]});
+  assert.ok(moth.shots.length&&moth.shots.every(a=>a.scale&&!a.dodge&&Math.abs(Math.hypot(a.vx,a.vy)-285)<.01));
   d.event({type:'rhythm',args:[[0]]});
   while(d.rhythm.time<d.rhythm.beats[0]-.01)d.step(RULES.step);
   d.act('parry');advance(d,3);
