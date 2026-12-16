@@ -143,3 +143,14 @@ test('a tampered hit fails in its original interval even on a long run',()=>{
   const end=Math.ceil(t.hits[0][0]/240)*240;
   assert.throws(()=>load(t),new RegExp((end-240)+'–'+end));
 });
+test('the inspector reports the actual stage roll window',()=>{
+  for(const boss of ['oni','redline']){
+    const d=start({boss,retry:true});
+    d.press('roll',0,-1);
+    const duration=d.p.railRoll?.duration??d.p.duration;
+    step(d);
+    const reader=load(save(d));
+    const roll=reader.log.events.find(e=>e.type==='accepted'&&e.action==='roll');
+    assert.equal(roll.window,duration);
+  }
+});

@@ -48,7 +48,11 @@ class Timeline{
     return h>>>0;
   }
   mark(d,type,details){
-    if(this.inspect)this.events.push({tick:d.tick,pose:d.motionTicks,elapsed:d.elapsed,phase:d.phase,type,...details});
+    if(!this.inspect)return;
+    const event={tick:d.tick,pose:d.motionTicks,elapsed:d.elapsed,phase:d.phase,type,...details};
+    // A stage can replace the standard roll with its own movement clock.
+    if(type==='accepted'&&event.action==='roll'&&d.p.railRoll)event.window=d.p.railRoll.duration;
+    this.events.push(event);
   }
   command(d,name,...args){
     if(this.record)this.commands.push([d.tick,name,...structuredClone(args)]);
