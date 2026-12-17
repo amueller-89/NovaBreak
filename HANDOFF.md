@@ -2,15 +2,17 @@
 
 Updated 17 December 2026. Read [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [the roadmap](ROADMAP.md). Check Git and the active boss threads on arrival.
 
-## Current assignment
+## Latest release
 
-The user approved [Standard and Story Mode](PUBLIC-MODES.md). Implement the shared public flow on main and coordinate one combined release. Standard is the default, with new draws even on retry. Story Mode is fixed. No shuffle bag, retry seed reuse in public Standard, community sharing or extra configuration flow.
+[Standard and Story Mode](PUBLIC-MODES.md) shipped on main at `73364a6` with Oni-9 `82c09f1`, Vesper `f068077`, Redline `239d095` and Dead Air `36ff1ac` integrated. All 219 tests passed. Muted source, offline and Pages checks covered both modes, eight ranked clears, separate scores, shared unlocks, retries, the four fixed clears, replay import, seek and takeover. Run `node tools/modes-check.js` for the public flow.
 
-The outgoing Core already assigned each boss thread its two arrangements. They are working on their own branches and were asked to push only those branches. Check their latest turns and integrate all four via normal merges. Do not duplicate their assignments. Each implements `publicProfile(mode)` on its adapter. Oni-9 and Vesper also check `d.mode` for preview visibility. Core owns shared mode selection, public simulation, tuning, scores, replay, checks and publishing. Mark the work complete here and in the roadmap once live.
+Standard starts with a new seed on every attempt. Story Mode repeats the original order with gentler J timing. Existing scores stay under Standard. The public profiles come from the boss adapters. Keep imported profiles in practice. When changing combat, review the simulation fingerprints in `engine/replay.js` for compatibility.
+
+The user requested a roadmap note about creating profiles with a player's own AI assistant. It is recorded under Open. Wait for a task before implementing it or other backlog items.
 
 ## Starting point
 
-- Main at ce74e4a includes Vesper’s independent practice duet bar setting. The previous Core is becoming **Nova Break — Pattern Editor** in its own worktree. Only the new Core owns main. Core and the four active boss threads can message one another about Nova Break.
+- Core owns main. **Nova Break — Pattern Editor** has a separate worktree. Only Core and the four active boss threads can message one another about Nova Break.
 - Three hearts per phase, 10,000 points deducted per hit, S requires 95,000 and no hits. Preserve old scores and replay compatibility. Ranked unlock order is Oni-9, Vesper, Redline, Dead Air.
 - Replay, rewind, analysis, developer Patterns, profile exports, editable text and six project skills are already shipped. Preserve the deterministic fixed schedule in legacy tests and keep developer overrides isolated. Manual profile exports download locally and confer no authority to deploy.
 - The user prefers restrained UI. Keep words in text/. The keyboard roll uses a directional double tap. Successful J and K reset immediately. A Phrase test continues for three active seconds after its last scheduled event.

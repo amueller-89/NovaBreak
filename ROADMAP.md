@@ -4,7 +4,7 @@
 
 ## Open
 
-- [ ] **[Standard and Story Mode](PUBLIC-MODES.md).** Offer both directly on Start Battle. Standard draws from boss-specific Phrase pools on each attempt. Story Mode uses the original order, rhythm previews and gentler J timing.
+- [ ] **Create boss profiles with your own AI.** Let players describe how a fight should feel in plain language and give their preferred AI assistant an exported profile plus concise, structured instructions. Document the JSON fields, boss-specific Moves, timing and Loop rules with a valid example. Show how to validate the result, import it as a copy and try it in practice. The game needs no built-in AI or account.
 - [ ] **Oni-9 tutorial panels.** Teach the first fight in short steps. A new player should be able to tell an Orb from a Burn, recognize a Ring and know when to use K and L.
 - [ ] **Reduce on-screen clutter.** Make the pilot’s Core, incoming attacks and the next Tell easy to read together. The recurring red dodge reminder has been removed. Check the busiest moments with prompts on and off.
 
@@ -16,6 +16,8 @@
 - **Community challenges.** Explore a catalog of player-made boss profiles with creator clears, challenge links and individual leaderboards. Deferred.
 
 ## Completed
+
+- [x] **[Standard and Story Mode](PUBLIC-MODES.md).** Start Battle offers both modes. Standard draws Phrases by Type on each attempt. Story Mode keeps the original order, rhythm previews and gentler J timing. Both modes share unlocks and have separate local boards.
 
 - [x] **[Ranked scoring](README.md#scoring-and-initials).** Deduct 10,000 points per hit. S requires 95,000 points and no hits. Keep scores and grades earned under the previous rules.
 - [x] **[Export for release](README.md#export-for-release).** Download selected profiles and tuning in one versioned JSON file. Friends can import profile copies. Publishing stays a separate decision.
