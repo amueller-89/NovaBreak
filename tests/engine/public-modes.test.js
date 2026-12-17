@@ -135,3 +135,31 @@ test('ranked boards retain old keys, save independently and unlock across modes'
     assert.deepEqual(boards('story')[boss].rows.map(r=>r.name),['TRY']);
   }
 });
+
+test('practice starts in both phases take preset timing, record overrides and stay unranked',()=>{
+  for(const mode of ['standard','story'])for(const phase of [0,1]){
+    const d=start({mode,phase,practice:true,infiniteHealth:true,tuning:{lives:6,damage:150}});
+    const story=mode==='story';
+    assert.deepEqual([d.p.hp,d.tuning.window,d.tuning.miss,d.tuning.damage],[6,story?210:170,story?340:460,150]);
+    assert.equal(d.pattern.hash,PatternDuel.builtIn('oni',mode).hash);
+    step(d,120);
+    d.tune({lives:4,window:80,miss:900});
+    step(d,120);
+    const replay=load(d.timeline.tape(d));
+    assert.deepEqual(replay.duel.capture(),d.capture());
+    assert.equal(replay.seek(0).p.hp,6);
+    assert.deepEqual([d.p.hp,d.tuning.window,d.tuning.miss],[4,80,900]);
+    d.state='won';
+    assert.equal(scoreRun(d),null);
+  }
+});
+
+test('recordings from the Space roll build still verify in both modes',()=>{
+  for(const mode of ['standard','story']){
+    const timeline=new Timeline({record:true,build:'old',simulation:'9a2971c4f96101ce9d279689'});
+    const d=start({mode,timeline});
+    d.press('roll',0,0,true);
+    step(d,120);
+    assert.deepEqual(load(timeline.tape(d)).duel.capture(),d.capture());
+  }
+});

@@ -28,7 +28,7 @@ const Recording={
     const custom=Object.hasOwn(init,'pattern');
     const builtIn=Object.hasOwn(init,'mode');
     fields(init,'seed boss phase practice retry infiniteHealth tuning'+(custom?' pattern':builtIn?' mode profileVersion':''));
-    if(builtIn)check((t.simulation===simulation||t.simulation===reader.publicModesSim)&&['standard','story'].includes(init.mode)&&int(init.profileVersion));
+    if(builtIn)check([simulation,reader.publicModesSim,reader.spaceRollSim].includes(t.simulation)&&['standard','story'].includes(init.mode)&&int(init.profileVersion));
     if(custom){
       check(init.practice===true);
       try{

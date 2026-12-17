@@ -113,15 +113,17 @@ test('Vesper public modes set the bar independently of practice preferences and 
   screen.box=()=>{};
   screen.promptLabel=key=>key;
   screen.text=key=>draws.push(key);
-  function render(mode,bar,hints){
+  function render(mode,bar,hints,practice=false){
     const d=start(mode,0,0);
-    d.mode=mode;
+    d.mode=mode;d.practice=practice;
     for(let i=0;i<360;i++)d.step(tick);
-    screen.config={hints,vesperDuetBar:bar};
+    screen.config={hints,vesperDuetBar:bar,standardDuetBar:bar};
     screen.rhythm(d);
     return draws.splice(0);
   }
   assert.deepEqual(render('story',false,true),['rings','bar','parry']);
   assert.deepEqual(render('standard',true,true),['rings','parry']);
   assert.deepEqual(render('standard',true,false),['rings']);
+  assert.deepEqual(render('story',false,false,true),['rings']);
+  assert.deepEqual(render('standard',true,false,true),['rings','bar']);
 });

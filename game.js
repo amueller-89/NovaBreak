@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
-const config={sound:true,music:true,shake:true,scanlines:true,hints:true,vesperDuetBar:true};
+const config={sound:true,music:true,shake:true,scanlines:true,hints:true,vesperDuetBar:true,standardDuetBar:false};
 try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
 const audioEngine=new Soundtrack(config);
 const art=new ArtBank($('screen'),config,coarse);
@@ -116,7 +116,7 @@ function options(){
   try{localStorage.novaBreakOptions=JSON.stringify(config);}catch{}
 }
 const editor=createPatternEditor($('editor'));
-editor.ready.then(()=>{if(ui==='practice')show('practice',selected)});
+editor.ready.then(()=>{if(developer&&ui==='bosses')show('bosses',selected)});
 setupPractice();
 options();
 function select(i,beep=false){
@@ -160,54 +160,52 @@ function show(next,index=0,preserve=false){
     heading=replayText.library;sub=menu.title;wide=true;
     ({body,buttons}=replayPanel());
   }else if(next==='bosses'){
-    wide=true;heading=menu.start;sub=menu.selectBoss;
+    wide=true;heading=menu.start;sub=developer?practiceText.unranked:menu.selectBoss;
+    if(developer){
+      art.loadPracticeArt();
+      body='<button class="gear" data-cmd="tuning" aria-label="'+practiceText.tuning+'" title="'+practiceText.tuningShortcut+'">'+icon('cog')+'</button>';
+    }
     for(const mode of modes){
-      buttons+='<button class="battleMode" aria-pressed="'+(mode===battleMode)+'" data-cmd="mode/'+mode+'">'+
+      buttons+='<button class="battleMode" aria-pressed="'+(mode===(developer?practiceMode:battleMode))+'" data-cmd="mode/'+mode+'">'+
         '<span>'+menu.modes[mode]+'</span></button>';
     }
-    for(const id of roster){
-      if(!progress.has(id)){
+    for(const id of developer?Object.keys(BOSSES):roster){
+      if(!developer&&!progress.has(id)){
         buttons+='<button class="opponent locked" disabled><div class="portrait">'+menu.unknownIcon+'</div><span>'+menu.unknown+'</span></button>';
         continue;
       }
       const boss=BOSSES[id];
       const img=art[boss.portrait];
-      buttons+='<button class="opponent '+id+'" data-cmd="play/'+id+'/0"><div class="portrait"><img alt="" src="'+img.src+'"></div><span>'+bossName(id)+'<small>'+escapeHTML(boss.title)+'</small></span></button>';
+      const portrait='<div class="portrait"><img alt="" src="'+img.src+'"></div>';
+      buttons+=developer?phaseCard(id,portrait):
+        '<button class="opponent '+id+'" data-cmd="play/'+id+'/0">'+portrait+'<span>'+bossName(id)+'<small>'+escapeHTML(boss.title)+'</small></span></button>';
     }
     buttons+=menuButton('title',menu.back,'back');
-  } else if(next==='practice'){
-    wide=true;heading=menu.start;sub=practiceText.unranked;
-    ({body,buttons}=practicePanel());
   } else if(next==='pause'){
     heading=menu.paused;sub=formatText(menu.phase,{boss:bossName(duel.boss),phase:pad(duel.phase+1)});
     if(duel.practice&&!developer)sub+=' · '+replayText.unranked;
-    buttons=menuButton('resume',menu.resume,'play')+retryButton+reviewButton+(duel.practice&&developer?tuningButton:'')+guideButton+settingsButton+homeButton;
+    buttons=menuButton('resume',menu.resume,'play')+retryButton+reviewButton+guideButton+settingsButton+homeButton;
   } else if(next==='release'){
     wide=true;heading=practiceText.release.title;sub=practiceText.release.subtitle;
     ({body,buttons,bind}=releasePanel(editor.store));
   } else if(next==='tuning'){
-    wide=true;heading=practiceText.tuning;sub=practiceText.subtitle;
+    wide=true;heading=practiceText.tuning;sub=menu.modes[tuningMode()];
     body=tuningPanel();bind=bindTuning;
     buttons=menuButton('back',practiceText.done,'back')+menuButton('defaults',practiceText.defaults,'retry');
   } else if(next==='settings'){
     heading=menu.settings;sub=menu.title;
-    const labels={...menu.options};
-    if(developer&&(!duel||duel.boss==='vesper'))labels.vesperDuetBar=practiceText.vesperDuetBar;
-    if(duel?.practice&&developer)labels.infiniteHealth=practiceText.infiniteHealth;
-    for(const [k,name] of Object.entries(labels)){
-      const on=k==='infiniteHealth'?infiniteHealth:config[k];
+    if(developer){
+      buttons+=tuningButton;
+      if(!duel)buttons+=menuButton('patterns',escapeHTML(PATTERN_TEXT.title),'play')+menuButton('release',practiceText.release.title,'download');
+    }
+    for(const [k,name] of Object.entries(menu.options)){
+      const on=config[k];
       buttons+='<button class="setting" aria-pressed="'+on+'" data-cmd="'+k+'">'+name+'<b>'+(on?menu.on:menu.off)+'</b></button>';
     }
     buttons+=menuButton('back',menu.back,'back');
   } else if(next==='guide'){
-    wide=true;heading=manual.title;sub=manual.subtitle;
-    const row=({key,name,description},color,text=description)=>'<div class="row"><b style="--color:'+color+'">'+
-      (coarse?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+text+'</span></div>';
-    const {move,parry,roll,redirect,vault}=manual;
-    body='<p>'+manualIntroHTML(manual,duel)+'</p><div class="guide">'+
-      row(move,'white',(coarse?move.touch:move.keyboard)+' '+move.hitbox)+
-      row(parry,'var(--aqua)',parry[duel?.boss])+row(roll,'white',coarse?roll.touch:roll.description)+
-      row(redirect,'var(--gold)')+row(vault,'var(--purple)')+'</div>';
+    wide=true;heading=manual.title;
+    body='<div class="guide">'+manualRowsHTML(manual,coarse)+'</div>';
     buttons=menuButton('back',menu.back,'back');
   } else if(next==='scores'){
     wide=true;
@@ -245,17 +243,14 @@ function show(next,index=0,preserve=false){
     buttons+=menuButton('patterns',escapeHTML(PATTERN_TEXT.return),'back');
   }
   $('panel').classList.toggle('wide',wide);
+  const keepScroll=next==='settings'&&$('panel').dataset.screen===next;
   $('panel').dataset.screen=next;
   $('panel').innerHTML=modal?
-    (['guide','settings','scores','practice','bosses','tuning','release','library'].includes(next)?'<button class="close" aria-label="'+menu.close+'" data-cmd="back">'+icon('close')+'</button>':'')+
-    '<span class="eyebrow">'+sub+'</span><h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
-  if(next!=='settings') $('overlay').scrollTop=0;
+    (['guide','settings','scores','bosses','tuning','release','library'].includes(next)?'<button class="close" aria-label="'+menu.close+'" data-cmd="back">'+icon('close')+'</button>':'')+
+    (sub?'<span class="eyebrow">'+sub+'</span>':'')+'<h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
+  if(!keepScroll)$('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button:enabled')];
   if(choices.length)select(index);
-  if(next==='practice'||next==='tuning')$('invulnerable').onchange=e=>setInfiniteHealth(e.target.checked);
-  if(next==='practice')$('practiceSeed').oninput=e=>{
-    practiceSeed=e.target.validity.valid&&e.target.value!==''?e.target.valueAsNumber:null;
-  };
   bind?.();
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
@@ -281,7 +276,7 @@ function begin(options,retry=false){
     audioEngine.effect(type,info);
   },{seed:run.mode==='story'?0:developer&&practiceSeed!==null?practiceSeed:recordingId(),
     timeline:new Timeline({record:true,inspect:!!run.editor,build:NOVA_BUILD,simulation:NOVA_SIM}),
-    ...run,retry,infiniteHealth:developer&&infiniteHealth,tuning:developer?bossTuning(run.boss):undefined});
+    ...run,retry,infiniteHealth:developer&&infiniteHealth,tuning:developer?bossTuning(run.boss,run.mode||practiceMode):undefined});
   if(run.testHP)duel.setBossHP(run.testHP);
   if(run.pattern?.scope==='context'){
     // Advance the actual phase, retaining target selection, crossings, Ghosts
@@ -306,7 +301,8 @@ function command(cmd){
   if(ui==='bosses'&&cmd.startsWith('mode/')){
     const mode=cmd.slice(5);
     if(!modes.includes(mode))return;
-    battleMode=mode;
+    if(developer)practiceMode=mode;
+    else battleMode=mode;
     choices.slice(0,modes.length).forEach((button,i)=>button.setAttribute('aria-pressed',modes[i]===mode));
     document.activeElement.blur();
     select(modes.length);
@@ -317,7 +313,8 @@ function command(cmd){
     if(!developer&&(phase!=='0'||!progress.has(boss)))return;
     const row=developer&&editor.store.current(boss);
     const pattern=row?PatternDuel.pack(row.data,{revision:row.revision}):null;
-    begin({boss,phase:Number(phase),practice:developer,pattern});
+    const mode=developer?practiceMode:battleMode;
+    begin({boss,phase:Number(phase),practice:developer,...(pattern?{pattern}:{mode})});
     return;
   }
   switch(cmd){
@@ -326,39 +323,33 @@ function command(cmd){
       editor.collect(duel);
       captureAttempt();duel=result=saved=branchPoint=attemptTape=null;
       show('editor');$('overlay').hidden=true;editor.open();break;
-    case 'start':
-      if(!developer){
-        backTo='title';backIndex=0;show('bosses',modes.length);
-        break;
-      }
-      // Developer sessions can launch any phase directly.
     case 'practice':
       if(!developer)return;
-      captureAttempt();duel=result=saved=branchPoint=attemptTape=null;run={};backTo='title';backIndex=0;show('practice');break;
+      captureAttempt();duel=result=saved=branchPoint=attemptTape=null;run={};
+      if(ui==='editor'){backTo='title';backIndex=4;show('settings',1);break}
+      // A practice clear returns to the same cards as Start Battle.
+    case 'start':
+      backTo='title';backIndex=0;show('bosses',modes.length);break;
     case 'retry':
       if(branchPoint){captureAttempt();resumeBranch(branchPoint)}
       else begin(run,true);
       break;
     case 'resume':frozen=false;show('fight');break;
     case 'release':
-      if(developer&&ui==='practice')editor.ready.then(()=>{
-        if(developer&&ui==='practice')show('release');
+      if(developer&&!duel&&ui==='settings')editor.ready.then(()=>{
+        if(developer&&!duel&&ui==='settings')show('release');
       });
       break;
     case 'tuning':
-      if(!developer||!['practice','pause','fight'].includes(ui))return;
-      tuningReturn=ui;show('tuning');break;
-    case 'infiniteHealth':
-      if(ui!=='settings'||!duel?.practice)return;
-      setInfiniteHealth(!infiniteHealth);
-      show('settings',selected);break;
+      if(!developer||!['settings','bosses','pause','fight'].includes(ui))return;
+      tuningReturn=ui;tuningIndex=selected;show('tuning');break;
     case 'defaults':
       if(ui!=='tuning')return;
       resetTuning();show('tuning');break;
     case 'title':captureAttempt();duel=result=saved=branchPoint=attemptTape=null;run={};show('title');break;
     case 'back':
-      if(ui==='release'){show('practice');break}
-      if(ui==='tuning'){show(tuningReturn);break}
+      if(ui==='release'){show('settings',2);break}
+      if(ui==='tuning'){show(tuningReturn,tuningIndex);break}
       if(ui==='scores'&&duel)board=boards[duel.mode][duel.boss];
       show(backTo,backIndex);break;
     case 'save':
@@ -378,7 +369,6 @@ function command(cmd){
     case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
     default:if(Object.hasOwn(config,cmd)) {
       config[cmd]=!config[cmd];options();
-      if(cmd==='vesperDuetBar'&&duel)view.paint(duel);
       show('settings',selected);
     }
   }
@@ -387,7 +377,7 @@ let backIndex=0;
 function pause(){
   if(ui==='fight'&&!endDelay) show('pause');
   else if(ui==='pause') show('fight');
-  else if(['guide','settings','scores','practice','bosses','tuning','release','library'].includes(ui))command('back');
+  else if(['guide','settings','scores','bosses','tuning','release','library'].includes(ui))command('back');
 }
 function mute(){
   config.sound=!config.sound;audioEngine.unlock();options();
@@ -433,7 +423,7 @@ document.addEventListener('keydown',e=>{
   if(ui==='release'&&key!=='Escape'&&e.target.closest?.('#releaseForm'))return;
   if(ui==='tuning'&&key!=='Escape'&&key!=='KeyT'&&e.target.matches?.('input,select'))return;
   if((key==='Space'||key==='Enter')&&e.target.closest?.('#transport'))return;
-  if(key==='KeyT'&&developer&&['tuning','practice','pause','fight'].includes(ui)){
+  if(key==='KeyT'&&developer&&['tuning','settings','bosses','pause','fight'].includes(ui)){
     if(!e.repeat)command(ui==='tuning'?'back':'tuning');
     return;
   }
@@ -483,17 +473,17 @@ document.addEventListener('keydown',e=>{
     const focused=document.activeElement;
     if(focused.tagName==='BUTTON'&&!choices.includes(focused))focused.click();
     else choices[selected]?.click();
-  } else if(['bosses','practice'].includes(ui)&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','KeyA','KeyD','KeyW','KeyS'].includes(key)){
+  } else if(ui==='bosses'&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','KeyA','KeyD','KeyW','KeyS'].includes(key)){
     document.activeElement.blur();
     const step=['ArrowLeft','KeyA','ArrowUp','KeyW'].includes(key)?-1:1;
     const vertical=['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key);
-    const columns=getComputedStyle(choices[0].parentNode).gridTemplateColumns.split(' ').length;
-    const last=choices.length-1;
-    const i=selected+step*(vertical?columns:1);
-    if(ui==='bosses'&&vertical&&step>0&&selected<modes.length&&i>=last)select(modes.length,true);
-    else if(vertical&&selected===last)select(step>0?0:Math.floor((last-1)/columns)*columns,true);
-    else if(vertical&&(i<0||i>=last))select(last,true);
-    else select(i,true);
+    const last=choices.length-1,perBoss=developer?2:1,columns=2*perBoss;
+    const first=modes.length;
+    if(!vertical)select(selected+step,true);
+    else if(selected<first)select(step<0?last:Math.min(first+selected*perBoss,last-perBoss),true);
+    else if(selected===last)select(step>0?0:first+Math.floor((last-first-1)/columns)*columns,true);
+    else if(step<0&&selected<first+columns)select(Math.floor((selected-first)/perBoss),true);
+    else select(Math.min(last,selected+step*columns),true);
     choices[selected].scrollIntoView({block:'nearest'});
   } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)||ui==='scores'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(key)){
     document.activeElement.blur();

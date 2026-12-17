@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const {formatText,htmlText,manualIntroHTML}=require('../../engine/text.js');
+const {formatText,htmlText,manualRowsHTML}=require('../../engine/text.js');
 const {BOSSES}=require('../../engine/registry.js');
 const {TUNING}=require('../../engine/rules.js');
 
@@ -20,16 +20,17 @@ test('edited copy stays literal in menus and templates only substitute once',()=
   assert.equal(formatText(escaped.list[0],{boss:'{boss} $&'}),"Pilot's {boss} $&");
   assert.throws(()=>formatText('{typo}',{}),/typo/);
 });
-test('the manual skips omitted warnings and phase tips without losing the remaining lines',()=>{
-  const manual=htmlText({opening:'Return.',healing:'Heal.',infiniteHealth:'Practice.',
-    tips:{general:'Move.',vesper:['Echo.']}});
-  const fight={boss:'vesper',phase:1};
-  assert.equal(manualIntroHTML(manual,null),'Return. Heal. Move.');
-  assert.equal(manualIntroHTML(manual,{...fight,phase:0}),'Return. Heal. Echo.');
-  assert.equal(manualIntroHTML(manual,fight),'Return. Heal.');
-  manual.warning='Watch out.';
-  assert.equal(manualIntroHTML(manual,fight),'Return. <strong>Watch out.</strong> Heal.');
-  assert.equal(manualIntroHTML(manual,{...fight,infiniteHealth:true}),'Return. Practice.');
+test('How to Play shows just five controls with input-specific movement',()=>{
+  const manual=htmlText(read('how-to-play','MANUAL'));
+  const keys=manualRowsHTML(manual,false),touch=manualRowsHTML(manual,true);
+  for(const rows of [keys,touch]){
+    assert.equal(rows.match(/class="row"/g).length,5);
+    assert.ok(rows.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length<=55);
+  }
+  assert.equal(keys.match(/<kbd>/g).length,5);
+  assert.ok(keys.includes(manual.move.description));
+  assert.ok(touch.includes(manual.move.touch));
+  assert.doesNotMatch(touch,/<kbd>|WASD|arrow keys/);
 });
 test('editable text covers controls, tuning, scores and boss nameplates',()=>{
   const guide=read('how-to-play','MANUAL'),hud=read('combat','HUD');

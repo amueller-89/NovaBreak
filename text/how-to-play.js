@@ -1,51 +1,30 @@
-// How to Play. Edit the words in double quotes. The order here follows the page.
+// Controls, in display order.
 const MANUAL = {
   title: "How to play",
-  subtitle: "Combat manual",
-
-  opening: "Return attacks to deal damage.",
-  warning: "",
-  healing: "Health refills between phases.",
-  infiniteHealth: "Infinite health is on. Hits count without costing hearts.",
-
-  // The last sentence changes when you open the manual during a fight.
-  tips: {
-    general: "Story Mode adds rhythm previews to the first two fights. Dark slots are rests.",
-    vesper: [
-      "Echo the melody after two counts of rest.",
-     // "Echo twice. Rest two counts before each Echo."
-    ],
-    redline: "Keep tapping in pairs while moving to cyan. Roll up or down one lane and parry mid-roll.",
-    deadair: "Only the LIVE TV can hit you. Hollow shots turn solid when Dead Air snaps to their channel."
-  },
-
   move: {
     key: "WASD",
     name: "Move",
-    keyboard: "Move with WASD or the arrow keys.",
-    touch: "Drag anywhere to steer.",
-    hitbox: "The gray outline on your back marks your hitbox."
+    description: "Or use the arrow keys.",
+    touch: "Drag to steer."
   },
   parry: {
     key: "J",
     name: "Parry",
-    description: "One tap per cyan bullet. For closing rings, tap once per beat as each ring hits the marks. Rolls won’t help.",
-    deadair: "Tap once per solid shot. The trail shows which TV fired it."
+    description: "Tap once per cyan orb or as a ring closes."
   },
   roll: {
     key: "Space",
     name: "Roll",
-    description: "Move and press Space to roll through red orbs or out of striped lanes.",
-    touch: "Steer and tap Roll to pass through red orbs. Leave striped lanes before they ignite."
+    description: "Roll through red orbs or out of striped lanes."
   },
   redirect: {
     key: "K",
     name: "Redirect",
-    description: "Stay in the gold beam’s path. Tap when the closing ring flashes white to reflect it."
+    description: "Tap when the gold ring flashes white."
   },
   vault: {
     key: "L",
     name: "Vault",
-    description: "Tap when the violet arrows flash white to clear the descending wall of spikes."
+    description: "Tap when the violet arrows flash white."
   }
 };

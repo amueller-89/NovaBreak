@@ -22,7 +22,7 @@ Use pose, sound and motion to announce an attack before impact. A player should 
 
 ## Bosses
 
-Start Battle offers Standard by default and Story Mode directly above all four slots. A ranked victory in either mode reveals the next boss in order — Oni-9, Vesper, Redline and Dead Air. Locked slots show only a question mark and “Unknown threat”. Each boss name links to its thread’s design notes.
+Start Battle offers Standard by default and Story Mode directly above all four slots. A ranked victory in either mode reveals the next boss in order — Oni-9, Vesper, Redline and Dead Air. Locked slots show only a question mark and “Unknown threat”. In developer mode, the same cards expose both phases of every fight. Settings and the gear let you override the chosen preset for unranked practice. Each boss name links to its thread’s design notes.
 
 ### [Oni-9](design/oni-9.md)
 

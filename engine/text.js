@@ -16,12 +16,10 @@ function htmlText(data){
   if(Array.isArray(data))return data.map(htmlText);
   return Object.fromEntries(Object.entries(data).map(([key,value])=>[key,htmlText(value)]));
 }
-// The manual is already escaped by htmlText. Omit optional lines left blank
-// or commented out without substituting a tip from the other phase.
-function manualIntroHTML(manual,duel){
-  const {opening,warning,healing,infiniteHealth,tips}=manual;
-  const tip=tips[duel?.boss]??tips.general;
-  const health=duel?.infiniteHealth?[infiniteHealth]:[warning&&'<strong>'+warning+'</strong>',healing];
-  return [opening,...health,Array.isArray(tip)?tip[duel.phase]:tip].filter(Boolean).join(' ');
+function manualRowsHTML(manual,touch){
+  const row=({key,name,description,touch:gesture},color)=>'<div class="row"><b style="--color:'+color+'">'+
+    (touch?'':'<kbd>'+key+'</kbd>')+name+'</b><span>'+(touch&&gesture||description)+'</span></div>';
+  return row(manual.move,'white')+row(manual.parry,'var(--aqua)')+row(manual.roll,'white')+
+    row(manual.redirect,'var(--gold)')+row(manual.vault,'var(--purple)');
 }
-if(typeof module!=='undefined')module.exports={formatText,htmlText,manualIntroHTML};
+if(typeof module!=='undefined')module.exports={formatText,htmlText,manualRowsHTML};

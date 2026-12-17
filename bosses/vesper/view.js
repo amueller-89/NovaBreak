@@ -117,8 +117,8 @@ BOSSES.vesper.View=class VesperArena extends Arena{
     if(!r)return;
     const limit=vesperLimit(d);
     this.rings(d,limit,4*30/132);
-    const hideInPractice=d.practice&&developer&&this.config.vesperDuetBar===false;
-    if(d.mode==='story'||(d.mode!=='standard'&&!hideInPractice))this.melody(d);
+    const bar=d.mode==='standard'?this.config.standardDuetBar:this.config.vesperDuetBar!==false;
+    if(d.practice&&developer?bar:d.mode!=='standard')this.melody(d);
     const next=r.index<limit&&r.slots[r.index];
     if(next&&r.beats[r.index]-r.time<.54&&this.config.hints){
       const redirect=next.key==='K',col=redirect?gold:aqua;

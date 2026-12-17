@@ -165,7 +165,7 @@ function takeOver(){
   const hp=developer&&reader.duel.state==='fight'&&$('branchHP').value?Number($('branchHP').value):null;
   if(hp!==null&&!$('branchHP').reportValidity())return;
   const variation=developer&&$('branchTuning').checked?
-    {tuning:bossTuning(reader.duel.boss),infiniteHealth}:null;
+    {tuning:bossTuning(reader.duel.boss,reader.duel.mode||practiceMode),infiniteHealth}:null;
   const point={reader,tick:reader.duel.tick,hp,variation};
   exitReview();
   resumeBranch(point);

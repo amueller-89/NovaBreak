@@ -40,7 +40,7 @@ Review a shared file with `node tools/inspect-release.js path/to/file.json`. Thi
 
 ### Public fights
 
-Public starts and retries create a `PatternDuel` from the boss adapter’s `publicProfile(mode)`. Only these built-ins can rank. Start Battle passes the boss and mode, with a new random 32-bit seed for each Standard attempt and zero for Story Mode. Practice keeps its own profiles, tuning and seed handling. Plain `Duel` runs the original score and stages for legacy recordings, reference clears and unedited practice.
+Public starts and retries create a `PatternDuel` from the boss adapter’s `publicProfile(mode)`. Only these built-ins can rank. Start Battle passes the boss and mode, with a new random 32-bit seed for each Standard attempt and zero for Story Mode. Developer starts use the same cards with phase buttons, an independent mode selection and `practice: true`. A starred profile supplies an embedded pattern in place of the built-in schedule. Settings and the gear share one tuning panel. Practice timing starts from the preset, with separate J overrides per mode and shared health and movement sliders. The initial recording includes the applied tuning before the first checkpoint. Plain `Duel` runs the original score and stages for legacy recordings and reference clears.
 
 Public recordings store `initial.mode` and `initial.profileVersion`, the digest of the pinned built-in with display names replaced by stable IDs. Replay reconstructs the profile from code, checks its version and verifies seeded decisions. The simulation fingerprint includes both pattern engine files and every boss adapter. Keep older playback pinned to reviewed fingerprints in `Replay.compatible`.
 
@@ -101,6 +101,7 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | --- | --- |
 | `node tools/playtest.js all both` | All four clear fixtures in source and offline builds. Add `live` after both for Pages. |
 | `node tools/modes-check.js` | Mode controls, retries, both phases, eight ranked clears, separate scores and shared unlocks. Pass `live` for Pages. |
+| `node tools/practice-check.js` | Guide, phase selection, preset tuning, gear and ranked isolation. Pass `live` for Pages. |
 | `node tools/release-check.js` | Selective JSON downloads, profile imports and practice isolation. Pass `live` for Pages. |
 | `node tools/replay-check.js` | Death, tick stepping, branch retry, storage failures, touch, loops, exports, imports and all four endings. Pass `live` to target Pages. |
 | `node tools/replay.js run.nbr --hit 2` | Input, Tell, windows and attack ID. Also accepts `--phase 2`, `--tick 2475` or `--from 12 --to 15` in seconds. |
