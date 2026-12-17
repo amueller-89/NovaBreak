@@ -5,6 +5,23 @@
   P.adapters.vesper={
     eighth:.25,catalog:{duet:{notes:['J-J-K-J-'],side},silk:{side,index,scale:[1,.5,2.5,.05]},scales:{side,index},
       K:{...P.spec.K,gate},L:{...P.spec.L,gate},move:P.spec.move},
+    publicProfile(mode){
+      const profile=P.original('vesper');
+      profile.id='vesper-'+mode;
+      if(mode==='standard'){
+        for(const {slots} of profile.phases){
+          // Draw whole duets by their follow-up. Keep the wing, Scales
+          // and gated Ks with the Call that determines them.
+          for(const {phrase} of slots)phrase.types=phrase.moves.some(m=>m.kind==='L')?'vault':'fans';
+          // Keep the wing swap as the fixed close of every Loop.
+          for(const s of slots.slice(0,-1)){
+            s.type=s.phrase.types;
+            s.pool=slots.filter(q=>q.phrase.types===s.type).map(q=>structuredClone(q.phrase));
+          }
+        }
+      }
+      return P.validate('vesper',0,'profile',profile);
+    },
     source(n,fight){
       const events=fight.score(n);
       const parts=P.scoreSource(events,[0,1,2,3].map(i=>i*events.at(-1).time/4),(moves,e,at)=>{

@@ -2,7 +2,13 @@
 
 Vesper unlocks after Oni-9. Make the player feel like a duet partner. Listen to the wings, take one breath, then play the answer while lining up for the next Fan. A clean answer earns a quieter arena.
 
-## Current Loop
+## Public profiles
+
+**Story** plays the fixed Loop below with the duet bar visible. **Standard** hides the bar. Slots 1 and 3 draw from the two crossing Fan duets. Slot 2 draws from the two L duets, including double L in phase two. Each pair has equal odds. Slot 4 always closes the Loop with the wing swap and L sequence. A duet can return after an intervening Phrase.
+
+The seed chooses the Call and its whole follow-up together. This keeps the wing assignment, two-count breaths, miss response and return to center in sync. The fourth duet’s wing swap travels with that Phrase. Rings, wing flashes, bells and the separate counter prompt setting work in both modes. Developer practice keeps its own duet bar toggle.
+
+## Story Loop
 
 Both phases use eighth notes at 120 BPM (250 ms per count). The Call lasts eight counts including Rests (`·`). Vesper folds her wings for two counts, so the first Echo starts **2.5 seconds after the Call begins**.
 
@@ -20,7 +26,7 @@ The gold lens starts on the player’s right. The wings swap roles for duet 4, t
 
 ## What the answer changes
 
-Tap J for a Ring (±85 ms, perfect within ±38 ms) or K for gold (±110 ms). Losing a heart to a missed note grants 320 ms of protection. The next note stays on time.
+Tap J for a Ring (±85 ms in Standard, ±105 ms in Story Mode) or K for gold (±110 ms). Perfect J timing stays within ±38 ms in both modes. Losing a heart to a missed note grants 320 ms of protection. The next note stays on time.
 
 **Damage.** Each successful note sends a return immediately. Vesper takes the combined damage once the last Echo finishes all eight counts, including trailing Rests. This keeps a lethal return from cutting off the last note or the second Echo. The reference clear now plays the final J. A miss still costs a heart immediately and leaves the other notes’ damage intact.
 
