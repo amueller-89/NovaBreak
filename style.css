@@ -213,7 +213,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
   --side:clamp(166px,24vw,280px);--gap:clamp(14px,2vw,28px);
   margin-left:calc(var(--side) + var(--gap));width:min(780px,94vw - var(--side) - var(--gap));
  }
- #panel .modePanel{position:absolute;right:calc(100% + var(--gap));width:var(--side);top:50%;transform:translateY(-50%);gap:clamp(9px,1.3vw,16px);padding:clamp(16px,2vw,30px) clamp(14px,1.8vw,22px)}
+ #panel .modePanel{position:absolute;right:calc(100% + var(--gap));width:var(--side);top:0;gap:clamp(9px,1.3vw,16px);padding:clamp(16px,2vw,30px) clamp(14px,1.8vw,22px)}
  #panel nav .battleMode{height:clamp(48px,8vh,72px);justify-content:flex-start;padding-left:9%;font-size:clamp(13px,1.95vw,23px)}
 }
 #panel nav .battleMode:after{display:none}

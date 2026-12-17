@@ -22,6 +22,8 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
     const card=await button('play/oni/0').boundingBox();
     assert.ok(standard.x>0&&story.y>standard.y&&Math.abs(standard.x-story.x)<2);
     assert.ok(side?story.x+story.width<card.x:story.y+story.height<card.y);
+    if(side)assert.ok(await page.evaluate(()=>
+      document.querySelector('.modePanel').getBoundingClientRect().top===$('panel').getBoundingClientRect().top));
   };
   await layout(true);
   await snap('select');
