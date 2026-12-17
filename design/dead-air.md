@@ -4,7 +4,7 @@ Dead Air unlocks after Redline. The test is whether players can plan a route thr
 
 ## What the player should read
 
-On the first switch, find a gap in Volt's hollow lime shots while still dodging or parrying Neon's solid shots. After the Snap, move through that gap even if pink Ghosts cross it.
+When NEXT shows Volt, find a gap in its hollow lime shots while still dodging or parrying Neon's solid shots. After the Snap, move through that gap even if pink Ghosts cross it.
 
 - **Which TV?** Channel color identifies the source on the TV, hollow Ghosts and trails. Ghosts pass through the Core and never take a parry. Draw Live shots last so a Ghost can't hide a threat.
 - **Which action?** Read the solid center. J returns one cyan Orb. Dodge or roll through red Burns. A hollow cyan Tidal shot is still a Ghost. A successful J leaves nearby shots dangerous.
@@ -19,7 +19,15 @@ The tuxedoed TV host floats between orbital radio towers, microphone in the left
 | 02 Neon · center · pink | 90 BPM, syncopated bass and offbeat electric piano | 5.33 s | 558 ms |
 | 03 Volt · right · lime | 120 BPM, four-on-the-floor kick and gated chip lead | 4.00 s | 508 ms |
 
-**Station Loop** — Neon → Volt → Tidal → Volt → Neon → Tidal. Times are rounded at full speed and exclude the freeze.
+Times are rounded at full speed and exclude the freeze.
+
+### Built-in station Loops
+
+- **Story** keeps Original in both phases. Neon → Volt → Tidal → Volt → Neon → Tidal.
+- **Standard, phase one** starts on Neon, visits the two side TVs in either order, then repeats that structure with a fresh draw. Neon always returns in the fourth Slot.
+- **Standard, Second Set** starts on Neon and switches to either side. The middle two Slots can draw any TV except the one already Live. The final two visit both sides, so the switch back to Neon is always distinct.
+
+Standard uses the seeded Slot draws with one candidate ID per TV in each phase. Consecutive draws exclude the current channel. The last station previews the next Loop before the Snap. Each phase starts fresh, even if a finishing return lands during that preview. The draw changes station order only.
 
 All three TVs fire aimed Fans on independent clocks. Neon fires straight. Tidal and Volt bend the outer shots slightly. The station clock times the switch. Time J by the approaching Orb.
 
@@ -29,7 +37,7 @@ All three TVs fire aimed Fans on independent clocks. Neon fires straight. Tidal 
 
 ## Phases and history
 
-Phase one has **320 HP**. Phase two, **Second Set**, has **465 HP** and restarts on Neon with the same patterns and timing.
+Phase one has **320 HP**. Phase two, **Second Set**, has **465 HP** and restarts on Neon with the same Fans and station timings.
 
 ### On air, recovery and sign-off
 

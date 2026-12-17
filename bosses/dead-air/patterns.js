@@ -3,6 +3,7 @@
   const P=typeof module==='undefined'?Patterns:require('../../engine/patterns.js');
   const Base=typeof module==='undefined'?Broadcast:require('./attacks.js').Stage;
   const ticks=[36,40,30];
+  const standardId='standard-deadair';
   class Station extends Base{
     get nextChannel(){return this.upNext}
     get remaining(){return (this.limit-this.age)/120}
@@ -15,6 +16,9 @@
     }
     broadcast(d){
       if(d.tailTicks!==undefined)return;
+      // A finishing return during the last station can leave the previous
+      // phase's preselected Loop on PatternDuel. Draw Second Set's own Loop.
+      if(!this.tick&&d.phase&&d.pattern.profile.id===standardId)d.upcoming=null;
       const {p}=d.stageSlot();
       const ch=this.channel;
       this.bar=this.station;
@@ -41,6 +45,28 @@
   }
   P.adapters.deadair={
     Stage:Station,eighth:p=>ticks[p.channel]/120,
+    publicProfile(mode){
+      const profile=P.original('deadair');
+      if(mode==='standard'){
+        profile.id=standardId;
+        profile.phases.forEach(({slots},phase)=>{
+          // One identity per TV lets draw's immediate-repeat check work
+          // across different Types. Every Loop closes on a side TV.
+          const [neon,volt,tidal]=slots.slice(0,3).map(s=>s.phrase);
+          const sides=[volt,tidal];
+          if(!phase)slots[3]=P.slot(structuredClone(neon));
+          for(let i=1;i<slots.length;i++){
+            if(!phase&&i===3)continue;
+            const any=phase&&i>=2&&i<=3;
+            slots[i].type=any?'station':'side';
+            slots[i].pool=(any?[neon,...sides]:sides).map(p=>({
+              ...structuredClone(p),types:p===neon?'station':'side,station'
+            }));
+          }
+        });
+      }else if(mode!=='story')throw Error('Unknown Dead Air profile');
+      return P.validate('deadair',0,'profile',profile);
+    },
     catalog:{emitter:{source:[1,[0,1,2]],gap:[67,24,360,1],speed:[262,100,600,1],spread:[.18,.01,.6,.001],width:[7,1,14,1]}},
     check(p,check,draft){
       check([0,1,2].includes(p.channel));
