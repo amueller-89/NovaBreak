@@ -24,9 +24,9 @@ class PatternDuel extends PatternBase{
       this.pack(profile,{scope,index,lead,branch,revision,version}).hash!==hash)throw Error('invalid');
     patternModel.validate(boss,n,'profile',profile);
   }
-  static builtIn(boss,mode){
+  static builtIn(boss,mode,profileVersion){
     if(!['standard','story'].includes(mode))throw Error('invalid');
-    const profile=patternModel.adapters[boss].publicProfile(mode);
+    const profile=patternModel.adapters[boss].publicProfile(mode,profileVersion);
     // Keep editable names out of the replay digest.
     profile.name=profile.id;
     for(const phase of profile.phases){
@@ -44,7 +44,7 @@ class PatternDuel extends PatternBase{
     if(mode){
       this.mode=mode;
       this.tune(opts.tuning);
-      this.pattern=PatternDuel.builtIn(this.boss,mode);
+      this.pattern=PatternDuel.builtIn(this.boss,mode,opts.inspection?profileVersion:undefined);
       if(profileVersion!==undefined&&profileVersion!==this.pattern.hash)throw Error('version');
     }else{
       PatternDuel.verify(pattern,this.boss,this.phase);

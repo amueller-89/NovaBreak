@@ -2,8 +2,7 @@
 {
   const P=typeof module==='undefined'?Patterns:require('../../engine/patterns.js');
   const hand=[0,[-1,0,1]],repeat=[6,1,24,1],interval=[.16,.06,2,.005];
-  // Keep the boundaries and shot counts of the score. That leaves the next
-  // Tell and the distribution of Burns independent of earlier draws.
+  // Each alternate keeps its source Phrase's boundaries and shot count.
   function pair(phase,index,type,edit){
     const slot=phase.slots[index];
     slot.type=type;
@@ -20,14 +19,34 @@
       if(m.kind==='fan'&&m.hand)m.hand=-m.hand;
     }
   }
+  function mix(first,second){
+    const phrases=[first,second].flatMap(phase=>phase.slots.flatMap(P.candidates));
+    const rings=phrases.filter(p=>p.moves.some(m=>m.kind==='rhythm'));
+    const lanes=phrases.filter(p=>p.moves.some(m=>m.kind==='lanes'));
+    function pool(slot,type,choices){
+      slot.type=type;
+      slot.pool=structuredClone(choices);
+      for(const p of slot.pool)p.types=type;
+    }
+    // Let the last Fan reach the pilot before a count-in recalls the Orbs.
+    first.slots[0].phrase.duration+=.75;
+    // Keep Petal lanes in the late dodge alongside the two Twin Spirals.
+    pool(second.slots[7],'lanes',[second.slots[2].phrase,...P.candidates(second.slots[7])]);
+    for(const phase of [first,second]){
+      pool(phase.slots[1],'lanes-or-rings',[...lanes,...rings]);
+      // Recall lingering shots before another lane dodge. Shared IDs keep
+      // consecutive Ring sequences from repeating the same rhythm.
+      pool(phase.slots[2],'rings',rings);
+    }
+    for(const slot of [first.slots[7],second.slots[6]])pool(slot,'rings',rings);
+  }
   P.adapters.oni={
     eighth:30/132,
-    publicProfile(mode){
+    publicProfile(mode,version){
       const profile=P.original('oni');
       if(mode==='standard'){
         profile.id='oni-standard';
         const [first,second]=profile.phases;
-        // Teach Fans, lanes and the first count-in before any variation.
         pair(first,3,'spiral',reverse);
         pair(first,5,'hands',reverse);
         pair(first,7,'rings',([r])=>{r.notes='J--JJ-JJ'});
@@ -47,6 +66,8 @@
         pair(second,5,'counters',([,last])=>{last.kind='L'});
         pair(second,6,'final',([r])=>{r.notes='JJJ-J-JJJ'});
         pair(second,7,'spirals',reverse);
+        // Recordings from before the mixed draw keep their original decisions.
+        if(version!==772651083)mix(first,second);
       }
       return P.validate('oni',0,'profile',profile);
     },

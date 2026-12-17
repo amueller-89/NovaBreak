@@ -20,7 +20,7 @@ Both modes are ranked. They share unlocks, boss HP, three hearts per phase, dama
 
 ## Oni-9
 
-Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, press Space while moving left or right to roll into a gap and stay there until the lanes fade.
+Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. In Standard, any lane or Ring Phrase can come next. When the striped lanes appear, press Space while moving left or right to roll into a gap and stay there until the lanes fade.
 
 Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). You start each phase with three hearts. Losing your last heart ends the run. Breaking the first health bar refills your health, clears the sky, and starts the second phase. Aim and lane placement respond to your position in both modes.
 
@@ -28,9 +28,9 @@ Each parry catches the single closest bullet within reach. The others keep flyin
 
 **Parry cyan orbs and dodge red ones.** Red orbs cannot be parried. Move around them or roll through them. They make up 30% of ordinary shots in Standard and 15% in Story Mode, distributed in a repeatable pattern each phase. Cyan timing rings, Vesper's scales and melody, and special counters keep their original defenses.
 
-When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. In Story Mode the dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
+When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. The rings track you through movement and rolls. In Story Mode the dots below the boss health bar preview the rhythm, starting with **tap, tap, tap … tap-tap**.
 
-In phase two, the first violet spikes start a three-counter sequence. Tap **L, L, K** at a steady pace, two beats apart. Vault both spike waves, redirect the gold beam, then move into the gap between the striped lanes.
+In phase two, watch for the three-counter sequence. Tap **L, L, K** at a steady pace, two beats apart. Vault both spike waves, redirect the gold beam, then move into the gap between the striped lanes.
 
 ## Vesper, the Mourning Bell
 

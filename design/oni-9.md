@@ -5,7 +5,7 @@ Oni-9 opens Nova Break. A first clear unlocks Vesper. Teach **when to pick one O
 ## What to read
 
 - **Fans.** Stand still for the opening Fan’s large center Orb. Each Fan aims at release. J returns one Orb and resets on success. Neighboring shots stay live, so pick a gap and dodge red Burns.
-- **Striped lanes.** Press Space while moving left or right to roll out of the targeted stripe. Stay in the gap through the 0.48 s strike. The Tell shrinks from 1.28 s to 1.06 s in phase two.
+- **Striped lanes.** Press Space while moving left or right to roll out of the targeted stripe. Stay in the gap through the 0.48 s strike. Lane shift and Lane into L give 1.28 s of warning. The other lane Phrases give 1.06 s.
 - **Ring Phrases.** Oni-9 recalls stray shots once, draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Rings follow through rolls. A miss leaves the next beat in place.
 - **K and L.** Redirect gold or vault violet on the white flash. Each counter has a 220 ms window and returns 20 damage. A successful K resets immediately. L retains its cooldown.
 
@@ -28,12 +28,13 @@ Double L into K replaced the first solo L in phase two. Impacts at 11.97, 12.88 
 
 ## Standard
 
-The [public profiles](../bosses/oni-9/patterns.js) keep the same Slot lengths and shot counts. Story plays Original in fixed order with dots previewing each Ring sequence. Standard hides the strip above the action. Read the two clicks, visor and closing Rings around the pilot.
+Story plays Original in fixed order with dots previewing each Ring sequence. Standard hides the strip above the action. Read the two clicks, visor and closing Rings around the pilot.
 
-Standard opens with the same three Fans, lane dodge and first Ring sequence. Each variable Slot draws one of two equally weighted Phrases per Loop from the fight seed. The first and last J stay on the same counts, so the next Tell always has the same lead time.
+In both phases the [second Slot](../bosses/oni-9/patterns.js) can draw any of seven lane or seven Ring Phrases with equal weight. Phase one keeps the same three Fans and gives the last Fan another 0.75 s to reach the pilot before a count-in can recall it. Phase two opens with the Spiral, Fans and K.
 
-- **Phase one.** Either Spiral can reverse direction. Twin hands can start from either side. The second Ring sequence can instead go `J · · J J · J J`.
-- **Phase two.** The opening Spiral can reverse with a wider turn. The first Ring sequence can go `J J · J J · J J`. Keep Petals and double L into K fixed. Crossfire can start from the opposite hand and group its five Fans into three then two. Double K can become K into L. The final Rings can go `J J J · J · J J J`. The two closing Spirals can reverse together.
+- **Rings.** The third Slot always draws Rings to clear stray shots before the next dodge. Consecutive sequences use different rhythms. Later Ring Slots draw from the same seven choices. The pool includes the four Story sequences above plus `J · · J J · J J`, `J J · J J · J J` and `J J J · J · J J J`.
+- **Lanes.** Draw from Lane shift, Lane into L, Petal lanes, both Crossfire variations and both Twin Spirals. Crossfire can switch hands and group its five Fans into three then two. Twin Spirals can reverse together. The late phase-two dodge draws Petal lanes or either Twin Spirals variation.
+- **Anchors.** Phase one keeps Lane into L after Twin hands. Phase two keeps double L into K followed by Crossfire. Double K can become K into L.
 
 ## Staging and sound
 

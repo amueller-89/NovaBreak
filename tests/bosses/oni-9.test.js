@@ -7,26 +7,65 @@ const Timeline=require('../../engine/timeline.js');
 const Patterns=require('../../engine/patterns.js');
 const PatternDuel=require('../../engine/pattern-duel.js');
 const {publicProfile}=Patterns.adapters.oni;
+const previousStandard=772651083;
 
-test('Oni-9 Story preserves Original and Standard variations stay local to their Slots',()=>{
+test('Oni-9 Story preserves Original and Standard can draw every lane and Ring Phrase second',()=>{
   const original=Patterns.original('oni');
   const story=publicProfile('story'),standard=publicProfile('standard');
   assert.deepEqual(story,original);
   for(const p of [story,standard])Patterns.validate('oni',0,'profile',p);
-  assert.deepEqual(standard.phases[0].slots.slice(0,3),original.phases[0].slots.slice(0,3));
+  assert.deepEqual(standard.phases[0].slots[0].phrase.moves,original.phases[0].slots[0].phrase.moves);
   assert.deepEqual(standard.phases[1].slots[3],original.phases[1].slots[3]);
-  for(const [n,phase] of standard.phases.entries()){
-    for(const [i,s] of phase.slots.entries()){
-      assert.deepEqual(s.phrase,original.phases[n].slots[i].phrase);
-      assert.equal(Patterns.warning(phase,i),Patterns.warning(original.phases[n],i));
-      if(!s.type)continue;
-      assert.notDeepEqual(s.pool[0].moves,s.pool[1].moves);
-      for(const p of s.pool)assert.equal(p.duration,s.phrase.duration);
+  const previous=publicProfile('standard',previousStandard);
+  const all=previous.phases.flatMap(p=>p.slots.flatMap(Patterns.candidates));
+  const choices=all.filter(p=>p.moves.some(m=>m.kind==='lanes'||m.kind==='rhythm'));
+  assert.equal(choices.length,14);
+  for(const {slots} of standard.phases){
+    const pool=Patterns.candidates(slots[1]);
+    assert.equal(pool.length,choices.length);
+    for(const p of choices){
+      const selected=pool.find(q=>q.id===p.id);
+      assert.deepEqual(selected.moves,p.moves);
+      assert.equal(selected.duration,p.duration);
     }
   }
-  standard.phases[0].slots[3].pool[0].moves.length=0;
+  standard.phases[0].slots[1].pool[0].moves.length=0;
   assert.deepEqual(publicProfile('story'),original);
-  assert.ok(publicProfile('standard').phases[0].slots[3].pool[0].moves.length);
+  assert.ok(publicProfile('standard').phases[0].slots[1].pool[0].moves.length);
+});
+
+for(const [version,dodge] of [['d7c9ea4b5a7947c3111053e3',15],['8031c78449ecae7d6097a0a9',30]]){
+  test('Oni-9 keeps the pre-mix Standard opening with '+dodge+'% Burns through seek and takeover',()=>{
+    const Replay=require('../../engine/replay.js');
+    const Recording=require('../../engine/recording.js');
+    const simulation=require('../../tools/version.js')();
+    const timeline=new Timeline({record:true,build:'old',simulation:version});
+    const opts={boss:'oni',mode:'standard',retry:true,practice:true,infiniteHealth:true,
+      profileVersion:previousStandard,tuning:{dodge}};
+    assert.throws(()=>new PatternDuel(undefined,opts),/version/);
+    const d=new PatternDuel(undefined,{...opts,inspection:true,timeline});
+    advance(d,8);
+    const load=d=>new Replay(Recording.parse(JSON.stringify(d.timeline.tape(d)),simulation),simulation);
+    const replay=load(d);
+    assert.deepEqual(replay.duel.capture(),d.capture());
+    assert.equal(replay.seek(360).lanes.duration,1.28);
+    const branch=replay.branch(360);
+    assert.equal(branch.tuning.dodge,dodge);
+    advance(branch,3);
+    assert.equal(branch.rhythm.beats.length,5);
+    assert.deepEqual(load(branch).duel.capture(),branch.capture());
+  });
+}
+
+test('Oni-9 lets the last opening Fan reach a stationary pilot before a Ring recall',()=>{
+  const d=new PatternDuel(undefined,{boss:'oni',mode:'standard',retry:true,seed:1,infiniteHealth:true});
+  assert.equal(d.sequence[1].p.moves[0].kind,'rhythm');
+  d.p.guard=5;
+  advance(d,3.15);
+  assert.ok(d.shots.some(s=>s.r===11&&s.y>=d.p.y-50&&s.y<=d.p.y+50));
+  advance(d,.4);
+  assert.ok(d.rhythm);
+  assert.equal(d.shots.length,0);
 });
 
 test('Oni-9 Standard repeats each seed and redraws through the normal Loop decisions',()=>{
@@ -48,17 +87,24 @@ test('Oni-9 Standard repeats each seed and redraws through the normal Loop decis
   }
 });
 
-test('Oni-9 public Loops leave both count-ins, every Ring and every counter playable',()=>{
-  // Seeds 11 and 29 draw opposite candidates in every Slot on the first Loop.
-  for(const [mode,seed] of [['story',0],['standard',11],['standard',29],['standard',42]]){
-    const pattern=PatternDuel.pack(publicProfile(mode));
-    for(const phase of [0,1]){
+test('Oni-9 public Loops leave all dodges, count-ins and counters playable after every second Phrase',()=>{
+  for(const mode of ['standard','story'])for(const phase of [0,1]){
+    const seen=new Set(),total=mode==='standard'?14:1;
+    for(let seed=0;seed<64&&seen.size<total;seed++){
       const rhythms=[],impacts=[];
       const d=new PatternDuel((type,e)=>{
         if(type==='rhythm')rhythms.push(e);
         if(type==='impact')impacts.push(e.success);
-      },{boss:'oni',pattern,phase,retry:true,seed,infiniteHealth:true});
-      for(let i=0;i<36/tick&&!d.loop;i++){
+      },{boss:'oni',mode,phase,retry:true,seed,infiniteHealth:true,tuning:{damage:25}});
+      const id=d.sequence[1].p.id;
+      if(seen.has(id))continue;
+      seen.add(id);
+      assert.notEqual(d.sequence[2].p.id,id);
+      const events=type=>d.events.filter(e=>e.type===type);
+      const lanes=events('lanes').length,counters=events('special').length;
+      const notes=events('rhythm').map(e=>e.args[0].length);
+      assert.ok(lanes>=1&&notes.length>=2);
+      for(let i=0;i<40/tick&&!d.loop;i++){
         const {special:s,rhythm:r,lanes:l}=d;
         if(s?.cued&&!d.p.action)d.act(s.kind);
         if(r&&r.beats[r.index]-r.time<=tick)d.act('parry');
@@ -72,12 +118,13 @@ test('Oni-9 public Loops leave both count-ins, every Ring and every counter play
         }
       }
       assert.equal(d.loop,1);
-      assert.equal(d.stats.rolls,phase?3:2);
-      assert.deepEqual(impacts,Array(phase?8:3).fill(true));
-      assert.deepEqual(rhythms.map(r=>r.count),[2,2]);
-      assert.deepEqual(rhythms.map(r=>r.results.length),phase?[6,7]:[5,5]);
+      assert.equal(d.stats.rolls,lanes);
+      assert.deepEqual(impacts,Array(counters).fill(true));
+      assert.deepEqual(rhythms.map(r=>r.count),Array(notes.length).fill(2));
+      assert.deepEqual(rhythms.map(r=>r.results.length),notes);
       for(const r of rhythms)assert.ok(!r.results.includes('miss'));
     }
+    assert.equal(seen.size,total);
   }
 });
 
