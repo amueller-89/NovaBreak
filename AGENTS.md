@@ -35,7 +35,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the file map, simulation lifecycle, r
 ## Preserve unless the user requests a change
 
 - One J press returns one Orb or answers one Ring. Success resets immediately. Burns require movement or a roll. Keep the cyan, red, gold and violet cues consistent.
-- Maintain the two-heart challenge, phase healing and total hit count across phases. Practice settings, infinite health, phase jumps, replay and restored simulations must stay isolated from ranked scores and unlocks.
+- Maintain three hearts per ranked phase, phase healing and total hit count across phases. Practice settings, infinite health, phase jumps, replay and restored simulations must stay isolated from ranked scores and unlocks.
 - Ranked clears unlock bosses in order — Oni-9, Vesper, Redline, Dead Air. Keep locked names and portraits hidden. Preserve existing browser storage keys and saved scores, settings and unlocks when changing persistence.
 
 ## Core handoff

@@ -8,7 +8,7 @@ Nova Break is a boss-only bullet hell game. The pilot deals damage by returning 
 - **Make positioning matter.** J catches one eligible projectile per press. Success resets the parry immediately and leaves the pilot vulnerable to nearby shots. A miss costs recovery time. Cyan shots can be parried. Red shots require movement or a roll. The faint gray outline on the pilot shows the actual hitbox.
 - **Give each action a clear job.** Double-tap a direction to roll through ordinary danger. Closing cyan rings follow the pilot through movement and rolls and demand a timed J. K redirects gold attacks. A successful K resets immediately for the next press. L vaults violet spikes descending from above. Keep those shapes distinct even in a crowded field.
 - **Let the finishing hit land.** Phase one ends with a boss-specific reaction. Clear danger, bring the pilot back to center, restore full health and reveal phase two. Pause the score clock throughout. Reserve the full shatter for victory.
-- **Reward mastery.** Ranked clears earn S through D grades for damage avoided, active clear time and perfect parries. Healing preserves the hit count. Keep three-letter local boards per boss. Practice settings, infinite health and phase jumps stay separate from scores and unlocks. Infinite health preserves normal hit feedback and recovery.
+- **Reward mastery.** Each phase starts with three hearts. Deduct 10,000 points per hit across the whole fight. Reward fast clears and perfect parries. Reserve S for no-hit clears worth at least 95,000 points. Keep three-letter local boards per boss. Practice settings, infinite health and phase jumps stay separate from scores and unlocks. Infinite health preserves normal hit feedback and recovery.
 
 ## Art and sound
 

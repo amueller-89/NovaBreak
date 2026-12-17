@@ -25,10 +25,10 @@ test('hitbox radius controls edge contact immediately and only in practice',()=>
   const d=practice({core:7});
   d.fire(d.p.x+29,d.p.y,0,0,8);
   advance(d,1);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
   d.tune({core:21});
   advance(d,1);
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
   assert.equal(d.tuning.reach,42);
   d.tune({core:13});
   d.phaseStart(1);
@@ -36,7 +36,7 @@ test('hitbox radius controls edge contact immediately and only in practice',()=>
 });
 test('the pilot circle must fit between lane and beam edges',()=>{
   for(const core of [7,21]){
-    const hp=core===7?2:1;
+    const hp=core===7?3:2;
     const d=practice({core});
     d.event({type:'lanes',args:[RULES.step]});
     d.p.x+=d.lanes.width/2+15;
@@ -78,7 +78,7 @@ test('a dodge-only orb passes through a parry and hurts, but a roll avoids it',(
     const d=practice({dodge:100});
     d.fire(d.p.x,d.p.y,0,0);
     d.act(action);advance(d,1);
-    assert.equal(d.p.hp,action==='roll'?2:1);
+    assert.equal(d.p.hp,action==='roll'?3:2);
     assert.equal(d.returns.length,0);
     assert.equal(d.stats.parries,0);
     if(action==='parry')assert.equal(d.cause,'dodge');
@@ -139,9 +139,9 @@ test('practice lives determine defeat and the phase refill without changing rank
   assert.equal(tuneValues({lives:200}).lives,9);
   assert.equal(tuneValues({lives:3.9}).lives,4);
   const ranked=new Duel(undefined,{tuning:{lives:7}});
-  assert.equal(ranked.p.hp,2);
+  assert.equal(ranked.p.hp,3);
   ranked.phaseStart(1);
-  assert.equal(ranked.p.hp,2);
+  assert.equal(ranked.p.hp,3);
   const single=practice({lives:1});
   single.hurt('shot');
   assert.equal(single.state,'lost');

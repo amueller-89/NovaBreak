@@ -8,7 +8,7 @@ To play locally, open **index.html** from a copy of the repository. No server or
 
 Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, double-tap left or right to roll into a gap and stay there until the lanes fade.
 
-Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). Losing your last heart ends the run. Breaking the first health bar refills your health, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
+Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). You start each phase with three hearts. Losing your last heart ends the run. Breaking the first health bar refills your health, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
 
 Each parry catches the single closest bullet within reach. The others keep flying, so choose a gap before you counter a dense volley. A successful parry resets immediately and grants no invulnerability.
 
@@ -129,15 +129,15 @@ Touch controls support drag steering and four action buttons. The arena is desig
 
 ## Scoring and initials
 
-Only regular victories earn a score. Each boss has a separate local top ten. The next fight unlocks on victory even if you skip initials. Existing Oni-9 and Vesper scores count toward progression. Developer practice runs skip both scoring and unlocks. A clear is worth 10,000 points plus three bonuses.
+Only regular victories earn a score. Each boss has a separate local top ten. The next fight unlocks on victory even if you skip initials. Existing Oni-9 and Vesper scores count toward progression. Developer practice runs skip both scoring and unlocks. Each clear starts at 40,000 points.
 
-| Bonus | Points |
+| Score component | Points |
 | --- | --- |
-| Damage avoided across both phases | 30,000 for no hits, 12,000 for one hit, 0 otherwise |
+| Hits taken across both phases | −10,000 per hit |
 | Clear speed | 1,600,000 divided by active combat seconds, rounded down |
 | Perfect parries | 750 each, including perfect ring counters |
 
-S starts at 95,000, A at 75,000, B at 55,000 and C at 40,000. Lower scores earn D. Phase healing leaves the hit count intact. The timer excludes pauses, introductions and impact freezes.
+**S requires a no-hit clear and at least 95,000 points.** Once you take a hit, A is the highest possible grade. A starts at 75,000, B at 55,000 and C at 40,000. Lower scores earn D. Phase healing leaves the hit count intact. The timer excludes pauses, introductions and impact freezes. Earlier leaderboard entries retain the scores and grades they earned.
 
 For a top-ten clear, type three letters and press Enter to save. You can also move between letters with Left and Right, cycle letters with Up and Down, or tap the arrows. Escape moves the selection to Fight Again. High Scores on the main menu shows the top ten in this browser for this game file. Ties favor faster runs, then fewer hits, then more perfect parries. Identical results keep their original order. If browser storage is blocked, the board lasts until reload.
 
@@ -163,6 +163,6 @@ Open [How to Play](text/how-to-play.js) or find another screen in the [text dire
 | Redline | 340 | 515 |
 | Dead Air | 320 | 465 |
 
-Parry is active for 170 ms. A miss takes 460 ms from the initial press to recover. Returns deal 7 damage, perfect returns deal 11, and standard special counters deal 20. Both specials are active for 220 ms. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
+Parry is active for 170 ms. A miss takes 460 ms from the initial press to recover. A regular J deals 7 damage and a perfect J deals 11. For an Orb, the distance from the pilot’s center to the Orb’s near edge at the catch determines the result. Up to 26 px is perfect and over 26 through 42 px is regular. K and L each deal 20. Both specials are active for 220 ms. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
 
-Oni-9's four ring patterns use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. Tap within 85 ms of the beat for a parry or within 38 ms for a perfect. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.
+Oni-9's four ring patterns use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. For a Ring on any boss, J within ±38 ms of the beat is perfect. The rest of the ±85 ms window is regular. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.

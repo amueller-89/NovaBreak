@@ -167,6 +167,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 .breakdown{margin:1vh 0;font-size:clamp(14px,2.1vh,18px)}
 .breakdown div{justify-content:space-between;color:#c5d3f0;padding:.24vh 0}
 .breakdown b{color:#fff;font-variant-numeric:tabular-nums}
+.breakdown .penalty{color:#ff8794}
 .summary{font-size:clamp(10px,1.55vh,13px);padding:1vh 0;border-block:1px solid #40507a;color:#c5d3f0;letter-spacing:.05em}
 .entry{margin:1.35vh 0;justify-content:space-between;text-align:left;gap:8px}
 .entry small{color:#c5d3f0;display:block;margin-top:3px}
@@ -192,6 +193,8 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
  .entry small{font-size:11px}
  .entry strong{font-size:12px}
  .board{font-size:14px}
+ .targets{font-size:clamp(11px,3.35vw,15px)}
+ .targets .rank{display:block;margin:0 0 .25em}
  .letters{gap:3px}
 }
 

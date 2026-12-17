@@ -1,6 +1,6 @@
 # Redline, the Last Express
 
-Redline unlocks after Vesper. The reference clear now earns a ranked score with unchanged combat timing. One hand keeps `J J ·` going while the other steers to the cyan track. The payoff is landing a perfect parry halfway through a roll and carrying the beat into the next pair.
+Redline unlocks after Vesper. One hand keeps `J J ·` going while the other steers to the cyan track. The payoff is landing a perfect parry halfway through a roll and carrying the beat into the next pair.
 
 ## Current fight
 
@@ -46,3 +46,5 @@ See the [controls](../README.md#redline-the-last-express), [art references](../A
 ## Developer patterns
 
 The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Edited tap strings drive the note strip, judgement and clacks. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../README.md#pattern-editor).
+
+The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With two hits it earns 102,302 (A).

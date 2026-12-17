@@ -95,7 +95,7 @@ for(const phase of [0,1]){
     },{boss:'vesper',phase});
     const phrase=phase?'JJ-K--JJ':'J-J-K-J-';
     advance(d,d.intro+3);
-    assert.equal(d.p.hp,2);
+    assert.equal(d.p.hp,3);
     assert.equal(d.shots.length,0);
     assert.deepEqual(calls.map(([key])=>key),[...phrase.replaceAll('-','')]);
     assert.deepEqual(answers,[]);
@@ -148,7 +148,7 @@ for(const phase of [0,1]){
         d.step(tick,d.t>=4.95+extra&&d.t<(phase?5:5.2)+extra?-1:0);
       }
       assert.deepEqual(r.results,[...expected].map((key,i)=>i===miss?'miss':key==='K'?'redirect':'perfect'));
-      assert.equal(d.p.hp,1);
+      assert.equal(d.p.hp,2);
       assert.equal(hits[0],phase?108:33,'only the missed K loses its damage');
       assert.equal(d.lensBreak,0);
       assert.equal(impacts.length,3);
@@ -241,7 +241,7 @@ test('Vesper loops both scores, swaps the lead wing and keeps practice unranked'
     },{boss:'vesper',phase,invulnerable:true});
     advance(d,d.intro+(phase?56:46));
     assert.deepEqual(calls,[1,1,1,-1,1]);
-    assert.equal(d.p.hp,2);
+    assert.equal(d.p.hp,3);
     assert.ok(d.practice);
   }
 });

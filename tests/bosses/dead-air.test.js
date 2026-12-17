@@ -71,13 +71,13 @@ test('ghost shots pass through the pilot, never stealing a parry',()=>{
   const a={x:d.p.x,y:d.p.y,vx:0,vy:0,r:8,age:0,channel:0};
   d.shots=[a];
   step(d,1);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
   d.shots.push({...a,y:a.y-30,channel:1});
   d.act('parry');
   step(d,1);
   assert.deepEqual(d.shots,[a]);
   assert.equal(d.stats.parries,1);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
 });
 test('snap holds the entire simulation for one second, then promotes existing orbs',()=>{
   const events=[];
@@ -128,8 +128,8 @@ test('a switch gives a short grace period, then only the new TV can hurt',()=>{
   const a={x:d.p.x,y:d.p.y,vx:0,vy:0,r:8,age:0,channel:1};
   d.shots=[a,{...a,channel:2}];
   step(d,120+30);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
   step(d,9);
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
   assert.ok(d.shots.includes(a));
 });

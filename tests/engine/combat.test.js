@@ -3,15 +3,18 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {Duel,scoreRun,tick,advance,start}=require('../helpers.js');
 
-test('two hits kill, a burst cannot take both hearts at once',()=>{
+test('three hits kill, a burst cannot take multiple hearts at once',()=>{
   const d=start();
   const bullet=()=>d.fire(d.p.x,d.p.y,0,0);
   bullet();bullet();d.step(tick);
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
   bullet();d.step(tick);
   assert.equal(d.state,'fight');
   advance(d,1.5);
-  assert.equal(d.state,'lost');
+  assert.deepEqual([d.p.hp,d.state],[1,'fight']);
+  advance(d,1.5);
+  bullet();d.step(tick);
+  assert.deepEqual([d.p.hp,d.state,d.stats.hits],[0,'lost',3]);
 });
 test('successful deflections reset immediately and closer ones hit harder',()=>{
   for(const [range,expected] of [[48,7],[30,11]]){
@@ -24,7 +27,7 @@ test('successful deflections reset immediately and closer ones hit harder',()=>{
     assert.equal(d.shots.length,0);
     advance(d,.4);
     assert.equal(d.b.max-d.b.hp,expected);
-    assert.equal(d.p.hp,2);
+    assert.equal(d.p.hp,3);
   }
 });
 test('whiffing a parry commits the pilot to recovery',()=>{
@@ -44,7 +47,7 @@ test('one tap returns only the nearest bullet, and the next one can hit',()=>{
   assert.equal(d.returns.length,1);
   assert.equal(d.p.guard,0);
   advance(d,.16);
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
   assert.equal(d.stats.parries,1);
 });
 test('a second tap can reflect the trailing shot immediately after hit stop',()=>{
@@ -62,7 +65,7 @@ test('two simultaneous hits still need two defenses',()=>{
   const d=start();
   for(const dx of [-10,10])d.fire(d.p.x+dx,d.p.y,0,0);
   d.act('parry');d.step(tick);
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
   assert.equal(d.stats.parries,1);
 });
 function rhythmTest(){
@@ -76,7 +79,7 @@ test('movement and a perfectly timed roll cannot evade a cyan ring',()=>{
   while(d.rhythm.time<d.rhythm.beats[0]-.1)d.step(tick,1,0);
   d.act('roll');
   advance(d,.2);
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
   assert.equal(d.cause,'beat');
   assert.equal(d.p.action,'roll');
 });
@@ -87,7 +90,7 @@ test('one press only catches the first beat and a miss never stops the clock',()
   advance(d,.36);
   assert.deepEqual(d.rhythm.results,['perfect','miss']);
   assert.ok(Math.abs(d.rhythm.time-1.24)<tick);
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
 });
 test('early, on-beat and late taps all chain without drifting',()=>{
   const d=rhythmTest(),r=d.rhythm;
@@ -97,7 +100,7 @@ test('early, on-beat and late taps all chain without drifting',()=>{
   }
   advance(d,.1);
   assert.deepEqual(r.results,['parry','perfect','parry','perfect']);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
   assert.equal(d.stats.parries,4);
 });
 test('roll avoids damage but cannot reflect, and respects movement bounds',()=>{
@@ -105,7 +108,7 @@ test('roll avoids damage but cannot reflect, and respects movement bounds',()=>{
   d.step(tick,-1,0);
   d.fire(d.p.x,d.p.y,0,0);
   d.act('roll');advance(d,.25);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
   assert.equal(d.returns.length,0);
   assert.ok(d.p.x<480);
   assert.equal(d.act('roll'),false);
@@ -122,7 +125,7 @@ for(const kind of ['redirect','vault']){
       d.act(action);advance(d,.85);
       const success=action===kind&&!early;
       assert.equal(d.stats.counters,Number(success));
-      assert.equal(d.p.hp,success||action==='roll'?2:1);
+      assert.equal(d.p.hp,success||action==='roll'?3:2);
       assert.equal(d.b.max-d.b.hp,success?20:0);
     }
   });
@@ -202,29 +205,29 @@ for(const boss of ['oni','vesper','redline','deadair']){
     const elapsed=d.elapsed;
     advance(d,.5);
     assert.ok(d.p.x>240&&d.p.x<640);
-    assert.equal(d.p.hp,1);
+    assert.equal(d.p.hp,2);
     assert.equal(d.act('parry'),false);
     advance(d,.55);
     if(boss==='redline'){
       assert.equal(d.state,'transition');
-      assert.equal(d.p.hp,1);
+      assert.equal(d.p.hp,2);
       advance(d,.9);
       assert.equal(events.filter(x=>x==='railLanding').length,1);
     }
     if(boss==='deadair'){
       assert.equal(d.state,'transition');
-      assert.equal(d.p.hp,1);
+      assert.equal(d.p.hp,2);
       advance(d,.9);
     }
     if(boss==='oni'){
       assert.equal(d.state,'transition');
-      assert.equal(d.p.hp,1);
+      assert.equal(d.p.hp,2);
       assert.equal(d.b.hp,0);
       assert.equal(events.filter(x=>x==='oniCharge').length,1);
       advance(d,.9);
     }else if(boss==='vesper'){
       assert.equal(d.state,'transition');
-      assert.equal(d.p.hp,1);
+      assert.equal(d.p.hp,2);
       assert.equal(events.filter(x=>x==='vesperStroke').length,1);
       advance(d,.9);
       assert.equal(events.filter(x=>x==='vesperStroke').length,3);
@@ -233,7 +236,7 @@ for(const boss of ['oni','vesper','redline','deadair']){
     assert.equal(d.phase,1);
     assert.equal(d.state,'intro');
     assert.equal(d.p.x,640);
-    assert.equal(d.p.hp,2);
+    assert.equal(d.p.hp,3);
     assert.equal(d.stats.hits,1);
     assert.equal(d.b.hp,d.b.max);
     assert.ok(d.change.time>1);
@@ -276,13 +279,13 @@ test('infinite health records each hit through a full practice loop without losi
   assert.equal(d.phase,1);
   advance(d,36);
   assert.equal(d.state,'fight');
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
   assert.ok(d.stats.hits>2);
   assert.equal(feedback,d.stats.hits);
   d.state='won';assert.equal(scoreRun(d),null);
   const practice=new Duel(undefined,{practice:true});
   practice.hurt('shot');
-  assert.equal(practice.p.hp,1);
+  assert.equal(practice.p.hp,2);
   practice.state='won';assert.equal(scoreRun(practice),null);
 });
 test('infinite health keeps hit recovery and preserves the last heart when toggled',()=>{
@@ -290,19 +293,21 @@ test('infinite health keeps hit recovery and preserves the last heart when toggl
   while(d.state==='intro')d.step(tick);
   d.events=[];
   d.hurt('shot');
+  advance(d,1.5);
+  d.hurt('shot');
   assert.equal(d.p.hp,1);
   d.infiniteHealth=true;
   advance(d,1.5);
   d.fire(d.p.x,d.p.y,0,0);
   d.step(tick);
-  assert.equal(d.stats.hits,2);
+  assert.equal(d.stats.hits,3);
   assert.equal(d.shots.length,0);
   assert.ok(d.freeze>0&&d.p.guard>0);
   assert.equal(d.p.hp,1);
   assert.equal(d.state,'fight');
   d.infiniteHealth=false;
   d.hurt('shot');
-  assert.equal(d.stats.hits,2);
+  assert.equal(d.stats.hits,3);
   advance(d,1.5);
   d.hurt('shot');
   assert.equal(d.state,'lost');
@@ -324,5 +329,5 @@ test('infinite health keeps roll protection and missed Ring feedback across phas
   d.phaseStart(1);
   assert.equal(d.infiniteHealth,true);
   assert.equal(d.stats.hits,1);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
 });

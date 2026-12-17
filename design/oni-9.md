@@ -43,3 +43,5 @@ See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](.
 ## Developer patterns
 
 The editor groups the authored score into 11 and 9 Phrases. A Spiral expands into ordered Blooms, including paired left and right emissions. Double L into K anchors beat one to the first impact. See the [editor guide](../README.md#pattern-editor).
+
+The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With two hits it earns 71,801 (B).

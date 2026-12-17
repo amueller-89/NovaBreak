@@ -2,13 +2,19 @@
 // A checkpoint is the state after N steps, before commands at tick N.
 // The endpoint also includes commands issued since the final step.
 const ReplayLog=typeof module==='undefined'?Timeline:require('./timeline.js');
-// Preserve the original K cooldown on historical playback and takeover.
-function priorRedirectRule(Base){
+// Keep original health and K rules through playback, seek and takeover.
+const priorHealth='d289fc2ef7e936706683ae3c';
+function historicalRules(Base,priorK){
   return class extends Base{
+    resolveTuning(values){
+      const t=super.resolveTuning(values);
+      if(!this.practice||values?.lives===undefined)t.lives=2;
+      return t;
+    }
     counter(kind,damage){
       const remaining=this.p.cd.redirect;
       super.counter(kind,damage);
-      if(kind==='redirect')this.p.cd.redirect=remaining;
+      if(priorK&&kind==='redirect')this.p.cd.redirect=remaining;
     }
     static restore(snapshot,emit){
       return Object.setPrototypeOf(super.restore(snapshot,emit),this.prototype);
@@ -18,7 +24,8 @@ function priorRedirectRule(Base){
 class Replay{
   static compatible(recorded,current){
     return !!current&&(recorded===current||
-      (current==='d289fc2ef7e936706683ae3c'&&ReplayLog.predatesLives(recorded))||
+      (current==='eb8aad8a69097d7520469279'&&(recorded===priorHealth||ReplayLog.predatesLives(recorded)))||
+      (current===priorHealth&&ReplayLog.predatesLives(recorded))||
       (recorded==='3fcf9e0f76ad0c7da87fd281'&&current==='a92a101fe293b80c36407ac2'));
   }
   constructor(tape,simulation,{emit=()=>{},inspect=false,defer=false}={}){
@@ -27,7 +34,8 @@ class Replay{
     this.tape=tape;
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
     if(tape.initial.pattern)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
-    if(tape.simulation==='3fcf9e0f76ad0c7da87fd281')this.Simulation=priorRedirectRule(this.Simulation);
+    if(tape.simulation===priorHealth||ReplayLog.predatesLives(tape.simulation))
+      this.Simulation=historicalRules(this.Simulation,tape.simulation==='3fcf9e0f76ad0c7da87fd281');
     this.log=new ReplayLog({index:true,inspect,simulation:tape.simulation});
     this.next=0;
     this.verified={hits:0,decisions:0};

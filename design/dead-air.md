@@ -1,6 +1,6 @@
 # Dead Air, the Pirate Broadcaster
 
-Dead Air unlocks after Redline. The reference clear now earns a ranked score with unchanged combat timing. The test is whether players can plan a route through a Snap. Phase two is open for discussion. Core coordinates releases.
+Dead Air unlocks after Redline. The test is whether players can plan a route through a Snap. Phase two is open for discussion. Core coordinates releases.
 
 ## What the player should read
 
@@ -54,3 +54,5 @@ See the [design goals](../DESIGN.md#dead-air), [glossary](../GLOSSARY.md), [prac
 ## Developer patterns
 
 The editor uses six whole station slots per phase. Emitter offsets and gaps follow active ticks across station boundaries. A contextual test carries Ghosts into the selected station. Check the stage adapter whenever the public schedule changes. See the [editor guide](../README.md#pattern-editor).
+
+The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With no hits it earns 91,114 (A).

@@ -62,3 +62,5 @@ The original J-only opening gave way to mixed J and K. Phase two gained a second
 ## Developer patterns
 
 The editor presents all eight Calls with derived Echoes. Clean and Missed test overrides select the Scales branch while preserving actual note judgements and combined return damage. See the [editor guide](../README.md#pattern-editor).
+
+The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With one hit it earns 83,093 (A).

@@ -41,9 +41,12 @@ class Duel {
     d.attach(emit,null,true);
     return d;
   }
+  resolveTuning(values){
+    return duelRules.tuneValues(this.practice?values:undefined);
+  }
   tune(values){
     const previous=this.tuning;
-    const t=this.tuning=duelRules.tuneValues(this.practice?values:undefined);
+    const t=this.tuning=this.resolveTuning(values);
     if(this.p){
       // Preserve hearts already lost. Shrinking the cap cannot kill a live pilot.
       if(this.p.hp>0)this.p.hp=Math.max(1,this.p.hp+t.lives-previous.lives);

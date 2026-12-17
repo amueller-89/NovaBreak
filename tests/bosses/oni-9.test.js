@@ -3,6 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {Duel,tick,advance}=require('../helpers.js');
 const {play}=require('../pilot.js');
+const Timeline=require('../../engine/timeline.js');
 
 test('Oni-9 phase two accepts L, L, K on successive flashes before the next lane dodge',()=>{
   const impacts=[];
@@ -73,9 +74,10 @@ test('attack scores loop with bounded live shot counts',()=>{
   }
 });
 test('even perfect stationary parries fail against lanes',()=>{
-  const d=play(false,25);
+  const log=new Timeline({inspect:true});
+  const d=play(false,25,'oni',log);
   assert.equal(d.state,'lost');
-  assert.equal(d.cause,'lanes');
+  assert.deepEqual(log.hits.map(hit=>hit[1]),['shot','lanes','shot']);
 });
 test('a moving pilot can clear both phases with perfect or ordinary parries',()=>{
   for(const timing of [34,55]){

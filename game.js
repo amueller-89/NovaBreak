@@ -68,7 +68,7 @@ function leaderTable(){
       '</td><td>'+runTime(row.ms)+'</td><td>'+points(row.total)+'</td></tr>';
   }).join('');
   const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+results.grades[rank]+'</b> '+
-    (min?formatText(results.minimum,{thousands:min/1000}):results.lowest)+'</span>').join('');
+    (min?formatText(rank==='S'?results.cleanMinimum:results.minimum,{thousands:min/1000}):results.lowest)+'</span>').join('');
   const notice=board.temporary?results.temporary:board.rows.length?results.local:formatText(results.first,{boss:bossName(boardId())});
   return '<div class="targets" aria-label="'+results.thresholds+'">'+targets+'</div><table class="board"><thead><tr>'+
     results.columns.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div class="notice">'+notice+'</div>';
@@ -95,13 +95,16 @@ function editLetter(index,step=0,ch){
 }
 function scoreCard(enter){
   const r=result;
-  const line=(label,amount)=>'<div><span>'+label+'</span><b>'+formatText(results.bonus,{points:points(amount)})+'</b></div>';
-  const survival=r.hits?formatText(r.hits===1?results.oneHit:results.manyHits,r):results.noHits;
+  const line=(label,amount)=>{
+    const value=amount?formatText(amount<0?results.deduction:results.bonus,{points:points(Math.abs(amount))}):'0';
+    return '<div><span>'+label+'</span><b'+(amount<0?' class="penalty"':'')+'>'+value+'</b></div>';
+  };
+  const damage=r.hits?formatText(r.hits===1?results.oneHit:results.manyHits,r):results.noHits;
   const notice=enter?'':saved?formatText(results.saved,saved):formatText(results.cutoff,{points:points(board.rows.at(-1).total)});
   return '<div class="scoreline"><div class="badge rank '+r.rank+'">'+results.grades[r.rank]+'</div><div><small>'+results.total+'</small><b>'+
     points(r.total)+'</b></div></div><div class="breakdown">'+
-    line(results.clearBonus,r.victory)+line(survival,r.survival)+
-    line(formatText(results.timeBonus,{time:runTime(r.ms)}),r.speed)+line(formatText(results.precision,r),r.precision)+
+    line(results.clearBonus,r.victory)+line(formatText(results.timeBonus,{time:runTime(r.ms)}),r.speed)+
+    line(formatText(results.precision,r),r.precision)+line(damage,-r.penalty)+
     '</div><div class="summary">'+formatText(results.summary,duel.stats)+'</div>'+
     (enter?initialsPanel():'<div class="notice">'+notice+'</div>');
 }

@@ -1,20 +1,24 @@
 'use strict';
 
 const BOARD_SIZE=10;
+// A winning pilot can lose all but the last heart in each phase.
+const MAX_CLEAR_HITS=2*((typeof module==='undefined'?TUNING:require('./rules.js').TUNING).lives[0]-1);
 const SCORE_KEY='novaBreak.highScores.v1';
 const RANKS={S:95000,A:75000,B:55000,C:40000,D:0};
 
-function grade(points){
-  return Object.keys(RANKS).find(rank=>points>=RANKS[rank]);
+function grade(points,hits=0){
+  return Object.keys(RANKS).find(rank=>points>=RANKS[rank]&&(rank!=='S'||hits===0));
 }
 
-function tally(ms,hits,perfect){
-  const victory=10000;
-  const survival=[30000,12000,0][hits];
+function tally(ms,hits,perfect,scoring=2){
+  const victory=40000;
+  // Original boards stored only the run stats. Preserve their totals and ranks.
+  const penalty=scoring===1?[0,18000,30000][hits]:10000*hits;
   const speed=Math.floor(1600000000/ms);
   const precision=750*perfect;
-  const total=victory+survival+speed+precision;
-  return {ms,hits,perfect,victory,survival,speed,precision,total,rank:grade(total)};
+  const total=victory-penalty+speed+precision;
+  const rank=grade(total,scoring===1?0:hits);
+  return {ms,hits,perfect,scoring,victory,penalty,speed,precision,total,rank};
 }
 
 function scoreRun(duel){
@@ -31,9 +35,10 @@ function readBoard(raw){
   if(!Array.isArray(rows))return [];
   return rows.filter(row=>row&&typeof row.name==='string'&&/^[A-Z]{3}$/.test(row.name)
     &&Number.isSafeInteger(row.ms)&&row.ms>0
-    &&[0,1,2].includes(row.hits)
+    &&[undefined,1,2].includes(row.scoring)
+    &&Number.isInteger(row.hits)&&row.hits>=0&&row.hits<=(row.scoring===2?MAX_CLEAR_HITS:2)
     &&Number.isSafeInteger(row.perfect)&&row.perfect>=0&&row.perfect<1000)
-    .map(row=>({...tally(row.ms,row.hits,row.perfect),name:row.name}))
+    .map(row=>({...tally(row.ms,row.hits,row.perfect,row.scoring??1),name:row.name}))
     .sort(compareScores).slice(0,BOARD_SIZE);
 }
 
@@ -62,7 +67,7 @@ class Scoreboard{
     const entry={...score,name};
     this.rows=[...this.rows,entry].sort(compareScores).slice(0,BOARD_SIZE);
     try{
-      this.storage().setItem(this.key,JSON.stringify(this.rows,['name','ms','hits','perfect']));
+      this.storage().setItem(this.key,JSON.stringify(this.rows,['name','ms','hits','perfect','scoring']));
     }catch{this.temporary=true}
     return entry;
   }

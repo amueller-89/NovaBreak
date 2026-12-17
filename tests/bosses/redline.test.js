@@ -9,7 +9,7 @@ const opening=12*count;
 
 function clearOpening(d){
   for(let i=0;i<opening;i++)d.step(RULES.step,0,steer(d));
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
 }
 test('Redline retry skips the reveal and preserves both Crossings and the count-in',()=>{
   const events=[];
@@ -99,7 +99,7 @@ test('Redline enters safely, then teaches two Crossings before counting in',()=>
   }
   assert.deepEqual(events.filter(e=>['crossing','depart','pulse','spark'].includes(e)),
     ['crossing','depart','crossing','depart']);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
   assert.equal(d.p.y,590);
   step(d,1);
   assert.equal(d.stage.crossing,false);
@@ -110,12 +110,12 @@ test('Redline enters safely, then teaches two Crossings before counting in',()=>
 test('the opening Crossings punish staying on the starting track',()=>{
   const d=fight('redline');
   step(d,4*count);
-  assert.equal(d.p.hp,2);
+  assert.equal(d.p.hp,3);
   step(d,1);
   assert.equal(d.cause,'rail');
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
   step(d,opening-4*count-1);
-  assert.equal(d.p.hp,1);
+  assert.equal(d.p.hp,2);
 });
 for(const phase of [0,1]){
   test('Redline phase '+(phase+1)+' keeps six tap pairs running through lane changes',()=>{
@@ -141,7 +141,7 @@ for(const phase of [0,1]){
         d.step(RULES.step);
       }
       assert.equal(moves,phase?5:3);
-      assert.equal(d.p.hp,2);
+      assert.equal(d.p.hp,3);
       assert.equal(d.stats.parries,12);
       if(!offset)assert.equal(d.stats.perfect,12);
       assert.equal(pulses.join(''),'---'+'JJ-'.repeat(6)+'---');

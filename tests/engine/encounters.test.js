@@ -21,7 +21,7 @@ for(const boss of ['redline','deadair']){
     step(d,120*(boss==='deadair'?130:110));
     assert.ok(d.stage.tick>12000);
     assert.ok(d.shots.length<300);
-    assert.equal(d.p.hp,2);
+    assert.equal(d.p.hp,3);
     if(boss==='deadair'){
       assert.equal(new Set(stations).size,3);
       assert.ok(stations.every((ch,i)=>ch!==stations[i-1]));

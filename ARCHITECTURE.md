@@ -22,6 +22,12 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 
 Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosses/redline) and [dead-air](bosses/dead-air). Their IDs are `oni`, `vesper`, `redline` and `deadair`. Keep IDs stable across saves, tuning settings and recordings. The root `combat.js` and `scores.js` forward old Node imports to the engine.
 
+### Health and scores
+
+The default in `TUNING.lives` sets ranked HP and the starting practice value. Each phase refills health and preserves hits. The move to three hearts changes the per-tick health digest in every reference clear. Only health and the [scoring formula](README.md#scoring-and-initials) changed in those fixtures. All inputs, hit ticks, phase timings and counter counts match.
+
+Leaderboard storage retains the existing keys. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Never trust a stored total or rank.
+
 ### Keyboard rolls
 
 [KeyboardRoll](engine/keyboard.js) recognizes two separate direction presses within 240 ms of real time. The second press sends the existing roll command and a direction vector. A held key cannot roll automatically. Input resets, phase transitions and Snaps clear pending taps. Review reads the recorded roll directly, so playback speed and the active keyboard binding cannot change the action.
@@ -80,7 +86,7 @@ The following example works in the source or offline page console. It creates an
 - `reader.branch(n)` copies the command prefix, attaches a new recorder and marks practice. Takeover clears device inputs and retains the simulation buffer. Boss HP and practice changes become replay commands. A view rebuilds the pilot pose and audio bus from the target state. Cosmetics and pre-seek sound tails are disposable.
 - For future gameplay choices use `d.choose('lane', [330, 460, 590])` with a stable ID and scalar values. Store pending choices on the duel or stage. Never use wall time or cosmetic randomness to schedule combat. The seed belongs to the attempt. Playback verifies the recorded choices, and branches continue drawing from restored state.
 - Read external files with `Recording.parse(text, NOVA_SIM)` before constructing a reader. Check file size before reading. Version 1 accepts only bounded JSON data. `NOVA_BUILD` identifies the scripts, and [the simulation fingerprint](tools/version.js) covers rules, simulation code, boss attacks and relevant metadata. Include new combat dependencies there. Change the format version when changing file semantics or digest rules. Verify files as data only.
-- `Replay.compatible` also recognizes the simulation immediately before the K reset change. The reader restores that version’s K cooldown during playback, seeks and takeovers. Both that build and its successor predate configurable lives. For those recordings, missing lives use the original default and checkpoint hashes omit the new field at that default. Snapshots retain the full settings for a takeover. Compatibility is pinned to specific simulation fingerprints. Review it whenever gameplay changes.
+- `Replay.compatible` also recognizes the simulation immediately before the K reset change. The reader restores that version’s K cooldown during playback, seeks and takeovers. Both that build and its successor predate configurable lives. For those recordings, missing lives use the original default and checkpoint hashes omit the new field at that default. Snapshots retain the full settings for a takeover. Replays from all three supported builds before the three-heart change retain their original ranked health and any explicit practice overrides. Compatibility is pinned to specific simulation fingerprints. Review it whenever gameplay changes.
 - Browser storage uses `novaBreak.replays` in IndexedDB with separate IDs for recent and explicit saves. Session memory and downloads still work on storage failure. Never write replay results to scores or progression.
 
 ### Shared tools

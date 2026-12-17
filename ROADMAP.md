@@ -9,8 +9,9 @@
 
 ## Completed
 
+- [x] **[Ranked scoring](README.md#scoring-and-initials).** Deduct 10,000 points per hit. S requires 95,000 points and no hits. Keep scores and grades earned under the previous rules.
 - [x] **[Export for release](README.md#export-for-release).** Download selected profiles and tuning in one versioned JSON file. Friends can import profile copies. Publishing stays a separate decision.
-- [x] **Practice lives.** Set 1–9 hearts per phase in [Tuning](README.md#developer-practice). The HUD, phase refill and replay follow the setting. Ranked health stays fixed.
+- [x] **Practice lives.** Set 1–9 hearts per phase in [Tuning](README.md#developer-practice). The HUD, phase refill and replay follow the setting. Ranked fights and fresh practice sessions start each phase with three hearts.
 - [x] **Directional rolls.** Double-tap WASD or an arrow key within 240 ms. The keyboard binding and help text can [restore Space together](ARCHITECTURE.md#keyboard-rolls). Touch retains its Roll button.
 - [x] **Phrase test timing.** Allow three active seconds for the last projectiles and returns before leaving or repeating a Phrase test.
 
