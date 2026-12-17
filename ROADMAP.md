@@ -4,8 +4,16 @@
 
 ## Open
 
+- [ ] **[Standard and Story Mode](PUBLIC-MODES.md).** Offer both directly on Start Battle. Standard draws from boss-specific Phrase pools on each attempt. Story Mode uses the original order, rhythm previews and gentler J timing.
 - [ ] **Oni-9 tutorial panels.** Teach the first fight in short steps. A new player should be able to tell an Orb from a Burn, recognize a Ring and know when to use K and L.
 - [ ] **Reduce on-screen clutter.** Make the pilot’s Core, incoming attacks and the next Tell easy to read together. The recurring red dodge reminder has been removed. Check the busiest moments with prompts on and off.
+
+## Potential
+
+- **Controllers.** Map actions per player for solo play and future multiplayer.
+- **Two-player co-op.** Explore shared-screen play first. Decide targeting, separate inputs, health, rhythm and ownership of a returned Orb.
+- **Global high scores.** Consider replay verification and separate rankings by mode and fight version.
+- **Community challenges.** Explore a catalog of player-made boss profiles with creator clears, challenge links and individual leaderboards. Deferred.
 
 ## Completed
 

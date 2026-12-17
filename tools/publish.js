@@ -8,7 +8,7 @@ const node=(...args)=>execFileSync(process.execPath,args,{stdio:'inherit'});
 const publish=process.argv[2]==='--publish';
 const branch=git('branch','--show-current');
 assert.equal(git('rev-parse','--show-toplevel'),process.cwd());
-assert.match(branch,/^(main|codex\/(oni-9|vesper|redline|dead-air))$/);
+assert.match(branch,/^(main|codex\/(oni-9|vesper|redline|dead-air|pattern-editor))$/);
 if(publish){
   assert.equal(git('status','--porcelain'),'','Commit intended changes before publication');
   git('fetch','origin');
