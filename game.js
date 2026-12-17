@@ -8,10 +8,10 @@ const art=new ArtBank($('screen'),config,coarse);
 let view=art;
 const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
 const modes=['standard','story'];
-let battleMode='standard';
-const boards=Object.fromEntries(modes.map(mode=>[mode,Scoreboard.forMode(roster,mode,()=>localStorage)]));
-const progress=new Progression(roster,boards.standard,()=>localStorage);
-let board=boards.standard.oni,justUnlocked=null;
+let battleMode='standard',bossIndex=modes.length;
+const boards=Scoreboard.forRoster(roster,()=>localStorage);
+const progress=new Progression(roster,boards,()=>localStorage);
+let board=boards.oni,justUnlocked=null;
 const nextBoard=()=>roster[(roster.indexOf(board.boss)+1)%progress.count];
 let result=null,saved=null,letter=0,initials=RESULTS.startingLetters;
 let run={};
@@ -119,8 +119,22 @@ const editor=createPatternEditor($('editor'));
 editor.ready.then(()=>{if(developer&&ui==='bosses')show('bosses',selected)});
 setupPractice();
 options();
+function modeFor(boss){
+  if(developer)return practiceMode;
+  return progress.has(boss,'standard')?battleMode:'story';
+}
+function syncModes(index){
+  if(choices[index].dataset.cmd.startsWith('play/'))bossIndex=index;
+  const boss=choices[bossIndex].dataset.cmd.split('/')[1];
+  modes.forEach((mode,i)=>{
+    choices[i].disabled=!developer&&!progress.has(boss,mode);
+    choices[i].setAttribute('aria-pressed',mode===modeFor(boss));
+  });
+}
 function select(i,beep=false){
   const next=(i+choices.length)%choices.length;
+  if(choices[next]?.disabled)return;
+  if(ui==='bosses')syncModes(next);
   if(beep&&next!==selected) audioEngine.effect('select');
   selected=next;
   choices.forEach((b,j)=>b.classList.toggle('chosen',j===next));
@@ -165,22 +179,24 @@ function show(next,index=0,preserve=false){
       art.loadPracticeArt();
       body='<button class="gear" data-cmd="tuning" aria-label="'+practiceText.tuning+'" title="'+practiceText.tuningShortcut+'">'+icon('cog')+'</button>';
     }
+    bossIndex=modes.length;
     buttons='<div class="modePanel">';
     for(const mode of modes){
-      buttons+='<button class="battleMode" aria-pressed="'+(mode===(developer?practiceMode:battleMode))+'" data-cmd="mode/'+mode+'">'+
+      buttons+='<button class="battleMode" data-cmd="mode/'+mode+'">'+
         '<span>'+menu.modes[mode]+'</span></button>';
     }
     buttons+='</div>';
     for(const id of developer?Object.keys(BOSSES):roster){
-      if(!developer&&!progress.has(id)){
+      if(!developer&&!progress.has(id,'story')){
         buttons+='<button class="opponent locked" disabled><div class="portrait">'+menu.unknownIcon+'</div><span>'+menu.unknown+'</span></button>';
         continue;
       }
       const boss=BOSSES[id];
       const img=art[boss.portrait];
       const portrait='<div class="portrait"><img alt="" src="'+img.src+'"></div>';
+      const caption=!developer&&!progress.has(id)?menu.modes.story:escapeHTML(boss.title);
       buttons+=developer?phaseCard(id,portrait):
-        '<button class="opponent '+id+'" data-cmd="play/'+id+'/0">'+portrait+'<span>'+bossName(id)+'<small>'+escapeHTML(boss.title)+'</small></span></button>';
+        '<button class="opponent '+id+'" data-cmd="play/'+id+'/0">'+portrait+'<span>'+bossName(id)+'<small>'+caption+'</small></span></button>';
     }
     buttons+=menuButton('title',menu.back,'back');
   } else if(next==='pause'){
@@ -214,15 +230,18 @@ function show(next,index=0,preserve=false){
     heading=menu.scores;
     const viewing=board.boss;
     sub=formatText(saved&&board.rows.includes(saved)?results.record:results.board,{boss:bossName(viewing),name:saved?.name});
-    sub=menu.modes[board.mode]+' · '+sub;
+    sub=menu.modes.standard+' · '+sub;
     body=leaderTable();
     buttons=menuButton('back',menu.back,'back');
-    buttons+=menuButton('swapMode',menu.modes[board.mode==='standard'?'story':'standard'],'trophy');
     if(progress.count>1)buttons+=menuButton('swap',formatText(results.swap,{boss:bossName(nextBoard())}),'trophy');
   } else if(next==='won'&&duel.practice){
     heading=practiceText.clear;sub=developer?practiceText.unranked:replayText.unranked;
     body='<p>'+formatText(practiceText.result,{boss:bossName(duel.boss),time:clockText(duel.elapsed)})+'</p>';
     buttons=menuButton('retry',menu.again,'retry')+reviewButton+(developer?menuButton('practice',practiceText.select,'play'):'')+homeButton;
+  } else if(next==='won'&&duel.mode==='story'){
+    heading=results.victory;
+    sub=justUnlocked?formatText(results.unlocked,{boss:bossName(justUnlocked)}):bossName(duel.boss);
+    buttons=menuButton('retry',menu.again,'retry')+reviewButton+homeButton;
   } else if(next==='won'){
     const enter=!saved&&board.qualifies(result);
     heading=results.victory;
@@ -257,14 +276,15 @@ function show(next,index=0,preserve=false){
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
 function begin(options,retry=false){
-  if(!developer&&((options.practice&&!(retry&&options===run&&run.practice))||!progress.has(options.boss||'oni')||options.phase))return;
+  const mode=options.mode??battleMode;
+  if(!developer&&((options.practice&&!(retry&&options===run&&run.practice))||!progress.has(options.boss||'oni',mode)||options.phase))return;
   captureAttempt();
   attemptTape=branchPoint=null;
   // Only developer starts accept local profiles, seeds and tuning.
-  run=developer?{...options,practice:true}:{boss:options.boss||'oni',mode:battleMode,practice:!!options.practice};
+  run=developer?{...options,practice:true}:{boss:options.boss||'oni',mode,practice:!!options.practice};
   if(run.pattern)run.seed??=practiceSeed??recordingId();
   frozen=false;stepFrames=0;bank=0;
-  board=boards[battleMode][run.boss];
+  board=boards[run.boss];
   justUnlocked=null;
   attempt++;
   result=saved=null;
@@ -304,20 +324,19 @@ function command(cmd){
   if(replayCommand(cmd))return;
   if(ui==='bosses'&&cmd.startsWith('mode/')){
     const mode=cmd.slice(5);
-    if(!modes.includes(mode))return;
+    if(!modes.includes(mode)||choices[modes.indexOf(mode)].disabled)return;
     if(developer)practiceMode=mode;
     else battleMode=mode;
-    choices.slice(0,modes.length).forEach((button,i)=>button.setAttribute('aria-pressed',modes[i]===mode));
     document.activeElement.blur();
-    select(modes.length);
+    select(bossIndex);
     return;
   }
   if(cmd.startsWith('play/')){
     const [,boss,phase]=cmd.split('/');
-    if(!developer&&(phase!=='0'||!progress.has(boss)))return;
+    if(!developer&&phase!=='0')return;
     const row=developer&&editor.store.current(boss);
     const pattern=row?PatternDuel.pack(row.data,{revision:row.revision}):null;
-    const mode=developer?practiceMode:battleMode;
+    const mode=modeFor(boss);
     begin({boss,phase:Number(phase),practice:developer,...(pattern?{pattern}:{mode})});
     return;
   }
@@ -354,7 +373,7 @@ function command(cmd){
     case 'back':
       if(ui==='release'){show('settings',2);break}
       if(ui==='tuning'){show(tuningReturn,tuningIndex);break}
-      if(ui==='scores'&&duel)board=boards[duel.mode][duel.boss];
+      if(ui==='scores'&&duel)board=boards[duel.boss];
       show(backTo,backIndex);break;
     case 'save':
       if(ui!=='won'||saved||!result)break;
@@ -363,11 +382,12 @@ function command(cmd){
       audioEngine.effect('record');
       backTo='won';backIndex=1;show('scores');break;
     case 'scores':
-      if(ui==='title'){board=boards[battleMode].oni;board.load()}
+      if(ui==='title'){board=boards.oni;board.load()}
+      else if(!result)return;
       backTo=ui;backIndex=selected;show(cmd);break;
-    case 'swapMode':case 'swap':
+    case 'swap':
       if(ui!=='scores')return;
-      board=cmd==='swap'?boards[board.mode][nextBoard()]:boards[board.mode==='standard'?'story':'standard'][board.boss];
+      board=boards[nextBoard()];
       if(!board.rows.includes(saved))board.load();
       show('scores',selected);break;
     case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
@@ -483,8 +503,8 @@ document.addEventListener('keydown',e=>{
     const vertical=['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key);
     const last=choices.length-1,perBoss=developer?2:1,columns=2*perBoss;
     const first=modes.length;
-    const current=modes.indexOf(developer?practiceMode:battleMode);
-    if(selected<first)select(vertical?(selected+step+first)%first:first,true);
+    const current=choices.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+    if(selected<first)select(vertical?(selected+step+first)%first:bossIndex,true);
     else if(!vertical&&step<0&&selected!==last&&(selected-first)%columns===0)select(current,true);
     else if(!vertical)select(selected+step,true);
     else if(selected===last)select(step>0?current:first+Math.floor((last-first-1)/columns)*columns,true);

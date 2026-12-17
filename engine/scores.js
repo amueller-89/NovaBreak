@@ -21,8 +21,12 @@ function tally(ms,hits,perfect,scoring=2){
   return {ms,hits,perfect,scoring,victory,penalty,speed,precision,total,rank};
 }
 
+function publicClear(duel){
+  return duel.state==='won'&&!duel.practice&&!duel.inspection;
+}
+
 function scoreRun(duel){
-  if(duel.state!=='won'||duel.practice||duel.inspection)return null;
+  if(!publicClear(duel)||duel.mode==='story')return null;
   return tally(Math.max(1,Math.round(duel.elapsed*1000)),duel.stats.hits,duel.stats.perfect);
 }
 
@@ -43,11 +47,10 @@ function readBoard(raw){
 }
 
 class Scoreboard{
-  static forMode(roster,mode,storage){
+  static forRoster(roster,storage){
     return Object.fromEntries(roster.map(boss=>{
       const key=boss==='oni'?SCORE_KEY:'novaBreak.'+boss+'.v1';
-      const board=new Scoreboard(storage,mode==='standard'?key:key+'.story');
-      return [boss,Object.assign(board,{boss,mode})];
+      return [boss,Object.assign(new Scoreboard(storage,key),{boss})];
     }));
   }
   constructor(storage,key=SCORE_KEY){
@@ -89,22 +92,37 @@ class Progression{
     // boards stay intact without bypassing the new unlock order.
     if(boards.vesper?.rows.length)this.count=3;
     else if(boards.oni.rows.length)this.count=2;
-    while(this.count<roster.length){
-      try{if(storage().getItem(this.key(roster[this.count]))!=='1')break}
-      catch{break}
-      this.count++;
+    this.storyCount=this.count;
+    const read=key=>{try{return storage().getItem(key)}catch{return null}};
+    for(let i=this.count;i<roster.length;i++){
+      const key=this.key(roster[i]),previous=boards[roster[i-1]];
+      const shared=read(key)==='1';
+      // Old shared flags didn't record the difficulty. Keep access unless a
+      // Story-only score identifies the clear. Never rewrite retired boards.
+      let storyWin=false;
+      try{storyWin=readBoard(read(previous.key+'.story')).length>0}catch{}
+      if(this.count===i&&(read(key+'.standard')==='1'||shared&&(!storyWin||previous.rows.length)))this.count++;
+      if(this.storyCount===i&&(this.count>i||shared||storyWin||read(key+'.story')==='1'))this.storyCount++;
     }
   }
   key(id){return id==='vesper'?'novaVesperUnlocked':'novaBreak.unlocked.'+id}
-  has(id){
+  has(id,mode='standard'){
     const i=this.roster.indexOf(id);
-    return i>=0&&i<this.count;
+    return i>=0&&i<(mode==='story'?this.storyCount:mode==='standard'?this.count:0);
   }
   clear(d){
-    const next=this.roster[this.count];
-    if(!next||d.boss!==this.roster[this.count-1]||!scoreRun(d))return null;
-    this.count++;
-    try{this.storage().setItem(this.key(next),'1')}catch{}
+    if(!publicClear(d))return null;
+    const mode=d.mode??'standard';
+    const index=this.roster.indexOf(d.boss);
+    const next=this.roster[index+1];
+    if(!next||!this.has(d.boss,mode)||this.has(next,mode))return null;
+    if(mode==='standard')this.count++;
+    this.storyCount=Math.max(this.storyCount,index+2);
+    const key=this.key(next);
+    try{
+      this.storage().setItem(key+'.'+mode,'1');
+      if(mode==='standard')this.storage().setItem(key,'1');
+    }catch{}
     return next;
   }
 }

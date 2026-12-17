@@ -53,11 +53,12 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   await press('ArrowLeft');await press('ArrowDown');await press('Enter');
   assert.equal(await button('mode/story').getAttribute('aria-pressed'),'true');
   await press('Escape');
-  // Give the browser the same seed as the input pilot, after checking real retries.
-  await page.evaluate(()=>{
+  // Use the pilot seed for the complete fights, also after a progress reload.
+  const seedPilot=()=>page.evaluate(()=>{
     const random=crypto.getRandomValues.bind(crypto);
     crypto.getRandomValues=array=>array.length===1?array.fill(0):random(array);
   });
+  await seedPilot();
   for(const mode of ['story','standard']){
     for(const boss of Object.keys(BOSSES)){
       const log=new Timeline({record:true,build:'pilot'});
@@ -93,23 +94,56 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
       }
       await advance(d.tick);
       await page.evaluate(()=>{for(let i=0;i<32;i++)nextFrame(prev+72)});
-      assert.deepEqual(await page.evaluate(()=>[ui,result?.total,board.mode]),['defeat',scoreRun(d).total,mode]);
-      await press('Enter');await button('save').click();
-      assert.deepEqual(await page.evaluate(()=>[board.mode,board.boss,board.rows.length]),[mode,boss,1]);
-      if(boss==='oni')await snap(mode+'-board');
-      await button('swapMode').click();
-      assert.deepEqual(await page.evaluate(()=>[board.boss,board.rows.length]),[boss,mode==='story'?0:1]);
-      await button('swap').click();
-      assert.notEqual(await page.evaluate(()=>board.boss),boss);
-      await press('Escape');
-      assert.deepEqual(await page.evaluate(()=>[board.mode,board.boss]),[mode,boss]);
+      assert.deepEqual(await page.evaluate(()=>[ui,result?.total??null]),['defeat',scoreRun(d)?.total??null]);
+      await press('Enter');
+      if(mode==='story'){
+        assert.equal(await page.locator('.scoreline,.entry,#panel [data-cmd=save],#panel [data-cmd=scores]').count(),0);
+        assert.equal(await page.evaluate(()=>progress.count),1);
+        assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.endsWith('.v1.story'))),false);
+        if(boss==='oni'){
+          await snap('story-win');
+          await page.reload();await seedPilot();
+          await button('scores').click();
+          assert.equal(await page.locator('#panel [data-cmd=swap],#panel [data-cmd=swapMode]').count(),0);
+          await press('Escape');await button('start').click();
+          assert.equal(await page.locator('.opponent.locked').count(),2);
+          await press('ArrowRight');
+          assert.ok(await button('mode/standard').isDisabled());
+          assert.equal(await button('mode/story').getAttribute('aria-pressed'),'true');
+          await snap('story-only');
+          await press('ArrowUp');await press('ArrowUp');
+          assert.ok(await button('mode/standard').isDisabled());
+          await press('ArrowRight');await press('Enter');
+          assert.deepEqual(await page.evaluate(()=>[duel.boss,duel.mode]),['vesper','story']);
+          await press('Escape');await press('r');
+          assert.equal(await page.evaluate(()=>duel.mode),'story');
+          await home();
+          await button('start').click();
+          assert.ok(await button('mode/standard').isEnabled());
+          assert.equal(await button('mode/standard').getAttribute('aria-pressed'),'true');
+          await page.evaluate(()=>begin({boss:'vesper',mode:'standard'}));
+          assert.equal(await page.evaluate(()=>ui),'bosses');
+          await button('play/vesper/0').tap();
+          assert.equal(await page.evaluate(()=>duel.mode),'story');
+          await home();
+          continue;
+        }
+      }else{
+        await button('save').click();
+        assert.deepEqual(await page.evaluate(()=>[board.boss,board.rows.length]),[boss,1]);
+        assert.equal(await page.locator('#panel [data-cmd=swapMode]').count(),0);
+        if(boss==='oni')await snap('standard-board');
+        await button('swap').click();
+        assert.notEqual(await page.evaluate(()=>board.boss),boss);
+        await press('Escape');
+        assert.equal(await page.evaluate(()=>board.boss),boss);
+      }
       await button('title').click();
     }
   }
   await page.reload();
   await button('scores').click();
-  assert.deepEqual(await page.evaluate(()=>[progress.count,board.mode,board.rows.length]),[4,'standard',1]);
-  await button('swapMode').click();
-  assert.deepEqual(await page.evaluate(()=>[board.mode,board.rows.length]),['story',1]);
-  console.log(build,'mode selection, retries, eight clears, HUD, scores and shared unlocks OK');
+  assert.deepEqual(await page.evaluate(()=>[progress.count,progress.storyCount,board.rows.length]),[4,4,1]);
+  assert.equal(await page.locator('#panel [data-cmd=swapMode]').count(),0);
+  console.log(build,'eight clears, Story-only unlocks, blocked Standard starts, retries and Standard scores OK');
 },{hasTouch:true}).catch(e=>{console.error(e);process.exitCode=1});

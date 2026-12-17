@@ -38,28 +38,35 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   assert.equal(await page.evaluate(()=>review.reader.duel.p.hp),9);
   await page.locator('#watchBack').click();
   await cmd('title');await page.locator('#hilt').click();
-  await cmd('start');await cmd('mode/story');await cmd('play/oni/0');
-  assert.deepEqual(await page.evaluate(()=>[duel.practice,duel.p.hp]),[false,3]);
-  // Use the real ranked fight and save flow in the disposable browser.
-  await page.evaluate(({inputs,steps})=>{
+  // The retired Story boards cannot receive scores. Play a seeded Standard clear.
+  await page.evaluate(()=>{
+    const random=crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues=array=>array.length===1?array.fill(0):random(array);
+  });
+  await cmd('start');await cmd('mode/standard');await cmd('play/oni/0');
+  assert.deepEqual(await page.evaluate(()=>[duel.practice,duel.p.hp,duel.seed]),[false,3,0]);
+  const log=new (require('../engine/timeline.js'))({record:true,build:'pilot'});
+  const pilot=require('../tests/pilot.js').play(true,34,'oni',log,0,'standard');
+  const score=require('../engine/scores.js').scoreRun(pilot);
+  await page.evaluate(({commands,steps})=>{
     let n=0,x=0,y=0;
     for(let i=0;i<steps;i++){
-      if(inputs[n]?.[0]===i){
-        const [,a,b,action]=inputs[n++];x=a;y=b;
-        if(action)duel.act(action);
+      while(commands[n]?.[0]===i){
+        const [,key,a,b]=commands[n++];
+        if(key==='move'){x=a;y=b}else duel.act(a);
       }
       duel.step(RULES.step,x,y);
     }
     for(let i=0;i<24;i++)nextFrame(prev+72);
-  },require('../tests/fixtures/oni.json'));
+  },{commands:log.commands,steps:pilot.tick});
   await press('Enter');
-  assert.equal(await page.locator('.breakdown .penalty').textContent(),'−20,000');
+  assert.equal(await page.locator('.breakdown .penalty').textContent(),'−'+score.penalty.toLocaleString('en-US'));
   await screenshot('result');
   await cmd('save');
   await screenshot('board');
   await page.reload();
-  await cmd('scores');await cmd('swapMode');
-  assert.equal(await page.evaluate(()=>board.rows[0].total),require('../tests/fixtures/oni.json').expected.score.total);
+  await cmd('scores');
+  assert.equal(await page.evaluate(()=>board.rows[0].total),score.total);
   await page.setViewportSize({width:375,height:720});
   await screenshot('mobile-board');
   await page.setViewportSize({width:1280,height:720});

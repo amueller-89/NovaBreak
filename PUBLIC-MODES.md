@@ -12,7 +12,7 @@ The two public choices belong on Start Battle, stacked vertically in a separate 
 | Whiff Lockout from press | 460 ms | 340 ms |
 | Hearts per phase | 3 | 3 |
 
-Keep the perfect threshold, damage, HP, K and L timings, music, cinematics and pilot cues. Story Mode is the playful name of the fixed training mode. It needs no narrative screen. Use common tuning presets and keep the differences small enough for skills to transfer. Both public modes unlock the next boss. Keep their local scoreboards separate, retaining existing scores and unlocks. Practice, imported data, replays and takeovers cannot earn scores or unlocks.
+Keep the perfect threshold, damage, HP, K and L timings, music, cinematics and pilot cues. Story Mode is the playful name of the fixed training mode. It needs no narrative screen. Use common tuning presets and keep the differences small enough for skills to transfer. Standard clears unlock both modes for the next boss. Story Mode clears unlock Story Mode only. Disable Standard while a Story-only boss is highlighted. Only Standard awards points and offers initials or high scores. Preserve earlier records in storage. Practice, imported data, replays and takeovers cannot earn scores or unlocks.
 
 ## Implementation and checks
 

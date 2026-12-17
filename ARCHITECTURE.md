@@ -26,7 +26,7 @@ Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosse
 
 The default in `TUNING.lives` sets ranked HP and the starting practice value. Each phase refills health and preserves hits. The move to three hearts changes the per-tick health digest in every reference clear. Only health and the [scoring formula](README.md#scoring-and-initials) changed in those fixtures. All inputs, hit ticks, phase timings and counter counts match.
 
-Standard retains the existing leaderboard keys. Story Mode appends `.story` to each key. Both use the same progression keys. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Never trust a stored total or rank.
+Only Standard uses the leaderboard. Old `.story` score keys remain read-only. Story victories advance Story access only. Standard victories advance both modes. New unlock flags append `.story` or `.standard` to the original unlock keys. Standard also writes the original flag. When an older shared flag has only a Story score, credit Story access. Preserve shared access when the difficulty is unknown. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Never trust a stored total or rank.
 
 ### Keyboard rolls
 
@@ -40,7 +40,7 @@ Review a shared file with `node tools/inspect-release.js path/to/file.json`. Thi
 
 ### Public fights
 
-Public starts and retries create a `PatternDuel` from the boss adapter’s `publicProfile(mode)`. Only these built-ins can rank. Start Battle passes the boss and mode, with a new random 32-bit seed for each Standard attempt and zero for Story Mode. Developer starts use the same cards with phase buttons, an independent mode selection and `practice: true`. A starred profile supplies an embedded pattern in place of the built-in schedule. Settings and the gear share one tuning panel. Practice timing starts from the preset, with separate J and per-boss Burn overrides per mode and shared health and movement sliders. The initial recording includes the applied tuning before the first checkpoint. Plain `Duel` runs the original score and stages for legacy recordings and reference clears.
+Public starts and retries create a `PatternDuel` from the boss adapter’s `publicProfile(mode)`. Only Standard can rank. Start Battle passes the boss and mode, with a new random 32-bit seed for each Standard attempt and zero for Story Mode. Developer starts use the same cards with phase buttons, an independent mode selection and `practice: true`. A starred profile supplies an embedded pattern in place of the built-in schedule. Settings and the gear share one tuning panel. Practice timing starts from the preset, with separate J and per-boss Burn overrides per mode and shared health and movement sliders. The initial recording includes the applied tuning before the first checkpoint. Plain `Duel` runs the original score and stages for legacy recordings and reference clears.
 
 Public recordings store `initial.mode` and `initial.profileVersion`, the digest of the pinned built-in with display names replaced by stable IDs. Replay reconstructs the profile from code, checks its version and verifies seeded decisions. The simulation fingerprint includes both pattern engine files and every boss adapter. Keep older playback pinned to reviewed fingerprints in `Replay.compatible`.
 
@@ -100,7 +100,7 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | Command | What it checks |
 | --- | --- |
 | `node tools/playtest.js all both` | All four clear fixtures in source and offline builds. Add `live` after both for Pages. |
-| `node tools/modes-check.js` | Mode controls, retries, both phases, eight ranked clears, separate scores and shared unlocks. Pass `live` for Pages. |
+| `node tools/modes-check.js` | Mode controls, retries, both phases, eight clears, Standard scores and mode-specific unlocks. Pass `live` for Pages. |
 | `node tools/practice-check.js` | Guide, phase selection, preset tuning, gear and ranked isolation. Pass `live` for Pages. |
 | `node tools/release-check.js` | Selective JSON downloads, profile imports and practice isolation. Pass `live` for Pages. |
 | `node tools/replay-check.js` | Death, tick stepping, branch retry, storage failures, touch, loops, exports, imports and all four endings. Pass `live` to target Pages. |

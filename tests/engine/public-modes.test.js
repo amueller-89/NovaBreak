@@ -66,7 +66,7 @@ for(const boss of roster){
       const seed=0;
       const d=BOSSES[boss].fight.Stage?playStage(boss,34,log(),seed,mode):play(true,34,boss,log(),seed,mode);
       assert.equal(d.state,'won');
-      assert.ok(scoreRun(d));
+      assert.equal(!!scoreRun(d),mode==='standard');
       const tape=d.timeline.tape(d);
       assert.equal(tape.initial.mode,mode);
       assert.equal(tape.initial.profileVersion,d.pattern.hash);
@@ -120,23 +120,78 @@ test('legacy ranked and edited attempts still load under the new fingerprint',()
   }
 });
 
-test('ranked boards retain old keys, save independently and unlock across modes',()=>{
+function savedProgress(){
   const data=new Map(),storage=()=>({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
-  const boards=mode=>Scoreboard.forMode(roster,mode,storage);
-  const standard=boards('standard'),story=boards('story');
-  assert.equal(standard.oni.key,SCORE_KEY);
-  assert.equal(standard.vesper.key,'novaBreak.vesper.v1');
+  const boards=Scoreboard.forRoster(roster,storage);
+  const load=()=>new Progression(roster,Scoreboard.forRoster(roster,storage),storage);
+  return {data,boards,load};
+}
+function win(boss,mode){
+  const d=start({boss,mode});
+  d.state='won';d.elapsed=55;
+  return d;
+}
+test('Story unlocks Story only, Standard catches up even without initials',()=>{
+  const {data,boards,load}=savedProgress();
+  assert.equal(boards.oni.key,SCORE_KEY);
+  assert.equal(boards.vesper.key,'novaBreak.vesper.v1');
   for(const [i,boss] of roster.entries()){
-    const progress=new Progression(roster,boards('standard'),storage);
-    assert.equal(progress.count,i+1);
-    const d=start({boss,mode:i%2?'standard':'story'});
-    d.state='won';d.elapsed=55;
+    const progress=load(),d=win(boss,'story');
+    assert.equal(progress.storyCount,i+1);
+    assert.equal(progress.count,1);
+    assert.equal(scoreRun(d),null);
+    assert.equal(boards[boss].add(scoreRun(d),'TRY'),null);
     assert.equal(progress.clear(d),roster[i+1]??null);
-    standard[boss].add(scoreRun(d),'STD');
-    story[boss].add(scoreRun(d),'TRY');
-    assert.deepEqual(boards('standard')[boss].rows.map(r=>r.name),['STD']);
-    assert.deepEqual(boards('story')[boss].rows.map(r=>r.name),['TRY']);
+    assert.equal(progress.clear(d),null);
+    if(i>0)assert.equal(progress.clear(win(boss,'standard')),null);
   }
+  assert.equal(data.has(SCORE_KEY+'.story'),false);
+  for(const [i,boss] of roster.entries()){
+    const progress=load();
+    assert.equal(progress.count,i+1);
+    assert.equal(progress.storyCount,4);
+    assert.equal(progress.clear(win(boss,'standard')),roster[i+1]??null);
+  }
+  assert.equal(load().count,4);
+});
+
+test('Standard unlocks both modes and public Story clears exclude practice and replay',()=>{
+  const {load}=savedProgress(),progress=load();
+  for(const flags of [{practice:true},{inspection:true},{state:'lost'}]){
+    assert.equal(progress.clear(Object.assign(win('oni','story'),flags)),null);
+  }
+  assert.equal(progress.clear(win('vesper','story')),null);
+  assert.equal(progress.has('vesper','story'),false);
+  assert.equal(progress.clear(win('oni','standard')),'vesper');
+  for(const mode of ['standard','story'])assert.ok(load().has('vesper',mode));
+  assert.equal(load().has('vesper','other'),false);
+  assert.equal(load().clear(win('vesper','story')),'redline');
+  assert.equal(load().has('redline','standard'),false);
+  assert.equal(load().has('redline','story'),true);
+});
+
+test('legacy flags preserve access and old Story scores stay intact without granting Standard',()=>{
+  const {load,data,boards}=savedProgress();
+  data.set('novaVesperUnlocked','1');
+  assert.equal(load().count,2);
+  const old=JSON.stringify([{name:'TRY',hits:1,perfect:4,ms:57000}]);
+  data.set(SCORE_KEY+'.story',old);
+  assert.deepEqual([load().count,load().storyCount],[1,2]);
+  assert.equal(load().clear(win('oni','standard')),'vesper');
+  assert.equal(load().count,2);
+  assert.equal(data.get(SCORE_KEY+'.story'),old);
+  data.delete('novaVesperUnlocked.standard');
+  boards.oni.add(scoreRun(win('oni','standard')),'STD');
+  assert.equal(load().count,2);
+  assert.equal(data.get(SCORE_KEY+'.story'),old);
+});
+
+test('Story unlocks last for the session when storage is blocked',()=>{
+  const storage=()=>{throw Error('disabled')};
+  const progress=new Progression(roster,Scoreboard.forRoster(roster,storage),storage);
+  assert.equal(progress.clear(win('oni','story')),'vesper');
+  assert.ok(progress.has('vesper','story'));
+  assert.ok(!progress.has('vesper','standard'));
 });
 
 test('practice starts in both phases take preset timing, record overrides and stay unranked',()=>{

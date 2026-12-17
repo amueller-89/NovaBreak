@@ -34,7 +34,7 @@ function replayPanel(){
     const state=r.initial.practice||r.commands.some(c=>c[1]==='takeControl')?'practice':r.end.state;
     const mode=r.initial.mode?menu.modes[r.initial.mode]+' · ':'';
     const label=compatible?t.state[state]||t.state.other:t.older;
-    const name=developer||progress.has(r.initial.boss)?bossName(r.initial.boss):menu.unknown;
+    const name=developer||progress.has(r.initial.boss,'story')?bossName(r.initial.boss):menu.unknown;
     const when=new Date(date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
     return '<button class="runRow" data-cmd="'+(compatible?'watch/':'download/')+id+'">'+icon(compatible?'play':'save')+
       '<span>'+name+'<small>'+when+'</small></span><span>'+replayTime(r.ticks)+'<small>'+mode+label+'</small></span></button>';
@@ -154,7 +154,7 @@ function resumeBranch(point){
     Object.assign(run,{pattern,seed,phase});
     duel.timeline.inspect=true;
   }
-  board=boards[battleMode][boss.id];
+  board=boards[boss.id];
   show('fight',0,true);
   audioEngine.resync(duel);
   view.paint(duel);

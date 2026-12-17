@@ -17,7 +17,7 @@
 
 ## Completed
 
-- [x] **[Standard and Story Mode](PUBLIC-MODES.md).** Start Battle offers both modes. Standard draws Phrases by Type on each attempt. Story Mode keeps the original order, rhythm previews and gentler J timing. Both modes share unlocks and have separate local boards.
+- [x] **[Standard and Story Mode](PUBLIC-MODES.md).** Start Battle offers both modes. Standard draws Phrases by Type on each attempt. Story Mode keeps the original order, rhythm previews and gentler J timing. Standard unlocks both modes for the next boss and has local boards. Story unlocks Story only.
 
 - [x] **[Ranked scoring](README.md#scoring-and-initials).** Deduct 10,000 points per hit. S requires 95,000 points and no hits. Keep scores and grades earned under the previous rules.
 - [x] **[Export for release](README.md#export-for-release).** Download selected profiles and tuning in one versioned JSON file. Friends can import profile copies. Publishing stays a separate decision.

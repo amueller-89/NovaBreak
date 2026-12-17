@@ -16,7 +16,9 @@ Choose Standard or Story Mode, then pick an unlocked boss. Use the arrow keys an
 | J window | 170 ms | 210 ms |
 | Whiff Lockout from the J press | 460 ms | 340 ms |
 
-Both modes are ranked. They share unlocks, boss HP, three hearts per phase, damage, perfect timing and K and L timing. Standard draws whole Phrases by Type, so the order can vary while familiar patterns stay intact. A fresh draw can still repeat a previous choice. Story Mode lets you practice a predictable sequence with more forgiving J timing.
+Only Standard has high scores. Clear a boss on Standard to unlock the next boss in both modes. A Story Mode clear unlocks the next boss in Story Mode only. Highlighting a Story-only boss selects Story Mode and grays out Standard.
+
+Both modes share boss HP, three hearts per phase, damage, perfect timing and K and L timing. Standard draws whole Phrases by Type, so the order can vary while familiar patterns stay intact. A fresh draw can still repeat a previous choice. Story Mode lets you practice a predictable sequence with more forgiving J timing.
 
 ## Oni-9
 
@@ -56,11 +58,11 @@ The keycaps below the arena show movement, J, K, L and Roll inputs, including at
 | [ or ] | Jump to the previous or next hit |
 | Esc | Return to the previous menu |
 
-Choose **Take control** before the finishing hit to try again from that point. Retry goes back to your chosen point. The original recording stays available. **Rewinding a paused fight makes it unranked**, even if you return to pause and resume. Reviewing a completed fight preserves its score and unlocks. A new Start Battle outside developer mode starts a fresh ranked attempt.
+Choose **Take control** before the finishing hit to try again from that point. Retry goes back to your chosen point. The original recording stays available. **Rewinding a paused fight makes it unranked**, even if you return to pause and resume. Reviewing a completed fight preserves its score and unlocks. A new Standard battle outside developer mode starts a fresh ranked attempt.
 
 Open **Replays** on the title screen for the ten most recent recordings. **Save** keeps a separate copy under Saved. To delete that copy, open it and confirm Remove. Recordings stay in this browser, and local files and the hosted game may have separate libraries. If storage is unavailable or full, use **Export** before leaving the session.
 
-**Export** downloads a .nbr file. **Open .nbr** checks it and opens the viewer. Files contain game inputs, starting options, seed, decisions and verification data. New ranked recordings include the mode and profile version. Review follows the recorded mix, including on takeover. They exclude initials, unrelated keys, screenshots and sound. Imports require compatible combat code and support up to one hour and 16 MiB. Longer local runs can still be rewound. A saved replay from an incompatible version remains available for download.
+**Export** downloads a .nbr file. **Open .nbr** checks it and opens the viewer. Files contain game inputs, starting options, seed, decisions and verification data. New recordings of public fights include the mode and profile version. Review follows the recorded mix, including on takeover. They exclude initials, unrelated keys, screenshots and sound. Imports require compatible combat code and support up to one hour and 16 MiB. Longer local runs can still be rewound. A saved replay from an incompatible version remains available for download.
 
 ## Developer practice
 
@@ -147,7 +149,7 @@ Touch controls support drag steering and four action buttons. The arena is desig
 
 ## Scoring and initials
 
-Only regular victories earn a score. Each boss has a local top ten for each mode. Earlier scores stay on the Standard boards. Switch modes in High Scores without changing your battle selection. The next fight unlocks on victory even if you skip initials. Existing Oni-9 and Vesper scores count toward progression. Developer practice runs skip both scoring and unlocks. Each clear starts at 40,000 points.
+Each boss has a local Standard top ten. Standard victories unlock the next fight even if you skip initials. Story Mode skips scores and initials. Developer practice runs skip both scoring and unlocks. Each Standard clear starts at 40,000 points.
 
 | Score component | Points |
 | --- | --- |
