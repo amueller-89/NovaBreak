@@ -10,7 +10,9 @@ The seed chooses the Call and its whole follow-up together. This keeps the wing 
 
 ## Story Loop
 
-Both phases use eighth notes at 120 BPM (250 ms per count). The Call lasts eight counts including Rests (`·`). Vesper folds her wings for two counts, so the first Echo starts **2.5 seconds after the Call begins**.
+Both phases use eighth notes at 120 BPM (250 ms per count). A new attempt gives the pilot four unscored counts to move. The first note lands about 1.6 seconds after control returns, including on retry. The phase transition and isolated editor tests keep their own lead-ins.
+
+Before every Call, Vesper draws both wings inward and her rose crystal glints on the two quiet cue tones. The gesture lasts 400 ms and releases on count one. The Call lasts eight counts including Rests (`·`). Vesper folds her wings for two counts, so the first Echo starts **2.5 seconds after the Call begins**.
 
 - **Phase one · 280 HP** — Call, breath, Echo.
 - **Phase two · 515 HP · Counterpoint** — Call, breath, Echo, breath, Echo. The wings fold and the track shows `READY` for two counts before each Echo. The second Echo starts 2.5 seconds after the first begins.
@@ -46,13 +48,15 @@ Keep the nocturne ethereal and menacing. Slow chords in D minor continue under t
 
 ## Cinematics
 
-- **Full entrance, 6.5 s.** A folded silhouette descends across the eclipse. The wings open to full span on the bell at 2.1 s. Hold the nameplate, then pull back. Retries go straight to combat. Direct phase two practice keeps its short introduction.
+- **Full entrance, 6.5 s.** A folded silhouette descends across the eclipse. The wings open to full span on the bell at 2.1 s. Hold the nameplate, then pull back. Retries skip the cinematic. Direct phase two practice keeps its short introduction.
 - **Counterpoint, 3.4 s.** Vesper sinks, then three deep wingbeats lift her. The hindwings trail each downstroke. The third beat restores full health and reveals the title. Keep this motion distinct from the small two-count fold between Call and Echo.
 - **Defeat, about 3.5 s.** The winning hit stops the score clock and fades the nocturne. Vesper loses lift, folds around her rose crystal and retreats into silk on a low bell. The cocoon seals at 2.4 s and hangs quietly for 1.1 s before “Vesper defeated” appears below it. No shatter.
 
 The [cinematic poses](../bosses/vesper/motion.js) and [sound cues](../bosses/vesper/audio.js) follow the simulation clock in [attack schedule](../bosses/vesper/attacks.js).
 
 ## What changed
+
+The opening pause shifts the reference clear and its inputs by 120 ticks. Scored time, damage and the spacing between later Calls stay the same.
 
 The original J-only opening gave way to mixed J and K. Phase two gained a second Echo, then a two-count breath between Echoes to split the opening duet’s four consecutive Js into `J J · · J J`. Earlier Calls erased leftover shots, which could cut the post-vault Fan short.
 

@@ -33,7 +33,7 @@ In phase two, the first violet spikes start a three-counter sequence. Tap **L, L
 
 ## Vesper, the Mourning Bell
 
-Listen for eight counts while Vesper's wing lenses play a melody. Echo the pattern once in phase one and twice in phase two. **Rest two counts before each Echo** while her wings close. Each count lasts a quarter of a second. In both phases, parry cyan circles (J) and redirect gold diamonds (K). Dots mark rests. In Story Mode phase one opens with **J · J · K · J ·**. Phase two opens with **J J · K · · J J**.
+Watch for Vesper to draw her wings inward and her rose crystal to glint. When her wings open, listen for eight counts while the lenses play a melody. Echo the pattern once in phase one and twice in phase two. **Rest two counts before each Echo** while her wings close. Each count lasts a quarter of a second. In both phases, parry cyan circles (J) and redirect gold diamonds (K). Dots mark rests. In Story Mode phase one opens with **J · J · K · J ·**. Phase two opens with **J J · K · · J J**.
 
 When the final Echo ends, Vesper takes one hit for the combined damage of every note you answered correctly. Hit every note to crack a lens and cancel the next shower of falling scales and gold beams. If you miss, steer through the gaps and watch for three beams, three counts apart. Tap K as each circle flashes white. Watch for crossing fans and descending spikes between melodies. In the last duet, the wings swap roles.
 

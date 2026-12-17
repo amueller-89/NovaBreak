@@ -32,7 +32,7 @@ const Cinematic={
     this.fight.start?.(this,change);
     this.events=this.fight.score?.(phase)||[];
     this.index=0;
-    this.t=0;
+    this.t=this.fight.startTime?.(this,change)??0;
     if(this.intro)this.emit('intro', {phase,boss:this.boss,recovered:!!change});
   },
   finish(){

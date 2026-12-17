@@ -3,6 +3,8 @@ BOSSES.vesper.Track=class VesperTrack extends Track{
   phaseRoot=73.42;
   interval=VESPER_STEP;
   sustain=true;
+  // Retries skip the intro cue. Keep the lead-in over sustained chords.
+  vesperSolo=true;
   constructor(mixer,phase){
     super(mixer,phase);
     if(this.ctx){
@@ -17,11 +19,11 @@ BOSSES.vesper.Track=class VesperTrack extends Track{
   }
   resumeAt(d){
     this.ending=!!d.death;
-    this.vesperSolo=!!d.change||(!d.index&&!d.loop&&(!d.phase||d.elapsed>0));
+    this.vesperSolo=!!d.change||(!d.index&&!d.loop);
   }
   observe(name,data){
     if(name==='phaseBreak'||name==='intro'&&!data.phase)this.vesperSolo=true;
-    if(name==='duet')this.vesperSolo=false;
+    if(name==='duet'||name==='ring'||name==='scales'||name==='warn')this.vesperSolo=false;
     if(name==='vesperFall'){
       this.ending=true;
       if(this.bed)this.bed.gain.setTargetAtTime(0,this.ctx.currentTime,.18);

@@ -17,8 +17,20 @@ test('Vesper opens on one bell, skips retries and keeps the first Call on time',
   assert.equal(d.act('parry'),false);
   while(d.state==='intro')d.step(tick);
   assert.equal(d.elapsed,0);
-  advance(d,.63);
-  advance(retry,.63);
+  for(const fight of [d,retry]){
+    const x=fight.p.x;
+    fight.step(tick,1);
+    assert.ok(fight.p.x>x);
+    advance(fight,1-tick);
+    assert.equal(fight.elapsed,0);
+    assert.equal(fight.rhythm,null);
+    advance(fight,.19);
+    assert.equal(fight.rhythm,null);
+    advance(fight,.39);
+    assert.equal(fight.rhythm.call,0);
+    advance(fight,.05);
+    assert.equal(fight.rhythm.call,1);
+  }
   assert.deepEqual(d.rhythm,retry.rhythm);
   assert.deepEqual(events,['intro','vesperOpen','duet','chime','duet','chime']);
   const jump=new Duel(undefined,{boss:'vesper',phase:1});
@@ -64,7 +76,7 @@ for(const phase of [0,1]){
     d.b.hp=1;
     d.p.x=40;
     d.p.y=620;
-    advance(d,3);
+    advance(d,4);
     const r=d.rhythm;
     for(const [i,due] of r.beats.entries()){
       while(r.time<due-.01&&d.state==='fight')d.step(tick);
@@ -94,7 +106,7 @@ for(const phase of [0,1]){
       if(event==='warn'||event==='scales')warnings.push(event);
     },{boss:'vesper',phase});
     const phrase=phase?'JJ-K--JJ':'J-J-K-J-';
-    advance(d,d.intro+3);
+    advance(d,d.intro+4);
     assert.equal(d.p.hp,3);
     assert.equal(d.shots.length,0);
     assert.deepEqual(calls.map(([key])=>key),[...phrase.replaceAll('-','')]);
@@ -135,7 +147,7 @@ for(const phase of [0,1]){
           impacts.push(d.t);
         }
       },{boss:'vesper',phase});
-      advance(d,d.intro+3);
+      advance(d,d.intro+4);
       const r=d.rhythm;
       const expected=phase?'JJKJJJJKJJ':'JJKJ';
       for(const [i,due] of r.beats.entries()){
@@ -202,7 +214,7 @@ test('Vesper phase two brings the far Orb into the second L Tell on either wing'
     }
     if(vaults.length%2&&name==='hurt')assert.fail('J then L should clear the overlap');
   },{boss:'vesper',phase:1,retry:true,invulnerable:true});
-  for(let i=0;i<120*56&&vaults.length<4;i++){
+  for(let i=0;i<120*57&&vaults.length<4;i++){
     const s=d.special;
     if(s?.kind==='vault'){
       if(s.left<.05&&!d.p.action)d.press('vault');
@@ -239,7 +251,7 @@ test('Vesper loops both scores, swaps the lead wing and keeps practice unranked'
       assert.deepEqual(r.slots,phase?[...r.melody,...r.melody]:r.melody);
       if(phase)r.melody.forEach((_,i)=>assert.equal(r.beats[i+r.melody.length],r.beats[i]+2.5));
     },{boss:'vesper',phase,invulnerable:true});
-    advance(d,d.intro+(phase?56:46));
+    advance(d,d.intro+(phase?57:47));
     assert.deepEqual(calls,[1,1,1,-1,1]);
     assert.equal(d.p.hp,3);
     assert.ok(d.practice);

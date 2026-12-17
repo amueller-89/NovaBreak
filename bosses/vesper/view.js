@@ -1,5 +1,10 @@
 'use strict';
 const vesperRepeating=d=>d.phase&&d.rhythm?.time>=VESPER_REPEAT_REST;
+// Gather on the two quiet cue tones, then open on the first count.
+function vesperFocus(t){
+  if(t<=0||t>=VESPER_CALL)return 0;
+  return easePose(t/.2)*(1-easePose((t-.24)/(VESPER_CALL-.24)));
+}
 // Reveal each Echo's Rings and prompts only when its two-count breath begins.
 function vesperLimit(d){
   const r=d.rhythm;
@@ -38,19 +43,18 @@ BOSSES.vesper.View=class VesperArena extends Arena{
   enemy(d){
     const c=this.c,b=d.b,r=d.rhythm,img=this.vesper;
     if(!img.naturalWidth)return;
-    const t=r?.time||0;
+    const t=r?.time||0,focus=vesperFocus(t);
     const echo=vesperRepeating(d)?VESPER_REPEAT:VESPER_ECHO;
     const fold=easePose((t-echo+VESPER_BREATH)/.28)*(1-easePose((t-echo+.13)/.19));
     const entry=d.state==='intro'&&!d.change?easePose(d.intro/1.7):0;
-    c.save();c.translate(b.x,b.y+14+fold*9-entry*100);
+    c.save();c.translate(b.x,b.y+14+fold*9-entry*100+focus*8);
     this.glow(0,0,194,d.phase?'#f055994d':'#92ffe538');
     c.scale(.277,.277);c.translate(-836,-350);
     for(const side of [-1,1]){
       c.save();
       if(side===1){c.translate(1672,0);c.scale(-1,1)}
       const goldWing=side===d.goldSide;
-      const entrance=r?1-easePose((t-(side===r.side?.24:.04))/.32):0;
-      const open=1-.73*fold-.34*entrance;
+      const open=1-.73*fold-.24*focus;
       const col=goldWing?gold:aqua;
       let pulse=goldWing&&d.special?.volley&&d.special.kind==='redirect'?1-d.special.left/d.special.duration:0;
       if(r)r.slots.forEach(({i,key},j)=>{
@@ -59,7 +63,7 @@ BOSSES.vesper.View=class VesperArena extends Arena{
         if(age>=0)pulse=Math.max(pulse,1-age/.23);
       });
       c.translate(785,305);
-      c.rotate(.067*Math.sin(this.time*3.6)+fold*.23+pulse*.06);
+      c.rotate(.067*Math.sin(this.time*3.6)*(1-focus)+fold*.23+pulse*.06+focus*.13);
       c.scale(open,1);c.translate(-785,-305);
       c.save();c.clip(mothWing);
       c.drawImage(img,0,0);c.restore();
@@ -85,6 +89,11 @@ BOSSES.vesper.View=class VesperArena extends Arena{
     if(b.flash>0)c.filter='brightness(1.9)';
     c.drawImage(img,0,0);c.restore();
     this.glow(836,350,b.flash>0?215:112,b.flash>0?'#ffffff':'#ff5386aa');
+    if(focus){
+      c.globalAlpha*=focus;
+      this.glow(836,350,145,'#ffb3da');
+      this.path([[836,293],[844,342],[905,350],[844,358],[836,407],[828,358],[767,350],[828,342]],'#fff9e6');
+    }
     c.restore();
   }
   melody(d){

@@ -48,6 +48,11 @@ function vesperScore(phase){
 
 const VesperFight={
   titleAt:VESPER_REVEAL,score:vesperScore,resultsDelay:1.1,
+  startTime(d,change){
+    // Four quiet counts at the start of an attempt. Phase breaks and
+    // isolated editor clips already have their own lead-in.
+    return change||(d.pattern&&d.pattern.scope!=='full')?0:-4*VESPER_STEP;
+  },
   start(d){
     d.lensBreak=0;d.goldSide=1;d.cleanEcho=false;
   },

@@ -104,8 +104,12 @@ class Duel {
     this.tick++;
     if(this.state!=='fight'||this.freeze>0)return this.scene(dt);
     if(this.stage?.hold?.(this))return;
-    this.t+=dt;
-    this.elapsed+=dt;
+    // Negative phase time lets the pilot move before scored play begins.
+    if(this.t<0)this.t=this.t+dt>=-1e-8?0:this.t+dt;
+    else{
+      this.t+=dt;
+      this.elapsed+=dt;
+    }
     const {p,b}=this;
     b.flash=Math.max(0,b.flash-dt);
     b.y=167+Math.sin(this.elapsed*2.7)*10;

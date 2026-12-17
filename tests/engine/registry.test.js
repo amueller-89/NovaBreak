@@ -37,11 +37,32 @@ test('classic scripts register the same complete roster in browser and Node orde
     }
   }
 });
+test('Vesper keeps background bells out of the retry lead-in and restores them after the duet',()=>{
+  const run=load('vesper');
+  run(`
+    const track=new BOSSES.vesper.Track({},0);
+    const notes=[];
+    track.voice=hz=>notes.push(hz);
+    track.beatAt(3,.75);
+  `);
+  assert.equal(run('notes.length'),0);
+  assert.equal(run("track.observe('duet',{});track.beatAt(3,.75);notes.length"),3);
+  assert.equal(run('track.resumeAt({index:0,loop:0});track.beatAt(3,.75);notes.length'),3);
+});
+test('Vesper gathers her wings only during the lead-in and opens on the first count',()=>{
+  const run=load('vesper');
+  assert.equal(run('vesperFocus(0)'),0);
+  assert.ok(run('vesperFocus(.1)>0 && vesperFocus(.1)<1'));
+  assert.equal(run('vesperFocus(.22)'),1);
+  assert.ok(run('vesperFocus(.32)>0 && vesperFocus(.32)<1'));
+  assert.equal(run('vesperFocus(VESPER_CALL)'),0);
+  assert.equal(run('vesperFocus(VESPER_ECHO)'),0);
+});
 test('Vesper can hide the duet bar in developer practice independently of Rings and prompts',()=>{
   const run=load('vesper');
   run(`
     const d=new Duel(undefined,{boss:'vesper',practice:true,retry:true});
-    for(let i=0;i<360;i++)d.step(RULES.step);
+    for(let i=0;i<480;i++)d.step(RULES.step);
     const screen=Object.create(BOSSES.vesper.View.prototype);
     const draws=[];
     screen.config={hints:true};

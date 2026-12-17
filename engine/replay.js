@@ -24,9 +24,11 @@ function historicalRules(Base,priorK){
 }
 class Replay{
   static publicModesSim='80d94b6ae29538b28e9231e7';
+  static beforeVesperLead='9a2971c4f96101ce9d279689';
   static compatible(recorded,current){
     const {publicModesSim}=Replay;
-    if(current==='9a2971c4f96101ce9d279689'&&recorded!==current)current=publicModesSim;
+    if(current==='f37d5ca77aab8b1e4cbb65b9'&&recorded!==current)current=Replay.beforeVesperLead;
+    if(current===Replay.beforeVesperLead&&recorded!==current)current=publicModesSim;
     return !!current&&(recorded===current||
       (current===publicModesSim&&recorded===fixedOrderSim)||
       ([publicModesSim,fixedOrderSim].includes(current)&&(recorded===priorHealth||ReplayLog.predatesLives(recorded)))||
@@ -39,6 +41,14 @@ class Replay{
     this.tape=tape;
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
     if(tape.initial.pattern||tape.initial.mode)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
+    if(tape.initial.boss==='vesper'&&Replay.compatible(tape.simulation,Replay.beforeVesperLead)){
+      this.Simulation=class extends this.Simulation{
+        phaseStart(...args){
+          super.phaseStart(...args);
+          this.t=0;
+        }
+      };
+    }
     if(tape.simulation===priorHealth||ReplayLog.predatesLives(tape.simulation))
       this.Simulation=historicalRules(this.Simulation,tape.simulation==='3fcf9e0f76ad0c7da87fd281');
     this.log=new ReplayLog({index:true,inspect,simulation:tape.simulation});

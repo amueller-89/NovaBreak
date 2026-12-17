@@ -116,7 +116,7 @@ test('Vesper public modes set the bar independently of practice preferences and 
   function render(mode,bar,hints){
     const d=start(mode,0,0);
     d.mode=mode;
-    for(let i=0;i<360;i++)d.step(tick);
+    for(let i=0;i<480;i++)d.step(tick);
     screen.config={hints,vesperDuetBar:bar};
     screen.rhythm(d);
     return draws.splice(0);
