@@ -28,9 +28,11 @@ class Replay{
   static beforeVesperLead='da62aaa1a0bd0e3d08d183b1';
   static beforeStandardBurns='d7c9ea4b5a7947c3111053e3';
   static beforeOniMix='8031c78449ecae7d6097a0a9';
+  static beforeColorCheck='5e8575008dbfadcf5cac9318';
   static compatible(recorded,current){
     const {publicModesSim}=Replay;
-    if(current==='5e8575008dbfadcf5cac9318'&&recorded!==current)current=Replay.beforeOniMix;
+    if(current==='ed01f995d753f4473925a75c'&&recorded!==current)current=Replay.beforeColorCheck;
+    if(current===Replay.beforeColorCheck&&recorded!==current)current=Replay.beforeOniMix;
     if(current===Replay.beforeOniMix&&recorded!==current)current=Replay.beforeStandardBurns;
     if(current===Replay.beforeStandardBurns&&recorded!==current)current=Replay.beforeVesperLead;
     if(current===Replay.beforeVesperLead&&recorded!==current)current=Replay.spaceRollSim;

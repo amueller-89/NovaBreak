@@ -8,19 +8,21 @@ const Patterns=require('../../engine/patterns.js');
 const PatternDuel=require('../../engine/pattern-duel.js');
 const {publicProfile}=Patterns.adapters.oni;
 const previousStandard=772651083;
+const mixedStandard=2837809472;
 
-test('Oni-9 Story preserves Original and Standard can draw every lane and Ring Phrase second',()=>{
+test('Oni-9 Story preserves Original and Standard keeps all 14 phase-one second Phrases',()=>{
   const original=Patterns.original('oni');
   const story=publicProfile('story'),standard=publicProfile('standard');
   assert.deepEqual(story,original);
   for(const p of [story,standard])Patterns.validate('oni',0,'profile',p);
   assert.deepEqual(standard.phases[0].slots[0].phrase.moves,original.phases[0].slots[0].phrase.moves);
-  assert.deepEqual(standard.phases[1].slots[3],original.phases[1].slots[3]);
+  const mixed=publicProfile('standard',mixedStandard);
+  assert.deepEqual(standard.phases[0],mixed.phases[0]);
   const previous=publicProfile('standard',previousStandard);
   const all=previous.phases.flatMap(p=>p.slots.flatMap(Patterns.candidates));
   const choices=all.filter(p=>p.moves.some(m=>m.kind==='lanes'||m.kind==='rhythm'));
   assert.equal(choices.length,14);
-  for(const {slots} of standard.phases){
+  for(const {slots} of mixed.phases){
     const pool=Patterns.candidates(slots[1]);
     assert.equal(pool.length,choices.length);
     for(const p of choices){
@@ -32,6 +34,46 @@ test('Oni-9 Story preserves Original and Standard can draw every lane and Ring P
   standard.phases[0].slots[1].pool[0].moves.length=0;
   assert.deepEqual(publicProfile('story'),original);
   assert.ok(publicProfile('standard').phases[0].slots[1].pool[0].moves.length);
+});
+
+test('Color Check 2 groups five, six and seven Rings around two mixed counter sets',()=>{
+  const phase=publicProfile('standard').phases[1];
+  assert.deepEqual(phase.slots.map(s=>s.type),[
+    'rings-5','react-3','','hands','rings-6','react-4','crossfire','rings-7','lanes'
+  ]);
+  for(const [index,count,variants] of [[1,3,6],[5,4,10]]){
+    const {pool}=phase.slots[index];
+    assert.equal(pool.length,variants);
+    for(const {moves} of pool){
+      assert.equal(moves.length,count);
+      assert.deepEqual(new Set(moves.map(m=>m.kind)),new Set(['K','L']));
+      assert.ok(pool.some(p=>p.moves.every((m,i)=>m.kind!==moves[i].kind&&
+        m.at===moves[i].at&&m.tell===moves[i].tell)));
+      for(const [i,m] of moves.entries()){
+        assert.ok(m.tell>=.77&&m.tell<=1.15);
+        if(i)assert.ok(m.at+m.tell-moves[i-1].at-moves[i-1].tell>=.92-tick);
+      }
+    }
+  }
+});
+
+test('pre-Color Check replays retain the mixed phase two through seek and takeover',()=>{
+  const Replay=require('../../engine/replay.js');
+  const Recording=require('../../engine/recording.js');
+  const simulation=require('../../tools/version.js')();
+  const timeline=new Timeline({record:true,build:'old',simulation:'5e8575008dbfadcf5cac9318'});
+  const opts={boss:'oni',mode:'standard',phase:1,retry:true,infiniteHealth:true,profileVersion:mixedStandard};
+  assert.throws(()=>new PatternDuel(undefined,opts),/version/);
+  const d=new PatternDuel(undefined,{...opts,inspection:true,timeline});
+  advance(d,16);
+  const load=d=>new Replay(Recording.parse(JSON.stringify(d.timeline.tape(d)),simulation),simulation);
+  const replay=load(d);
+  assert.deepEqual(replay.duel.capture(),d.capture());
+  assert.equal(replay.seek(120).sequence[0].p.types,'overdrive');
+  const branch=replay.branch(360);
+  advance(branch,5);
+  assert.equal(branch.pattern.hash,mixedStandard);
+  assert.deepEqual(load(branch).duel.capture(),branch.capture());
 });
 
 for(const [version,dodge] of [['d7c9ea4b5a7947c3111053e3',15],['8031c78449ecae7d6097a0a9',30]]){
@@ -87,23 +129,28 @@ test('Oni-9 Standard repeats each seed and redraws through the normal Loop decis
   }
 });
 
-test('Oni-9 public Loops leave all dodges, count-ins and counters playable after every second Phrase',()=>{
+test('Oni-9 public Loops leave all dodges, count-ins and counter variations playable',()=>{
   for(const mode of ['standard','story'])for(const phase of [0,1]){
-    const seen=new Set(),total=mode==='standard'?14:1;
-    for(let seed=0;seed<64&&seen.size<total;seed++){
+    const colorCheck=mode==='standard'&&phase===1;
+    const seen=new Set(),total=mode==='story'?1:colorCheck?16:14;
+    for(let seed=0;seed<128&&seen.size<total;seed++){
       const rhythms=[],impacts=[];
       const d=new PatternDuel((type,e)=>{
         if(type==='rhythm')rhythms.push(e);
         if(type==='impact')impacts.push(e.success);
       },{boss:'oni',mode,phase,retry:true,seed,infiniteHealth:true,tuning:{damage:25}});
-      const id=d.sequence[1].p.id;
-      if(seen.has(id))continue;
-      seen.add(id);
-      assert.notEqual(d.sequence[2].p.id,id);
+      const ids=(colorCheck?[1,5]:[1]).map(i=>d.sequence[i].p.id);
+      if(ids.every(id=>seen.has(id)))continue;
+      ids.forEach(id=>seen.add(id));
+      assert.notEqual(d.sequence[2].p.id,ids[0]);
       const events=type=>d.events.filter(e=>e.type===type);
       const lanes=events('lanes').length,counters=events('special').length;
       const notes=events('rhythm').map(e=>e.args[0].length);
       assert.ok(lanes>=1&&notes.length>=2);
+      if(colorCheck){
+        assert.equal(counters,7);
+        assert.deepEqual(notes,[5,6,7]);
+      }
       for(let i=0;i<40/tick&&!d.loop;i++){
         const {special:s,rhythm:r,lanes:l}=d;
         if(s?.cued&&!d.p.action)d.act(s.kind);

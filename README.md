@@ -32,7 +32,9 @@ Each parry catches the single closest bullet within reach. The others keep flyin
 
 When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. The rings track you through movement and rolls. In Story Mode the dots below the boss health bar preview the rhythm, starting with **tap, tap, tap … tap-tap**.
 
-In phase two, watch for the three-counter sequence. Tap **L, L, K** at a steady pace, two beats apart. Vault both spike waves, redirect the gold beam, then move into the gap between the striped lanes.
+In Standard, phase two opens with five Rings. Read the next three attacks one at a time. Press **K** for gold or **L** for violet on the white flash. Either color can repeat and the spacing changes. After the lanes and Fans, answer six Rings and four more counters. Crossfire leads into seven Rings.
+
+In Story Mode, the first violet spikes in phase two start **L, L, K**. Vault twice and redirect the gold beam, two beats apart, then move into the gap between the striped lanes.
 
 ## Vesper, the Mourning Bell
 
@@ -185,4 +187,4 @@ Open [How to Play](text/how-to-play.js) or find another screen in the [text dire
 
 Standard gives J a 170 ms window and 460 ms Lockout from the press on a Whiff. Story Mode gives 210 ms and 340 ms respectively. A regular J deals 7 damage and a perfect J deals 11. For an Orb, the distance from the pilot’s center to the Orb’s near edge at the catch determines the result. Up to 26 px is perfect and over 26 through 42 px is regular. K and L each deal 20. Both specials are active for 220 ms. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
 
-Oni-9's four ring patterns use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. For a Ring on any boss, J within ±38 ms of the beat is perfect. The rest of the J window is regular, up to ±85 ms in Standard and ±105 ms in Story Mode. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.
+Oni-9's Ring sequences use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. For a Ring on any boss, J within ±38 ms of the beat is perfect. The rest of the J window is regular, up to ±85 ms in Standard and ±105 ms in Story Mode. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.

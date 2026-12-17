@@ -30,11 +30,14 @@ Double L into K replaced the first solo L in phase two. Impacts at 11.97, 12.88 
 
 Story plays Original in fixed order with dots previewing each Ring sequence. Standard hides the strip above the action. Read the two clicks, visor and closing Rings around the pilot.
 
-In both phases the [second Slot](../bosses/oni-9/patterns.js) can draw any of seven lane or seven Ring Phrases with equal weight. Phase one keeps the same three Fans and gives the last Fan another 0.75 s to reach the pilot before a count-in can recall it. Phase two opens with the Spiral, Fans and K.
+**Phase one.** The [second Slot](../bosses/oni-9/patterns.js) can draw any of seven lane or seven Ring Phrases with equal weight. Give the last of the three opening Fans another 0.75 s to reach the pilot before a count-in can recall it. Keep Lane into L after Twin hands.
 
 - **Rings.** The third Slot always draws Rings to clear stray shots before the next dodge. Consecutive sequences use different rhythms. Later Ring Slots draw from the same seven choices. The pool includes the four Story sequences above plus `J · · J J · J J`, `J J · J J · J J` and `J J J · J · J J J`.
 - **Lanes.** Draw from Lane shift, Lane into L, Petal lanes, both Crossfire variations and both Twin Spirals. Crossfire can switch hands and group its five Fans into three then two. Twin Spirals can reverse together. The late phase-two dodge draws Petal lanes or either Twin Spirals variation.
-- **Anchors.** Phase one keeps Lane into L after Twin hands. Phase two keeps double L into K followed by Crossfire. Double K can become K into L.
+
+**Core Overdrive · Color Check 2.** Open with five Rings and three K/L counters. Lane shift and Twin hands give the player a movement break before six Rings and four counters. Follow Crossfire with seven Rings, then Petal lanes or Twin Spirals. Each Ring Slot draws a rhythm with the corresponding number of taps.
+
+Teach the player to read each gold or violet Tell. The three-counter set has six variations and the four-counter set has ten. Each timing pattern has a counterpart with the colors reversed. Tells last 770–1,150 ms and impacts are 920–1,290 ms apart. The first playtest had 17 counters per Loop and left little room for Rings. Keeping seven counters brings all three Ring sequences into a typical clear.
 
 ## Staging and sound
 
@@ -46,7 +49,7 @@ Frame the [horned mask and crimson armor](../ART.md#bosspng) against the night s
 
 ## Open playtest questions
 
-Can a new player recognize the switch from dodging to J by the first count-in, including with sound muted? After double L into K, can they find the next gap as the alternating Fans start?
+Can a new player recognize the switch from dodging to J by the first count-in, including with sound muted? In Standard, can they switch from six Rings to reading four individual K/L Tells?
 
 See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](../README.md#starting-balance). In [attack schedule](../bosses/oni-9/attacks.js), inspect the returned `score(phase)` after all timing shifts. The internal `ring` event fires a Bloom. `rhythm` starts a Ring Phrase.
 

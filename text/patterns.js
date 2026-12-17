@@ -1,5 +1,6 @@
 'use strict';
 const PATTERN_TEXT={
+  oniColorCheck:{name:'Color Check 2',warmup:'Warm-up',change:'Switch',rings:'Rings'},
   original:'Original',names:{
     oni:[['Opening Fans','Lane shift','First Rings','Spiral','Single K','Twin hands','Lane into L','Second Rings','Petal drift','Reverse spiral','Closing K'],
       ['Spiral into K','Third Rings','Petal lanes','Double L into K','Crossfire','Double K','Final Rings','Twin spirals','L • Fans • K']],

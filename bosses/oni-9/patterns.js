@@ -1,6 +1,7 @@
 'use strict';
 {
   const P=typeof module==='undefined'?Patterns:require('../../engine/patterns.js');
+  const labels=(typeof module==='undefined'?PATTERN_TEXT:require('../../text/patterns.js')).oniColorCheck;
   const hand=[0,[-1,0,1]],repeat=[6,1,24,1],interval=[.16,.06,2,.005];
   // Each alternate keeps its source Phrase's boundaries and shot count.
   function pair(phase,index,type,edit){
@@ -40,6 +41,69 @@
     }
     for(const slot of [first.slots[7],second.slots[6]])pool(slot,'rings',rings);
   }
+  function drawSlot(type,pool){
+    return {...P.slot(structuredClone(pool[0])),type,pool};
+  }
+  // Tells and gaps in ms. Mirror each sequence so its timing never gives
+  // away whether the next flash needs a redirect or a vault.
+  function reactions(name,lead,rest,sets){
+    const type='react-'+sets[0][0].length;
+    const pool=[];
+    for(const [keys,tells,gaps] of sets){
+      for(const mirror of [false,true]){
+        const notes=[...keys].map(k=>mirror?(k==='K'?'L':'K'):k);
+        let at=lead;
+        const moves=notes.map((kind,i)=>{
+          const move={kind,at:at/1000,tell:tells[i]/1000};
+          at+=tells[i]+(gaps[i]??rest);
+          return move;
+        });
+        const id='oni-'+type+'-'+notes.join('').toLowerCase();
+        pool.push({id,name:name+' · '+notes.join(' '),types:type,tags:'reaction, counters',
+          weight:1,wait:false,duration:at/1000,moves});
+      }
+    }
+    return drawSlot(type,pool);
+  }
+  function colorCheck(profile){
+    const [first,second]=profile.phases;
+    const slots=second.slots;
+    profile.id='oni-color-check-2';
+    profile.name=labels.name;
+    profile.tags='Oni-9, Rings, K, L, reaction';
+    function rings(count,lead=0){
+      const type='rings-'+count;
+      const pool=structuredClone(slots[6].pool.filter(p=>p.moves[0].notes.replaceAll('-','').length===count));
+      for(const p of pool){
+        const r=p.moves[0];
+        p.id+='-color2';
+        p.types=type;
+        r.at+=lead;
+        p.duration+=lead;
+        p.name=count+' '+labels.rings+' · '+[...r.notes].join(' ').replaceAll('-','·');
+      }
+      return drawSlot(type,pool);
+    }
+    const warmup=reactions(labels.warmup,500,500,[
+      ['KKL',[1120,920,1030],[190,260]],
+      ['KLK',[1060,1040,880],[240,150]],
+      ['KLL',[1150,860,970],[180,290]]
+    ]);
+    const change=reactions(labels.change,200,450,[
+      ['KKLL',[1020,810,960,840],[180,250,130]],
+      ['KLKL',[980,940,780,870],[240,140,190]],
+      ['KLKK',[1050,820,910,770],[150,260,160]],
+      ['KLLK',[1000,900,790,930],[160,140,280]],
+      ['KKLK',[1020,780,900,840],[170,270,120]]
+    ]);
+    const lanes=P.slot(structuredClone(first.slots[1].phrase));
+    const fans=structuredClone(first.slots[5]);
+    for(const p of [fans.phrase,...fans.pool]){
+      p.duration=4.2;
+      p.id+='-break';
+    }
+    second.slots=[rings(5,.5),warmup,lanes,fans,rings(6),change,slots[4],rings(7,.35),slots[7]];
+  }
   P.adapters.oni={
     eighth:30/132,
     publicProfile(mode,version){
@@ -54,7 +118,6 @@
 
         pair(second,0,'overdrive',([spiral])=>{spiral.angle=-.08});
         pair(second,1,'rings',([r])=>{r.notes='JJ-JJ-JJ'});
-        // Double L into K always leads into the lane dodge.
         pair(second,4,'crossfire',moves=>{
           reverse(moves);
           // Answer the lane dodge with three Fans, a break, then two.
@@ -66,8 +129,11 @@
         pair(second,5,'counters',([,last])=>{last.kind='L'});
         pair(second,6,'final',([r])=>{r.notes='JJJ-J-JJJ'});
         pair(second,7,'spirals',reverse);
-        // Recordings from before the mixed draw keep their original decisions.
-        if(version!==772651083)mix(first,second);
+        // Earlier recordings pin either the original or the mixed opening.
+        if(version!==772651083){
+          mix(first,second);
+          if(version!==2837809472)colorCheck(profile);
+        }
       }
       return P.validate('oni',0,'profile',profile);
     },
