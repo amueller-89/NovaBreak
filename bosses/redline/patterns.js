@@ -58,6 +58,33 @@
   }
   P.adapters.redline={
     Stage:Track,eighth:1/3,opening:n=>n?0:2,
+    publicProfile(mode){
+      const profile=P.original('redline');
+      if(mode==='standard'){
+        profile.id='standard-redline';
+        for(const phase of profile.phases){
+          const [first,second,rest]=phase.slots.slice(phase.opening);
+          // Shift the Crossing Tells against the same kick, snare and Rest.
+          // Share IDs across both Slots so draw can avoid the previous Run.
+          const runs=[1,2,3].map(count=>{
+            const p=structuredClone(first.phrase);
+            p.moves.find(m=>m.kind==='cross').at=count/3;
+            return {...p,id:phase.id+'-run-'+count,types:'run'};
+          });
+          first.type=second.type='run';
+          first.pool=runs;
+          second.pool=structuredClone(runs);
+          rest.type='break';
+          // Widen, hold or tighten the three Fans at the same firing speed.
+          rest.pool=[[.14,.16,.18],[.16,.16,.16],[.18,.16,.14]].map((spreads,i)=>{
+            const p=structuredClone(rest.phrase);
+            p.moves.filter(m=>m.kind==='fan').forEach((m,j)=>m.spread=spreads[j]);
+            return {...p,id:phase.id+'-break-'+i,types:'break'};
+          });
+        }
+      }
+      return P.validate('redline',0,'profile',profile);
+    },
     catalog:{taps:{notes:['JJ-'.repeat(6)]},cross:{period:[6,2,12,1],lead:[3.25,.5,10,.025],repeat:[1,1,12,1],track:[0,[0,1,2]]},
       fan:{count:[13,1,39,1],speed:[394,100,850,1],spread:[.16,.01,.8,.001]},K:P.spec.K,L:P.spec.L},
     check(p,check,draft){
