@@ -6,12 +6,12 @@ Oni-9 opens Nova Break. A first clear unlocks Vesper. Teach **when to pick one O
 
 - **Fans.** Stand still for the opening Fan’s large center Orb. Each Fan aims at release. J returns one Orb and resets on success. Neighboring shots stay live, so pick a gap and dodge red Burns.
 - **Striped lanes.** Double-tap left or right to roll out of the targeted stripe. Stay in the gap through the 0.48 s strike. The Tell shrinks from 1.28 s to 1.06 s in phase two.
-- **Ring Phrases.** Oni-9 recalls stray shots once, draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Dots preview the rhythm. Rings follow through rolls. A miss leaves the next beat in place.
+- **Ring Phrases.** Oni-9 recalls stray shots once, draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Rings follow through rolls. A miss leaves the next beat in place.
 - **K and L.** Redirect gold or vault violet on the white flash. Each counter has a 220 ms window and returns 20 damage. A successful K resets immediately. L retains its cooldown.
 
-## Current Loops
+## Story and Original Loops
 
-Times are seconds of active combat from each Loop’s start. The first J lands 0.91 s after the count-in begins. Each symbol is an eighth note at 132 BPM (227 ms). Ring timing allows ±85 ms, with ±38 ms for perfect.
+Times are seconds of active combat from each Loop’s start. The first J lands 0.91 s after the count-in begins. Each symbol is an eighth note at 132 BPM (227 ms). The [public timing presets](../PUBLIC-MODES.md) allow ±85 ms for Standard and ±105 ms for Story Mode. Perfect stays at ±38 ms.
 
 | Phase | First J | Phrase |
 | --- | ---: | --- |
@@ -25,6 +25,15 @@ Times are seconds of active combat from each Loop’s start. The first J lands 0
 **Core Overdrive · 360 HP · 31.53 s.** A Spiral overlaps two Fans before K and the first Phrase. Lanes, Petals and Fans lead into **double L into K**. Next come lanes with five alternating Fans, double K and the second Phrase. Finish with lanes, opposing Spirals from both hands, L, three Fans and K.
 
 Double L into K replaced the first solo L in phase two. Impacts at 11.97, 12.88 and 13.79 s leave two beats between counters, enough for L’s 680 ms cooldown. An extra eighth note after K gave both [simulated pilots](../tests/bosses/oni-9.test.js) room to clear the following Fans.
+
+## Standard
+
+The [public profiles](../bosses/oni-9/patterns.js) keep the same Slot lengths and shot counts. Story plays Original in fixed order with dots previewing each Ring sequence. Standard hides the strip above the action. Read the two clicks, visor and closing Rings around the pilot.
+
+Standard opens with the same three Fans, lane dodge and first Ring sequence. Each variable Slot draws one of two equally weighted Phrases per Loop from the fight seed. The first and last J stay on the same counts, so the next Tell always has the same lead time.
+
+- **Phase one.** Either Spiral can reverse direction. Twin hands can start from either side. The second Ring sequence can instead go `J · · J J · J J`.
+- **Phase two.** The opening Spiral can reverse with a wider turn. The first Ring sequence can go `J J · J J · J J`. Keep Petals and double L into K fixed. Crossfire can start from the opposite hand and group its five Fans into three then two. Double K can become K into L. The final Rings can go `J J J · J · J J J`. The two closing Spirals can reverse together.
 
 ## Staging and sound
 
