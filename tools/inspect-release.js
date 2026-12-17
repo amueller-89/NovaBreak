@@ -5,6 +5,7 @@ const {isDeepStrictEqual}=require('node:util');
 const Release=require('../dev/release.js');
 const {TUNING}=require('../engine/rules.js');
 const Patterns=require('../engine/patterns.js');
+const PatternDuel=require('../engine/pattern-duel.js');
 
 function inspect(path){
   if(!path)throw Error('Expected a release JSON path');
@@ -25,7 +26,10 @@ function inspect(path){
     });
   }
   for(const [key,value] of Object.entries(file.tuning)){
-    const base=TUNING[key][0];
+    // Release files carry selected values without a mode. Show both baselines.
+    const standard=key==='dodge'?PatternDuel.standardDodge:TUNING[key][0];
+    const story=PatternDuel.storyTiming[key]??TUNING[key][0];
+    const base=standard===story?standard:'Standard '+standard+' / Story '+story;
     if(key==='dodge'){
       for(const [boss,share] of Object.entries(value))console.log(boss,key,base,'→',share);
     }else console.log(key,base,'→',value);

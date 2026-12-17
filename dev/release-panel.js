@@ -23,12 +23,12 @@ function releasePanel(store){
     return '<label>'+bossName(boss)+'<select data-profile="'+boss+'"><option value="">'+t.skip+'</option>'+options.join('')+'</select></label>';
   });
   const field=(key,boss)=>{
-    const value=boss?shares[boss]:tuningSource(key)[key];
-    const base=(tuningMode()==='story'?PatternDuel.storyTiming[key]:undefined)??TUNING[key][0];
+    const value=boss?modeShares[tuningMode()][boss]:tuningSource(key)[key];
+    const base=boss?defaultShare(tuningMode()):(tuningMode()==='story'?PatternDuel.storyTiming[key]:undefined)??TUNING[key][0];
     const label=boss?bossName(boss):practiceText.sliders[key];
     const change=value!==base?'<small>'+base+' → </small>':'';
     const name=boss?' aria-label="'+formatText(practiceText.bossDodge,{boss:label})+'"':'';
-    return '<label><input type="checkbox" data-key="'+key+'" data-boss="'+(boss||'')+'"'+name+' value="'+value+'">'+
+    return '<label><input type="checkbox" data-base="'+base+'" data-key="'+key+'" data-boss="'+(boss||'')+'"'+name+' value="'+value+'">'+
       label+'<span>'+change+value+' '+escapeHTML(tuningUnit(key))+'</span></label>';
   };
   const shared=Object.keys(TUNING).filter(k=>k!=='dodge').map(k=>field(k));
@@ -53,7 +53,7 @@ function releasePanel(store){
     form.onchange=update;
     for(const button of form.querySelectorAll('button'))button.onclick=()=>{
       const mode=button.dataset.pick;
-      for(const c of checks)c.checked=mode==='all'||mode==='changed'&&Number(c.value)!==TUNING[c.dataset.key][0];
+      for(const c of checks)c.checked=mode==='all'||mode==='changed'&&c.value!==c.dataset.base;
       update();
     };
     save.onclick=()=>{

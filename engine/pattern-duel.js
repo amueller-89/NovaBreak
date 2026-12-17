@@ -2,6 +2,7 @@
 const patternModel=typeof module==='undefined'?Patterns:require('./patterns.js');
 const PatternBase=typeof module==='undefined'?Duel:require('./duel.js').Duel;
 class PatternDuel extends PatternBase{
+  static standardDodge=30;
   static storyTiming=Object.freeze({window:210,miss:340});
   static followThroughTicks=3*120;
   static phraseScope(scope){return ['phrase','neighbors','context'].includes(scope)}
@@ -55,8 +56,8 @@ class PatternDuel extends PatternBase{
     opts.timeline?.checkpoint(this);
   }
   resolveTuning(values){
-    if(this.mode!=='story')return super.resolveTuning(values);
-    const base=PatternDuel.storyTiming;
+    if(!this.mode)return super.resolveTuning(values);
+    const base=this.mode==='standard'?{dodge:this.constructor.standardDodge}:PatternDuel.storyTiming;
     return this.practice?super.resolveTuning({...base,...values}):{...super.resolveTuning(),...base};
   }
   static restore(s,emit){

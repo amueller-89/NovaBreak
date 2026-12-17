@@ -9,16 +9,28 @@ const storyTiming={...PatternDuel.storyTiming};
 for(const key in storyTiming){
   if(Number.isFinite(preferences.storyTiming?.[key]))storyTiming[key]=tuneValues(preferences.storyTiming)[key];
 }
-const shares=Object.fromEntries(Object.keys(BOSSES).map(id=>[id,tuneValues({dodge:preferences.shares?.[id]}).dodge]));
+function defaultShare(mode){
+  return mode==='standard'?PatternDuel.standardDodge:TUNING.dodge[0];
+}
+function loadShares(mode){
+  return Object.fromEntries(Object.keys(BOSSES).map(id=>{
+    // Older saves wrote every slider, including untouched 15% defaults.
+    const old=preferences.shares?.[id];
+    const saved=preferences.modeShares?.[mode]?.[id]??(old===TUNING.dodge[0]?undefined:old);
+    const dodge=Number.isFinite(saved)?tuneValues({dodge:saved}).dodge:defaultShare(mode);
+    return [id,dodge];
+  }));
+}
+const modeShares={standard:loadShares('standard'),story:loadShares('story')};
 function tuningMode(){return duel?.mode||practiceMode}
 function tuningSource(key,mode=tuningMode()){
   return mode==='story'&&Object.hasOwn(storyTiming,key)?storyTiming:settings;
 }
 function bossTuning(id,mode=tuningMode()){
-  return {...settings,...(mode==='story'?storyTiming:{}),dodge:shares[id]};
+  return {...settings,...(mode==='story'?storyTiming:{}),dodge:modeShares[mode][id]};
 }
 function persistTuning(){
-  try{localStorage[tuningKey]=JSON.stringify({settings,storyTiming,shares,rate})}catch{}
+  try{localStorage[tuningKey]=JSON.stringify({settings,storyTiming,modeShares,rate})}catch{}
   if(duel?.practice)duel.tune(bossTuning(duel.boss));
   if(frozen&&duel?.practice)view.paint(duel);
   transport();
@@ -39,7 +51,7 @@ function tuningPanel(){
   const slider=(key,boss)=>{
     const [,min,max,step]=TUNING[key];
     const label=t.sliders[key],unit=escapeHTML(tuningUnit(key));
-    const value=boss?shares[boss]:tuningSource(key)[key];
+    const value=boss?modeShares[tuningMode()][boss]:tuningSource(key)[key];
     return '<label class="dial"><span>'+(boss?bossName(boss):label)+'</span><output>'+value+' '+unit+'</output>'+
       '<input type="range" aria-label="'+(boss?formatText(t.bossDodge,{boss:bossName(boss)}):label)+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-key="'+key+'" data-boss="'+(boss||'')+'"></label>';
   };
@@ -61,7 +73,7 @@ function bindTuning(){
   for(const slider of document.querySelectorAll('.dial input')){
     slider.oninput=()=>{
       const {key,boss}=slider.dataset;
-      if(boss)shares[boss]=slider.valueAsNumber;
+      if(boss)modeShares[tuningMode()][boss]=slider.valueAsNumber;
       else tuningSource(key)[key]=slider.valueAsNumber;
       slider.previousElementSibling.value=slider.value+' '+tuningUnit(key);
       persistTuning();
@@ -77,7 +89,7 @@ function bindTuning(){
 }
 function resetTuning(){
   Object.assign(settings,tuneValues());
-  for(const id in shares)shares[id]=settings.dodge;
+  for(const mode in modeShares)for(const id in modeShares[mode])modeShares[mode][id]=defaultShare(mode);
   Object.assign(storyTiming,PatternDuel.storyTiming);
   practiceSeed=null;
   config.standardDuetBar=false;

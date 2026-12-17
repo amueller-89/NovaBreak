@@ -6,12 +6,13 @@ To play locally, open **index.html** from a copy of the repository. No server or
 
 ## Start Battle
 
-Choose a mode above the boss portraits, then pick an unlocked boss. Use the arrow keys and Enter, click or tap. Press Enter twice from the title to go straight into Oni-9 with the current selection.
+Choose Standard or Story Mode, then pick an unlocked boss. Use the arrow keys and Enter, click or tap. Press Enter twice from the title to go straight into Oni-9 with the current selection.
 
 | | Standard (default) | Story Mode |
 | --- | --- | --- |
 | Attack order | A fresh mix on each start and retry | Original fixed order |
 | Rhythm previews on Oni-9 and Vesper | Hidden | Visible |
+| Red orbs (Burns) | 30% | 15% |
 | J window | 170 ms | 210 ms |
 | Whiff Lockout from the J press | 460 ms | 340 ms |
 
@@ -25,7 +26,7 @@ Every point of damage comes from returning an attack. The faint gray outline on 
 
 Each parry catches the single closest bullet within reach. The others keep flying, so choose a gap before you counter a dense volley. A successful parry resets immediately and grants no invulnerability.
 
-**Parry cyan orbs and dodge red ones.** Red orbs cannot be parried. Move around them or roll through them. They make up 15% of ordinary shots, distributed in a repeatable pattern each phase. Cyan timing rings, Vesper's scales and melody, and special counters keep their original defenses.
+**Parry cyan orbs and dodge red ones.** Red orbs cannot be parried. Move around them or roll through them. They make up 30% of ordinary shots in Standard and 15% in Story Mode, distributed in a repeatable pattern each phase. Cyan timing rings, Vesper's scales and melody, and special counters keep their original defenses.
 
 When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. In Story Mode the dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
 
@@ -65,7 +66,7 @@ Open **Replays** on the title screen for the ten most recent recordings. **Save*
 
 Click the sword hilt on the title screen. **Start Battle** now offers **Phase 1** and **Phase 2** for every boss, including locked fights. Choose Standard or Story Mode as your starting preset. A starred profile replaces that boss’s attack schedule and appears under its name. All developer runs are unranked.
 
-Open **Settings → Tuning**, use the gear on Start Battle or in combat, or press **T**. The J window, missed J lockout and Vesper duet bar have separate defaults and overrides per preset. Other practice sliders carry across both modes.
+Open **Settings → Tuning**, use the gear on Start Battle or in combat, or press **T**. The red orb rate per boss, J window, missed J lockout and Vesper duet bar have separate defaults and overrides per preset. Other practice sliders carry across both modes.
 
 Leave Seed blank for a fresh Standard draw or enter an unsigned 32-bit number for repeatable practice. Story Mode keeps its fixed order. In Review, open **Inspect** for the tick, fight clock, attack and hit selector, collision outlines, simultaneous threats and input log. Use **Reuse seed** for subsequent practice starts. Set A and B, enter a lead-in and select **Loop** to study a passage. To compare responses, take control twice from the same saved tick. During combat you can set boss HP or apply your practice tuning and infinite health on takeover.
 

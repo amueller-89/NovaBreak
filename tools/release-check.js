@@ -69,6 +69,6 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await page.locator('#patternImport').setInputFiles(mixed.path);
   await act('dialog/ok');
   assert.deepEqual(await page.evaluate(()=>[editor.store.state.rows.length,editor.store.current('oni')?.data.name,
-    !!editor.store.current('vesper'),shares.redline,settings.lives]),[3,'Friend <3',false,15,3]);
+    !!editor.store.current('vesper'),modeShares.standard.redline,settings.lives]),[3,'Friend <3',false,30,3]);
   console.log(mode,'selective downloads, profile copy, defaults, mobile width and ranked isolation OK');
 }).catch(e=>{console.error(e);process.exitCode=1});

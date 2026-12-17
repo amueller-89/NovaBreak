@@ -3,9 +3,9 @@ const {Duel,RULES,tick}=require('./helpers.js');
 const PatternDuel=require('../engine/pattern-duel.js');
 // Estimate the crossing point from the visible velocity. Move toward the
 // middle to avoid red shots and roll if one gets too close.
-function sidestep({p,shots}){
-  const threat=shots.some(a=>a.dodge&&a.vy>0&&p.y>a.y&&p.y-a.y<160&&
-    Math.abs(a.x+a.vx*(p.y-a.y)/a.vy-p.x)<a.r+p.core+14);
+function sidestep({p,shots},ahead=160,margin=14){
+  const threat=shots.some(a=>a.dodge&&a.vy>0&&p.y>a.y&&p.y-a.y<ahead&&
+    Math.abs(a.x+a.vx*(p.y-a.y)/a.vy-p.x)<a.r+p.core+margin);
   return threat?(p.x<640?1:-1):0;
 }
 function defend({p,shots},threshold){
@@ -57,7 +57,9 @@ function playStage(boss,threshold,timeline,seed=0,mode){
         if(action)d.act(action);
       }
     }
-    d.step(RULES.step,sidestep(live),steer(d));
+    // Give the pilot more room to clear consecutive Burns before a TV switch.
+    const early=boss==='deadair'&&d.tuning.dodge>=30;
+    d.step(RULES.step,early?sidestep(live,200,26):sidestep(live),steer(d));
   }
   return d;
 }

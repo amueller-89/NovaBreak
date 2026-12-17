@@ -9,6 +9,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   const cmd=name=>button(name).click();
   const snap=name=>page.screenshot({path:dir+'/'+build+'-'+name+'.png'});
   const slider=page.locator('input[data-key="window"]');
+  const burns=page.locator('input[data-key="dodge"][data-boss="oni"]');
   const home=async()=>{await press('Escape');await cmd('title')};
   await cmd('guide');
   assert.equal(await page.locator('.guide .row').count(),5);
@@ -19,6 +20,10 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   assert.equal(await page.locator('.phases button').count(),8);
   assert.equal(await page.locator('#panel input, #panel nav [data-cmd=tuning]').count(),0);
   await snap('start');
+  await cmd('tuning');
+  assert.equal(await burns.inputValue(),'30');
+  await burns.press('ArrowRight');
+  await press('Escape');
   await press('ArrowRight');await press('ArrowDown');await press('Enter');
   assert.deepEqual(await page.evaluate(()=>[duel.boss,duel.phase,duel.mode,duel.practice]),['redline',1,'standard',true]);
   await home();
@@ -33,6 +38,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
     await snap('start-'+width);
     await button('tuning').tap();
     assert.equal(await slider.inputValue(),'210');
+    assert.equal(await burns.inputValue(),'15');
     await press('Escape');
     assert.equal(await button('mode/story').getAttribute('aria-pressed'),'true');
     await button('play/vesper/1').tap();
@@ -60,10 +66,20 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   await press('Escape');await press('Escape');await cmd('title');
   await cmd('start');await cmd('mode/standard');await cmd('play/oni/0');
   assert.deepEqual(await page.evaluate(()=>[duel.mode,duel.seed,duel.tuning.window,duel.practice]),['standard',124,170,true]);
+  assert.equal(await page.evaluate(()=>duel.tuning.dodge),31);
   await home();await page.locator('#hilt').click();await cmd('start');
   assert.equal(await page.locator('.phases').count(),0);
   assert.equal(await page.locator('.opponent.locked').count(),3);
   await cmd('mode/story');await cmd('play/oni/0');
   assert.deepEqual(await page.evaluate(()=>[duel.tuning.window,duel.practice,duel.infiniteHealth]),[210,false,false]);
+  await home();
+  await page.evaluate(()=>localStorage[tuningKey]=JSON.stringify({shares:{oni:15,redline:0,vesper:47}}));
+  await page.reload();await page.locator('#hilt').click();await cmd('start');await cmd('tuning');
+  const values=()=>page.locator('input[data-key="dodge"]').evaluateAll(list=>list.map(el=>el.valueAsNumber));
+  assert.deepEqual(await values(),[30,47,0,30]);
+  await cmd('defaults');
+  assert.deepEqual(await values(),[30,30,30,30]);
+  await press('Escape');await cmd('mode/story');await cmd('tuning');
+  assert.deepEqual(await values(),[15,15,15,15]);
   console.log(build,'guide, practice cards, Settings, gear, presets and ranked isolation OK');
 },{hasTouch:true}).catch(e=>{console.error(e);process.exitCode=1});

@@ -17,6 +17,13 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   assert.deepEqual(await page.locator('.battleMode').allTextContents(),await page.evaluate(()=>[MENUS.modes.standard,MENUS.modes.story]));
   assert.equal(await button('mode/standard').getAttribute('aria-pressed'),'true');
   await page.evaluate(async()=>{await document.fonts.ready});
+  const layout=async side=>{
+    const standard=await button('mode/standard').boundingBox(),story=await button('mode/story').boundingBox();
+    const card=await button('play/oni/0').boundingBox();
+    assert.ok(standard.x>0&&story.y>standard.y&&Math.abs(standard.x-story.x)<2);
+    assert.ok(side?story.x+story.width<card.x:story.y+story.height<card.y);
+  };
+  await layout(true);
   await snap('select');
   await press('Enter');
   const seed=await page.evaluate(()=>duel.seed);
@@ -27,6 +34,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   await page.setViewportSize({width:740,height:360});
   await button('start').tap();
   await button('mode/story').tap();
+  await layout(true);
   await snap('landscape');
   await button('play/oni/0').tap();
   const order=()=>page.evaluate(()=>duel.sequence.map(q=>q.p.id));
@@ -37,9 +45,10 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   await home();
   await page.setViewportSize({width:375,height:720});
   await button('start').click();await button('mode/standard').click();
+  await layout(false);
   await snap('portrait');
   await page.setViewportSize({width:1280,height:720});
-  await press('ArrowUp');await press('ArrowRight');await press('Enter');
+  await press('ArrowLeft');await press('ArrowDown');await press('Enter');
   assert.equal(await button('mode/story').getAttribute('aria-pressed'),'true');
   await press('Escape');
   // Give the browser the same seed as the input pilot, after checking real retries.
@@ -56,6 +65,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
       await button('mode/'+mode).click();
       await button('play/'+boss+'/0').click();
       assert.deepEqual(await page.evaluate(()=>[duel.boss,duel.mode,duel.practice,duel.p.hp]),[boss,mode,false,3]);
+      assert.equal(await page.evaluate(()=>duel.tuning.dodge),mode==='standard'?30:15);
       await page.evaluate(async()=>{
         await Promise.all(Object.values(art).filter(a=>a instanceof Image).map(a=>a.decode()));
       });

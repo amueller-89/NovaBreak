@@ -26,9 +26,11 @@ class Replay{
   static publicModesSim='80d94b6ae29538b28e9231e7';
   static spaceRollSim='9a2971c4f96101ce9d279689';
   static beforeVesperLead='da62aaa1a0bd0e3d08d183b1';
+  static beforeStandardBurns='d7c9ea4b5a7947c3111053e3';
   static compatible(recorded,current){
     const {publicModesSim}=Replay;
-    if(current==='d7c9ea4b5a7947c3111053e3'&&recorded!==current)current=Replay.beforeVesperLead;
+    if(current==='8031c78449ecae7d6097a0a9'&&recorded!==current)current=Replay.beforeStandardBurns;
+    if(current===Replay.beforeStandardBurns&&recorded!==current)current=Replay.beforeVesperLead;
     if(current===Replay.beforeVesperLead&&recorded!==current)current=Replay.spaceRollSim;
     if(current===Replay.spaceRollSim&&recorded!==current)current=publicModesSim;
     return !!current&&(recorded===current||
@@ -43,6 +45,11 @@ class Replay{
     this.tape=tape;
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
     if(tape.initial.pattern||tape.initial.mode)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
+    if(tape.initial.mode==='standard'&&Replay.compatible(tape.simulation,Replay.beforeStandardBurns)){
+      this.Simulation=class extends this.Simulation{
+        static standardDodge=15;
+      };
+    }
     if(tape.initial.boss==='vesper'&&Replay.compatible(tape.simulation,Replay.beforeVesperLead)){
       this.Simulation=class extends this.Simulation{
         static restore(snapshot,emit){

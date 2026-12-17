@@ -11,6 +11,7 @@ test('Vesper replays from before the opening pause keep their original first not
   const Replay=require('../../engine/replay.js');
   const current=require('../../tools/version.js')();
   class PreviousVesper extends PatternDuel{
+    static standardDodge=15;
     get fight(){return {...super.fight,startTime:undefined}}
   }
   for(const mode of ['standard','story']){

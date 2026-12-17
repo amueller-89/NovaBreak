@@ -1,12 +1,13 @@
 # Standard and Story Mode
 
-The two public choices belong on Start Battle, directly above the existing boss selection. Default to Standard. Make both options prominent with keyboard, mouse and touch support. No new editor, profile browser, import step or sharing feature. Keep the existing developer flow independent.
+The two public choices belong on Start Battle, stacked vertically in a separate panel beside the boss selection. Stack the panel above the cards on narrow screens. Default to Standard. Make both options prominent with keyboard, mouse and touch support. No new editor, profile browser, import step or sharing feature. Keep the existing developer flow independent.
 
 | Rule | Standard | Story Mode |
 | --- | --- | --- |
 | Fight arrangement | Seeded choices from authored Type pools | Original fixed order |
 | Start and retry | Fresh seed on every attempt | Repeatable order |
 | Oni-9 and Vesper rhythm preview strips | Hidden | Visible |
+| Red orbs (Burns) | 30% | 15% |
 | J window | 170 ms | 210 ms |
 | Whiff Lockout from press | 460 ms | 340 ms |
 | Hearts per phase | 3 | 3 |

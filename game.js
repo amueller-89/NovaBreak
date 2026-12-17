@@ -165,10 +165,12 @@ function show(next,index=0,preserve=false){
       art.loadPracticeArt();
       body='<button class="gear" data-cmd="tuning" aria-label="'+practiceText.tuning+'" title="'+practiceText.tuningShortcut+'">'+icon('cog')+'</button>';
     }
+    buttons='<div class="modePanel">';
     for(const mode of modes){
       buttons+='<button class="battleMode" aria-pressed="'+(mode===(developer?practiceMode:battleMode))+'" data-cmd="mode/'+mode+'">'+
         '<span>'+menu.modes[mode]+'</span></button>';
     }
+    buttons+='</div>';
     for(const id of developer?Object.keys(BOSSES):roster){
       if(!developer&&!progress.has(id)){
         buttons+='<button class="opponent locked" disabled><div class="portrait">'+menu.unknownIcon+'</div><span>'+menu.unknown+'</span></button>';
@@ -271,12 +273,14 @@ function begin(options,retry=false){
   view=new boss.View(art);
   endDelay=0;
   audioEngine.restart(boss.id,run.phase||0);
-  duel=new (run.mode||run.pattern?PatternDuel:Duel)((type,info)=>{
+  // Plain Duel runs fixed reference inputs with the original tuning.
+  const patterned=run.mode||run.pattern;
+  duel=new (patterned?PatternDuel:Duel)((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
   },{seed:run.mode==='story'?0:developer&&practiceSeed!==null?practiceSeed:recordingId(),
     timeline:new Timeline({record:true,inspect:!!run.editor,build:NOVA_BUILD,simulation:NOVA_SIM}),
-    ...run,retry,infiniteHealth:developer&&infiniteHealth,tuning:developer?bossTuning(run.boss,run.mode||practiceMode):undefined});
+    ...run,retry,infiniteHealth:developer&&infiniteHealth,tuning:developer&&patterned?bossTuning(run.boss,run.mode||practiceMode):undefined});
   if(run.testHP)duel.setBossHP(run.testHP);
   if(run.pattern?.scope==='context'){
     // Advance the actual phase, retaining target selection, crossings, Ghosts
@@ -479,10 +483,12 @@ document.addEventListener('keydown',e=>{
     const vertical=['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key);
     const last=choices.length-1,perBoss=developer?2:1,columns=2*perBoss;
     const first=modes.length;
-    if(!vertical)select(selected+step,true);
-    else if(selected<first)select(step<0?last:Math.min(first+selected*perBoss,last-perBoss),true);
-    else if(selected===last)select(step>0?0:first+Math.floor((last-first-1)/columns)*columns,true);
-    else if(step<0&&selected<first+columns)select(Math.floor((selected-first)/perBoss),true);
+    const current=modes.indexOf(developer?practiceMode:battleMode);
+    if(selected<first)select(vertical?(selected+step+first)%first:first,true);
+    else if(!vertical&&step<0&&selected!==last&&(selected-first)%columns===0)select(current,true);
+    else if(!vertical)select(selected+step,true);
+    else if(selected===last)select(step>0?current:first+Math.floor((last-first-1)/columns)*columns,true);
+    else if(step<0&&selected<first+columns)select(current,true);
     else select(Math.min(last,selected+step*columns),true);
     choices[selected].scrollIntoView({block:'nearest'});
   } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)||ui==='scores'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(key)){

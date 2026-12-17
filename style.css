@@ -77,7 +77,8 @@ kbd{font:inherit;border-radius:4px;padding:.05em .4em;border:1px solid #d6e0ffab
  #transport{top:auto;bottom:104%;font-size:16px}
 }
 #overlay{display:grid;place-items:center;background:#02061bc2;backdrop-filter:blur(6px);z-index:3;overflow:auto;touch-action:pan-y;padding:12px}
-#panel{position:relative;width:min(92vw,480px);background:linear-gradient(135deg,#151f40,#060a1ff7 75%);box-shadow:inset 0 3px var(--aqua),0 0 0 1px #48618a,0 16px 70px #0007;padding:clamp(20px,4vh,46px) clamp(24px,4vw,48px);text-align:center;animation:appear .16s ease-out}
+#panel{position:relative;width:min(92vw,480px);padding:clamp(20px,4vh,46px) clamp(24px,4vw,48px);text-align:center;animation:appear .16s ease-out}
+#panel,#panel .modePanel{background:linear-gradient(135deg,#151f40,#060a1ff7 75%);box-shadow:inset 0 3px var(--aqua),0 0 0 1px #48618a,0 16px 70px #0007}
 @keyframes appear{from{transform:translateY(12px);opacity:.5}}
 #panel.wide{width:min(94vw,640px)}
 #panel :is(.close,.gear){position:absolute;top:14px;font-size:18px;width:32px}
@@ -204,7 +205,17 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 #panel[data-screen="bosses"] nav>button:last-child{grid-column:1/-1;justify-self:center;width:50%}
 #panel[data-screen="bosses"] h2{margin-bottom:.36em}
 #panel[data-screen="bosses"] .opponent{height:clamp(116px,22vh,200px)}
-#panel nav .battleMode{height:clamp(48px,7.5vh,68px);justify-content:center;padding:0 4%;font-size:clamp(15px,min(3.9vw,3vh),26px)}
+.modePanel{grid-column:1/-1;display:grid;gap:7px;padding:0 5%}
+@media (max-width:659px){#panel .modePanel{background:none;box-shadow:none}}
+#panel nav .battleMode{height:clamp(40px,6.6vh,52px);justify-content:center;padding:0 4%;font-size:clamp(15px,2.7vh,21px)}
+@media (min-width:660px){
+ #panel[data-screen="bosses"]{
+  --side:clamp(166px,24vw,280px);--gap:clamp(14px,2vw,28px);
+  margin-left:calc(var(--side) + var(--gap));width:min(780px,94vw - var(--side) - var(--gap));
+ }
+ #panel .modePanel{position:absolute;right:calc(100% + var(--gap));width:var(--side);top:50%;transform:translateY(-50%);gap:clamp(9px,1.3vw,16px);padding:clamp(16px,2vw,30px) clamp(14px,1.8vw,22px)}
+ #panel nav .battleMode{height:clamp(48px,8vh,72px);justify-content:flex-start;padding-left:9%;font-size:clamp(13px,1.95vw,23px)}
+}
 #panel nav .battleMode:after{display:none}
 #panel nav .battleMode:before{transform:skew(-7deg)}
 .battleMode span{display:flex;align-items:center;gap:.45em}
@@ -262,7 +273,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
  #panel[data-screen="bosses"] .locked{font-size:clamp(12px,2.4vw,16px)}
  #panel[data-screen="bosses"] .portrait{width:34%;height:76%}
  #panel[data-screen="bosses"] .locked .portrait{font-size:clamp(36px,12vh,54px);width:22%}
- #panel[data-screen="bosses"] .opponent small{font-size:clamp(8px,1.55vw,12px)}
+ #panel[data-screen="bosses"] .opponent small{font-size:clamp(8px,1.4vw,12px)}
  #panel[data-screen="bosses"] nav>button:last-child{height:34px}
 }
 

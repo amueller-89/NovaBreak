@@ -15,6 +15,9 @@ const log=()=>new Timeline({record:true,build:'test',simulation});
 const load=t=>new Replay(Recording.parse(JSON.stringify(t),simulation),simulation);
 const start=opts=>new PatternDuel(undefined,{mode:'standard',retry:true,timeline:log(),...opts});
 const roster=Object.keys(BOSSES);
+class PreviousDuel extends PatternDuel{
+  static standardDodge=15;
+}
 
 test('fingerprint includes the profile engine and all public adapters',()=>{
   for(const name of ['engine/patterns','engine/pattern-duel','bosses/oni-9/patterns','bosses/vesper/patterns',
@@ -23,11 +26,11 @@ test('fingerprint includes the profile engine and all public adapters',()=>{
   }
 });
 
-test('public presets differ only in J timing and reject local profile overrides',()=>{
+test('public presets set Burn share and J timing and reject local overrides',()=>{
   const tuning={window:80,miss:900,damage:250,lives:8};
   const normal=start({tuning}),story=start({mode:'story',tuning});
-  assert.deepEqual(normal.tuning,new Duel().tuning);
-  assert.deepEqual(story.tuning,{...normal.tuning,window:210,miss:340});
+  assert.deepEqual(normal.tuning,{...new Duel().tuning,dodge:30});
+  assert.deepEqual(story.tuning,{...new Duel().tuning,window:210,miss:340});
   for(const d of [normal,story]){
     d.tune(tuning);
     d.act('parry');
@@ -99,7 +102,7 @@ test('mode, profile version, decisions and seed are verified on import',()=>{
 test('previous public recordings keep immediate neutral rolls in either mode',()=>{
   for(const mode of ['standard','story']){
     const timeline=new Timeline({record:true,build:'old',simulation:'80d94b6ae29538b28e9231e7'});
-    const d=start({mode,timeline});
+    const d=new PreviousDuel(undefined,{mode,timeline,retry:true});
     d.press('roll');
     d.step(tick,0,-1);
     assert.deepEqual([d.p.x,d.p.y],[646,546]);
@@ -157,9 +160,49 @@ test('practice starts in both phases take preset timing, record overrides and st
 test('recordings from the Space roll build still verify in both modes',()=>{
   for(const mode of ['standard','story']){
     const timeline=new Timeline({record:true,build:'old',simulation:'9a2971c4f96101ce9d279689'});
-    const d=start({mode,timeline});
+    const d=new PreviousDuel(undefined,{mode,timeline,retry:true});
     d.press('roll',0,0,true);
     step(d,120);
     assert.deepEqual(load(timeline.tape(d)).duel.capture(),d.capture());
   }
+});
+
+test('ordinary shots in both phases are 30% Burns in Standard and 15% in Story',()=>{
+  for(const boss of roster)for(const mode of ['standard','story']){
+    const expected=mode==='standard'?30:15;
+    const d=start({boss,mode,tuning:{dodge:100}});
+    for(const phase of [0,1]){
+      if(phase)d.phaseStart(phase);
+      d.tune({dodge:0});
+      const offset=d.shots.length;
+      for(let i=0;i<100;i++){
+        d.fire(640,240,0,180);
+        d.fire(640,240,0,180,8,0,true);
+      }
+      const shots=d.shots.slice(offset);
+      assert.equal(shots.filter(a=>a.dodge).length,expected);
+      assert.ok(shots.every(a=>!a.scale||!a.dodge));
+    }
+    const practice=start({boss,mode,practice:true,tuning:{lives:6}});
+    assert.equal(practice.tuning.dodge,expected);
+    practice.tune({dodge:7});
+    assert.equal(practice.tuning.dodge,7);
+  }
+});
+
+test('15% Standard replays preserve their Burn pattern through seeking and takeover',()=>{
+  const timeline=new Timeline({record:true,build:'old',simulation:'d7c9ea4b5a7947c3111053e3'});
+  const d=new PreviousDuel(undefined,{mode:'standard',retry:true,timeline});
+  step(d,600);
+  const tape=timeline.tape(d);
+  const replay=load(tape);
+  assert.deepEqual(replay.duel.capture(),d.capture());
+  assert.equal(replay.seek(240).tuning.dodge,15);
+  const fork=replay.branch(360);
+  assert.equal(fork.tuning.dodge,15);
+  fork.tune({dodge:45});
+  step(fork,120);
+  assert.deepEqual(load(fork.timeline.tape(fork)).duel.capture(),fork.capture());
+  tape.initial.tuning.dodge=30;
+  assert.throws(()=>load(tape),/invalid/);
 });

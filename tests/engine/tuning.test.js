@@ -52,7 +52,7 @@ test('the pilot circle must fit between lane and beam edges',()=>{
     assert.equal(train.stage.unsafe(train.p),core===21);
   }
 });
-test('the ranked 15% pattern repeats across retries and ignores practice settings',()=>{
+test('the legacy 15% pattern repeats across retries and ignores practice settings',()=>{
   const ranked=new Duel(undefined,{tuning:{dodge:100,damage:300,miss:1000}});
   const pattern=series(ranked);
   assert.equal(pattern.filter(Boolean).length,15);
