@@ -51,6 +51,7 @@ Each existing conversation has a dedicated checkout. Use the thread title to fin
 | Thread | Branch |
 | --- | --- |
 | Nova Break — Core | `main` |
+| Nova Break — Pattern Editor | `codex/pattern-editor` |
 | Nova Break — Oni-9 | `codex/oni-9` |
 | Nova Break — Vesper | `codex/vesper` |
 | Nova Break — Redline | `codex/redline` |
@@ -69,5 +70,5 @@ Unless the user asks otherwise, finish requested changes in the same thread, inc
 
 1. Run `node --test` and `node build.js` in your checkout. The generated offline `Nova Break.html` stays ignored. Commit only the relevant project changes.
 2. Fetch `origin` again. If `origin/main` advanced, merge it into your branch, resolve conflicts and repeat both checks on the combined result.
-3. On a boss branch, push that branch with `git push -u origin HEAD`. Publish from your own checkout with `git push origin HEAD:main`. Core publishes from `main` with `git push origin main`. Use regular fast-forward pushes only. If another thread publishes first, repeat the integration, tests and push. Never force-push or switch another worktree's branch.
+3. On a boss or Pattern Editor branch, push that branch with `git push -u origin HEAD`. Publish from your own checkout with `git push origin HEAD:main`. Core publishes from `main` with `git push origin main`. Use regular fast-forward pushes only. If another thread publishes first, repeat the integration, tests and push. Never force-push or switch another worktree's branch.
 4. GitHub Pages serves the root of `main`. Verify the [live game](https://amueller-89.github.io/NovaBreak/) after publishing gameplay or presentation changes. A boss push updates the remote. Core fast-forwards its own checkout and rebuilds the offline game when it next syncs.

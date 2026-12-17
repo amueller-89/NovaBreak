@@ -56,6 +56,6 @@ Test attention and positioning. Three TVs fill the arena, but only one channel i
 
 Use the [shared glossary](GLOSSARY.md) for mechanics, attack patterns and rhythm notation. Track open work and possible directions in the [roadmap](ROADMAP.md).
 
-Use **Nova Break — Core** for shared mechanics, menus, scoring, practice tools and releases. Use each boss thread for its patterns, balance, animation and music. Record decisions that should survive a fresh thread here. Keep exact controls and balance tables in the [README](README.md) and art references in [ART.md](ART.md).
+Use **Nova Break — Core** for shared mechanics, menus, scoring, practice tools and releases. Use **Nova Break — Pattern Editor** for the developer editor, profile library and editing tools. Use each boss thread for its patterns, balance, animation and music. Record decisions that should survive a fresh thread here. Keep exact controls and balance tables in the [README](README.md) and art references in [ART.md](ART.md).
 
 Core works on `main`. Each boss has its own branch and Git worktree so all four can develop in parallel. Each boss owns its attack patterns, art references, animation, soundtrack and focused tests. The shared engine handles combat, timing, nameplate holds, victory labels and score eligibility. See the [architecture guide](ARCHITECTURE.md) for boundaries and [AGENTS.md](AGENTS.md) for branch assignments, merging, testing and publishing.
