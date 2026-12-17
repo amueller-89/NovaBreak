@@ -4,11 +4,11 @@ Nova Break is a boss-only bullet hell game. The pilot deals damage by returning 
 
 ## Core
 
-- **Make retries teach something.** Patterns repeat in a learnable order. Aim and lane placement can respond to the pilot. A player should be able to explain what hit them and what to try next.
+- **Make retries teach something.** Story Mode repeats the original order with rhythm previews on Oni-9 and Vesper and a gentler J. Standard draws complete Phrases by Type on each attempt, including retries. Keep each Phrase recognizable and every join playable. Aim and lane placement can respond to the pilot. A player should be able to explain what hit them and what to try next.
 - **Make positioning matter.** J catches one eligible projectile per press. Success resets the parry immediately and leaves the pilot vulnerable to nearby shots. A miss costs recovery time. Cyan shots can be parried. Red shots require movement or a roll. The faint gray outline on the pilot shows the actual hitbox.
 - **Give each action a clear job.** Double-tap a direction to roll through ordinary danger. Closing cyan rings follow the pilot through movement and rolls and demand a timed J. K redirects gold attacks. A successful K resets immediately for the next press. L vaults violet spikes descending from above. Keep those shapes distinct even in a crowded field.
 - **Let the finishing hit land.** Phase one ends with a boss-specific reaction. Clear danger, bring the pilot back to center, restore full health and reveal phase two. Pause the score clock throughout. Reserve the full shatter for victory.
-- **Reward mastery.** Each phase starts with three hearts. Deduct 10,000 points per hit across the whole fight. Reward fast clears and perfect parries. Reserve S for no-hit clears worth at least 95,000 points. Keep three-letter local boards per boss. Practice settings, infinite health and phase jumps stay separate from scores and unlocks. Infinite health preserves normal hit feedback and recovery.
+- **Reward mastery.** Each phase starts with three hearts. Deduct 10,000 points per hit across the whole fight. Reward fast clears and perfect parries. Reserve S for no-hit clears worth at least 95,000 points. Keep separate three-letter local boards for each boss and mode. Practice settings, infinite health and phase jumps stay separate from scores and unlocks. Infinite health preserves normal hit feedback and recovery.
 
 ## Art and sound
 
@@ -22,7 +22,7 @@ Use pose, sound and motion to announce an attack before impact. A player should 
 
 ## Bosses
 
-Start Battle shows all four slots. Each ranked victory reveals the next boss in order — Oni-9, Vesper, Redline and Dead Air. Locked slots show only a question mark and “Unknown threat”. Each boss name links to its thread’s design notes.
+Start Battle offers Standard by default and Story Mode directly above all four slots. A ranked victory in either mode reveals the next boss in order — Oni-9, Vesper, Redline and Dead Air. Locked slots show only a question mark and “Unknown threat”. Each boss name links to its thread’s design notes.
 
 ### [Oni-9](design/oni-9.md)
 

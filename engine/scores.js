@@ -43,6 +43,13 @@ function readBoard(raw){
 }
 
 class Scoreboard{
+  static forMode(roster,mode,storage){
+    return Object.fromEntries(roster.map(boss=>{
+      const key=boss==='oni'?SCORE_KEY:'novaBreak.'+boss+'.v1';
+      const board=new Scoreboard(storage,mode==='standard'?key:key+'.story');
+      return [boss,Object.assign(board,{boss,mode})];
+    }));
+  }
   constructor(storage,key=SCORE_KEY){
     this.storage=storage;
     this.key=key;

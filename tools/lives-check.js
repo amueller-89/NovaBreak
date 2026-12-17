@@ -38,7 +38,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   assert.equal(await page.evaluate(()=>review.reader.duel.p.hp),9);
   await page.locator('#watchBack').click();
   await cmd('title');await page.locator('#hilt').click();
-  await cmd('start');await cmd('play/oni/0');
+  await cmd('start');await cmd('mode/story');await cmd('play/oni/0');
   assert.deepEqual(await page.evaluate(()=>[duel.practice,duel.p.hp]),[false,3]);
   // Use the real ranked fight and save flow in the disposable browser.
   await page.evaluate(({inputs,steps})=>{
@@ -58,7 +58,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await cmd('save');
   await screenshot('board');
   await page.reload();
-  await cmd('scores');
+  await cmd('scores');await cmd('swapMode');
   assert.equal(await page.evaluate(()=>board.rows[0].total),require('../tests/fixtures/oni.json').expected.score.total);
   await page.setViewportSize({width:375,height:720});
   await screenshot('mobile-board');

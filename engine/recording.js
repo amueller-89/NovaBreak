@@ -26,7 +26,9 @@ const Recording={
     if(!int(t.ticks,this.maxTicks))throw Error('size');
     const init=t.initial;
     const custom=Object.hasOwn(init,'pattern');
-    fields(init,'seed boss phase practice retry infiniteHealth tuning'+(custom?' pattern':''));
+    const builtIn=Object.hasOwn(init,'mode');
+    fields(init,'seed boss phase practice retry infiniteHealth tuning'+(custom?' pattern':builtIn?' mode profileVersion':''));
+    if(builtIn)check(t.simulation===simulation&&['standard','story'].includes(init.mode)&&int(init.profileVersion));
     if(custom){
       check(init.practice===true);
       try{

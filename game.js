@@ -7,12 +7,12 @@ const audioEngine=new Soundtrack(config);
 const art=new ArtBank($('screen'),config,coarse);
 let view=art;
 const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
-const boards=Object.fromEntries(roster.map(id=>[id,new Scoreboard(()=>localStorage,
-  id==='oni'?SCORE_KEY:'novaBreak.'+id+'.v1')]));
-const boardId=()=>roster.find(id=>board===boards[id]);
-const progress=new Progression(roster,boards,()=>localStorage);
-const nextBoard=()=>roster[(roster.indexOf(boardId())+1)%progress.count];
-let board=boards.oni,justUnlocked=null;
+const modes=['standard','story'];
+let battleMode='standard';
+const boards=Object.fromEntries(modes.map(mode=>[mode,Scoreboard.forMode(roster,mode,()=>localStorage)]));
+const progress=new Progression(roster,boards.standard,()=>localStorage);
+let board=boards.standard.oni,justUnlocked=null;
+const nextBoard=()=>roster[(roster.indexOf(board.boss)+1)%progress.count];
 let result=null,saved=null,letter=0,initials=RESULTS.startingLetters;
 let run={};
 const keys=new Set(),rollGesture=new KeyboardRoll();
@@ -69,7 +69,7 @@ function leaderTable(){
   }).join('');
   const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+results.grades[rank]+'</b> '+
     (min?formatText(rank==='S'?results.cleanMinimum:results.minimum,{thousands:min/1000}):results.lowest)+'</span>').join('');
-  const notice=board.temporary?results.temporary:board.rows.length?results.local:formatText(results.first,{boss:bossName(boardId())});
+  const notice=board.temporary?results.temporary:board.rows.length?results.local:formatText(results.first,{boss:bossName(board.boss)});
   return '<div class="targets" aria-label="'+results.thresholds+'">'+targets+'</div><table class="board"><thead><tr>'+
     results.columns.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div class="notice">'+notice+'</div>';
 }
@@ -167,7 +167,11 @@ function show(next,index=0,preserve=false){
     heading=replayText.library;sub=menu.title;wide=true;
     ({body,buttons}=replayPanel());
   }else if(next==='bosses'){
-    wide=true;heading=menu.selectBoss;sub=menu.duel;
+    wide=true;heading=menu.start;sub=menu.selectBoss;
+    for(const mode of modes){
+      buttons+='<button class="battleMode" aria-pressed="'+(mode===battleMode)+'" data-cmd="mode/'+mode+'">'+
+        '<span>'+menu.modes[mode]+'</span><small>'+menu.modeHints[mode]+'</small></button>';
+    }
     for(const id of roster){
       if(!progress.has(id)){
         buttons+='<button class="opponent locked" disabled><div class="portrait">'+menu.unknownIcon+'</div><span>'+menu.unknown+'</span></button>';
@@ -215,10 +219,12 @@ function show(next,index=0,preserve=false){
   } else if(next==='scores'){
     wide=true;
     heading=menu.scores;
-    const viewing=boardId();
+    const viewing=board.boss;
     sub=formatText(saved&&board.rows.includes(saved)?results.record:results.board,{boss:bossName(viewing),name:saved?.name});
+    sub=menu.modes[board.mode]+' · '+sub;
     body=leaderTable();
     buttons=menuButton('back',menu.back,'back');
+    buttons+=menuButton('swapMode',menu.modes[board.mode==='standard'?'story':'standard'],'trophy');
     if(progress.count>1)buttons+=menuButton('swap',formatText(results.swap,{boss:bossName(nextBoard())}),'trophy');
   } else if(next==='won'&&duel.practice){
     heading=practiceText.clear;sub=developer?practiceText.unranked:replayText.unranked;
@@ -241,6 +247,7 @@ function show(next,index=0,preserve=false){
       results.stats.map((label,i)=>'<div><b>'+values[i]+'</b>'+label+'</div>').join('')+'</div>';
     buttons=retryButton+reviewButton+guideButton+homeButton;
   }
+  if(duel?.mode&&['pause','lost','won'].includes(next))sub=menu.modes[duel.mode]+' · '+sub;
   if(run.editor&&developer&&['pause','lost','won'].includes(next)){
     buttons+=menuButton('patterns',escapeHTML(PATTERN_TEXT.return),'back');
   }
@@ -263,10 +270,11 @@ function begin(options,retry=false){
   if(!developer&&((options.practice&&!(retry&&options===run&&run.practice))||!progress.has(options.boss||'oni')||options.phase))return;
   captureAttempt();
   attemptTape=branchPoint=null;
-  run=options;
+  // Only developer starts accept local profiles, seeds and tuning.
+  run=developer?{...options,practice:true}:{boss:options.boss||'oni',mode:battleMode,practice:!!options.practice};
   if(run.pattern)run.seed??=practiceSeed??recordingId();
   frozen=false;stepFrames=0;bank=0;
-  board=boards[run.boss]||boards.oni;
+  board=boards[battleMode][run.boss];
   justUnlocked=null;
   attempt++;
   result=saved=null;
@@ -275,12 +283,12 @@ function begin(options,retry=false){
   view=new boss.View(art);
   endDelay=0;
   audioEngine.restart(boss.id,run.phase||0);
-  duel=new (run.pattern?PatternDuel:Duel)((type,info)=>{
+  duel=new (run.mode||run.pattern?PatternDuel:Duel)((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
-  },{seed:run.practice&&practiceSeed!==null?practiceSeed:recordingId(),
+  },{seed:run.mode==='story'?0:developer&&practiceSeed!==null?practiceSeed:recordingId(),
     timeline:new Timeline({record:true,inspect:!!run.editor,build:NOVA_BUILD,simulation:NOVA_SIM}),
-    ...run,retry,infiniteHealth:run.practice&&infiniteHealth,tuning:bossTuning(run.boss)});
+    ...run,retry,infiniteHealth:developer&&infiniteHealth,tuning:developer?bossTuning(run.boss):undefined});
   if(run.testHP)duel.setBossHP(run.testHP);
   if(run.pattern?.scope==='context'){
     // Advance the actual phase, retaining target selection, crossings, Ghosts
@@ -302,6 +310,15 @@ function command(cmd){
   audioEngine.unlock();
   audioEngine.effect('confirm');
   if(replayCommand(cmd))return;
+  if(ui==='bosses'&&cmd.startsWith('mode/')){
+    const mode=cmd.slice(5);
+    if(!modes.includes(mode))return;
+    battleMode=mode;
+    choices.slice(0,modes.length).forEach((button,i)=>button.setAttribute('aria-pressed',modes[i]===mode));
+    document.activeElement.blur();
+    select(modes.length);
+    return;
+  }
   if(cmd.startsWith('play/')){
     const [,boss,phase]=cmd.split('/');
     if(!developer&&(phase!=='0'||!progress.has(boss)))return;
@@ -318,7 +335,7 @@ function command(cmd){
       show('editor');$('overlay').hidden=true;editor.open();break;
     case 'start':
       if(!developer){
-        backTo='title';backIndex=0;show('bosses');
+        backTo='title';backIndex=0;show('bosses',modes.length);
         break;
       }
       // Developer sessions can launch any phase directly.
@@ -349,7 +366,7 @@ function command(cmd){
     case 'back':
       if(ui==='release'){show('practice');break}
       if(ui==='tuning'){show(tuningReturn);break}
-      if(ui==='scores'&&duel)board=boards[duel.boss];
+      if(ui==='scores'&&duel)board=boards[duel.mode][duel.boss];
       show(backTo,backIndex);break;
     case 'save':
       if(ui!=='won'||saved||!result)break;
@@ -358,12 +375,13 @@ function command(cmd){
       audioEngine.effect('record');
       backTo='won';backIndex=1;show('scores');break;
     case 'scores':
-      if(ui==='title'){board=boards.oni;board.load()}
+      if(ui==='title'){board=boards[battleMode].oni;board.load()}
       backTo=ui;backIndex=selected;show(cmd);break;
-    case 'swap':
-      board=boards[nextBoard()];
+    case 'swapMode':case 'swap':
+      if(ui!=='scores')return;
+      board=cmd==='swap'?boards[board.mode][nextBoard()]:boards[board.mode==='standard'?'story':'standard'][board.boss];
       if(!board.rows.includes(saved))board.load();
-      show('scores',1);break;
+      show('scores',selected);break;
     case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
     default:if(Object.hasOwn(config,cmd)) {
       config[cmd]=!config[cmd];options();
@@ -476,13 +494,14 @@ document.addEventListener('keydown',e=>{
     const columns=getComputedStyle(choices[0].parentNode).gridTemplateColumns.split(' ').length;
     const last=choices.length-1;
     const i=selected+step*(vertical?columns:1);
-    if(vertical&&selected===last)select(step>0?0:Math.floor((last-1)/columns)*columns,true);
+    if(ui==='bosses'&&vertical&&step>0&&selected<modes.length&&i>=last)select(modes.length,true);
+    else if(vertical&&selected===last)select(step>0?0:Math.floor((last-1)/columns)*columns,true);
     else if(vertical&&(i<0||i>=last))select(last,true);
     else select(i,true);
     choices[selected].scrollIntoView({block:'nearest'});
-  } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)){
+  } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)||ui==='scores'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(key)){
     document.activeElement.blur();
-    select(selected+(['ArrowUp','KeyW'].includes(key)?-1:1),true);
+    select(selected+(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(key)?-1:1),true);
     choices[selected].scrollIntoView({block:'nearest'});
   } else if(key==='KeyR'&&['pause','lost','won'].includes(ui))command('retry');
 });

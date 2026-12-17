@@ -10,7 +10,7 @@ const MANUAL = {
 
   // The last sentence changes when you open the manual during a fight.
   tips: {
-    general: "Follow the lit notes. Dark slots are rests.",
+    general: "Story Mode adds rhythm previews to the first two fights. Dark slots are rests.",
     vesper: [
       "Echo the melody after two counts of rest.",
      // "Echo twice. Rest two counts before each Echo."

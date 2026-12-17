@@ -21,7 +21,8 @@ class Timeline{
     this.stride=240;
     this.initial={seed:d.seed,boss:d.boss,phase:d.phase,practice:d.practice,retry,
       infiniteHealth:d.infiniteHealth,tuning:{...d.tuning}};
-    if(d.pattern)this.initial.pattern=structuredClone(d.pattern);
+    if(d.mode)Object.assign(this.initial,{mode:d.mode,profileVersion:d.pattern.hash});
+    else if(d.pattern)this.initial.pattern=structuredClone(d.pattern);
   }
   decision(d,id,value){
     this.decisions.push([d.tick,id,value]);

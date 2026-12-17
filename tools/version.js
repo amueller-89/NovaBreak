@@ -3,8 +3,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {BOSS_FOLDERS,BOSSES}=require('../engine/registry.js');
-const files=['rules','random','duel','input','pilot','projectiles','rhythm','cinematic'].map(n=>'engine/'+n+'.js')
-  .concat(BOSS_FOLDERS.map(folder=>'bosses/'+folder+'/attacks.js'));
+const files=['rules','random','duel','input','pilot','projectiles','rhythm','cinematic','patterns','pattern-duel'].map(n=>'engine/'+n+'.js')
+  .concat(BOSS_FOLDERS.flatMap(folder=>['attacks','patterns'].map(name=>'bosses/'+folder+'/'+name+'.js')));
 function simulationId(read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8'),roster=BOSSES){
   const metadata=Object.values(roster).map(({id,hp,devOnly,titleAt,holdAt,entrance,recoverAt})=>
     [id,hp,devOnly,titleAt,holdAt,entrance,recoverAt]);

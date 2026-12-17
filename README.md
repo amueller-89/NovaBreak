@@ -4,23 +4,36 @@
 
 To play locally, open **index.html** from a copy of the repository. No server or dependencies are required. For a single portable file, run `node build.js` and open **Nova Break.html**. High scores stay in the browser, with separate records for the hosted and offline games.
 
+## Start Battle
+
+Choose a mode above the boss portraits, then pick an unlocked boss. Use the arrow keys and Enter, click or tap. Press Enter twice from the title to go straight into Oni-9 with the current selection.
+
+| | Standard (default) | Story Mode |
+| --- | --- | --- |
+| Attack order | A fresh mix on each start and retry | Original fixed order |
+| Rhythm previews on Oni-9 and Vesper | Hidden | Visible |
+| J window | 170 ms | 210 ms |
+| Whiff Lockout from the J press | 460 ms | 340 ms |
+
+Both modes are ranked. They share unlocks, boss HP, three hearts per phase, damage, perfect timing and K and L timing. Standard draws whole Phrases by Type, so the order can vary while familiar patterns stay intact. A fresh draw can still repeat a previous choice. Story Mode lets you practice a predictable sequence with more forgiving J timing.
+
 ## Oni-9
 
 Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, double-tap left or right to roll into a gap and stay there until the lanes fade.
 
-Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). You start each phase with three hearts. Losing your last heart ends the run. Breaking the first health bar refills your health, clears the sky, and starts the second phase. The attack order repeats, with aim and lane placement responding to your position.
+Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). You start each phase with three hearts. Losing your last heart ends the run. Breaking the first health bar refills your health, clears the sky, and starts the second phase. Aim and lane placement respond to your position in both modes.
 
 Each parry catches the single closest bullet within reach. The others keep flying, so choose a gap before you counter a dense volley. A successful parry resets immediately and grants no invulnerability.
 
 **Parry cyan orbs and dodge red ones.** Red orbs cannot be parried. Move around them or roll through them. They make up 15% of ordinary shots, distributed in a repeatable pattern each phase. Cyan timing rings, Vesper's scales and melody, and special counters keep their original defenses.
 
-When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. The dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
+When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. In Story Mode the dots below the boss health bar preview the rhythm. The rings track you through movement and rolls. The first sequence goes **tap, tap, tap … tap-tap**.
 
 In phase two, the first violet spikes start a three-counter sequence. Tap **L, L, K** at a steady pace, two beats apart. Vault both spike waves, redirect the gold beam, then move into the gap between the striped lanes.
 
 ## Vesper, the Mourning Bell
 
-Listen for eight counts while Vesper's wing lenses play a melody. Echo the pattern once in phase one and twice in phase two. **Rest two counts before each Echo** while her wings close. Each count lasts a quarter of a second. In both phases, parry cyan circles (J) and redirect gold diamonds (K). Dots mark rests. Phase one opens with **J · J · K · J ·**. Phase two opens with **J J · K · · J J**.
+Listen for eight counts while Vesper's wing lenses play a melody. Echo the pattern once in phase one and twice in phase two. **Rest two counts before each Echo** while her wings close. Each count lasts a quarter of a second. In both phases, parry cyan circles (J) and redirect gold diamonds (K). Dots mark rests. In Story Mode phase one opens with **J · J · K · J ·**. Phase two opens with **J J · K · · J J**.
 
 When the final Echo ends, Vesper takes one hit for the combined damage of every note you answered correctly. Hit every note to crack a lens and cancel the next shower of falling scales and gold beams. If you miss, steer through the gaps and watch for three beams, three counts apart. Tap K as each circle flashes white. Watch for crossing fans and descending spikes between melodies. In the last duet, the wings swap roles.
 
@@ -46,7 +59,7 @@ Choose **Take control** before the finishing hit to try again from that point. R
 
 Open **Replays** on the title screen for the ten most recent recordings. **Save** keeps a separate copy under Saved. To delete that copy, open it and confirm Remove. Recordings stay in this browser, and local files and the hosted game may have separate libraries. If storage is unavailable or full, use **Export** before leaving the session.
 
-**Export** downloads a .nbr file. **Open .nbr** checks it and opens the viewer. Files contain game inputs, starting options, seed, decisions and verification data. They exclude initials, unrelated keys, screenshots and sound. Imports require compatible combat code and support up to one hour and 16 MiB. Longer local runs can still be rewound. A saved replay from an incompatible version remains available for download.
+**Export** downloads a .nbr file. **Open .nbr** checks it and opens the viewer. Files contain game inputs, starting options, seed, decisions and verification data. New ranked recordings include the mode and profile version. Review follows the recorded mix, including on takeover. They exclude initials, unrelated keys, screenshots and sound. Imports require compatible combat code and support up to one hour and 16 MiB. Longer local runs can still be rewound. A saved replay from an incompatible version remains available for download.
 
 ## Developer practice
 
@@ -131,7 +144,7 @@ Touch controls support drag steering and four action buttons. The arena is desig
 
 ## Scoring and initials
 
-Only regular victories earn a score. Each boss has a separate local top ten. The next fight unlocks on victory even if you skip initials. Existing Oni-9 and Vesper scores count toward progression. Developer practice runs skip both scoring and unlocks. Each clear starts at 40,000 points.
+Only regular victories earn a score. Each boss has a local top ten for each mode. Earlier scores stay on the Standard boards. Switch modes in High Scores without changing your battle selection. The next fight unlocks on victory even if you skip initials. Existing Oni-9 and Vesper scores count toward progression. Developer practice runs skip both scoring and unlocks. Each clear starts at 40,000 points.
 
 | Score component | Points |
 | --- | --- |
@@ -165,6 +178,6 @@ Open [How to Play](text/how-to-play.js) or find another screen in the [text dire
 | Redline | 340 | 515 |
 | Dead Air | 320 | 465 |
 
-Parry is active for 170 ms. A miss takes 460 ms from the initial press to recover. A regular J deals 7 damage and a perfect J deals 11. For an Orb, the distance from the pilot’s center to the Orb’s near edge at the catch determines the result. Up to 26 px is perfect and over 26 through 42 px is regular. K and L each deal 20. Both specials are active for 220 ms. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
+Standard gives J a 170 ms window and 460 ms Lockout from the press on a Whiff. Story Mode gives 210 ms and 340 ms respectively. A regular J deals 7 damage and a perfect J deals 11. For an Orb, the distance from the pilot’s center to the Orb’s near edge at the catch determines the result. Up to 26 px is perfect and over 26 through 42 px is regular. K and L each deal 20. Both specials are active for 220 ms. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
 
-Oni-9's four ring patterns use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. For a Ring on any boss, J within ±38 ms of the beat is perfect. The rest of the ±85 ms window is regular. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.
+Oni-9's four ring patterns use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. For a Ring on any boss, J within ±38 ms of the beat is perfect. The rest of the J window is regular, up to ±85 ms in Standard and ±105 ms in Story Mode. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.

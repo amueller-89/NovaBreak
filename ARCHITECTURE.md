@@ -26,7 +26,7 @@ Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosse
 
 The default in `TUNING.lives` sets ranked HP and the starting practice value. Each phase refills health and preserves hits. The move to three hearts changes the per-tick health digest in every reference clear. Only health and the [scoring formula](README.md#scoring-and-initials) changed in those fixtures. All inputs, hit ticks, phase timings and counter counts match.
 
-Leaderboard storage retains the existing keys. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Never trust a stored total or rank.
+Standard retains the existing leaderboard keys. Story Mode appends `.story` to each key. Both use the same progression keys. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Never trust a stored total or rank.
 
 ### Keyboard rolls
 
@@ -40,15 +40,21 @@ To restore Space alongside double taps, set `KeyboardRoll.space` to `true` in [e
 
 Review a shared file with `node tools/inspect-release.js path/to/file.json`. This validates it and compares each selected phase and tuning value with the checkout. Phase comparisons include IDs, names and keywords, so inspect the actual moves before drawing gameplay conclusions. The pattern editor accepts profile copies after confirmation and ignores tuning. No export or import changes public balance. For a requested release, port the agreed changes to the game, check any simulation or replay impact, test and publish through the normal Git workflow.
 
+### Public fights
+
+Public starts and retries create a `PatternDuel` from the boss adapter’s `publicProfile(mode)`. Only these built-ins can rank. Start Battle passes the boss and mode, with a new random 32-bit seed for each Standard attempt and zero for Story Mode. Practice keeps its own profiles, tuning and seed handling. Plain `Duel` runs the original score and stages for legacy recordings, reference clears and unedited practice.
+
+Public recordings store `initial.mode` and `initial.profileVersion`, the digest of the pinned built-in with display names replaced by stable IDs. Replay reconstructs the profile from code, checks its version and verifies seeded decisions. The simulation fingerprint includes both pattern engine files and every boss adapter. Keep older playback pinned to reviewed fingerprints in `Replay.compatible`.
+
 ### Pattern practice
 
-The public Duel keeps the shipped score and stage implementations. A profile stores two phases, slot order, opening count, embedded Phrase revisions and weighted candidate copies. Each boss adapter defines editable parameters and derives events or a stage subclass. Oni-9 and Vesper read their existing authored scores. Redline and Dead Air preserve native tick clocks. Check both stage adapters whenever their public schedules change.
+A profile stores two phases, slot order, opening count, embedded Phrase revisions and weighted candidate copies. Each boss adapter defines editable parameters and derives events or a stage subclass. Oni-9 and Vesper read their existing authored scores. Redline and Dead Air preserve native tick clocks. Check both stage adapters whenever their public schedules change.
 
-PatternDuel always starts in practice. It resolves the opening and first Loop at phase start, then draws each new Loop before its first cue. Dead Air preselects the following Loop during the final station so NEXT, the Snap and a restored branch agree. Candidate order and seed are part of the recording. Absolute seconds and full precision native tick conversions preserve off-grid attacks. Display rounding never rewrites an untouched field.
+Passing an embedded pattern always starts unranked practice. PatternDuel resolves the opening and first Loop at phase start, then draws each new Loop before its first cue. Dead Air preselects the following Loop during the final station so NEXT, the Snap and a restored branch agree. Candidate order and seed are part of the recording. Absolute seconds and full precision native tick conversions preserve off-grid attacks. Display rounding never rewrites an untouched field.
 
 Version 2 Phrase tests stop scheduling at the end of the selected passage and run another 360 active ticks with the field intact. Redline stops scheduling Crossings and Dead Air holds the Live channel without freezing shots. A hit freeze or pause leaves the remaining time unchanged. Phase tests, full fights and saved version 1 clips retain their original boundaries.
 
-Edited tapes carry a versioned, validated pattern in `initial.pattern` with scope, selected slot, lead, preview branch, revision and digest. Keep the existing simulation fingerprint for unchanged public fights. Bump the pattern version when breaking edited playback. Snapshots include the selected sequence, stage position and pending draws. Review needs no database access to recreate an edited test.
+Edited tapes carry a versioned, validated pattern in `initial.pattern` with scope, selected slot, lead, preview branch, revision and digest. Bump the pattern version when breaking edited playback. Snapshots include the selected sequence, stage position and pending draws. Review needs no database access to recreate an edited test.
 
 The library writes the local workspace to `nova.patterns`. A profile save validates the entire batch before applying linked edits. Identifiers represent lineage and never resolve to live library data inside a simulation. Run `node --test tests/engine/patterns.test.js` for parity, persistence, adversarial imports and playback. Use `node tools/editor-check.js` with the same muted browser setup as the other UI checks.
 
@@ -96,6 +102,7 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | Command | What it checks |
 | --- | --- |
 | `node tools/playtest.js all both` | All four clear fixtures in source and offline builds. Add `live` after both for Pages. |
+| `node tools/modes-check.js` | Mode controls, retries, both phases, eight ranked clears, separate scores and shared unlocks. Pass `live` for Pages. |
 | `node tools/release-check.js` | Selective JSON downloads, profile imports and practice isolation. Pass `live` for Pages. |
 | `node tools/replay-check.js` | Death, tick stepping, branch retry, storage failures, touch, loops, exports, imports and all four endings. Pass `live` to target Pages. |
 | `node tools/replay.js run.nbr --hit 2` | Input, Tell, windows and attack ID. Also accepts `--phase 2`, `--tick 2475` or `--from 12 --to 15` in seconds. |

@@ -22,14 +22,41 @@ class PatternDuel extends PatternBase{
       this.pack(profile,{scope,index,lead,branch,revision,version}).hash!==hash)throw Error('invalid');
     patternModel.validate(boss,n,'profile',profile);
   }
+  static builtIn(boss,mode){
+    if(!['standard','story'].includes(mode))throw Error('invalid');
+    const profile=patternModel.adapters[boss].publicProfile(mode);
+    // Keep editable names out of the replay digest.
+    profile.name=profile.id;
+    for(const phase of profile.phases){
+      phase.name=phase.id;
+      for(const slot of phase.slots){
+        for(const p of [slot.phrase,...slot.pool])p.name=p.id;
+      }
+    }
+    return this.pack(profile);
+  }
   constructor(emit=()=>{},opts){
-    super(undefined,{...opts,practice:true,timeline:null});
-    PatternDuel.verify(opts.pattern,this.boss,this.phase);
-    this.pattern=structuredClone(opts.pattern);
+    const {mode,pattern,profileVersion}=opts;
+    if(mode&&pattern)throw Error('invalid');
+    super(undefined,{...opts,practice:!mode||!!opts.practice,timeline:null});
+    if(mode){
+      this.mode=mode;
+      this.tune();
+      this.pattern=PatternDuel.builtIn(this.boss,mode);
+      if(profileVersion!==undefined&&profileVersion!==this.pattern.hash)throw Error('version');
+    }else{
+      PatternDuel.verify(pattern,this.boss,this.phase);
+      this.pattern=structuredClone(pattern);
+    }
     this.attach(emit,opts.timeline,!!opts.inspection);
     opts.timeline?.start(this,!!opts.retry);
     this.phaseStart(this.phase,null,!!opts.retry);
     opts.timeline?.checkpoint(this);
+  }
+  resolveTuning(values){
+    const t=super.resolveTuning(values);
+    if(this.mode==='story'&&(!this.practice||!values))Object.assign(t,{window:210,miss:340});
+    return t;
   }
   static restore(s,emit){
     const d=super.restore(s,emit);

@@ -1,0 +1,102 @@
+'use strict';
+const assert=require('node:assert/strict');
+const browserCheck=require('./browser.js');
+const {BOSSES}=require('../engine/registry.js');
+const Timeline=require('../engine/timeline.js');
+const {scoreRun}=require('../engine/scores.js');
+const {play,playStage}=require('../tests/pilot.js');
+const targets=process.argv.slice(2);
+browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>{
+  page.setDefaultTimeout(5000);
+  const press=key=>page.keyboard.press(key);
+  const button=cmd=>page.locator('[data-cmd="'+cmd+'"]:visible');
+  const snap=name=>page.screenshot({path:dir+'/'+build+'-'+name+'.png'});
+  const home=async()=>{await press('Escape');await button('title').click()};
+  await press('Enter');
+  assert.equal(await page.locator('.opponent.locked').count(),3);
+  assert.equal(await button('mode/standard').getAttribute('aria-pressed'),'true');
+  await page.evaluate(async()=>{await document.fonts.ready});
+  await snap('select');
+  await press('Enter');
+  const seed=await page.evaluate(()=>duel.seed);
+  await press('Escape');await press('r');
+  assert.notEqual(await page.evaluate(()=>duel.seed),seed);
+  assert.deepEqual(await page.evaluate(()=>[duel.mode,duel.state,duel.practice]),['standard','fight',false]);
+  await home();
+  await page.setViewportSize({width:740,height:360});
+  await button('start').tap();
+  await button('mode/story').tap();
+  await snap('landscape');
+  await button('play/oni/0').tap();
+  const order=()=>page.evaluate(()=>duel.sequence.map(q=>q.p.id));
+  const first=await order();
+  await press('Escape');await press('r');
+  assert.deepEqual(await order(),first);
+  assert.deepEqual(await page.evaluate(()=>[duel.mode,duel.duration.parry,duel.cooldown.parry]),['story',.21,.34]);
+  await home();
+  await page.setViewportSize({width:375,height:720});
+  await button('start').click();await button('mode/standard').click();
+  await snap('portrait');
+  await page.setViewportSize({width:1280,height:720});
+  await press('ArrowUp');await press('ArrowRight');await press('Enter');
+  assert.equal(await button('mode/story').getAttribute('aria-pressed'),'true');
+  await press('Escape');
+  // Give the browser the same seed as the input pilot, after checking real retries.
+  await page.evaluate(()=>{
+    const random=crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues=array=>array.length===1?array.fill(0):random(array);
+  });
+  for(const mode of ['story','standard']){
+    for(const boss of Object.keys(BOSSES)){
+      const log=new Timeline({record:true,build:'pilot'});
+      const d=BOSSES[boss].fight.Stage?playStage(boss,34,log,0,mode):play(true,34,boss,log,0,mode);
+      assert.equal(d.state,'won',boss+' '+mode);
+      await button('start').click();
+      await button('mode/'+mode).click();
+      await button('play/'+boss+'/0').click();
+      assert.deepEqual(await page.evaluate(()=>[duel.boss,duel.mode,duel.practice,duel.p.hp]),[boss,mode,false,3]);
+      await page.evaluate(async()=>{
+        await Promise.all(Object.values(art).filter(a=>a instanceof Image).map(a=>a.decode()));
+      });
+      const advance=to=>page.evaluate(({commands,to})=>{
+        let i=commands.findIndex(row=>row[0]>=duel.tick);
+        let x=duel.moveX,y=duel.moveY;
+        while(duel.tick<to){
+          while(commands[i]?.[0]===duel.tick){
+            const [,key,a,b]=commands[i++];
+            if(key==='move'){x=a;y=b}else duel.act(a);
+          }
+          duel.step(RULES.step,x,y);
+          if(!duel.held)view.advance(RULES.step,duel);
+        }
+        view.paint(duel);
+      },{commands:log.commands,to});
+      for(const phase of [0,1]){
+        const shot=log.snapshots.find(s=>s.state.phase===phase&&s.state.state==='fight'&&
+          (boss==='deadair'||s.state.rhythm));
+        assert.ok(shot,boss+' HUD');
+        await advance(shot.state.tick);
+        await snap(mode+'-'+boss+'-'+phase);
+      }
+      await advance(d.tick);
+      await page.evaluate(()=>{for(let i=0;i<32;i++)nextFrame(prev+72)});
+      assert.deepEqual(await page.evaluate(()=>[ui,result?.total,board.mode]),['defeat',scoreRun(d).total,mode]);
+      await press('Enter');await button('save').click();
+      assert.deepEqual(await page.evaluate(()=>[board.mode,board.boss,board.rows.length]),[mode,boss,1]);
+      if(boss==='oni')await snap(mode+'-board');
+      await button('swapMode').click();
+      assert.deepEqual(await page.evaluate(()=>[board.boss,board.rows.length]),[boss,mode==='story'?0:1]);
+      await button('swap').click();
+      assert.notEqual(await page.evaluate(()=>board.boss),boss);
+      await press('Escape');
+      assert.deepEqual(await page.evaluate(()=>[board.mode,board.boss]),[mode,boss]);
+      await button('title').click();
+    }
+  }
+  await page.reload();
+  await button('scores').click();
+  assert.deepEqual(await page.evaluate(()=>[progress.count,board.mode,board.rows.length]),[4,'standard',1]);
+  await button('swapMode').click();
+  assert.deepEqual(await page.evaluate(()=>[board.mode,board.rows.length]),['story',1]);
+  console.log(build,'mode selection, retries, eight clears, HUD, scores and shared unlocks OK');
+},{hasTouch:true}).catch(e=>{console.error(e);process.exitCode=1});

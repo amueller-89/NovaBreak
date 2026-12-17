@@ -28,7 +28,8 @@ function report(args){
   const start=Math.max(0,Math.round(v.from!==undefined?v.from*120:target===undefined?0:target-120));
   const end=Math.min(t.ticks,Math.round(v.to!==undefined?v.to*120:target===undefined?t.ticks:target+24));
   if(start>end||target>t.ticks)throw Error('Outside recording');
-  const {boss,seed}=t.initial;
+  const {boss,seed,mode,profileVersion}=t.initial;
+  if(mode)console.log('Mode',mode,'profile version',profileVersion);
   console.log(boss,'seed',seed,'build',JSON.stringify(t.build),t.end.state,t.ticks,'ticks',t.end.elapsed.toFixed(3),'fight seconds');
   t.hits.forEach(([n,cause,id],i)=>{
     if(v.hit&&v.hit!==i+1||phase&&reader.seek(n).phase+1!==phase||!v.hit&&(n<start||n>end))return;

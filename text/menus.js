@@ -18,7 +18,11 @@ const MENUS = {
   again: "Fight again",
 
   selectBoss: "Select boss",
-  duel: "Nova Break  /  Duel",
+  modes: { standard: "Standard", story: "Story Mode" },
+  modeHints: {
+    standard: "Patterns vary each try",
+    story: "Fixed order · Easier parries"
+  },
   unknownIcon: "?",
   unknown: "Unknown threat",
   paused: "Paused",

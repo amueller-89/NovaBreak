@@ -3,6 +3,8 @@
 // The endpoint also includes commands issued since the final step.
 const ReplayLog=typeof module==='undefined'?Timeline:require('./timeline.js');
 // Keep original health and K rules through playback, seek and takeover.
+const publicModesSim='80d94b6ae29538b28e9231e7';
+const fixedOrderSim='eb8aad8a69097d7520469279';
 const priorHealth='d289fc2ef7e936706683ae3c';
 function historicalRules(Base,priorK){
   return class extends Base{
@@ -24,7 +26,8 @@ function historicalRules(Base,priorK){
 class Replay{
   static compatible(recorded,current){
     return !!current&&(recorded===current||
-      (current==='eb8aad8a69097d7520469279'&&(recorded===priorHealth||ReplayLog.predatesLives(recorded)))||
+      (current===publicModesSim&&recorded===fixedOrderSim)||
+      ([publicModesSim,fixedOrderSim].includes(current)&&(recorded===priorHealth||ReplayLog.predatesLives(recorded)))||
       (current===priorHealth&&ReplayLog.predatesLives(recorded))||
       (recorded==='3fcf9e0f76ad0c7da87fd281'&&current==='a92a101fe293b80c36407ac2'));
   }
@@ -33,13 +36,15 @@ class Replay{
     if(!Number.isSafeInteger(tape.ticks)||tape.ticks<0)throw Error('Invalid recording length');
     this.tape=tape;
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
-    if(tape.initial.pattern)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
+    if(tape.initial.pattern||tape.initial.mode)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
     if(tape.simulation===priorHealth||ReplayLog.predatesLives(tape.simulation))
       this.Simulation=historicalRules(this.Simulation,tape.simulation==='3fcf9e0f76ad0c7da87fd281');
     this.log=new ReplayLog({index:true,inspect,simulation:tape.simulation});
     this.next=0;
     this.verified={hits:0,decisions:0};
     this.duel=new this.Simulation(emit,{...tape.initial,timeline:this.log,inspection:true});
+    if(tape.initial.mode&&Object.entries(this.duel.tuning).some(([key,value])=>tape.initial.tuning[key]!==value))
+      throw Error('invalid');
     this.verifyCheckpoint();
     if(!defer)this.scan(tape.ticks);
   }

@@ -152,6 +152,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   assert.deepEqual(await page.evaluate(()=>[duel.tick,frozen]),[1,true]);
   await page.keyboard.press('Escape');await cmd('patterns');
   await act('back');await cmd('back');await click('#hilt');await cmd('start');await cmd('play/oni/0');
-  assert.deepEqual(await page.evaluate(()=>[duel.practice,!!duel.pattern]),[false,false]);
+  assert.deepEqual(await page.evaluate(()=>[duel.practice,duel.mode,duel.pattern.hash]),
+    [false,'standard',await page.evaluate(()=>PatternDuel.builtIn('oni','standard').hash)]);
   console.log(mode,'editor OK');
 }).catch(e=>{console.error(e);process.exitCode=1});
