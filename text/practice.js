@@ -6,6 +6,7 @@ const PRACTICE = {
   clear: "Clear",
   result: "{boss} defeated in {time}.",
   infiniteHealth: "Infinite health",
+  vesperDuetBar: "Vesper duet bar",
 
   controls: "Practice controls",
   mode: "Practice",

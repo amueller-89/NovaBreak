@@ -111,7 +111,14 @@ BOSSES.vesper.View=class VesperArena extends Arena{
     }
     const marker=537+48*clamp(cursor,-2,7.6);
     this.path([[marker-6,109],[marker,102],[marker+6,109]],'#fff');
-    const next=r.index<vesperLimit(d)&&r.slots[r.index];
+  }
+  rhythm(d){
+    const r=d.rhythm;
+    if(!r)return;
+    const limit=vesperLimit(d);
+    this.rings(d,limit,4*30/132);
+    if(!d.practice||!developer||this.config.vesperDuetBar!==false)this.melody(d);
+    const next=r.index<limit&&r.slots[r.index];
     if(next&&r.beats[r.index]-r.time<.54&&this.config.hints){
       const redirect=next.key==='K',col=redirect?gold:aqua;
       const x=clamp(d.p.x,94,1186);
@@ -123,11 +130,6 @@ BOSSES.vesper.View=class VesperArena extends Arena{
     const key=name==='parry'?'J':name==='redirect'?'K':null;
     const r=d.rhythm;
     return d.special?.kind===name||(r&&r.index<vesperLimit(d)&&key&&key===r.slots[r.index]?.key);
-  }
-  rhythm(d){
-    if(!d.rhythm)return;
-    this.rings(d,vesperLimit(d),4*30/132);
-    this.melody(d);
   }
   shots(d){
     for(const a of d.shots){

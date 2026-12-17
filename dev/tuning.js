@@ -35,7 +35,8 @@ function tuningPanel(){
     Object.keys(BOSSES).map(id=>slider('dodge',id)).join('')+
     '<h3>'+t.shared+'</h3>'+slider('lives')+healthToggle()+
     Object.keys(TUNING).filter(key=>key!=='dodge'&&key!=='lives').map(key=>slider(key)).join('')+
-    '<label class="dial"><span>'+t.speed+'</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+formatText(t.rate,{speed:n})+'</option>').join('')+'</select></label></div>'+
+    '<label class="dial"><span>'+t.speed+'</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+formatText(t.rate,{speed:n})+'</option>').join('')+'</select></label>'+
+    '<label class="health"><input type="checkbox" id="vesperDuetBar" '+(config.vesperDuetBar?'checked':'')+'> '+t.vesperDuetBar+'</label></div>'+
     '<p>'+t.help+'</p>';
 }
 function bindTuning(){
@@ -49,10 +50,17 @@ function bindTuning(){
     };
   }
   $('timeScale').onchange=e=>{rate=Number(e.target.value);persistTuning()};
+  $('vesperDuetBar').onchange=e=>{
+    config.vesperDuetBar=e.target.checked;
+    options();
+    if(duel?.boss==='vesper')view.paint(duel);
+  };
 }
 function resetTuning(){
   Object.assign(settings,tuneValues());
   for(const id in shares)shares[id]=settings.dodge;
+  config.vesperDuetBar=true;
+  options();
   setInfiniteHealth(false);
   rate=1;
   persistTuning();

@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
-const config={sound:true,music:true,shake:true,scanlines:true,hints:true};
+const config={sound:true,music:true,shake:true,scanlines:true,hints:true,vesperDuetBar:true};
 try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
 const audioEngine=new Soundtrack(config);
 const art=new ArtBank($('screen'),config,coarse);
@@ -195,6 +195,7 @@ function show(next,index=0,preserve=false){
   } else if(next==='settings'){
     heading=menu.settings;sub=menu.title;
     const labels={...menu.options};
+    if(developer&&(!duel||duel.boss==='vesper'))labels.vesperDuetBar=practiceText.vesperDuetBar;
     if(duel?.practice&&developer)labels.infiniteHealth=practiceText.infiniteHealth;
     for(const [k,name] of Object.entries(labels)){
       const on=k==='infiniteHealth'?infiniteHealth:config[k];
@@ -366,6 +367,7 @@ function command(cmd){
     case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
     default:if(Object.hasOwn(config,cmd)) {
       config[cmd]=!config[cmd];options();
+      if(cmd==='vesperDuetBar'&&duel)view.paint(duel);
       show('settings',selected);
     }
   }

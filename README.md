@@ -56,6 +56,8 @@ Leave Seed blank for a fresh seed or enter an unsigned 32-bit number. Original p
 
 Set **Lives per phase** in **Tuning** (T) to start each practice phase with 1–9 hearts. Changing the slider mid-fight adjusts your remaining hearts immediately. Lowering it always leaves a surviving pilot at least one heart. This setting also applies to Pattern tests.
 
+Turn off **Vesper duet bar** in developer **Settings** or **Tuning** (T) to hide the eight counts above Vesper during practice. The Rings, wing flashes and sound cues stay active. **Counter prompts** controls the hints near your pilot separately.
+
 Toggle **Infinite health** at phase selection, in **Tuning** (T), or under **Esc → Settings** during practice. Hits still flash, sound, interrupt combos and trigger normal recovery. The hit counter replaces the hearts while enabled. Turning it off resumes damage with the hearts you had left. Each phase starts at full health. The toggle carries over on retry and resets when you leave developer mode, reload or choose Reset All.
 
 Use the controls below the hearts to study a fight. **P** freezes the arena without covering it. Press **.** to advance 1/60 of a second and stay frozen. **[** and **]** adjust game speed between ¼, ½, ¾ and full speed. Esc still opens the pause menu.

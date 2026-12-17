@@ -37,6 +37,27 @@ test('classic scripts register the same complete roster in browser and Node orde
     }
   }
 });
+test('Vesper can hide the duet bar in developer practice independently of Rings and prompts',()=>{
+  const run=load('vesper');
+  run(`
+    const d=new Duel(undefined,{boss:'vesper',practice:true,retry:true});
+    for(let i=0;i<360;i++)d.step(RULES.step);
+    const screen=Object.create(BOSSES.vesper.View.prototype);
+    const draws=[];
+    screen.config={hints:true};
+    screen.rings=()=>draws.push('rings');
+    screen.melody=()=>draws.push('bar');
+    screen.box=()=>{};
+    screen.text=()=>draws.push('prompt');
+    const render=()=>{draws.length=0;screen.rhythm(d);return draws.join(' ')};
+    developer=true;
+  `);
+  assert.equal(run('render()'),'rings bar prompt');
+  assert.equal(run('screen.config.vesperDuetBar=false;render()'),'rings prompt');
+  assert.equal(run('screen.config.hints=false;render()'),'rings');
+  assert.equal(run('developer=false;render()'),'rings bar');
+  assert.equal(run('developer=true;d.practice=false;render()'),'rings bar');
+});
 for(const folder of BOSS_FOLDERS){
   test(folder+' registers and starts without scripts from another boss',()=>{
     const run=load(folder);
