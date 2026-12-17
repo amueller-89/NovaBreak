@@ -14,6 +14,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   const home=async()=>{await press('Escape');await button('title').click()};
   await press('Enter');
   assert.equal(await page.locator('.opponent.locked').count(),3);
+  assert.deepEqual(await page.locator('.battleMode').allTextContents(),await page.evaluate(()=>[MENUS.modes.standard,MENUS.modes.story]));
   assert.equal(await button('mode/standard').getAttribute('aria-pressed'),'true');
   await page.evaluate(async()=>{await document.fonts.ready});
   await snap('select');

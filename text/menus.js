@@ -19,10 +19,6 @@ const MENUS = {
 
   selectBoss: "Select boss",
   modes: { standard: "Standard", story: "Story Mode" },
-  modeHints: {
-    standard: "Patterns vary each try",
-    story: "Fixed order · Easier parries"
-  },
   unknownIcon: "?",
   unknown: "Unknown threat",
   paused: "Paused",

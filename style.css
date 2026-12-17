@@ -205,8 +205,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 #panel:is([data-screen="bosses"],[data-screen="practice"]) nav button:last-child{grid-column:1/-1;justify-self:center;width:50%}
 #panel[data-screen="bosses"] h2{margin-bottom:.36em}
 #panel[data-screen="bosses"] .opponent{height:clamp(116px,22vh,200px)}
-#panel nav .battleMode{height:clamp(54px,9vh,82px);flex-direction:column;justify-content:center;gap:3px;padding:0 4%;text-align:center;font-size:clamp(15px,min(3.9vw,3vh),26px)}
-.battleMode small{text-wrap:balance;font:700 clamp(11px,min(2.8vw,1.9vh),15px)/1.1 Console;letter-spacing:0;text-transform:none}
+#panel nav .battleMode{height:clamp(48px,7.5vh,68px);justify-content:center;padding:0 4%;font-size:clamp(15px,min(3.9vw,3vh),26px)}
 #panel nav .battleMode:after{display:none}
 #panel nav .battleMode:before{transform:skew(-7deg)}
 .battleMode span{display:flex;align-items:center;gap:.45em}
@@ -249,7 +248,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
  #panel[data-screen="bosses"] .close{top:5px;right:9px}
  #panel[data-screen="bosses"] h2{font-size:clamp(22px,6vh,30px);margin-bottom:10px}
  #panel[data-screen="bosses"] nav{gap:7px 16px}
- #panel[data-screen="bosses"] .battleMode{height:clamp(40px,12vh,54px);gap:1px}
+ #panel[data-screen="bosses"] .battleMode{height:clamp(40px,12vh,54px)}
  #panel[data-screen="bosses"] .opponent{height:clamp(55px,21vh,108px);flex-direction:row;font-size:clamp(14px,3vw,20px)}
  #panel[data-screen="bosses"] .locked{font-size:clamp(12px,2.4vw,16px)}
  #panel[data-screen="bosses"] .portrait{width:34%;height:76%}

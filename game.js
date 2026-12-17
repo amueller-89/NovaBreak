@@ -170,7 +170,7 @@ function show(next,index=0,preserve=false){
     wide=true;heading=menu.start;sub=menu.selectBoss;
     for(const mode of modes){
       buttons+='<button class="battleMode" aria-pressed="'+(mode===battleMode)+'" data-cmd="mode/'+mode+'">'+
-        '<span>'+menu.modes[mode]+'</span><small>'+menu.modeHints[mode]+'</small></button>';
+        '<span>'+menu.modes[mode]+'</span></button>';
     }
     for(const id of roster){
       if(!progress.has(id)){
