@@ -71,8 +71,9 @@ class Effects{
     this.effects=this.effects.filter(a=>a.life>0);
   }
   rotation(p){
+    if(p.rollAim)return 0;
     if(p.railRoll)return (1-p.railRoll.left/p.railRoll.duration)*TAU*Math.sign(p.railRoll.dy||p.railRoll.dx);
-    return p.action==='roll'?(1-p.left/RULES.duration.roll)*TAU*Math.sign(p.dx||1):p.vx*.2;
+    return p.action==='roll'?(1-p.left/(p.rollTravel||RULES.duration.roll))*TAU*Math.sign(p.dx||1):p.vx*.2;
   }
   text(label,x,y,size,color='#fff',align='center',display=false,stroke=0){
     const c=this.c;

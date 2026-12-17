@@ -20,7 +20,7 @@ Redline unlocks after Vesper. One hand keeps `J J ·` going while the other stee
 
 The safe track cycles through middle, top, middle, bottom across Runs. Switchback keeps the tempo and changes tracks every four counts, so the move can fall on either J or the Rest.
 
-Keep the whole Core clear of red while the trains pass. Double-tap W, S, ↑ or ↓ to roll one lane (130 units) in 200 ms. J works mid-roll. Pressing J and roll on the same tick works in either order. Rolling alone cannot stop a Ring. Default Ring timing is ±85 ms for a parry and ±38 ms for a perfect.
+Keep the whole Core clear of red while the trains pass. Press Space while moving up or down to roll one lane (130 units) in 200 ms. J works mid-roll. Pressing J and roll on the same tick works in either order. Rolling alone cannot stop a Ring. Default Ring timing is ±85 ms for a parry and ±38 ms for a perfect.
 
 ## Built-in profiles
 

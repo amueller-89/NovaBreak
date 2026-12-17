@@ -19,7 +19,7 @@ Both modes are ranked. They share unlocks, boss HP, three hearts per phase, dama
 
 ## Oni-9
 
-Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, double-tap left or right to roll into a gap and stay there until the lanes fade.
+Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. When the striped lanes appear, press Space while moving left or right to roll into a gap and stay there until the lanes fade.
 
 Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). You start each phase with three hearts. Losing your last heart ends the run. Breaking the first health bar refills your health, clears the sky, and starts the second phase. Aim and lane placement respond to your position in both modes.
 
@@ -110,7 +110,7 @@ Phase one opens with two Crossings before any Rings appear. Move up to the middl
 
 Tap **J J ·** six times in a row at 90 BPM. Each count lasts a third of a second. Tap on the kick, tap on the snare, then rest. The rail clacks mark both taps even with music off. Watch the cyan rings meet the four markers around your pilot. The note strip turns gold for a perfect parry and cyan for a regular parry.
 
-While parrying, use W or S to move to the cyan track before the other two light up. Double-tap W or S, or the up or down arrow, to roll one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
+While parrying, use W or S to move to the cyan track before the other two light up. Press Space while moving up or down to roll one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
 
 The clear track changes three times per run in phase one and five times in Switchback. After two runs, dodge or parry three ordinary fans, then redirect the headlight in phase one or vault the spikes in phase two.
 
@@ -132,7 +132,7 @@ The same rules apply in both phases. All three TVs use the ordinary orb tuning. 
 | --- | --- |
 | WASD or arrows | Move |
 | J or click in arena | Parry one cyan shot or one closing ring per press. |
-| Double-tap a WASD or arrow key | Roll in the tapped direction. Release between taps and press twice within 240 ms. |
+| Space | Roll in your movement direction. |
 | K | Redirect a gold beam or answer a gold note when the marks flash white |
 | L | Clear the descending violet spikes when the arrows flash white |
 | Esc or P | Pause or resume |

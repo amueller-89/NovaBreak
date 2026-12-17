@@ -11,7 +11,7 @@ Use these terms across Core and all four boss threads. The [README](README.md) h
 | **Ring** | Closing cyan circle. Tap J on the beat. |
 | **K** | Gold attack that calls for a redirect. |
 | **L** | Violet spike wave that calls for a vault. |
-| **Roll** | Double-tap a direction on the keyboard or use Roll on touch. Pass through ordinary danger or change tracks on Redline. |
+| **Roll** | Press Space while moving or use Roll on touch. Pass through ordinary danger or change tracks on Redline. |
 | **Core** | The pilot’s hitbox. |
 | **Whiff** | Missed parry. |
 | **Lockout** | Recovery after a Whiff. |

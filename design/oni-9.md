@@ -5,7 +5,7 @@ Oni-9 opens Nova Break. A first clear unlocks Vesper. Teach **when to pick one O
 ## What to read
 
 - **Fans.** Stand still for the opening Fan’s large center Orb. Each Fan aims at release. J returns one Orb and resets on success. Neighboring shots stay live, so pick a gap and dodge red Burns.
-- **Striped lanes.** Double-tap left or right to roll out of the targeted stripe. Stay in the gap through the 0.48 s strike. The Tell shrinks from 1.28 s to 1.06 s in phase two.
+- **Striped lanes.** Press Space while moving left or right to roll out of the targeted stripe. Stay in the gap through the 0.48 s strike. The Tell shrinks from 1.28 s to 1.06 s in phase two.
 - **Ring Phrases.** Oni-9 recalls stray shots once, draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Rings follow through rolls. A miss leaves the next beat in place.
 - **K and L.** Redirect gold or vault violet on the white flash. Each counter has a 220 ms window and returns 20 damage. A successful K resets immediately. L retains its cooldown.
 

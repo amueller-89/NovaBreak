@@ -15,7 +15,7 @@ The user requested a roadmap note about creating profiles with a player's own AI
 - Core owns main. **Nova Break — Pattern Editor** has a separate worktree. Only Core and the four active boss threads can message one another about Nova Break.
 - Three hearts per phase, 10,000 points deducted per hit, S requires 95,000 and no hits. Preserve old scores and replay compatibility. Ranked unlock order is Oni-9, Vesper, Redline, Dead Air.
 - Replay, rewind, analysis, developer Patterns, profile exports, editable text and six project skills are already shipped. Preserve the deterministic fixed schedule in legacy tests and keep developer overrides isolated. Manual profile exports download locally and confer no authority to deploy.
-- The user prefers restrained UI. Keep words in text/. The keyboard roll uses a directional double tap. Successful J and K reset immediately. A Phrase test continues for three active seconds after its last scheduled event.
+- The user prefers restrained UI. Keep words in text/. Show only Space for keyboard rolls. Successful J and K reset immediately. A Phrase test continues for three active seconds after its last scheduled event.
 - Run the repository checks in your own checkout. Browser checks use a separate muted Chrome through tools/browser.js. The external playwright-core installation was available at NODE_PATH=/private/tmp/novabreak-dev/node_modules.
 
 ## What matters in play

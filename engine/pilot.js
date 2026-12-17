@@ -64,6 +64,24 @@ const Pilot={
     this.returns.push({x:p.x,y:p.y,kind,damage:Math.round(damage*this.tuning.damage/100)});
     this.emit('counter',{x:p.x,y:p.y,kind,beat:!!(this.rhythm||this.stage),combo:this.stage?.combo,train:this.rhythm?.train});
   },
+  // Neutral Space starts protection and cooldown on the press. Wait up to
+  // four ticks for a direction, keeping the original endpoint and end tick.
+  aimRoll(dt){
+    const p=this.p,r=p.railRoll||p;
+    if(!p.vx&&!p.vy&&r.duration-r.left<4*dt-1e-8){
+      if(p.railRoll)r.left-=dt;
+      return false;
+    }
+    delete p.rollAim;
+    if(p.railRoll){
+      p.railRoll={...this.stage.roll(p),duration:r.left,left:r.left};
+    }else{
+      p.dx=p.vx||(!p.vy?p.face:0);
+      p.dy=p.vy;
+      p.rollTravel=p.left;
+    }
+    return true;
+  },
   movePilot(dt,dx,dy){
     const p=this.p;
     p.guard=Math.max(0,p.guard-dt);
@@ -72,7 +90,12 @@ const Pilot={
     p.vx=dx/scale;p.vy=dy/scale;
     if(dx) p.face=Math.sign(dx);
     const roll=p.action==='roll';
-    const speed=roll?720:284*this.tuning.move/100;
+    if(p.rollAim&&!this.aimRoll(dt))return;
+    let speed=roll?720:284*this.tuning.move/100;
+    if(roll&&p.rollTravel){
+      speed*=Math.ceil(p.duration/dt)/Math.ceil(p.rollTravel/dt);
+      if(p.left<=dt)delete p.rollTravel;
+    }
     if(p.railRoll)return this.stage.moveRoll(p,dt);
     p.x=pilotClamp(p.x+dt*speed*(roll?p.dx:p.vx),38,1242);
     p.y=pilotClamp(p.y+dt*speed*(roll?p.dy:p.vy),304,618);

@@ -3,7 +3,6 @@
 // The endpoint also includes commands issued since the final step.
 const ReplayLog=typeof module==='undefined'?Timeline:require('./timeline.js');
 // Keep original health and K rules through playback, seek and takeover.
-const publicModesSim='80d94b6ae29538b28e9231e7';
 const fixedOrderSim='eb8aad8a69097d7520469279';
 const priorHealth='d289fc2ef7e936706683ae3c';
 function historicalRules(Base,priorK){
@@ -24,7 +23,10 @@ function historicalRules(Base,priorK){
   };
 }
 class Replay{
+  static publicModesSim='80d94b6ae29538b28e9231e7';
   static compatible(recorded,current){
+    const {publicModesSim}=Replay;
+    if(current==='9a2971c4f96101ce9d279689'&&recorded!==current)current=publicModesSim;
     return !!current&&(recorded===current||
       (current===publicModesSim&&recorded===fixedOrderSim)||
       ([publicModesSim,fixedOrderSim].includes(current)&&(recorded===priorHealth||ReplayLog.predatesLives(recorded)))||
@@ -131,7 +133,7 @@ class Replay{
     for(let j=i-1;j>=0&&rows[j][0]>=tick-trail;j--){
       const [at,name,a,b,c]=rows[j];
       if(name==='move'&&at===tick&&!sampled){x=a;y=b;sampled=true}
-      // A quick double tap can be released between consecutive movement samples.
+      // A direction key can be released between consecutive movement samples.
       if(at===tick&&name==='press'&&a==='roll'&&(b||c)){x=b;y=c;sampled=true}
       if(name==='press'||name==='act')ages[a]??=tick-at;
     }

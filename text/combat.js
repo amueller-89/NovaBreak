@@ -10,8 +10,7 @@ const HUD = {
   chain: "{count}  CHAIN",
 
   // Action bar, touch buttons and combat feedback
-  spaceRoll: "SPACE",
-  keys: { parry: "J", roll: "2× TAP", redirect: "K", vault: "L" },
+  keys: { parry: "J", roll: "SPACE", redirect: "K", vault: "L" },
   actions: { parry: "PARRY", roll: "ROLL", redirect: "REDIRECT", vault: "VAULT" },
   touch: { parry: "Parry", roll: "Roll", redirect: "Redirect", vault: "Vault" },
   feedback: { perfect: "PERFECT", parry: "PARRY", redirect: "REDIRECT", vault: "VAULT" },

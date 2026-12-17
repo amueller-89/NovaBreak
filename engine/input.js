@@ -2,10 +2,13 @@
 // Commands are applied between ticks. A press tries immediately. Only the
 // most recent unsuccessful press can survive a short freeze or recovery.
 const DuelInput={
-  press(name,x=0,y=0){
+  press(name,x=0,y=0,aim=false){
     if(this.state!=='fight'||!Object.hasOwn(this.duration,name))return false;
-    this.timeline?.command(this,'press',name,x,y);
     this.buffer={name,life:.078};
+    if(aim&&name==='roll'&&!x&&!y){
+      this.buffer.aim=true;
+      this.timeline?.command(this,'press',name,x,y,true);
+    }else this.timeline?.command(this,'press',name,x,y);
     return this.consume(x,y);
   },
   consume(x,y){
@@ -15,6 +18,7 @@ const DuelInput={
       this.p.vx=x/scale;this.p.vy=y/scale;
     }
     if(!this.tryAction(name))return false;
+    if(this.buffer.aim&&!x&&!y)this.p.rollAim=true;
     this.buffer=null;
     return true;
   },

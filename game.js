@@ -21,13 +21,6 @@ let moveId=null,ox=0,oy=0,ax=0,ay=0;
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const menuButton=(id,label,symbol)=>'<button data-cmd="'+id+'">'+icon(symbol)+label+'</button>';
 const menu=htmlText(MENUS),manual=htmlText(MANUAL),results=htmlText(RESULTS);
-if(KeyboardRoll.space){
-  manual.roll.key=manual.roll.spaceKey;
-  manual.roll.description=manual.roll.withSpace;
-  HUD.keys.roll=HUD.spaceRoll;
-  BOSS_TEXT.oni.roll=BOSS_TEXT.oni.spaceRoll;
-  BOSS_TEXT.redline.intro=BOSS_TEXT.redline.spaceIntro;
-}
 const practiceText=htmlText(PRACTICE);
 const bossName=id=>escapeHTML(BOSSES[id].name);
 document.title=MENUS.title;
@@ -431,7 +424,6 @@ function trackChoice(event){
 document.addEventListener('pointermove',trackChoice);
 document.addEventListener('focusin',trackChoice);
 const bindings={KeyJ:'parry',KeyK:'redirect',KeyL:'vault'};
-if(KeyboardRoll.space)bindings.Space='roll';
 document.addEventListener('keydown',e=>{
   if(ui==='editor')return editor.key(e);
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
@@ -479,9 +471,13 @@ document.addEventListener('keydown',e=>{
   if(key==='Escape'||key==='KeyP')return pause();
   if(ui==='fight') {
     if(endDelay||duel.releaseNameplate())return;
-    const roll=duel.state==='fight'&&!duel.held&&!duel.leadTicks&&rollGesture.down(key,e.timeStamp,keys);
+    const roll=duel.state==='fight'&&!duel.held&&!duel.leadTicks&&rollGesture.down(key,e.timeStamp,keys,duel.p.rollAim);
     keys.add(key);
-    if(roll)duel.press('roll',...roll);
+    if(key==='Space'){
+      rollGesture.reset();
+      const [x,y]=move();
+      duel.press('roll',x,y,!x&&!y);
+    }else if(roll)duel.press('roll',...roll);
     else if(bindings[key])action(bindings[key]);
   } else if(key==='Enter'||key==='Space'){
     const focused=document.activeElement;
@@ -551,7 +547,9 @@ function frame(now){
     while(bank>=RULES.step) {
       bank-=RULES.step;
       if(!endDelay&&!['won','lost'].includes(duel.state)){
-        duel.step(RULES.step,mx,my);
+        if(rollGesture.aim&&duel.p.rollAim&&!mx&&!my)duel.step(RULES.step,...rollGesture.aim);
+        else duel.step(RULES.step,mx,my);
+        rollGesture.aim=null;
         if(duel.state!=='fight'||duel.held)rollGesture.reset();
         if(run.editor){
           editor.observe(duel);

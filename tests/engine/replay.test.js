@@ -245,3 +245,25 @@ test('a ranked two-heart death stays exact after the default change, including t
   assert.deepEqual([current.state,current.stats.hits,current.p.hp],['fight',2,1]);
   assert.equal(load(save(current)).duel.p.hp,1);
 });
+
+test('Space direction grace survives a checkpoint, import, rewind and takeover',()=>{
+  for(const boss of ['oni','redline']){
+    const d=start({boss,retry:true,infiniteHealth:true});
+    while(d.tick<238)step(d);
+    d.press('roll',0,0,true);
+    step(d);step(d);
+    const pending=d.capture();
+    d.step(RULES.step,0,-1);
+    for(let i=0;i<32;i++)step(d);
+    const tape=save(d),reader=load(tape);
+    assert.deepEqual(reader.duel.capture(),d.capture());
+    assert.deepEqual(reader.seek(240).capture(),pending);
+    const branch=reader.branch(240);
+    branch.step(RULES.step,-1,0);
+    assert.ok(branch.p.x<d.p.x);
+    assert.deepEqual(load(save(branch)).duel.capture(),branch.capture());
+    for(const args of [['roll',1,0,true],['parry',0,0,true],['roll',0,0,1]]){
+      assert.throws(()=>load({...tape,commands:[[238,'press',...args]]}),/invalid/);
+    }
+  }
+});

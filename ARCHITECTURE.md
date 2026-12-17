@@ -30,9 +30,7 @@ Standard retains the existing leaderboard keys. Story Mode appends `.story` to e
 
 ### Keyboard rolls
 
-[KeyboardRoll](engine/keyboard.js) recognizes two separate direction presses within 240 ms of real time. The second press sends the existing roll command and a direction vector. A held key cannot roll automatically. Input resets, phase transitions and Snaps clear pending taps. Review reads the recorded roll directly, so playback speed and the active keyboard binding cannot change the action.
-
-To restore Space alongside double taps, set `KeyboardRoll.space` to `true` in [engine/keyboard.js](engine/keyboard.js) and run `node build.js`. This switches the binding, manual, action bar and boss prompts together. The touch button, editor and Review shortcuts are independent. Check the keyboard path with `node tools/roll-check.js`.
+Space rolls immediately in a held direction. From neutral, protection and cooldown start on the press. Allow four simulation ticks for movement input before using the pilot’s facing. Travel ends on the original tick, including Redline’s one-lane roll. A fourth `true` argument on a neutral roll press records this grace period. Earlier recordings and the touch button keep their immediate direction. Check with `node tools/roll-check.js`.
 
 ### Release files
 

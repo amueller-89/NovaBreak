@@ -96,6 +96,17 @@ test('mode, profile version, decisions and seed are verified on import',()=>{
   assert.throws(()=>load(tape),/diverged/);
 });
 
+test('previous public recordings keep immediate neutral rolls in either mode',()=>{
+  for(const mode of ['standard','story']){
+    const timeline=new Timeline({record:true,build:'old',simulation:'80d94b6ae29538b28e9231e7'});
+    const d=start({mode,timeline});
+    d.press('roll');
+    d.step(tick,0,-1);
+    assert.deepEqual([d.p.x,d.p.y],[646,546]);
+    assert.deepEqual(load(timeline.tape(d)).duel.capture(),d.capture());
+  }
+});
+
 test('legacy ranked and edited attempts still load under the new fingerprint',()=>{
   for(const edited of [true,false]){
     const timeline=new Timeline({record:true,build:'old',simulation:'eb8aad8a69097d7520469279'});
