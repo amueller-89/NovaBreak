@@ -2,10 +2,76 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {Duel,RULES,scoreRun,fight,step}=require('../helpers.js');
-const {steer}=require('../pilot.js');
+const {steer,defend}=require('../pilot.js');
+const Patterns=require('../../engine/patterns.js');
+const PatternDuel=require('../../engine/pattern-duel.js');
 
 const count=40; // 90 BPM eighth notes at 120 Hz
 const opening=12*count;
+
+test('Redline Story keeps Original fixed and Standard draws from fresh validated copies',()=>{
+  const {publicProfile}=Patterns.adapters.redline;
+  const original=Patterns.original('redline');
+  for(const mode of ['story','standard']){
+    const profile=publicProfile(mode);
+    Patterns.validate('redline',0,'profile',profile);
+    if(mode==='story')assert.deepEqual(profile,original);
+    profile.phases.forEach(({slots,opening,hp},n)=>{
+      const base=original.phases[n];
+      assert.equal(hp,base.hp);
+      assert.equal(opening,base.opening);
+      assert.deepEqual(slots.slice(0,opening),base.slots.slice(0,opening));
+    });
+    const copy=publicProfile(mode);
+    assert.deepEqual(profile,copy);
+    Patterns.candidates(profile.phases[1].slots[0])[0].moves.length=0;
+    assert.deepEqual(publicProfile(mode),copy);
+  }
+  assert.deepEqual(Patterns.original('redline'),original);
+});
+
+for(const phase of [0,1]){
+  test('Redline Standard phase '+(phase+1)+' draws repeatable, playable joins on the clack grid',()=>{
+    const pattern=PatternDuel.pack(Patterns.adapters.redline.publicProfile('standard'));
+    const joins=new Set(),start=phase?0:opening;
+    const taps=[3,4,6,7,9,10,12,13,15,16,18,19];
+    const expected=[...taps,...taps.map(t=>t+24),63,64,66].map(t=>start+t*count);
+    for(let seed=0;seed<32;seed++){
+      const clacks=[],rings=[],opts={boss:'redline',pattern,phase,seed,retry:true};
+      const d=new PatternDuel((name,e)=>{
+        if(name==='pulse'&&e.key==='J')clacks.push(d.tick-1);
+        if(name==='spark')rings.push(d.tick-1);
+      },opts);
+      assert.deepEqual(d.sequence,new PatternDuel(undefined,opts).sequence);
+      const loop=d.sequence.slice(-3);
+      // Tap seven ticks early for regular returns so phase one lasts past the break.
+      for(let i=0;i<start+67*count;i++){
+        const s=d.stage,beat=(i-start)/count;
+        if(s.crossing&&s.unsafe(d.p)&&!d.p.railRoll&&s.warning<.67)
+          assert.ok(d.press('roll',0,steer(d)));
+        // Slip through the Fans with two horizontal rolls and pick off nearby Orbs.
+        if(beat===48)assert.equal(s.crossings,phase?10:6);
+        if(beat===48||beat===51)assert.ok(d.press('roll',phase&&beat===51?-1:1,0));
+        if(d.special&&d.special.left<.15&&!d.p.action)d.act(d.special.kind);
+        else if(s.break&&!d.p.action&&defend(d,30)==='parry')d.act('parry');
+        else if(d.rhythm&&d.rhythm.beats[d.rhythm.index]-d.rhythm.time<8.5*RULES.step)d.act('parry');
+        d.step(RULES.step);
+      }
+      assert.equal(d.stats.hits,0);
+      assert.equal(d.stats.counters,1);
+      assert.equal(d.loop,1);
+      assert.equal(d.sequence.length,3);
+      assert.deepEqual(rings,clacks);
+      assert.deepEqual(clacks,expected);
+      // Count distinct timings and spreads, independent of the Phrase IDs.
+      const keys=[...loop,d.sequence[0]].map(({p})=>p.moves.find(m=>m.kind==='cross')?.at??
+        p.moves.filter(m=>m.kind==='fan').map(m=>m.spread).join(','));
+      assert.notEqual(keys[0],keys[1]);
+      for(let i=0;i<3;i++)joins.add(keys[i]+'/'+keys[i+1]);
+    }
+    assert.equal(joins.size,6+9+9); // Run to Run, Run to break, break to Run
+  });
+}
 
 function clearOpening(d){
   for(let i=0;i<opening;i++)d.step(RULES.step,0,steer(d));

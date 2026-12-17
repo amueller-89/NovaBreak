@@ -13,7 +13,7 @@ Redline unlocks after Vesper. One hand keeps `J J ·` going while the other stee
 - **Run, 24 counts.** Three counts in, six repetitions of `J J ·`, then three counts out. The first pair lands on counts 3 and 4, the last on 18 and 19.
 - **Break, 12 counts.** Aimed Fans on 0, 2 and 4. The headlight K or spike L starts its 900 ms Tell on 7.
 
-| Phase | HP | Crossing starts per Run | Time to reach cyan | Break |
+| Phase | HP | Story Crossing starts per Run | Time to reach cyan | Break |
 | --- | ---: | --- | ---: | --- |
 | Redline | 340 | 2, 8, 14 | 1.08 s | K |
 | Switchback | 515 | 1, 5, 9, 13, 17 | 0.83 s | L |
@@ -21,6 +21,13 @@ Redline unlocks after Vesper. One hand keeps `J J ·` going while the other stee
 The safe track cycles through middle, top, middle, bottom across Runs. Switchback keeps the tempo and changes tracks every four counts, so the move can fall on either J or the Rest.
 
 Keep the whole Core clear of red while the trains pass. Double-tap W, S, ↑ or ↓ to roll one lane (130 units) in 200 ms. J works mid-roll. Pressing J and roll on the same tick works in either order. Rolling alone cannot stop a Ring. Default Ring timing is ±85 ms for a parry and ±38 ms for a perfect.
+
+## Built-in profiles
+
+**Story** plays Original in fixed order. **Standard** uses [seeded Phrase draws](../bosses/redline/patterns.js) to vary the movement against the same music. Both keep the two warmup Crossings, count-in and Ring timing.
+
+- Each Standard Run starts its first Crossing Tell on count 1, 2 or 3. Subsequent Tells stay six counts apart in Redline and four in Switchback. The two Runs in a Loop draw different starts. The safe track keeps cycling across both Runs and the break, so each move still takes one roll.
+- The break draws three Fans whose gaps widen, stay steady or tighten. All three versions keep 13 shots per Fan, the same firing times and speed, and the phase’s K or L.
 
 ## Two outcomes for the same skid
 
