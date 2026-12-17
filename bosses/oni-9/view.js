@@ -193,6 +193,7 @@ BOSSES.oni.View=class OniArena extends Arena{
     const r=d.rhythm;
     if(!r)return;
     this.rings(d,r.beats.length,BEAT_LEAD);
+    if(d.mode==='standard')return;
     const start=624,space=34;
     this.box(338,72,597,38,ink+'ee',aqua);
     this.text(this.config.hints?(this.touch?BOSS_TEXT.oni.parryTouch:BOSS_TEXT.oni.parry):BOSS_TEXT.oni.pulse,413,91,20,aqua,'center',true);

@@ -2,8 +2,54 @@
 {
   const P=typeof module==='undefined'?Patterns:require('../../engine/patterns.js');
   const hand=[0,[-1,0,1]],repeat=[6,1,24,1],interval=[.16,.06,2,.005];
+  // Keep the boundaries and shot counts of the score. That leaves the next
+  // Tell and the distribution of Burns independent of earlier draws.
+  function pair(phase,index,type,edit){
+    const slot=phase.slots[index];
+    slot.type=type;
+    const base=structuredClone(slot.phrase);
+    base.types=type;
+    const other=structuredClone(base);
+    other.id+='-alt';
+    edit(other.moves);
+    slot.pool=[base,other];
+  }
+  function reverse(moves){
+    for(const m of moves){
+      if(m.kind==='ring')m.angle=-m.angle;
+      if(m.kind==='fan'&&m.hand)m.hand=-m.hand;
+    }
+  }
   P.adapters.oni={
     eighth:30/132,
+    publicProfile(mode){
+      const profile=P.original('oni');
+      if(mode==='standard'){
+        profile.id='oni-standard';
+        const [first,second]=profile.phases;
+        // Teach Fans, lanes and the first count-in before any variation.
+        pair(first,3,'spiral',reverse);
+        pair(first,5,'hands',reverse);
+        pair(first,7,'rings',([r])=>{r.notes='J--JJ-JJ'});
+        pair(first,9,'return',reverse);
+
+        pair(second,0,'overdrive',([spiral])=>{spiral.angle=-.08});
+        pair(second,1,'rings',([r])=>{r.notes='JJ-JJ-JJ'});
+        // Double L into K always leads into the lane dodge.
+        pair(second,4,'crossfire',moves=>{
+          reverse(moves);
+          // Answer the lane dodge with three Fans, a break, then two.
+          const fans=moves.filter(m=>m.kind==='fan');
+          fans[1].at=.76;
+          fans[2].at=1.1;
+          fans[3].at=1.76;
+        });
+        pair(second,5,'counters',([,last])=>{last.kind='L'});
+        pair(second,6,'final',([r])=>{r.notes='JJJ-J-JJJ'});
+        pair(second,7,'spirals',reverse);
+      }
+      return P.validate('oni',0,'profile',profile);
+    },
     catalog:{fan:{...P.spec.fan,hand,aim:[0,-3.14,3.14,.01]},K:P.spec.K,L:P.spec.L,
       rhythm:{notes:['J-J-J--JJ']},lanes:{tell:[1.28,.4,4,.01]},move:P.spec.move,
       bloom:{count:[18,3,36,1],speed:[199,90,600,1],hand,angle:[0,-3.14,3.14,.001]},
