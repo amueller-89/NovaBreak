@@ -10,7 +10,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   const screenshot=name=>page.screenshot({path:dir+'/'+mode+'-'+name+'.png'});
   const frames=n=>page.evaluate(n=>{for(let i=0;i<n;i++)nextFrame(prev+17)},n);
   await page.locator('#hilt').click();
-  await cmd('start');
+  await cmd('settings');
   await cmd('tuning');
   assert.equal(await slider.inputValue(),'3');
   await slider.press('End');
@@ -64,7 +64,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await screenshot('mobile-board');
   await page.setViewportSize({width:1280,height:720});
   await press('Escape');await page.locator('#hilt').click();
-  await cmd('start');await cmd('tuning');await cmd('defaults');
+  await cmd('settings');await cmd('tuning');await cmd('defaults');
   assert.equal(await slider.inputValue(),'3');
   console.log(mode,'practice lives, persisted value, live adjustment, rewind, ranked isolation and reset OK');
 }).catch(e=>{console.error(e);process.exitCode=1});

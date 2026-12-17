@@ -1,6 +1,6 @@
 'use strict';
 let developer=false,infiniteHealth=false;
-let frozen=false,stepFrames=0,tuningReturn='practice';
+let frozen=false,stepFrames=0,tuningReturn='settings',tuningIndex=0,practiceMode='standard';
 function transport(){
   const practice=duel?.practice&&developer&&ui!=='defeat';
   $('transport').hidden=!practice;
@@ -51,20 +51,14 @@ function setInfiniteHealth(on){
     transport();
   }
 }
-function practicePanel(){
-  art.loadPracticeArt();
-  const body='<div class="practice"><button data-cmd="patterns">'+escapeHTML(PATTERN_TEXT.title)+'</button>'+
-    '<button data-cmd="tuning">'+formatText(practiceText.tuningButton,{speed:rate})+'</button>'+
-    '<button data-cmd="release">'+icon('download')+practiceText.release.title+'</button></div>'+
-    '<div class="practice">'+healthToggle()+
-    '<label class="seed">'+replayText.seed+' <input type="number" min="0" max="4294967295" id="practiceSeed" value="'+(practiceSeed??'')+'"></label></div>';
-  let buttons='';
-  for(const [id,boss] of Object.entries(BOSSES)){
-    const profile=editor.store.current(id);
-    const suffix=profile?' <small class="pt-practice">'+escapeHTML(profile.data.name)+'</small>':'';
-    boss.hp.forEach((_,i)=>buttons+=menuButton('play/'+id+'/'+i,formatText(menu.phase,{boss:bossName(id),phase:pad(i+1)})+suffix,'play'));
-  }
-  return {body,buttons:buttons+menuButton('title',menu.back,'back')};
+function phaseCard(id,portrait){
+  const profile=editor.store.current(id);
+  const title=profile?' <small>'+escapeHTML(profile.data.name)+'</small>':'';
+  const phases=BOSSES[id].hp.map((_,i)=>{
+    const label=formatText(menu.phase,{boss:bossName(id),phase:i+1});
+    return '<button aria-label="'+label+'" data-cmd="play/'+id+'/'+i+'">'+formatText(practiceText.phase,{phase:i+1})+'</button>';
+  });
+  return '<div class="opponent devBoss '+id+'">'+portrait+'<span>'+bossName(id)+title+'</span><div class="phases">'+phases.join('')+'</div></div>';
 }
 function setupPractice(){
   $('hilt').ariaLabel=PRACTICE.toggle;

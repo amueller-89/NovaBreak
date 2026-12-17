@@ -24,14 +24,14 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   };
   await cmd('start');
   assert.equal(await page.locator('[data-cmd="release"]').count(),0);
-  await page.keyboard.press('Escape');await click('#hilt');await cmd('start');
+  await page.keyboard.press('Escape');await click('#hilt');await cmd('settings');
   await cmd('patterns');await act('save/profile');
   await page.locator('#patternName').fill('Friend <3');
   await act('dialog/ok');
   await page.waitForFunction(()=>editor.store.state.rows.length===1,null,{polling:40});
   await act('default');await act('back');
-  await click('#invulnerable');await page.locator('#practiceSeed').fill('4567');
   await cmd('tuning');
+  await click('#invulnerable');await page.locator('#practiceSeed').fill('4567');
   await page.locator('input[data-key="lives"]').press('End');
   await page.locator('input[data-key="dodge"][data-boss="redline"]').press('Home');
   await page.locator('#timeScale').selectOption('0.5');
@@ -61,8 +61,9 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await snap('small');
   await page.setViewportSize({width:1280,height:720});
   await page.keyboard.press('Escape');
+  await cmd('tuning');
   assert.equal(await page.locator('#practiceSeed').inputValue(),'4567');
-  await cmd('tuning');await cmd('defaults');await page.keyboard.press('Escape');await cmd('patterns');
+  await cmd('defaults');await page.keyboard.press('Escape');await cmd('patterns');
   await page.locator('#patternImport').setInputFiles(only.path);
   await page.getByText(await page.evaluate(()=>PATTERN_TEXT.noProfiles)).waitFor();
   await page.locator('#patternImport').setInputFiles(mixed.path);

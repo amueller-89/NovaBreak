@@ -9,7 +9,7 @@ const PATTERN_TEXT={
   },
   bloom:'Bloom',linked:'Applies when you save the profile',noSplit:'Split only between complete Moves.',
   context:'From phase start',watch:'Review test',freshHint:'Simulate earlier Phrases with a stationary pilot',pick:'Include',
-  title:'Patterns',back:'Practice',profile:'Profile',phase:'Phase',phrase:'Phrase',move:'Move',
+  title:'Patterns',back:'Settings',profile:'Profile',phase:'Phase',phrase:'Phrase',move:'Move',
   tabs:{profile:'Profiles',phase:'Phases',phrase:'Phrases'},new:'New',copy:'Copy',save:'Save',saveAs:'Save as',
   savePhase:'Save phase',savePhrase:'Save phrase',undo:'Undo',redo:'Redo',duplicate:'Duplicate',delete:'Delete',
   default:'Set default',current:'Practice default',draft:'Draft',saved:'Saved',backup:'Backup',import:'Import',

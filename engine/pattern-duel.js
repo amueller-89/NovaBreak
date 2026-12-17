@@ -2,6 +2,7 @@
 const patternModel=typeof module==='undefined'?Patterns:require('./patterns.js');
 const PatternBase=typeof module==='undefined'?Duel:require('./duel.js').Duel;
 class PatternDuel extends PatternBase{
+  static storyTiming=Object.freeze({window:210,miss:340});
   static followThroughTicks=3*120;
   static phraseScope(scope){return ['phrase','neighbors','context'].includes(scope)}
   static pack(profile,options={}){
@@ -41,7 +42,7 @@ class PatternDuel extends PatternBase{
     super(undefined,{...opts,practice:!mode||!!opts.practice,timeline:null});
     if(mode){
       this.mode=mode;
-      this.tune();
+      this.tune(opts.tuning);
       this.pattern=PatternDuel.builtIn(this.boss,mode);
       if(profileVersion!==undefined&&profileVersion!==this.pattern.hash)throw Error('version');
     }else{
@@ -54,9 +55,9 @@ class PatternDuel extends PatternBase{
     opts.timeline?.checkpoint(this);
   }
   resolveTuning(values){
-    const t=super.resolveTuning(values);
-    if(this.mode==='story'&&(!this.practice||!values))Object.assign(t,{window:210,miss:340});
-    return t;
+    if(this.mode!=='story')return super.resolveTuning(values);
+    const base=PatternDuel.storyTiming;
+    return this.practice?super.resolveTuning({...base,...values}):{...super.resolveTuning(),...base};
   }
   static restore(s,emit){
     const d=super.restore(s,emit);

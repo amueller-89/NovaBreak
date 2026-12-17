@@ -23,7 +23,8 @@ function releasePanel(store){
     return '<label>'+bossName(boss)+'<select data-profile="'+boss+'"><option value="">'+t.skip+'</option>'+options.join('')+'</select></label>';
   });
   const field=(key,boss)=>{
-    const value=boss?shares[boss]:settings[key],base=TUNING[key][0];
+    const value=boss?shares[boss]:tuningSource(key)[key];
+    const base=(tuningMode()==='story'?PatternDuel.storyTiming[key]:undefined)??TUNING[key][0];
     const label=boss?bossName(boss):practiceText.sliders[key];
     const change=value!==base?'<small>'+base+' → </small>':'';
     const name=boss?' aria-label="'+formatText(practiceText.bossDodge,{boss:label})+'"':'';

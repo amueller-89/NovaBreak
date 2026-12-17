@@ -5,6 +5,26 @@ const P=require('../../engine/patterns.js');
 const PatternDuel=require('../../engine/pattern-duel.js');
 const {tick}=require('../helpers.js');
 
+test('Vesper replays from before the opening pause keep their original first note on seek',()=>{
+  const Timeline=require('../../engine/timeline.js');
+  const Recording=require('../../engine/recording.js');
+  const Replay=require('../../engine/replay.js');
+  const current=require('../../tools/version.js')();
+  class PreviousVesper extends PatternDuel{
+    get fight(){return {...super.fight,startTime:undefined}}
+  }
+  for(const mode of ['standard','story']){
+    const timeline=new Timeline({record:true,build:'old',simulation:'da62aaa1a0bd0e3d08d183b1'});
+    const d=new PreviousVesper(undefined,{boss:'vesper',mode,retry:true,timeline});
+    for(let i=0;i<120;i++)d.step(tick);
+    const tape=Recording.parse(JSON.stringify(timeline.tape(d)),current);
+    const replay=new Replay(tape,current);
+    assert.deepEqual(replay.duel.capture(),d.capture());
+    assert.equal(replay.seek(60).rhythm.call,0);
+    assert.equal(replay.seek(80).rhythm.call,1);
+  }
+});
+
 const profile=mode=>P.adapters.vesper.publicProfile(mode);
 function start(mode,phase,seed,emit){
   return new PatternDuel(emit,{boss:'vesper',phase,seed,retry:true,infiniteHealth:true,
@@ -113,15 +133,17 @@ test('Vesper public modes set the bar independently of practice preferences and 
   screen.box=()=>{};
   screen.promptLabel=key=>key;
   screen.text=key=>draws.push(key);
-  function render(mode,bar,hints){
+  function render(mode,bar,hints,practice=false){
     const d=start(mode,0,0);
-    d.mode=mode;
+    d.mode=mode;d.practice=practice;
     for(let i=0;i<480;i++)d.step(tick);
-    screen.config={hints,vesperDuetBar:bar};
+    screen.config={hints,vesperDuetBar:bar,standardDuetBar:bar};
     screen.rhythm(d);
     return draws.splice(0);
   }
   assert.deepEqual(render('story',false,true),['rings','bar','parry']);
   assert.deepEqual(render('standard',true,true),['rings','parry']);
   assert.deepEqual(render('standard',true,false),['rings']);
+  assert.deepEqual(render('story',false,false,true),['rings']);
+  assert.deepEqual(render('standard',true,false,true),['rings','bar']);
 });

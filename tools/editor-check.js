@@ -19,7 +19,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   assert.equal(await page.locator('[data-cmd="patterns"]').count(),0);
   await cmd('back');
   await click('#hilt');
-  await cmd('start');
+  await cmd('settings');
   await cmd('patterns');await field('boss').waitFor();
   // A fresh editor must run the untouched opening without a selection or edit.
   const test=page.locator('[data-a="play/phrase"]');
@@ -93,7 +93,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await frames(30);await page.keyboard.press('Escape');await cmd('retry');
   assert.equal(await page.evaluate(()=>duel.seed),defaultSeed);
   await frames(30);await page.keyboard.press('Escape');await cmd('title');
-  await cmd('start');await cmd('patterns');await field('boss').waitFor();
+  await cmd('settings');await cmd('patterns');await field('boss').waitFor();
   assert.equal(await field('phrase.tags').inputValue(),'unfinished');
   // Edit the actual note grid, then send distinct keyboard presses one eighth apart.
   await field('boss').selectOption('vesper');
@@ -151,7 +151,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await act('step');await frames(2);
   assert.deepEqual(await page.evaluate(()=>[duel.tick,frozen]),[1,true]);
   await page.keyboard.press('Escape');await cmd('patterns');
-  await act('back');await cmd('back');await click('#hilt');await cmd('start');await cmd('play/oni/0');
+  await act('back');await page.keyboard.press('Escape');await click('#hilt');await cmd('start');await cmd('play/oni/0');
   assert.deepEqual(await page.evaluate(()=>[duel.practice,duel.mode,duel.pattern.hash]),
     [false,'standard',await page.evaluate(()=>PatternDuel.builtIn('oni','standard').hash)]);
   console.log(mode,'editor OK');

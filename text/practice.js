@@ -1,8 +1,9 @@
 const PRACTICE = {
   toggle: "Toggle developer mode",
   badge: "DEV MODE",
-  unranked: "Developer mode  /  Unranked",
+  unranked: "Dev  /  Unranked",
   select: "Select phase",
+  phase: "Phase {phase}",
   clear: "Clear",
   result: "{boss} defeated in {time}.",
   infiniteHealth: "Infinite health",
@@ -35,15 +36,12 @@ const PRACTICE = {
 
   tuning: "Tuning",
   tuningShortcut: "Tuning (T)",
-  tuningButton: "Tuning · {speed}×",
-  subtitle: "Practice only",
   done: "Done",
   defaults: "Reset all",
-  shared: "All practice fights",
+  shared: "Pilot",
   red: "Red",
   bossDodge: "{boss} dodge-only orbs",
   speed: "Game speed",
-  help: "Hitbox changes apply immediately. Lockout starts on press and lasts at least the parry window. Successful parries reset immediately.",
   sliders: {
     dodge: "Dodge-only orbs",
     lives: "Lives per phase",
