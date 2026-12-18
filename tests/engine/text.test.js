@@ -23,7 +23,7 @@ test('edited copy stays literal in menus and templates only substitute once',()=
 test('mode tips stay separate from the two short mode labels',()=>{
   const {modes,modeTips}=htmlText(read('menus','MENUS'));
   assert.deepEqual(modes,{standard:'Standard',story:'Story Mode'});
-  assert.deepEqual(modeTips,{standard:'the intended experience',story:'if you need a little help'});
+  assert.deepEqual(modeTips,{standard:'The intended experience',story:'A more forgiving experience'});
 });
 test('How to Play shows just five controls with input-specific movement',()=>{
   const manual=htmlText(read('how-to-play','MANUAL'));

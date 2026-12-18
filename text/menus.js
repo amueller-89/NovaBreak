@@ -19,7 +19,7 @@ const MENUS = {
 
   selectBoss: "Select boss",
   modes: { standard: "Standard", story: "Story Mode" },
-  modeTips: { standard: "the intended experience", story: "if you need a little help" },
+  modeTips: { standard: "The intended experience", story: "A more forgiving experience" },
   unknownIcon: "?",
   unknown: "Unknown threat",
   paused: "Paused",
