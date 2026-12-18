@@ -14,7 +14,7 @@ Nova Break is a boss-only bullet hell game. The pilot deals damage by returning 
 
 Hold each opening nameplate for about three seconds. A key, click or tap once the name lands starts the pullback early. Leave this unprompted. Retries go straight to combat.
 
-After any boss falls, hold the final frame with the boss’s name and “defeated”. Wait for a fresh keypress, click or tap before showing results.
+After any boss falls, hold the final frame with the boss’s name and “defeated”. Wait for a fresh keypress, click or tap before showing results. Start Solar Crown II one second after the final frame appears. Keep the same timing if the player advances early, and let the music continue through score entry and the high score board.
 
 Aim for a 1990s sci-fi cartoon with inked silhouettes, hard cel shadows, painted space backdrops and bright arcade accents. Keep the playfield quiet enough to read a shot against it. Show the sword rising on a deflect and the pilot lifting on a vault. Keep action glows faint so the hitbox stays visible.
 

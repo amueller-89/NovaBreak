@@ -187,7 +187,10 @@ function show(next,index=0,preserve=false){
   audioEngine.playing=next==='fight'&&!frozen;
   const titleMenu=title&&next!=='editor';
   const afterLoss=next==='lost'||(next==='guide'&&duel?.state==='lost');
-  screenMusic.set(titleMenu?'title':afterLoss?'loss':null);
+  // The boss's final frame, results and post-clear board share one cue.
+  const victory=defeat||next==='won'||(next==='scores'&&duel?.state==='won');
+  if(victory)screenMusic.set('victory',defeat?1:0);
+  else screenMusic.set(titleMenu?'title':afterLoss?'loss':null,afterLoss?1.5:0);
   transport();
   document.activeElement?.blur();
   let heading='',sub='',body='',buttons='',wide=false,bind;

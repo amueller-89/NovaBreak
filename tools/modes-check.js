@@ -129,7 +129,10 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
           continue;
         }
       }else{
+        await page.waitForFunction(()=>screenMusic.current==='victory'&&!!screenMusic.voice,null,{polling:30});
+        await page.evaluate(()=>window.winSong=screenMusic.voice.source);
         await button('save').click();
+        assert.ok(await page.evaluate(()=>screenMusic.voice.source===winSong));
         assert.deepEqual(await page.evaluate(()=>[board.boss,board.rows.length]),[boss,1]);
         assert.equal(await page.locator('#panel [data-cmd=swapMode]').count(),0);
         if(boss==='oni')await snap('standard-board');
@@ -137,6 +140,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
         assert.notEqual(await page.evaluate(()=>board.boss),boss);
         await press('Escape');
         assert.equal(await page.evaluate(()=>board.boss),boss);
+        assert.ok(await page.evaluate(()=>screenMusic.voice.source===winSong));
       }
       await button('title').click();
     }

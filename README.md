@@ -4,7 +4,7 @@
 
 To play locally, open **index.html** from a copy of the repository. No server or dependencies are required. For a single portable file, run `node build.js` and open **Nova Break.html**. High scores stay in the browser, with separate records for the hosted and offline games.
 
-Burn Vector plays in the menus. After a loss, Blue Hour II fades in. The speaker in the corner mutes just the defeat music until you turn it back on or reload the game.
+Burn Vector plays in the menus. Solar Crown II starts one second after the boss’s final frame appears and carries through the victory screen. After a loss, Blue Hour II fades in. The speaker in the corner mutes just the defeat music until you turn it back on or reload the game.
 
 ## Start Battle
 

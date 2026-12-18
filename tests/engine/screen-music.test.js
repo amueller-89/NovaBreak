@@ -48,7 +48,7 @@ test('Burn Vector starts immediately with a soft two-beat pickup, then loops uni
 
 test('Blue Hour II waits from the loss screen, eases in for two seconds and cancels on retry',async t=>{
   const {music,ctx,config}=setup(t);
-  music.set('loss');
+  music.set('loss',1.5);
   ctx.currentTime+=.4;
   await Promise.resolve();
   const {source,gain,level}=music.voice;
@@ -65,6 +65,35 @@ test('Blue Hour II waits from the loss screen, eases in for two seconds and canc
   music.set('title');
   await Promise.resolve();
   assert.equal(music.voice.level.gain.value,1);
+});
+
+test('Solar Crown II waits one second from the final frame and continues into results',async t=>{
+  const {music,ctx,voices}=setup(t);
+  music.set('victory',1);
+  ctx.currentTime+=.25;
+  music.set('victory');
+  await Promise.resolve();
+  const {source,gain}=music.voice;
+  assert.equal(source.time,11);
+  assert.equal(source.offset,0);
+  assert.ok(source.loop);
+  assert.deepEqual(gain.gain.ramps,[[0,11],[.52,11.13]]);
+  ctx.currentTime=12;
+  music.set('victory');
+  assert.equal(voices.length,1);
+  assert.equal(music.voice.source,source);
+});
+
+test('retry cancels a pending victory cue, even after an early advance',async t=>{
+  const {music,ctx}=setup(t);
+  music.set('victory',1);
+  await Promise.resolve();
+  const {source}=music.voice;
+  ctx.currentTime+=.3;
+  music.set('victory');
+  music.set(null);
+  assert.equal(source.stopTime,ctx.currentTime);
+  assert.equal(music.voice,null);
 });
 
 test('leaving a menu during decoding prevents stale audio',async t=>{

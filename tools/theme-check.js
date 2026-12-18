@@ -11,12 +11,13 @@ browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
   };
   const measure=async key=>{
     const result=await page.evaluate(async key=>{
-      const {source,gain}=screenMusic.voice,b=source.buffer;
-      if(!source.loop||b.numberOfChannels!==2||Math.abs(b.duration-(key==='loss'?48:53+1/3))>.01)throw Error('wrong theme');
+      const {source}=screenMusic.voice,b=source.buffer;
+      const duration={loss:48,title:53+1/3,victory:32}[key];
+      if(!source.loop||b.numberOfChannels!==2||Math.abs(b.duration-duration)>.01)throw Error('wrong theme');
       const ctx=new OfflineAudioContext(2,44100*3,44100);
       const src=ctx.createBufferSource(),g=ctx.createGain();
       src.buffer=b;src.loop=true;src.connect(g).connect(ctx.destination);
-      g.gain.value=(key==='loss'?.44:.56)*.44;
+      g.gain.value={loss:.44,title:.56,victory:.52}[key]*.44;
       src.start(0,b.duration-1.5);
       const mix=await ctx.startRendering();
       let peak=0,power=0,edge=0;
@@ -109,7 +110,7 @@ browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
   await page.evaluate(()=>{show('bosses',2);show('title')});
   await wait('title');
   await cmd('start');await cmd('mode/story');await cmd('play/oni/0');
-  await page.evaluate(({inputs,steps})=>{
+  const clear=()=>page.evaluate(({inputs,steps})=>{
     let n=0,x=0,y=0;
     for(let i=0;i<steps;i++){
       if(inputs[n]?.[0]===i){
@@ -119,8 +120,32 @@ browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
     }
     for(let i=0;i<32;i++)nextFrame(prev+72);
   },require('../tests/fixtures/oni.json'));
+  await clear();
   assert.equal(await page.evaluate(()=>ui),'defeat');
-  await wait(null);await press('Enter');await wait(null);
+  await wait('victory');
+  const delay=await page.evaluate(()=>{
+    window.victoryVoice=screenMusic.voice;
+    return victoryVoice.start-screenMusic.entered;
+  });
+  assert.ok(Math.abs(delay-1)<1e-9);
+  await press('Enter');await wait('victory');
+  assert.ok(await page.evaluate(()=>screenMusic.voice===victoryVoice));
+  await measure('victory');
+  await page.waitForFunction(()=>screenMusic.voice.gain.gain.value>.519,null,{polling:30});
   assert.equal(await page.evaluate(()=>ui),'won');
-  console.log(mode,'menu, settings, lost, guide, review, retry, home, win OK');
+  await cmd('retry');await wait(null);
+  // Advance and retry before the cue fires.
+  await page.evaluate(()=>begin({boss:'oni',mode:'story'}));
+  await clear();await wait('victory');
+  await press('Enter');await cmd('retry');await wait(null);
+  // Wait on the final frame, then advance while the same track plays.
+  await page.evaluate(()=>begin({boss:'oni',mode:'story'}));
+  await clear();await wait('victory');
+  await page.waitForFunction(()=>screenMusic.voice.gain.gain.value>.519,null,{polling:30});
+  assert.equal(await page.evaluate(()=>ui),'defeat');
+  await page.evaluate(()=>window.heldSong=screenMusic.voice.source);
+  await page.locator('#defeat').click();
+  assert.ok(await page.evaluate(()=>ui==='won'&&screenMusic.voice.source===heldSong));
+  await cmd('title');await wait('title');
+  console.log(mode,'menu, loss, final frame, early advance, retry and victory OK');
 }).catch(e=>{console.error(e);process.exitCode=1});

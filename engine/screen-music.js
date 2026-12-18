@@ -20,8 +20,11 @@ class ScreenMusic {
     const {ctx,config}=this.mixer;
     if(ctx&&config.music&&config.sound)this.load(key).catch(()=>this.buffers.delete(key));
   }
-  set(key){
-    if(this.target!==key)this.entered=this.mixer.ctx?.currentTime??0;
+  set(key,delay=0){
+    if(this.target!==key){
+      this.entered=this.mixer.ctx?.currentTime??0;
+      this.startAt=this.entered+delay;
+    }
     this.target=key;
     this.sync();
   }
@@ -36,6 +39,10 @@ class ScreenMusic {
   static pickup=2*60/144;
   static envelope(param,key,t){
     param.setValueAtTime(0,t);
+    if(key==='victory'){
+      param.linearRampToValueAtTime(.52,t+.13);
+      return;
+    }
     const duration=key==='title'?ScreenMusic.pickup:2;
     const volume=key==='title'?.56:.44;
     // Short ramps let a menu change or retry interrupt the fade.
@@ -65,7 +72,7 @@ class ScreenMusic {
       const source=ctx.createBufferSource(),gain=ctx.createGain(),level=ctx.createGain();
       source.buffer=buffer;
       source.loop=true;
-      const t=key==='loss'?Math.max(ctx.currentTime,this.entered+1.5):ctx.currentTime;
+      const t=Math.max(ctx.currentTime,this.startAt);
       ScreenMusic.envelope(gain.gain,key,t);
       level.gain.value=key==='loss'&&this.lossMuted?0:1;
       source.connect(gain).connect(level).connect(out);
