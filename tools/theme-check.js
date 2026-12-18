@@ -58,6 +58,20 @@ browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
   await page.evaluate(()=>window.first=screenMusic.voice.source);
   await cmd('start');
   assert.ok(await page.evaluate(()=>screenMusic.voice.source===first));
+  for(const modeId of ['standard','story']){
+    const option=page.locator('[data-cmd="mode/'+modeId+'"]');
+    const tip=page.locator('#'+await option.getAttribute('aria-describedby'));
+    await option.hover();
+    await page.waitForTimeout(300);
+    const bounds=await option.boundingBox();
+    assert.ok(!await tip.isVisible());
+    await tip.waitFor({state:'visible',timeout:850});
+    assert.equal(await tip.textContent(),await page.evaluate(id=>MENUS.modeTips[id],modeId));
+    assert.deepEqual(await option.boundingBox(),bounds);
+    await page.screenshot({path:dir+'/'+mode+'-'+modeId+'-tip.png'});
+    await page.mouse.move(1,1);
+    await tip.waitFor({state:'hidden',timeout:200});
+  }
   await press('Escape');await cmd('settings');
   await cmd('music');await wait(null);
   await cmd('music');await wait('title');

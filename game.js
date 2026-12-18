@@ -209,8 +209,10 @@ function show(next,index=0,preserve=false){
     bossIndex=modes.length;
     buttons='<div class="modePanel">';
     for(const mode of modes){
-      buttons+='<button class="battleMode" data-cmd="mode/'+mode+'">'+
-        '<span>'+menu.modes[mode]+'</span></button>';
+      const tip='modeTip-'+mode;
+      buttons+='<button class="battleMode" data-cmd="mode/'+mode+'" aria-describedby="'+tip+'">'+
+        '<span>'+menu.modes[mode]+'</span></button>'+
+        '<span class="modeTip" role="tooltip" id="'+tip+'">'+menu.modeTips[mode]+'</span>';
     }
     buttons+='</div>';
     for(const id of developer?Object.keys(BOSSES):roster){

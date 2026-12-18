@@ -20,6 +20,11 @@ test('edited copy stays literal in menus and templates only substitute once',()=
   assert.equal(formatText(escaped.list[0],{boss:'{boss} $&'}),"Pilot's {boss} $&");
   assert.throws(()=>formatText('{typo}',{}),/typo/);
 });
+test('mode tips stay separate from the two short mode labels',()=>{
+  const {modes,modeTips}=htmlText(read('menus','MENUS'));
+  assert.deepEqual(modes,{standard:'Standard',story:'Story Mode'});
+  assert.deepEqual(modeTips,{standard:'the intended experience',story:'if you need a little help'});
+});
 test('How to Play shows just five controls with input-specific movement',()=>{
   const manual=htmlText(read('how-to-play','MANUAL'));
   const keys=manualRowsHTML(manual,false),touch=manualRowsHTML(manual,true);
