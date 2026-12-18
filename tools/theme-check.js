@@ -1,6 +1,8 @@
 'use strict';
 const browser=require('./browser.js');
 const assert=require('node:assert/strict');
+const Timeline=require('../engine/timeline.js');
+const {playPublic}=require('../tests/pilot.js');
 const targets=process.argv.slice(2);
 browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
   page.setDefaultTimeout(5500);
@@ -61,13 +63,14 @@ browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
   for(const modeId of ['standard','story']){
     const option=page.locator('[data-cmd="mode/'+modeId+'"]');
     const tip=page.locator('#'+await option.getAttribute('aria-describedby'));
-    await option.hover();
-    await page.waitForTimeout(300);
-    const bounds=await option.boundingBox();
+    const layout=()=>option.evaluate(b=>[b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight]);
+    const bounds=await layout();
     assert.ok(!await tip.isVisible());
-    await tip.waitFor({state:'visible',timeout:850});
+    await option.hover();
+    assert.ok(await tip.isVisible(),modeId+' tooltip should appear immediately');
+    assert.equal(await tip.evaluate(el=>getComputedStyle(el).transitionDelay),'0s');
+    assert.deepEqual(await layout(),bounds);
     assert.equal(await tip.textContent(),await page.evaluate(id=>MENUS.modeTips[id],modeId));
-    assert.deepEqual(await option.boundingBox(),bounds);
     await page.screenshot({path:dir+'/'+mode+'-'+modeId+'-tip.png'});
     await page.mouse.move(1,1);
     await tip.waitFor({state:'hidden',timeout:200});
@@ -92,8 +95,10 @@ browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
     const src=ctx.createConstantSource(),gain=ctx.createGain();
     src.connect(gain).connect(ctx.destination);
     const delay=screenMusic.voice.start-screenMusic.entered;
-    ScreenMusic.envelope(gain.gain,'loss',delay);
-    src.start(delay);
+    // Align the offline probe to the sample grid after subtracting the two clocks.
+    const start=Math.round(delay*ctx.sampleRate)/ctx.sampleRate;
+    ScreenMusic.envelope(gain.gain,'loss',start);
+    src.start(start);
     const y=(await ctx.startRendering()).getChannelData(0);
     const points=[1.49,1.5,2,2.5,3,3.5,3.9].map(t=>+y[Math.round(t*44100)].toFixed(4));
     return {delay,points};
@@ -124,16 +129,20 @@ browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
   await page.evaluate(()=>{show('bosses',2);show('title')});
   await wait('title');
   await cmd('start');await cmd('mode/story');await cmd('play/oni/0');
-  const clear=()=>page.evaluate(({inputs,steps})=>{
+  const log=new Timeline({record:true,build:'pilot'});
+  const pilot=playPublic('oni','story',log);
+  assert.equal(pilot.state,'won');
+  const clear=()=>page.evaluate(({commands,steps})=>{
     let n=0,x=0,y=0;
     for(let i=0;i<steps;i++){
-      if(inputs[n]?.[0]===i){
-        const [,a,b,k]=inputs[n++];x=a;y=b;if(k)duel.act(k);
+      while(commands[n]?.[0]===i){
+        const [,key,a,b]=commands[n++];
+        if(key==='move'){x=a;y=b}else duel.act(a);
       }
       duel.step(RULES.step,x,y);
     }
     for(let i=0;i<32;i++)nextFrame(prev+72);
-  },require('../tests/fixtures/oni.json'));
+  },{commands:log.commands,steps:pilot.tick});
   await clear();
   assert.equal(await page.evaluate(()=>ui),'defeat');
   await wait('victory');
