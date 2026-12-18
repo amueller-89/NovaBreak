@@ -137,8 +137,8 @@ class Track{
       return;
     }
     switch(name){
-      case 'select':t(590,890,.09,.16,'triangle');break;
-      case 'confirm':t(523,1046,.22,.2,'square');break;
+      case 'select':t(590,890,.09,.112,'triangle');break;
+      case 'confirm':t(523,1046,.22,.14,'square');break;
       case 'record':[523,659,784,1046].forEach((n,i)=>t(n,n,.35,.16,'triangle',i*.075));break;
       case 'intro':[164,246,330,493].forEach((n,i)=>t(n,n,.54,.11,'sawtooth',i*.09));break;
       case 'fan':t(560,70,.24,.14,'triangle');break;
