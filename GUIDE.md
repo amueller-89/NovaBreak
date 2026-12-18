@@ -167,7 +167,7 @@ Each boss has a local Standard top ten. Standard victories unlock the next fight
 
 **S requires a no-hit clear and at least 95,000 points.** Once you take a hit, A is the highest possible grade. A starts at 75,000, B at 55,000 and C at 40,000. Lower scores earn D. Phase healing leaves the hit count intact. The timer excludes pauses, introductions and impact freezes. Earlier leaderboard entries retain the scores and grades they earned.
 
-For a top-ten clear, type three letters and press Enter to save. You can also move between letters with Left and Right, cycle letters with Up and Down, or tap the arrows. Escape moves the selection to Fight Again. High Scores on the main menu shows the top ten in this browser for this game file. Ties favor faster runs, then fewer hits, then more perfect parries. Identical results keep their original order. If browser storage is blocked, the board lasts until reload.
+For a top-ten clear, type three letters and press Enter to save. You can also move between letters with Left and Right, cycle letters with Up and Down, or tap the arrows. Escape moves the selection to Fight Again. High Scores shows the local top ten for each boss unlocked in Standard. Select a boss icon or use the left and right arrow keys to switch boards. Ties favor faster runs, then fewer hits, then more perfect parries. Identical results keep their original order. If browser storage is blocked, the board lasts until reload.
 
 ## Editing game text
 

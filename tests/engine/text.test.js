@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const {formatText,htmlText,manualRowsHTML}=require('../../engine/text.js');
+const {formatText,htmlText,manualRowsHTML,scoreIconsHTML}=require('../../engine/text.js');
 const {BOSSES}=require('../../engine/registry.js');
 const {TUNING}=require('../../engine/rules.js');
 
@@ -25,6 +25,17 @@ test('mode tips stay separate from the two short mode labels',()=>{
   assert.deepEqual(modes,{standard:'Standard',story:'Story Mode'});
   assert.deepEqual(modeTips,{standard:'The intended experience',story:'A more forgiving experience'});
 });
+test('score buttons identify the selected boss and conceal all locked names and artwork',()=>{
+  const roster=['oni','vesper','redline','deadair'];
+  const menu=htmlText(read('menus','MENUS'));
+  const icons=scoreIconsHTML(roster,'vesper',{has:id=>roster.indexOf(id)<2},BOSSES,menu);
+  assert.equal(icons.match(/<button/g).length,4);
+  assert.equal(icons.match(/<svg/g).length,2);
+  assert.equal(icons.match(/>\?<\/button>/g).length,2);
+  assert.match(icons,/board\/vesper" aria-pressed="true"/);
+  assert.doesNotMatch(icons,/redline|dead ?air/i);
+});
+
 test('How to Play shows just five controls with input-specific movement',()=>{
   const manual=htmlText(read('how-to-play','MANUAL'));
   const keys=manualRowsHTML(manual,false),touch=manualRowsHTML(manual,true);

@@ -24,9 +24,6 @@ const RESULTS = {
   cutoff: "Top 10 cutoff · {points}",
 
   // High scores
-  board: "{boss}  /  Local top 10",
-  record: "{boss}  /  Score recorded  /  {name}",
-  swap: "{boss} scores",
   thresholds: "Rank thresholds",
   grades: { S: "S", A: "A", B: "B", C: "C", D: "D" },
   cleanMinimum: "{thousands}K+ · No hits",

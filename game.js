@@ -31,7 +31,6 @@ let battleMode='standard',bossIndex=modes.length;
 const boards=Scoreboard.forRoster(roster,gameStorage.local);
 const progress=new Progression(roster,boards,gameStorage.local);
 let board=boards.oni,justUnlocked=null;
-const nextBoard=()=>roster[(roster.indexOf(board.boss)+1)%progress.count];
 let result=null,saved=null,letter=0,initials=RESULTS.startingLetters;
 let run={};
 const keys=new Set(),rollGesture=new KeyboardRoll();
@@ -71,6 +70,15 @@ $('menu').innerHTML=menuButton('start',menu.start,'play')+guideButton+boardButto
 const points=value=>value.toLocaleString('en-US');
 const runTime=ms=>clockText(ms/1000)+'.'+String(ms%1000).padStart(3,'0').slice(0,2);
 const pad=n=>String(n).padStart(2,'0');
+function switchBoard(id){
+  if(ui!=='scores'||!progress.has(id)||id===board.boss)return;
+  board=boards[id];
+  if(!board.rows.includes(saved))board.load();
+  for(const button of $('scoreBosses').querySelectorAll('button:enabled')){
+    button.setAttribute('aria-pressed',button.dataset.cmd==='board/'+id);
+  }
+  $('scoreTable').innerHTML=leaderTable();
+}
 function leaderTable(){
   const rows=Array.from({length:BOARD_SIZE},(_,i)=>{
     const row=board.rows[i];
@@ -258,12 +266,8 @@ function show(next,index=0,preserve=false){
   } else if(next==='scores'){
     wide=true;
     heading=menu.scores;
-    const viewing=board.boss;
-    sub=formatText(saved&&board.rows.includes(saved)?results.record:results.board,{boss:bossName(viewing),name:saved?.name});
-    sub=menu.modes.standard+' · '+sub;
-    body=leaderTable();
+    body='<div id="scoreTable">'+leaderTable()+'</div>';
     buttons=menuButton('back',menu.back,'back');
-    if(progress.count>1)buttons+=menuButton('swap',formatText(results.swap,{boss:bossName(nextBoard())}),'trophy');
   } else if(next==='won'&&duel.practice){
     heading=practiceText.clear;sub=developer?practiceText.unranked:replayText.unranked;
     body='<p>'+formatText(practiceText.result,{boss:bossName(duel.boss),time:clockText(duel.elapsed)})+'</p>';
@@ -305,9 +309,12 @@ function show(next,index=0,preserve=false){
   $('panel').classList.toggle('wide',wide);
   const keepScroll=next==='settings'&&$('panel').dataset.screen===next;
   $('panel').dataset.screen=next;
+  const titleHTML='<h2 id="heading">'+heading+'</h2>';
+  const header=next==='scores'?'<header class="scoreHeader">'+titleHTML+
+    '<div id="scoreBosses">'+scoreIconsHTML(roster,board.boss,progress,BOSSES,menu)+'</div></header>':titleHTML;
   $('panel').innerHTML=modal?
     (['guide','settings','scores','bosses','tuning','release','library'].includes(next)?'<button class="close" aria-label="'+menu.close+'" data-cmd="back">'+icon('close')+'</button>':'')+
-    (sub?'<span class="eyebrow">'+sub+'</span>':'')+'<h2 id="heading">'+heading+'</h2>'+body+'<nav>'+buttons+'</nav>':'';
+    (sub?'<span class="eyebrow">'+sub+'</span>':'')+header+body+'<nav>'+buttons+'</nav>':'';
   if(!keepScroll)$('overlay').scrollTop=0;
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button:enabled')];
   if(choices.length)select(index);
@@ -362,6 +369,7 @@ function command(cmd){
   audioEngine.unlock();
   audioEngine.effect('confirm');
   if(replayCommand(cmd))return;
+  if(cmd.startsWith('board/'))return switchBoard(cmd.slice(6));
   if(ui==='bosses'&&cmd.startsWith('mode/')){
     const mode=cmd.slice(5);
     if(!modes.includes(mode)||choices[modes.indexOf(mode)].disabled)return;
@@ -425,11 +433,6 @@ function command(cmd){
       if(ui==='title'){board=boards.oni;board.load()}
       else if(!result)return;
       backTo=ui;backIndex=selected;show(cmd);break;
-    case 'swap':
-      if(ui!=='scores')return;
-      board=boards[nextBoard()];
-      if(!board.rows.includes(saved))board.load();
-      show('scores',selected);break;
     case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
     default:if(Object.hasOwn(config,cmd)) {
       config[cmd]=!config[cmd];options();
@@ -559,9 +562,15 @@ document.addEventListener('keydown',e=>{
     else if(step<0&&selected<first+columns)select(current,true);
     else select(Math.min(last,selected+step*columns),true);
     choices[selected].scrollIntoView({block:'nearest'});
-  } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)||ui==='scores'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(key)){
+  } else if(ui==='scores'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(key)){
+    if(progress.count<2)return;
+    const step=['ArrowLeft','KeyA'].includes(key)?-1:1;
+    switchBoard(roster[(roster.indexOf(board.boss)+step+progress.count)%progress.count]);
+    $('scoreBosses').querySelector('[aria-pressed="true"]').focus();
+    audioEngine.effect('select');
+  } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)){
     document.activeElement.blur();
-    select(selected+(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(key)?-1:1),true);
+    select(selected+(['ArrowUp','KeyW'].includes(key)?-1:1),true);
     choices[selected].scrollIntoView({block:'nearest'});
   } else if(key==='KeyR'&&['pause','lost','won'].includes(ui))command('retry');
 });
