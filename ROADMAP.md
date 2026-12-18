@@ -14,6 +14,7 @@
 - **Two-player co-op.** Explore shared-screen play first. Decide targeting, separate inputs, health, rhythm and ownership of a returned Orb.
 - **Global high scores.** Consider replay verification and separate rankings by mode and fight version.
 - **Community challenges.** Explore a catalog of player-made boss profiles with creator clears, challenge links and individual leaderboards. Deferred.
+- **Phone support (very low priority).** Keep it experimental. Prioritize keyboard and controller play on computers and defer phone-specific layout and control improvements.
 
 ## Completed
 

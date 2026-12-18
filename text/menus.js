@@ -2,6 +2,8 @@ const MENUS = {
   title: "Nova Break",
   logoText: "",  // Leave empty for the illustrated logo.
   subtitle: "ノヴァブレイク",
+  phoneNotice: "Phone support is experimental.",
+  phoneAdvice: "Best played on a computer.",
   up: "↑",
   down: "↓",
   select: "Select",

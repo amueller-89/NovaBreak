@@ -12,6 +12,8 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   const button=cmd=>page.locator('[data-cmd="'+cmd+'"]:visible');
   const snap=name=>page.screenshot({path:dir+'/'+build+'-'+name+'.png'});
   const home=async()=>{await press('Escape');await button('title').click()};
+  const notice=page.locator('#phoneNotice');
+  assert.ok(await notice.isHidden());
   await press('Enter');
   assert.equal(await page.locator('.opponent.locked').count(),3);
   assert.deepEqual(await page.locator('.battleMode').allTextContents(),await page.evaluate(()=>[MENUS.modes.standard,MENUS.modes.story]));
@@ -34,7 +36,10 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   assert.deepEqual(await page.evaluate(()=>[duel.mode,duel.state,duel.practice]),['standard','fight',false]);
   await home();
   await page.setViewportSize({width:740,height:360});
+  assert.ok(await notice.isVisible());
+  await snap('phone-landscape');
   await button('start').tap();
+  assert.ok(await notice.isHidden());
   await button('mode/story').tap();
   await layout(true);
   await snap('landscape');
@@ -46,6 +51,8 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   assert.deepEqual(await page.evaluate(()=>[duel.mode,duel.duration.parry,duel.cooldown.parry]),['story',.21,.34]);
   await home();
   await page.setViewportSize({width:375,height:720});
+  assert.ok(await notice.isVisible());
+  await snap('phone-portrait');
   await button('start').click();await button('mode/standard').click();
   await layout(false);
   await snap('portrait');

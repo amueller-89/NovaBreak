@@ -56,6 +56,8 @@ if(MENUS.logoText){
   wordmark.textContent=MENUS.logoText;
 }else wordmark.querySelector('img').alt=MENUS.title;
 document.querySelector('.subtitle').textContent=MENUS.subtitle;
+document.querySelector('#phoneNotice strong').textContent=MENUS.phoneNotice;
+document.querySelector('#phoneNotice span').textContent=MENUS.phoneAdvice;
 function titleHints(){
   const hints=document.querySelector('.hints');
   hints.innerHTML=prompts.pad?
@@ -130,6 +132,7 @@ function show(next,index=0,preserve=false){
   const title=duel==null;
   const modal=next!=='title'&&next!=='fight';
   $('title').hidden=$('stars').hidden=$('cover').hidden=!title;
+  $('phoneNotice').hidden=next!=='title';
   $('field').hidden=title;
   $('tools').hidden=modal;
   $('full').hidden=!document.fullscreenEnabled||!title;

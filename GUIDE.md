@@ -161,7 +161,7 @@ Use the left stick or D-pad to navigate menus and edit initials. In the replay l
 
 In developer practice, press View for Tuning, X to freeze or resume, RB to step and LT or RT to change speed. Pattern editing still uses the keyboard and pointer. Controller actions work in playtests.
 
-Touch controls support drag steering and four action buttons. The arena is designed for landscape play. Settings include sound, music, counter prompts, screen shake, and scanlines.
+Phone support is experimental. For the best experience, play on a computer. On a phone, use landscape orientation, drag to steer and tap the four action buttons. Settings include sound, music, counter prompts, screen shake, and scanlines.
 
 ## Scoring and initials
 
