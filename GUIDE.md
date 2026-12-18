@@ -26,7 +26,7 @@ Both modes share boss HP, three hearts per phase, damage, perfect timing and K a
 
 ## Oni-9
 
-Oni-9 starts with three aimed fans. Stand still and use the big central shot to learn the parry timing. The second and third shots are closer together. In Standard, any lane or Ring Phrase can come next. When the striped lanes appear, press Space while moving left or right to roll into a gap and stay there until the lanes fade.
+Oni-9 opens with three aimed Fans. Parry the large center Orb in each of the first two. The third aims a red Burn at you. Step to either side and parry a neighboring Orb, or roll through the Fan. In Standard, any lane or Ring Phrase can come next. When the striped lanes appear, press Space while moving left or right to roll into a gap and stay there until the lanes fade.
 
 Every point of damage comes from returning an attack. The faint gray outline on your back marks your vulnerable area (21 px radius). You start each phase with three hearts. Losing your last heart ends the run. Breaking the first health bar refills your health, clears the sky, and starts the second phase. Aim and lane placement respond to your position in both modes.
 

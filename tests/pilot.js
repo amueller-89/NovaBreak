@@ -3,9 +3,11 @@ const {Duel,RULES,tick}=require('./helpers.js');
 const PatternDuel=require('../engine/pattern-duel.js');
 // Estimate the crossing point from the visible velocity. Move toward the
 // middle to avoid red shots and roll if one gets too close.
-function sidestep({p,shots},ahead=160,margin=14){
-  const threat=shots.some(a=>a.dodge&&a.vy>0&&p.y>a.y&&p.y-a.y<ahead&&
+function sidestep({p,shots,boss},ahead=160,margin=14){
+  const threat=shots.find(a=>a.dodge&&a.vy>0&&p.y>a.y&&p.y-a.y<ahead&&
     Math.abs(a.x+a.vx*(p.y-a.y)/a.vy-p.x)<a.r+p.core+margin);
+  // Commit to one side when the big Burn is coming straight down the middle.
+  if(boss==='oni'&&threat?.r===11&&threat.x===640)return p.x<=640?-1:1;
   return threat?(p.x<640?1:-1):0;
 }
 function defend({p,shots},threshold){

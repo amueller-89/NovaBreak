@@ -9,6 +9,7 @@ const PatternDuel=require('../../engine/pattern-duel.js');
 const {publicProfile}=Patterns.adapters.oni;
 const previousStandard=772651083;
 const mixedStandard=2837809472;
+class PreviousOpening extends PatternDuel{static legacyOniFans=true}
 
 test('Oni-9 Story preserves Original and Standard keeps all 14 phase-one second Phrases',()=>{
   const original=Patterns.original('oni');
@@ -85,7 +86,7 @@ for(const [version,dodge] of [['d7c9ea4b5a7947c3111053e3',15],['8031c78449ecae7d
     const opts={boss:'oni',mode:'standard',retry:true,practice:true,infiniteHealth:true,
       profileVersion:previousStandard,tuning:{dodge}};
     assert.throws(()=>new PatternDuel(undefined,opts),/version/);
-    const d=new PatternDuel(undefined,{...opts,inspection:true,timeline});
+    const d=new PreviousOpening(undefined,{...opts,inspection:true,timeline});
     advance(d,8);
     const load=d=>new Replay(Recording.parse(JSON.stringify(d.timeline.tape(d)),simulation),simulation);
     const replay=load(d);
@@ -98,6 +99,36 @@ for(const [version,dodge] of [['d7c9ea4b5a7947c3111053e3',15],['8031c78449ecae7d
     assert.deepEqual(load(branch).duel.capture(),branch.capture());
   });
 }
+
+test('Oni-9 aims a Burn on the third opening Fan without adding Burns',()=>{
+  for(const mode of ['standard','story']){
+    const fans=[];
+    const d=new PatternDuel(type=>{
+      if(type==='fan')fans.push(d.shots.filter(s=>s.attack===d.attackId));
+    },{boss:'oni',mode,retry:true});
+    advance(d,2.4);
+    assert.deepEqual(fans.map(f=>f.length),[11,13,13]);
+    assert.deepEqual(fans.map(f=>f.find(s=>s.r===11).dodge),[false,false,true]);
+    assert.deepEqual(fans.map(f=>f.filter(s=>s.dodge).length),mode==='standard'?[3,4,4]:[1,2,2]);
+    assert.ok(!fans[2][5].dodge&&!fans[2][7].dodge);
+    const practice=new PatternDuel(undefined,{boss:'oni',mode,retry:true,practice:true,tuning:{dodge:0}});
+    advance(practice,2.4);
+    assert.ok(!practice.shots.some(s=>s.dodge));
+  }
+});
+
+test('Oni-9 rewards a step to either side after the first two Js',()=>{
+  for(const mode of ['standard','story'])for(const direction of [0,-1,1]){
+    const d=new PatternDuel(undefined,{boss:'oni',mode,retry:true,seed:1});
+    for(let i=0;i<440;i++){
+      if(i===174||i===302||i===384)assert.ok(d.act('parry'));
+      d.step(tick,i>=340&&i<365?direction:0);
+    }
+    assert.equal(d.stats.parries,direction?3:2);
+    assert.equal(d.stats.hits,direction?0:1);
+    if(!direction)assert.equal(d.cause,'dodge');
+  }
+});
 
 test('Oni-9 lets the last opening Fan reach a stationary pilot before the first count-in',()=>{
   const d=new PatternDuel(undefined,{boss:'oni',mode:'standard',retry:true,seed:1,infiniteHealth:true});
@@ -119,7 +150,7 @@ test('Oni-9 waits for Twin Spirals and preserves the old recall on replay seek a
   const Replay=require('../../engine/replay.js');
   const Recording=require('../../engine/recording.js');
   const simulation=require('../../tools/version.js')();
-  class Previous extends PatternDuel{static recallOniShots=true}
+  class Previous extends PreviousOpening{static recallOniShots=true}
   for(const Game of [PatternDuel,Previous]){
     const legacy=Game===Previous;
     const timeline=new Timeline({record:true,build:'test',simulation:legacy?'26c5521f5c1fb41e79f49d4e':simulation});
@@ -309,11 +340,11 @@ test('attack scores loop with bounded live shot counts',()=>{
     assert.equal(d.loop,2);
   }
 });
-test('even perfect stationary parries fail against lanes',()=>{
+test('a stationary pilot runs into the third Fan Burn and the first lanes',()=>{
   const log=new Timeline({inspect:true});
   const d=play(false,25,'oni',log);
   assert.equal(d.state,'lost');
-  assert.deepEqual(log.hits.map(hit=>hit[1]),['shot','lanes','shot']);
+  assert.deepEqual(log.hits.map(hit=>hit[1]),['shot','dodge','lanes']);
 });
 test('a moving pilot can clear both phases with perfect or ordinary parries',()=>{
   for(const timing of [34,55]){

@@ -4,7 +4,7 @@ Oni-9 opens Nova Break. A first clear unlocks Vesper. Teach **when to pick one O
 
 ## What to read
 
-- **Fans.** Stand still for the opening Fan’s large center Orb. Each Fan aims at release. J returns one Orb and resets on success. Neighboring shots stay live, so pick a gap and dodge red Burns.
+- **Fans.** Let the pilot stand still and parry the first two center Orbs. Move the third Fan’s nearest Burn to the center so the pilot has to move or roll. Leave a cyan Orb on either side for a sidestep and J. Each Fan aims at release. J returns one Orb and resets on success. Neighboring shots stay live, so pick a gap and dodge red Burns.
 - **Striped lanes.** Press Space while moving left or right to roll out of the targeted stripe. Stay in the gap through the 0.48 s strike. Lane shift and Lane into L give 1.28 s of warning. The other lane Phrases give 1.06 s.
 - **Ring Phrases.** Every Orb and Burn finishes before the count-in. Standard can start it on the next tick. Story Mode leaves at least one second after the last shot. Oni-9 draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Rings follow through rolls. A miss leaves the next beat in place.
 - **K and L.** Redirect gold or vault violet on the white flash. Each counter has a 220 ms window and returns 20 damage. A successful K resets immediately. L retains its cooldown.
@@ -20,7 +20,7 @@ Times follow the authored schedule in seconds from each Loop’s start. Waiting 
 | 2 | 5.03 | `J J J · · J J J` |
 | 2 | 20.57 | `J J · J J J · J J` |
 
-**Phase one · 260 HP · 30.39 s.** Three Fans fire at 0.45, 1.42 and 2.06 s. Lanes at 2.83 force the first move. After the first Phrase come a Spiral, Fan, K, three Fans, lanes and L. The second Phrase leads into Petals, two Fans, a reverse Spiral and K.
+**Phase one · 260 HP · 30.39 s.** Three Fans fire at 0.45, 1.42 and 2.06 s. Lanes at 2.83 teach the longer roll. After the first Phrase come a Spiral, Fan, K, three Fans, lanes and L. The second Phrase leads into Petals, two Fans, a reverse Spiral and K.
 
 **Core Overdrive · 360 HP · 31.53 s.** A Spiral overlaps two Fans before K and the first Phrase. Lanes, Petals and Fans lead into **double L into K**. Next come lanes with five alternating Fans, double K and the second Phrase. Finish with lanes, opposing Spirals from both hands, L, three Fans and K.
 
@@ -57,4 +57,4 @@ See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](.
 
 The editor groups the authored score into 11 and 9 Phrases. A Spiral expands into ordered Blooms, including paired left and right emissions. Double L into K anchors beat one to the first impact. See the [editor guide](../GUIDE.md#pattern-editor).
 
-The [reference clear](../ARCHITECTURE.md#health-and-scores) now returns two more Orbs and takes 50.54 s, about one second longer. The first change comes at tick 5271 when 15 shots stay live before the first phase-two Ring Phrase. With the same two hits it earns 71,156 (B).
+The [reference clear](../ARCHITECTURE.md#health-and-scores) first changes at tick 1039 when the third Fan aims a Burn down the middle. The pilot steps left and returns the adjacent Orb. The new position changes later aimed attacks. The clear takes 47.06 s with four hits and earns 61,750 (B).

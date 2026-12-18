@@ -1,6 +1,7 @@
 'use strict';
 const EIGHTH = 30 / 132;
 const BEAT_LEAD = 4 * EIGHTH;
+const ONI_DODGE_FAN=2.06;
 const ONI_SLAM=2.1, ONI_HOLD=.45, ONI_DETONATION=2.5;
 // Time and local armor coordinates for the chain reaction, moving toward the reactor.
 const ONI_BLASTS=[
@@ -35,7 +36,7 @@ function score(phase) {
   if(phase===0) {
     fan(.45,11,330,.155);
     fan(1.42,13,340,.15);
-    fan(2.06,13,340,.15);
+    fan(ONI_DODGE_FAN,13,340,.15);
     lanes(2.83);
     move(2.75,392);
     whirl(3.54,7,1);
@@ -99,6 +100,20 @@ function score(phase) {
   return events.sort((a,b)=>a.time-b.time);
 }
 
+// Swap the nearest Burn with the aimed Orb. Keep the Fan's total and the
+// phase's distribution intact, including practice with Burns disabled.
+function centerOniBurn(fan){
+  const mid=(fan.length-1)/2;
+  if(!Number.isInteger(mid)||fan[mid].dodge)return;
+  for(let i=1;i<=mid;i++){
+    const burn=fan[mid-i].dodge?fan[mid-i]:fan[mid+i];
+    if(!burn.dodge)continue;
+    burn.dodge=false;
+    fan[mid].dodge=true;
+    return;
+  }
+}
+
 const OniFight={
   titleAt:ONI_SLAM,score,resultsDelay:1.12,
   start(d){
@@ -144,7 +159,7 @@ const OniFight={
     // Hold the schedule, not the pilot, projectiles or combat clock.
     return d.shots.length>0||d.elapsed+1e-8<(d.oniRingReady??0);
   },
-  attack(duel,{type,args:[n,speed,offset,hand=0]}){
+  attack(duel,{type,time,args:[n,speed,offset,hand=0]}){
     const {b,p}=duel;
     const x=b.x+hand*101, y=b.y+(hand?68:0);
     if(type==='rhythm'){
@@ -161,6 +176,9 @@ const OniFight={
       for(let i=0;i<n;i++) {
         const d=i-(n-1)/2;
         duel.fire(x,y,aim+d*offset,speed,d===0?11:8);
+      }
+      if(!duel.phase&&!duel.loop&&duel.index===3&&time===ONI_DODGE_FAN&&!duel.constructor.legacyOniFans){
+        centerOniBurn(duel.shots.slice(-n));
       }
       duel.emit('fan',{x,y});
     } else if(type==='ring') {

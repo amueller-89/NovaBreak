@@ -18,6 +18,7 @@ const roster=Object.keys(BOSSES);
 class PreviousDuel extends PatternDuel{
   static standardDodge=15;
   static recallOniShots=true;
+  static legacyOniFans=true;
 }
 
 test('fingerprint includes the profile engine and all public adapters',()=>{
@@ -114,7 +115,8 @@ test('legacy ranked and edited attempts still load under the new fingerprint',()
   for(const edited of [true,false]){
     const timeline=new Timeline({record:true,build:'old',simulation:'eb8aad8a69097d7520469279'});
     const pattern=edited?PatternDuel.pack(require('../../engine/patterns.js').original('oni')):undefined;
-    const d=new (edited?PatternDuel:Duel)(undefined,{timeline,pattern,retry:true});
+    class PreviousOpening extends (edited?PatternDuel:Duel){static legacyOniFans=true}
+    const d=new PreviousOpening(undefined,{timeline,pattern,retry:true});
     for(let i=0;i<500;i++)d.step(tick);
     assert.deepEqual(load(timeline.tape(d)).duel.capture(),d.capture());
   }

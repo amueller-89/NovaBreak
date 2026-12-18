@@ -11,7 +11,7 @@ const ReplayVersions=(()=>{
   }
   add('3fcf9e0f76ad0c7da87fd281',{
     keepRedirectCooldown:true,omitDefaultLives:true,twoHearts:true,publicModes:false,
-    skipVesperLead:true,standardDodge:15,fixedWings:true,recallOniShots:true
+    skipVesperLead:true,standardDodge:15,fixedWings:true,recallOniShots:true,legacyOniFans:true
   });
   add('a92a101fe293b80c36407ac2',{keepRedirectCooldown:false});
   add('d289fc2ef7e936706683ae3c',{omitDefaultLives:false});
@@ -26,6 +26,7 @@ const ReplayVersions=(()=>{
   add('a6dfcdad471ddfabd03df494',{fixedWings:false});
   add('26c5521f5c1fb41e79f49d4e'); // Switchback
   add('1ceb6b61f80f785f2424b868',{recallOniShots:false});
+  add('f7ce1d1329d3b0bbe83d2cbf',{legacyOniFans:false});
 
   return Object.freeze({
     ids:Object.freeze([...versions.keys()]),
