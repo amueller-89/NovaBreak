@@ -68,6 +68,8 @@ Open **Replays** on the title screen for the ten most recent recordings. **Save*
 
 ## Developer practice
 
+Run `node build.js --experimental` to make **Nova Break Experimental.html**. It starts in developer mode each time you open it. Toggle the sword hilt to test public play. This leaves your normal developer-mode preference alone.
+
 Click the sword hilt on the title screen. **Start Battle** now offers **Phase 1** and **Phase 2** for every boss, including locked fights. Choose Standard or Story Mode as your starting preset. A starred profile replaces that boss’s attack schedule and appears under its name. All developer runs are unranked.
 
 Open **Settings → Tuning**, use the gear on Start Battle or in combat, or press **T**. The red orb rate per boss, J window, missed J lockout and Vesper duet bar have separate defaults and overrides per preset. Other practice sliders carry across both modes.

@@ -62,6 +62,10 @@ Each existing conversation has a dedicated checkout. Use the thread title to fin
 - Start new work by fetching `origin` and integrating `origin/main` in your own clean checkout. Use `git merge --ff-only origin/main` when possible. If histories have diverged, merge normally and preserve both sets of changes.
 - Read [DESIGN.md](DESIGN.md) and the relevant [README](README.md) section for context. Shared files may change concurrently. Resolve mechanical conflicts yourself. Run `node build.js` after merging source changes. This regenerates the script block and script and style hashes in `index.html` using the first eight hex digits of each file’s SHA-256. Commit the updated page. Ask the user when the intended behavior is ambiguous.
 
+## Experimental builds
+
+Enable developer mode by default in every experimental build. Use `node build.js --experimental` and share the local `Nova Break Experimental.html`. The sword hilt still toggles developer mode. Keep the public and regular offline defaults unchanged. Keep playtest builds local until the user chooses to publish them.
+
 ## Test and publish
 
 Unless the user asks otherwise, finish requested changes in the same thread, including integration and publication.

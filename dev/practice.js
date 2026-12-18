@@ -32,12 +32,15 @@ function practiceControl(cmd){
   audioEngine.playing=!frozen;
   transport();
 }
+function experimentalBuild(){return document.documentElement.hasAttribute('data-experimental')}
 function developerMode(on){
   developer=on;
   $('devBadge').hidden=!on;
   $('hilt').setAttribute('aria-pressed',String(on));
   if(!on)infiniteHealth=false;
-  try{sessionStorage.novaDev=on?'1':'0'}catch{}
+  if(!experimentalBuild()){
+    try{sessionStorage.novaDev=on?'1':'0'}catch{}
+  }
 }
 function healthToggle(){
   return '<label class="health"><input type="checkbox" id="invulnerable" '+(infiniteHealth?'checked':'')+'> '+practiceText.infiniteHealth+'</label>';
@@ -70,7 +73,9 @@ function setupPractice(){
   $('rate').title=PRACTICE.speedShortcut;
   $('tweak').ariaLabel=PRACTICE.tuning;
   $('tweak').title=PRACTICE.tuningShortcut;
-  try{developerMode(sessionStorage.novaDev==='1')}catch{}
+  let initial=experimentalBuild();
+  if(!initial)try{initial=sessionStorage.novaDev==='1'}catch{}
+  developerMode(initial);
   $('hilt').onclick=()=>{
     if(ui!=='title')return;
     developerMode(!developer);
