@@ -9,13 +9,13 @@ const PatternDuel=require('../../engine/pattern-duel.js');
 const count=40; // 90 BPM eighth notes at 120 Hz
 const opening=12*count;
 
-test('Redline Story keeps Original fixed and Standard draws from fresh validated copies',()=>{
+test('Redline Story keeps the fixed opening and both modes leave Original intact',()=>{
   const {publicProfile}=Patterns.adapters.redline;
   const original=Patterns.original('redline');
   for(const mode of ['story','standard']){
     const profile=publicProfile(mode);
     Patterns.validate('redline',0,'profile',profile);
-    if(mode==='story')assert.deepEqual(profile,original);
+    if(mode==='story')assert.deepEqual(profile.phases[0],original.phases[0]);
     profile.phases.forEach(({slots,opening,hp},n)=>{
       const base=original.phases[n];
       assert.equal(hp,base.hp);
@@ -30,6 +30,56 @@ test('Redline Story keeps Original fixed and Standard draws from fresh validated
   assert.deepEqual(Patterns.original('redline'),original);
 });
 
+test('recorded Redline profiles keep the old phase two notes and Crossings',()=>{
+  for(const [mode,version] of [['story',58516779],['standard',1914890854]]){
+    const profile=PatternDuel.builtIn('redline',mode,version);
+    assert.equal(profile.hash,version);
+    const [taps,cross]=Patterns.candidates(profile.profile.phases[1].slots[0])[0].moves;
+    assert.equal(taps.notes,'JJ-'.repeat(6));
+    assert.equal(cross.repeat,5);
+  }
+});
+
+test('Switchback marks the final track a second before each fakeout passes',()=>{
+  const changes=[],passes=[];
+  const d=new PatternDuel(name=>{
+    if(name==='railSwitch')changes.push([d.stage.tick,d.stage.safe]);
+    if(name==='depart')passes.push([d.stage.tick,d.stage.safe]);
+  },{boss:'redline',phase:1,mode:'story',retry:true});
+  const s=d.stage;
+  for(let i=0;i<48*count;i++){
+    if(i%count===0){
+      const pos=i/count%24;
+      if(pos>=3&&pos<=19&&pos%3<2){
+        const action=pos%3?'redirect':'parry';
+        assert.equal(s.prompt(d),action);
+        assert.ok(d.act(action));
+      }
+    }
+    d.step(RULES.step,0,steer(d));
+  }
+  assert.deepEqual(passes.map(([,lane])=>lane),[1,0,2,0,1,2,2,0]);
+  assert.deepEqual(changes,[passes[3],passes[6]].map(([t,lane])=>[t-120,lane]));
+  assert.equal(d.stats.hits,0);
+  assert.equal(d.stats.parries,12);
+  assert.equal(d.stats.counters,12);
+});
+
+test('K works mid-roll and on the same tick in either order. J cannot answer it',()=>{
+  for(const order of [['roll','redirect'],['redirect','roll'],['roll','parry']]){
+    const d=new PatternDuel(undefined,{boss:'redline',phase:1,mode:'story',retry:true});
+    for(let i=0;i<3*count;i++)d.step(RULES.step,0,steer(d));
+    assert.ok(d.act('parry'));
+    step(d,count);
+    for(const action of order)assert.ok(d.press(action,0,-1));
+    step(d,16);
+    assert.ok(d.p.railRoll);
+    const success=order.includes('redirect');
+    assert.equal(d.stats.counters,success?1:0);
+    assert.equal(d.stats.hits,success?0:1);
+  }
+});
+
 for(const phase of [0,1]){
   test('Redline Standard phase '+(phase+1)+' draws repeatable, playable joins on the clack grid',()=>{
     const pattern=PatternDuel.pack(Patterns.adapters.redline.publicProfile('standard'));
@@ -39,7 +89,7 @@ for(const phase of [0,1]){
     for(let seed=0;seed<32;seed++){
       const clacks=[],rings=[],opts={boss:'redline',pattern,phase,seed,retry:true};
       const d=new PatternDuel((name,e)=>{
-        if(name==='pulse'&&e.key==='J')clacks.push(d.tick-1);
+        if(name==='pulse'&&['J','K'].includes(e.key))clacks.push(d.tick-1);
         if(name==='spark')rings.push(d.tick-1);
       },opts);
       assert.deepEqual(d.sequence,new PatternDuel(undefined,opts).sequence);
@@ -47,18 +97,18 @@ for(const phase of [0,1]){
       // Tap seven ticks early for regular returns so phase one lasts past the break.
       for(let i=0;i<start+67*count;i++){
         const s=d.stage,beat=(i-start)/count;
-        if(s.crossing&&s.unsafe(d.p)&&!d.p.railRoll&&s.warning<.67)
+        if(s.crossing&&s.unsafe(d.p)&&!d.p.cd.roll&&s.warning<.8)
           assert.ok(d.press('roll',0,steer(d)));
         // Slip through the Fans with two horizontal rolls and pick off nearby Orbs.
-        if(beat===48)assert.equal(s.crossings,phase?10:6);
+        if(beat===48)assert.equal(s.crossings,phase?8:6);
         if(beat===48||beat===51)assert.ok(d.press('roll',phase&&beat===51?-1:1,0));
         if(d.special&&d.special.left<.15&&!d.p.action)d.act(d.special.kind);
         else if(s.break&&!d.p.action&&defend(d,30)==='parry')d.act('parry');
-        else if(d.rhythm&&d.rhythm.beats[d.rhythm.index]-d.rhythm.time<8.5*RULES.step)d.act('parry');
+        else if(d.rhythm&&d.rhythm.beats[d.rhythm.index]-d.rhythm.time<8.5*RULES.step)d.act(s.prompt(d));
         d.step(RULES.step);
       }
       assert.equal(d.stats.hits,0);
-      assert.equal(d.stats.counters,1);
+      assert.equal(d.stats.counters,phase?14:1);
       assert.equal(d.loop,1);
       assert.equal(d.sequence.length,3);
       assert.deepEqual(rings,clacks);

@@ -6,7 +6,11 @@ BOSSES.redline.View=class RedlineArena extends Arena{
     super(art);
     this.railMotion=new RedlineMotion(this);
   }
-  phaseHint(){return this.touch?BOSS_TEXT.redline.phaseTouch:BOSS_TEXT.redline.jump}
+  phaseHint(d){
+    const text=BOSS_TEXT.redline;
+    if(d.pattern?.profile.phases[1].id==='redline-switchback')return this.touch?text.switchTouch:text.switchHint;
+    return this.touch?text.phaseTouch:text.jump;
+  }
   paint(d){
     if(d.change||d.death||(d.state==='intro'&&!d.phase))return this.railMotion.paint(d);
     super.paint(d);
@@ -48,11 +52,13 @@ BOSSES.redline.View=class RedlineArena extends Arena{
         this.path([[-20,edge],[1300,edge]],null,'#040a20',6);
         this.path([[-20,edge],[1300,edge]],null,col+(blocked?'65':'cb'),2);
       }
-      if(!s.hot||!blocked){
-        for(const x of [70,1210]){
-          this.box(x-48,y-15,91,30,ink+'ed',col);
-          this.text(blocked?BOSS_TEXT.redline.danger:BOSS_TEXT.redline.clear,x,y,16,col,'center',true);
+      if(!blocked&&s.tick-s.switchTick<32){
+        c.save();c.globalAlpha=1-(s.tick-s.switchTick)/32;
+        for(const side of [-1,1]){
+          const edge=y+side*59;
+          this.path([[-20,edge],[1300,edge]],null,'#dcfffb',5);
         }
+        c.restore();
       }
     }
   }
@@ -136,13 +142,25 @@ BOSSES.redline.View=class RedlineArena extends Arena{
     for(let i=Math.min(r.index+1,r.beats.length-1);i>=r.index;i--){
       const left=r.beats[i]-r.time;
       if(left>lead)continue;
-      const radius=target+left*340,ready=left<=d.duration.parry/2;
+      const redirect=r.slots?.[i].key==='K';
+      const radius=target+left*340,ready=left<=d.duration[redirect?'redirect':'parry']/2;
       c.save();c.globalAlpha=clamp((lead-left)*9,0,1)*(i===r.index?1:.6);
-      this.parryRing(x,y,radius,ready);
+      if(redirect){
+        this.circle(x,y,radius,gold+'33',18);
+        this.circle(x,y,radius,ink,9);
+        this.circle(x,y,radius,gold,6);
+        this.circle(x,y,radius,ready?'white':'#fff4c0',ready?4:1.6);
+        for(const side of [-1,1]){
+          const end=x+side*radius,base=end+side*13;
+          const arrow=[[base,y-15],[end,y],[base,y+15]];
+          this.path(arrow,null,ink,9);this.path(arrow,null,ready?'white':gold,5);
+        }
+      }else this.parryRing(x,y,radius,ready);
       c.restore();
     }
     if(r.index<r.beats.length){
-      const col=r.beats[r.index]-r.time<=d.duration.parry/2?'white':aqua;
+      const action=s.prompt(d);
+      const col=r.beats[r.index]-r.time<=d.duration[action]/2?'white':accents[action];
       c.save();c.translate(x,y);
       for(let i=0;i<4;i++){
         c.rotate(Math.PI/2);
@@ -173,9 +191,10 @@ BOSSES.redline.View=class RedlineArena extends Arena{
       for(let i=0;i<taps.length;i++){
         const x=503+i*Math.min(24,414/(taps.length-1)),result=s.results[i];
         if(taps[i]==='-'){this.circle(x,91,2.7,'#7384ab');continue}
-        const col=result==='miss'?pink:accents[result]||pendingParry;
+        const k=taps[i]==='K',col=result==='miss'?pink:accents[result]||(k?gold:pendingParry);
         this.box(x-10,79,18,23,col,Math.abs(pos-i)<.25?'white':null,3);
-        this.text(result==='miss'?HUD.ring.miss:this.touch?HUD.ring.touchParry:HUD.ring.parry,x,91,15,ink,'center',true);
+        const key=k?(this.touch?HUD.ring.touchRedirect:HUD.ring.redirect):(this.touch?HUD.ring.touchParry:HUD.ring.parry);
+        this.text(result==='miss'?HUD.ring.miss:key,x,91,15,ink,'center',true);
       }
       const marker=503+Math.min(24,414/(taps.length-1))*clamp(pos,-.6,taps.length-.6);
       this.path([[marker-6,109],[marker,102],[marker+6,109]],'white');

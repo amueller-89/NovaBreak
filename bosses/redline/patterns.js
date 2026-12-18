@@ -2,6 +2,18 @@
 {
   const P=typeof module==='undefined'?Patterns:require('../../engine/patterns.js');
   const Base=typeof module==='undefined'?RailStage:require('./attacks.js').Stage;
+  // Four Crossings per Run. A second destination replaces the first Tell
+  // after 1.5 counts, leaving one full second to follow the new cyan track.
+  const switchback=[
+    {period:4,lead:2.5,lane:1},
+    {period:5,lead:3.25,lane:0},
+    {period:6,lead:4.25,lane:2},
+    {period:6,lead:4.5,lane:1,change:0},
+    {period:4,lead:2.5,lane:1},
+    {period:5,lead:3.25,lane:2},
+    {period:6,lead:4.5,lane:1,change:2},
+    {period:6,lead:4.25,lane:0}
+  ];
   class Track extends Base{
     express(d){
       const {tick}=this;
@@ -29,9 +41,10 @@
           this.patternTaps=taps?.notes||'';
           this.tapStart=taps?Math.round(taps.at*3):0;
           if(taps){
-            const notes=[...taps.notes].flatMap((key,i)=>key==='J'?[i]:[]);
+            const notes=[...taps.notes].flatMap((key,i)=>key==='-'?[]:[i]);
             d.rhythm={attack:d.attackId,train:true,externalClock:true,sound:'spark',miss:'spark',
               beats:notes.map(i=>(this.tapStart+i)*(1/3)),time:0,index:0,count:2,results:[],taps:notes};
+            if(taps.notes.includes('K'))d.rhythm.slots=notes.map(i=>({key:taps.notes[i]}));
           }
         }
       }
@@ -53,12 +66,17 @@
         if(!local&&this.firstRun===undefined)this.firstRun=tick;
         if(!(local%40))d.emit('pulse',{n:Math.floor((tick-this.firstRun)/40),key:taps?taps.notes[step-this.tapStart]:null,break:this.break,phase:this.phase});
       }
-      if(cross)this.cross(d,((local-Math.round(cross.at*120))%(cross.period*40))/40,cross.period,cross.lead);
+      if(cross){
+        const since=((local-Math.round(cross.at*120))%(cross.period*40))/40;
+        const route=!since&&d.arrangement.id==='redline-switchback'?
+          switchback[this.crossings%switchback.length]:null;
+        this.cross(d,since,cross.period,cross.lead,route);
+      }
     }
   }
   P.adapters.redline={
     Stage:Track,eighth:1/3,opening:n=>n?0:2,
-    publicProfile(mode){
+    publicProfile(mode,version){
       const profile=P.original('redline');
       if(mode==='standard'){
         profile.id='standard-redline';
@@ -82,6 +100,23 @@
             return {...p,id:phase.id+'-break-'+i,types:'break'};
           });
         }
+      }
+      // Earlier public replays and the editable Original retain the J J score.
+      if(version!==58516779&&version!==1914890854){
+        const phase=profile.phases[1];
+        phase.id='redline-switchback';
+        phase.slots.slice(0,2).forEach((slot,i)=>{
+          for(const p of [slot.phrase,...slot.pool]){
+            const [taps,cross]=p.moves;
+            taps.notes='JK-'.repeat(6);
+            let count=Math.round(cross.at*3);
+            p.moves=[taps,...switchback.slice(i*4,i*4+4).map(({period,lead})=>{
+              const at=count/3;
+              count+=period;
+              return {...cross,at,period,lead,repeat:1};
+            })];
+          }
+        });
       }
       return P.validate('redline',0,'profile',profile);
     },

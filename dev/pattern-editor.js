@@ -566,7 +566,7 @@ function createPatternEditor(root){
       case 'refresh':edit(()=>pool(slot().type));break;
       case 'add':add(k,cursor);break;
       case 'note':edit(()=>{
-        const cycle=m.kind==='duet'?'-JK':'-J',notes=[...m.notes];
+        const cycle=m.kind==='duet'||m.kind==='taps'?'-JK':'-J',notes=[...m.notes];
         notes[i]=cycle[(cycle.indexOf(notes[i])+1)%cycle.length];m.notes=notes.join('');
       });break;
       case 'shorten':case 'extend':edit(()=>{

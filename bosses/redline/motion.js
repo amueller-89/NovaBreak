@@ -43,7 +43,7 @@ class RedlineMotion{
     if(c.globalAlpha>0)a.hud(d);
     c.restore();
     c.restore();
-    if(!d.death)this.plate(t,!!q);
+    if(!d.death)this.plate(t,!!q,d);
     const flash=q?a.white:Math.max(0,1-Math.abs(t-RAIL_TITLE)/.115)*.58;
     if(flash>0){
       c.save();c.globalAlpha=flash;c.fillStyle='#fff4c9';c.fillRect(0,0,1280,720);c.restore();
@@ -137,7 +137,7 @@ class RedlineMotion{
     this.sparks(x-118*scale,rail,motion-1.77,.68,1.45);
     this.sparks(x,rail,motion-1.86,.52,1);
   }
-  plate(t,phase){
+  plate(t,phase,d){
     const {a,c}=this;
     const start=phase?2.27:RAIL_TITLE,end=phase?2.91:3.56;
     const enter=smooth((t-start+.17)/.17),leave=smooth((t-end)/.25);
@@ -170,7 +170,7 @@ class RedlineMotion{
     a.glow(glint,54,34,'#fff495');a.path([[glint-92,54],[glint,51],[glint+92,54],[glint,57]],'white');
     c.restore();
     c.save();c.globalAlpha=enter*(1-leave);
-    const hint=phase?(a.touch?BOSS_TEXT.redline.phaseTouch:BOSS_TEXT.redline.phaseHint):
+    const hint=phase?a.phaseHint(d):
       a.touch?BOSS_TEXT.redline.introTouch:BOSS_TEXT.redline.intro;
     a.text(hint,640,phase?626:642,21,aqua,'center',false,7);
     c.restore();

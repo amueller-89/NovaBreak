@@ -121,7 +121,7 @@ const Patterns=(()=>{
         check(keys(m,['at','kind',...Object.keys(spec)]));
         for(const [k,[v,min,max,step]] of Object.entries(spec)){
           if(k==='notes')check(text(m[k],32)&&m[k].length>=1&&
-            (m.kind==='duet'?/^[JK-]{8}$/:/^[J-]+$/).test(m[k])&&(draft||/[JK]/.test(m[k])),'notes');
+            (m.kind==='duet'?/^[JK-]{8}$/:m.kind==='taps'?/^[JK-]+$/:/^[J-]+$/).test(m[k])&&(draft||/[JK]/.test(m[k])),'notes');
           else if(Array.isArray(min))check(min.includes(m[k]));
           else check(Number.isFinite(m[k])&&m[k]>=min&&m[k]<=max&&(step!==1||Number.isInteger(m[k])),'range');
         }

@@ -51,7 +51,7 @@ function playStage(boss,threshold,timeline,seed=0,mode){
     const live={p,shots:d.shots.filter(a=>d.liveShot(a))};
     if(!p.action&&i%4===0){
       if(s&&s.left<.15)d.act(s.kind);
-      else if(r&&r.beats[r.index]-r.time<.024)d.act('parry');
+      else if(r&&r.beats[r.index]-r.time<.024)d.act(r.slots?.[r.index].key==='K'?'redirect':'parry');
       else{
         const action=defend(live,threshold);
         if(action)d.act(action);

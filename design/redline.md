@@ -2,6 +2,12 @@
 
 Redline unlocks after Vesper. One hand keeps `J J ·` going while the other steers to the cyan track. The payoff is landing a perfect parry halfway through a roll and carrying the beat into the next pair.
 
+## Local Switchback experiment
+
+The preview removes the track labels in both phases. In Standard and Story, phase two changes the response to `J K ·` on the same kick and snare. The gold K has inward chevrons, works mid-roll and deals the usual redirect damage. Watch for shorter clears at 515 HP.
+
+Each Run has four Crossings, spaced over 4, 5, 6 and 6 counts. The first Run goes middle, top, bottom, then middle switching to top. The second goes middle, bottom, then middle switching back to bottom, then top. A direct two-lane move has 4¼ counts of warning. A fakeout changes the cyan track after half a second, flashes its edges and sounds a rising or falling cue. One second remains to move. The editable Original and earlier recordings keep the previous rhythm and route.
+
 ## Current fight
 
 **Opening, phase one only.** A low horn and a distant headlight announce the train over the dusk skyline. Redline rushes in, brakes close to the camera and holds the pose as the nameplate lands at 2.15 s. The full entrance takes 6.5 s. Retry skips the cinematic.

@@ -30,9 +30,11 @@ class Replay{
   static beforeOniMix='8031c78449ecae7d6097a0a9';
   static beforeColorCheck='5e8575008dbfadcf5cac9318';
   static beforeVesperWings='ed01f995d753f4473925a75c';
+  static beforeSwitchback='a6dfcdad471ddfabd03df494';
   static compatible(recorded,current){
     const {publicModesSim}=Replay;
-    if(current==='a6dfcdad471ddfabd03df494'&&recorded!==current)current=Replay.beforeVesperWings;
+    if(current==='26c5521f5c1fb41e79f49d4e'&&recorded!==current)current=Replay.beforeSwitchback;
+    if(current===Replay.beforeSwitchback&&recorded!==current)current=Replay.beforeVesperWings;
     if(current===Replay.beforeVesperWings&&recorded!==current)current=Replay.beforeColorCheck;
     if(current===Replay.beforeColorCheck&&recorded!==current)current=Replay.beforeOniMix;
     if(current===Replay.beforeOniMix&&recorded!==current)current=Replay.beforeStandardBurns;

@@ -35,7 +35,8 @@ class RailStage{
   prompt(d){
     if(this.bar<0)return null;
     if(this.break)return d.special?.kind||'parry';
-    return d.rhythm?'parry':null;
+    const r=d.rhythm;
+    return r?.slots?.[r.index]?.key==='K'?'redirect':r?'parry':null;
   }
   unsafe(p){
     return RAILS.some((y,i)=>i!==this.safe&&Math.abs(p.y-y)<=LANE/2+p.core);
@@ -53,9 +54,12 @@ class RailStage{
     if(s.kind!=='redirect')return b;
     return {x:b.x+this.dir*(this.hot?76:119),y:b.y+3};
   }
+  canRedirectRolling(d){
+    return d.rhythm?.train&&d.rhythm.slots?.[d.rhythm.index]?.key==='K';
+  }
   startRoll(d){
     const p=d.p;
-    if(p.action&&p.action!=='parry')return false;
+    if(p.action&&p.action!=='parry'&&!(p.action==='redirect'&&this.canRedirectRolling(d)))return false;
     p.railRoll=this.roll(p);
     p.cd.roll=d.cooldown.roll;
     d.stats.rolls++;
@@ -127,19 +131,26 @@ class RailStage{
     if(since<0||since>=(this.phase?20:18))return;
     this.cross(d,since%period,period,this.phase?2.5:3.25);
   }
-  cross(d,local,period,lead){
+  cross(d,local,period,lead,route){
     this.crossing=true;
     if(local===0){
-      // A single lane change every time, including between runs.
       if(this.warmup){
         this.safe=OPENING_TRACKS[this.warmup-1];
         this.dir=1;
       }else{
-        this.safe=[1,0,1,2][this.crossings++%4];
+        this.safe=route?.lane??[1,0,1,2][this.crossings%4];
+        if(route?.change!==undefined)this.switchTarget=route.change;
+        this.crossings++;
         this.dir=this.crossings%2?1:-1;
       }
       this.crossingId=d.markAttack('crossing',this.tick);
       d.emit('crossing',{dir:this.dir,opening:!!this.warmup});
+    }
+    if(this.switchTarget!==undefined&&local===1.5){
+      this.safe=this.switchTarget;
+      delete this.switchTarget;
+      this.switchTick=this.tick;
+      d.emit('railSwitch',{lane:this.safe});
     }
     this.warning=Math.max(0,1-local/lead);
     this.hot=local>=lead;

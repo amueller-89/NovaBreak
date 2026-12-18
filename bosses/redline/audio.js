@@ -74,11 +74,12 @@ BOSSES.redline.Track=class RailTrack extends StageTrack{
     this.player={source,gain:level.gain,time:now,pos,rate,loop:source.loop};
   }
   pulse({n,key,break:solo,phase}){
-    const t=this.ctx.currentTime,first=n%3===0,tap=key==='J';
+    const t=this.ctx.currentTime,first=n%3===0,tap=key==='J'||key==='K';
     this.bed.gain.setTargetAtTime(this.config.music&&!this.player?1.55:0,t,.06);
     // Count in with a quieter pair. Leave the rest free of new attacks.
     if(!solo&&!tap&&(key==='-'||n%3===2))return;
     this.voice(tap?(first?440:660):312,t,.002,.12,tap?.27:.11,first?-.2:.2,this.out,'triangle');
+    if(key==='K')this.voice(1320,t,.003,.17,.1,.2,this.out,'sine');
     this.hiss(first?2060:3320,.095,tap?.24:.075,t);
     if(!this.config.music||this.player)return;
     const play=(hz,delay,length,level,pan=0,wave='sine',attack=.006)=>
@@ -188,6 +189,10 @@ BOSSES.redline.Track=class RailTrack extends StageTrack{
         }
         return;
       case 'pulse':this.pulse(e);return;
+      case 'railSwitch':
+        sweep(e.lane===0?550:1100,e.lane===0?1100:550,.23,.15,'triangle');
+        this.hiss(3250,.12,.15,now);
+        return;
       case 'crossing':
         if(e.opening&&this.config.music&&!this.player){
           this.voice(55,now,.16,2,.19,0,this.bed,'triangle');

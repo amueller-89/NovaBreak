@@ -55,7 +55,10 @@ const RESULTS = {
       "Echo the Call twice. Parry cyan rings and redirect gold notes."
     ],
     rail: "Move or roll into the safe track before the train arrives. Stay there until the clear track changes.",
-    spark: "Keep parrying the rings even as you roll between tracks.",
+    spark: [
+      "Keep parrying the rings even as you roll between tracks.",
+      "Parry cyan rings and redirect gold ones. Both work during a roll."
+    ],
     deadair: { shot: "Hollow shots are harmless until their TV takes over. Watch NEXT before the snap, then parry cyan and dodge red." }
   }
 };

@@ -17,7 +17,8 @@ const Pilot={
     const p=this.p;
     if(this.state!=='fight'||p.cd[action]!==0||this.freeze>0||this.held)return false;
     if(action==='roll'&&this.stage?.startRoll)return this.stage.startRoll(this);
-    if(p.action||(p.railRoll&&action!=='parry'))return false;
+    if(p.action)return false;
+    if(p.railRoll&&action!=='parry'&&!(action==='redirect'&&this.stage?.canRedirectRolling?.(this)))return false;
     p.action=action;
     p.left=p.duration=this.duration[action];
     p.cd[action]=this.cooldown[action];
