@@ -8,13 +8,18 @@ BOSSES.vesper.Track=class VesperTrack extends Track{
   constructor(mixer,phase){
     super(mixer,phase);
     if(this.ctx){
-      // Cinematic bells survive Music Off, but never ring over a retry.
+      // Lower the chords for the upbeat independently of Music and pause.
+      this.duck=this.ctx.createGain();
+      this.bed.disconnect();
+      this.bed.connect(this.duck).connect(this.out);
+      // Bells and the upbeat survive Music Off, but never ring over a retry.
       this.vesperCues=this.ctx.createGain();
       this.vesperCues.connect(this.out);
     }
   }
   disconnect(){
     super.disconnect();
+    this.duck?.disconnect();
     this.vesperCues?.disconnect();
   }
   resumeAt(d){
@@ -64,8 +69,7 @@ BOSSES.vesper.Track=class VesperTrack extends Track{
         this.mourningBell(146.83,2.65,.37);
         return;
       case 'duet':
-        this.voice(880,now,.012,.7,.095,-.72*data.side,this.out);
-        this.voice(440,now+.19,.012,.7,.095,.72*data.side,this.out);
+        this.upbeat(now);
         return;
       case 'chime':case 'echo':{
         // Keep the call audible with music disabled. Pan toward the lit wing.
@@ -91,6 +95,62 @@ BOSSES.vesper.Track=class VesperTrack extends Track{
         return;
     }
     super.effect(name,data);
+  }
+  upbeat(now){
+    const level=this.duck.gain;
+    level.setValueAtTime(1,now);
+    level.linearRampToValueAtTime(.51,now+.085);
+    level.setValueAtTime(.51,now+.345);
+    level.linearRampToValueAtTime(1,now+.65);
+    // Two slightly detuned voices rise with the wings above a low D.
+    for(const side of [-1,1]){
+      this.hum(now,93+side*.48,110+side*.6,.25,.2,side*.53,'triangle');
+      this.hum(now,187+side,220+side*.75,.25,.09,side*.52,'sine',.032);
+      this.wingRush(now,side);
+    }
+    this.hum(now,55,73.42,.27,.12,0,'sine');
+  }
+  hum(now,from,to,peak,level,pan,wave,delay=0){
+    const c=this.ctx,osc=c.createOscillator(),env=c.createGain(),p=c.createStereoPanner();
+    const start=now+delay,end=VESPER_CALL-.01;
+    osc.type=wave;
+    osc.frequency.setValueAtTime(from,start);
+    osc.frequency.exponentialRampToValueAtTime(to,now+peak);
+    env.gain.setValueAtTime(0,start);
+    env.gain.linearRampToValueAtTime(level*.48,start+(peak-delay)*.36);
+    env.gain.linearRampToValueAtTime(level,now+peak);
+    env.gain.setTargetAtTime(0,now+peak,(end-peak)/4.3);
+    env.gain.setValueAtTime(0,now+end);
+    p.pan.value=pan;
+    osc.connect(env).connect(p).connect(this.vesperCues);
+    osc.start(start);osc.stop(now+VESPER_CALL);
+  }
+  wingRush(now,side){
+    const c=this.ctx,src=c.createBufferSource(),band=c.createBiquadFilter(),low=c.createBiquadFilter();
+    const env=c.createGain(),p=c.createStereoPanner();
+    // Reuse a short, distinct noise sample for each wing.
+    this.rush??={};
+    if(!this.rush[side]){
+      const buffer=this.rush[side]=c.createBuffer(1,Math.floor(c.sampleRate*.41),c.sampleRate);
+      const samples=buffer.getChannelData(0);
+      let seed=side>0?443762:312008;
+      for(let i=0;i<samples.length;i++){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        samples[i]=seed/2147483648-1;
+      }
+    }
+    src.buffer=this.rush[side];
+    band.type='bandpass';band.Q.value=1.6;
+    band.frequency.setValueAtTime(220,now);
+    band.frequency.exponentialRampToValueAtTime(320,now+.24);
+    low.type='lowpass';low.frequency.value=870;
+    env.gain.setValueAtTime(0,now);
+    env.gain.linearRampToValueAtTime(.46,now+.24);
+    env.gain.linearRampToValueAtTime(0,now+.384);
+    p.pan.setValueAtTime(side*.7,now);
+    p.pan.linearRampToValueAtTime(side*.07,now+.24);
+    src.connect(band).connect(low).connect(env).connect(p).connect(this.vesperCues);
+    src.start(now);
   }
   mourningBell(root,length,level){
     // Let the detuned upper partials die away before the low fundamental.
