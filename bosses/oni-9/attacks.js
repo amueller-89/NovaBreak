@@ -101,7 +101,10 @@ function score(phase) {
 
 const OniFight={
   titleAt:ONI_SLAM,score,resultsDelay:1.12,
-  start(d){d.lanes=null},
+  start(d){
+    d.lanes=null;
+    delete d.oniRingReady;
+  },
   break(d){d.lanes=null},
   entrance(d,before,t){
     for(const [at,cue] of [[.41,'oniEyes'],[.93,'oniArm'],[1.33,'oniArm'],[ONI_SLAM,'oniSlam']]){
@@ -136,13 +139,16 @@ const OniFight={
   countIn(d,r){
     if(r.count<2&&r.time>=r.count*2*EIGHTH)d.emit('count',{index:r.count++});
   },
+  wait(d,event){
+    if(event.type!=='rhythm'||d.constructor.recallOniShots)return false;
+    // Hold the schedule, not the pilot, projectiles or combat clock.
+    return d.shots.length>0||d.elapsed+1e-8<(d.oniRingReady??0);
+  },
   attack(duel,{type,args:[n,speed,offset,hand=0]}){
     const {b,p}=duel;
     const x=b.x+hand*101, y=b.y+(hand?68:0);
     if(type==='rhythm'){
-      // Separate positioning tests from timing tests. The boss recalls any
-      // stragglers once, before the count-in, never on a successful parry.
-      duel.shots=[];
+      if(duel.constructor.recallOniShots)duel.shots=[];
       duel.rhythm={attack:duel.attackId,time:0,beats:n.map(i=>BEAT_LEAD+i*EIGHTH),index:0,results:[],count:0};
       duel.emit('rhythm',duel.rhythm);
     } else if(type==='lanes') {
@@ -170,6 +176,9 @@ const OniFight={
     }
   },
   hazards(d,dt){
+    // Shots resolve later this tick. Count any existing break toward the
+    // one second of clear sky before Story Mode's first click.
+    if(d.mode==='story'&&d.shots.length&&!d.constructor.recallOniShots)d.oniRingReady=d.elapsed+1;
     const l=d.lanes;
     if(!l)return;
     const wasWarning=l.left>0;

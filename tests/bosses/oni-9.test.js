@@ -99,15 +99,80 @@ for(const [version,dodge] of [['d7c9ea4b5a7947c3111053e3',15],['8031c78449ecae7d
   });
 }
 
-test('Oni-9 lets the last opening Fan reach a stationary pilot before a Ring recall',()=>{
+test('Oni-9 lets the last opening Fan reach a stationary pilot before the first count-in',()=>{
   const d=new PatternDuel(undefined,{boss:'oni',mode:'standard',retry:true,seed:1,infiniteHealth:true});
   assert.equal(d.sequence[1].p.moves[0].kind,'rhythm');
   d.p.guard=5;
   advance(d,3.15);
   assert.ok(d.shots.some(s=>s.r===11&&s.y>=d.p.y-50&&s.y<=d.p.y+50));
   advance(d,.4);
-  assert.ok(d.rhythm);
+  assert.ok(d.shots.length);
+  assert.equal(d.rhythm,null);
+  for(let i=0;d.shots.length&&i<2/tick;i++)d.step(tick);
   assert.equal(d.shots.length,0);
+  assert.equal(d.rhythm,null);
+  d.step(tick);
+  assert.ok(d.rhythm);
+});
+
+test('Oni-9 waits for Twin Spirals and preserves the old recall on replay seek and takeover',()=>{
+  const Replay=require('../../engine/replay.js');
+  const Recording=require('../../engine/recording.js');
+  const simulation=require('../../tools/version.js')();
+  class Previous extends PatternDuel{static recallOniShots=true}
+  for(const Game of [PatternDuel,Previous]){
+    const legacy=Game===Previous;
+    const timeline=new Timeline({record:true,build:'test',simulation:legacy?Replay.beforeOniWait:simulation});
+    const d=new Game(undefined,{boss:'oni',mode:'standard',retry:true,seed:2102392865,infiniteHealth:true,timeline});
+    const due=d.events.find(e=>e.type==='rhythm').time;
+    for(let i=0;d.t+tick<due&&i<10/tick;i++)d.step(tick);
+    const before=d.tick;
+    assert.ok(d.shots.length>100&&d.shots.some(s=>s.dodge)&&d.shots.some(s=>!s.dodge));
+    d.step(tick);
+    if(legacy){
+      assert.ok(d.rhythm);
+      assert.equal(d.shots.length,0);
+    }else{
+      assert.equal(d.t,due);
+      const shot=d.shots.find(s=>!s.dodge&&s.y>100&&s.y<400);
+      const age=shot.age;
+      d.step(tick);
+      assert.equal(d.t,due);
+      assert.equal(shot.age,age+tick);
+      assert.equal(d.rhythm,null);
+    }
+    advance(d,.5);
+    const load=tape=>new Replay(Recording.parse(JSON.stringify(tape),simulation),simulation);
+    const replay=load(timeline.tape(d));
+    assert.deepEqual(replay.seek(d.tick).capture(),d.capture());
+    const branch=replay.branch(before);
+    advance(branch,.25);
+    assert.equal(!!branch.rhythm,legacy);
+    assert.equal(branch.shots.length===0,legacy);
+    assert.deepEqual(load(branch.timeline.tape(branch)).duel.capture(),branch.capture());
+  }
+});
+
+test('Oni-9 allows a final J, waits for the last Burn and gives Story one clear second',()=>{
+  for(const mode of ['standard','story']){
+    const d=new PatternDuel(undefined,{boss:'oni',mode,retry:true});
+    d.events=[{time:tick,type:'rhythm',args:[[0,2]]}];
+    d.fire(d.p.x,d.p.y-25,Math.PI/2,120);
+    d.fire(1280,100,0,120);
+    d.shots[1].dodge=true;
+    d.act('parry');
+    d.step(tick);
+    assert.equal(d.stats.parries,1);
+    assert.equal(d.shots.length,1);
+    assert.ok(d.shots[0].dodge);
+    for(let i=0;d.shots.length&&i<60;i++)d.step(tick);
+    assert.equal(d.shots.length,0);
+    assert.equal(d.rhythm,null);
+    const clear=d.elapsed;
+    for(let i=0;!d.rhythm&&i<150;i++)d.step(tick);
+    assert.ok(d.rhythm);
+    assert.ok(Math.abs(d.elapsed-clear-(mode==='story'?1:tick))<1e-8);
+  }
 });
 
 test('Oni-9 Standard repeats each seed and redraws through the normal Loop decisions',()=>{
@@ -118,7 +183,7 @@ test('Oni-9 Standard repeats each seed and redraws through the normal Loop decis
       const d=new PatternDuel(undefined,{boss:'oni',pattern,phase,retry:true,seed,timeline,infiniteHealth:true});
       const first=d.events;
       d.p.guard=40;
-      advance(d,first.at(-1).time+tick);
+      for(let i=0;!d.loop&&i<40/tick;i++)d.step(tick);
       assert.equal(d.loop,1);
       assert.deepEqual(timeline.decisions.map(([,id])=>id),[0,1].flatMap(loop=>
         d.arrangement.slots.flatMap((s,i)=>s.type?[phase+'/'+loop+'/'+i]:[])));
@@ -236,11 +301,12 @@ test('attack scores loop with bounded live shot counts',()=>{
     const d=new Duel();
     d.phaseStart(phase);
     d.p.guard=90;
-    const length=d.events.at(-1).time;
-    advance(d,d.intro+length*2+10);
+    for(let i=0;d.loop<2&&i<90/tick;i++){
+      d.step(tick);
+      assert.ok(d.shots.length<500);
+    }
     assert.equal(d.state,'fight');
-    assert.ok(Math.abs(d.t-10)<.05);
-    assert.ok(d.shots.length<500);
+    assert.equal(d.loop,2);
   }
 });
 test('even perfect stationary parries fail against lanes',()=>{

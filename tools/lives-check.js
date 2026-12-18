@@ -46,7 +46,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await cmd('start');await cmd('mode/standard');await cmd('play/oni/0');
   assert.deepEqual(await page.evaluate(()=>[duel.practice,duel.p.hp,duel.seed]),[false,3,0]);
   const log=new (require('../engine/timeline.js'))({record:true,build:'pilot'});
-  const pilot=require('../tests/pilot.js').play(true,34,'oni',log,0,'standard');
+  const pilot=require('../tests/pilot.js').playPublic('oni','standard',log);
   const score=require('../engine/scores.js').scoreRun(pilot);
   await page.evaluate(({commands,steps})=>{
     let n=0,x=0,y=0;

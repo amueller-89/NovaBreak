@@ -6,12 +6,12 @@ Oni-9 opens Nova Break. A first clear unlocks Vesper. Teach **when to pick one O
 
 - **Fans.** Stand still for the opening Fan’s large center Orb. Each Fan aims at release. J returns one Orb and resets on success. Neighboring shots stay live, so pick a gap and dodge red Burns.
 - **Striped lanes.** Press Space while moving left or right to roll out of the targeted stripe. Stay in the gap through the 0.48 s strike. Lane shift and Lane into L give 1.28 s of warning. The other lane Phrases give 1.06 s.
-- **Ring Phrases.** Oni-9 recalls stray shots once, draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Rings follow through rolls. A miss leaves the next beat in place.
+- **Ring Phrases.** Every Orb and Burn finishes before the count-in. Standard can start it on the next tick. Story Mode leaves at least one second after the last shot. Oni-9 draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Rings follow through rolls. A miss leaves the next beat in place.
 - **K and L.** Redirect gold or vault violet on the white flash. Each counter has a 220 ms window and returns 20 damage. A successful K resets immediately. L retains its cooldown.
 
 ## Story and Original Loops
 
-Times are seconds of active combat from each Loop’s start. The first J lands 0.91 s after the count-in begins. Each symbol is an eighth note at 132 BPM (227 ms). The [public timing presets](../PUBLIC-MODES.md) allow ±85 ms for Standard and ±105 ms for Story Mode. Perfect stays at ±38 ms.
+Times follow the authored schedule in seconds from each Loop’s start. Waiting for shots pauses that schedule and shifts later attacks together. Movement, parries and the scoring clock continue. The first J lands 0.91 s after the count-in begins. Each symbol is an eighth note at 132 BPM (227 ms). The [public timing presets](../PUBLIC-MODES.md) allow ±85 ms for Standard and ±105 ms for Story Mode. Perfect stays at ±38 ms.
 
 | Phase | First J | Phrase |
 | --- | ---: | --- |
@@ -30,9 +30,9 @@ Double L into K replaced the first solo L in phase two. Impacts at 11.97, 12.88 
 
 Story plays Original in fixed order with dots previewing each Ring sequence. Standard hides the strip above the action. Read the two clicks, visor and closing Rings around the pilot.
 
-**Phase one.** The [second Slot](../bosses/oni-9/patterns.js) can draw any of seven lane or seven Ring Phrases with equal weight. Give the last of the three opening Fans another 0.75 s to reach the pilot before a count-in can recall it. Keep Lane into L after Twin hands.
+**Phase one.** The [second Slot](../bosses/oni-9/patterns.js) can draw any of seven lane or seven Ring Phrases with equal weight. The opening Slot gives the last Fan an extra 0.75 s before the next Phrase. Keep Lane into L after Twin hands.
 
-- **Rings.** The third Slot always draws Rings to clear stray shots before the next dodge. Consecutive sequences use different rhythms. Later Ring Slots draw from the same seven choices. The pool includes the four Story sequences above plus `J · · J J · J J`, `J J · J J · J J` and `J J J · J · J J J`.
+- **Rings.** The third Slot always draws Rings before the next dodge. Consecutive sequences use different rhythms. Later Ring Slots draw from the same seven choices. The pool includes the four Story sequences above plus `J · · J J · J J`, `J J · J J · J J` and `J J J · J · J J J`.
 - **Lanes.** Draw from Lane shift, Lane into L, Petal lanes, both Crossfire variations and both Twin Spirals. Crossfire can switch hands and group its five Fans into three then two. Twin Spirals can reverse together. The late phase-two dodge draws Petal lanes or either Twin Spirals variation.
 
 **Core Overdrive · Color Check 2.** Open with five Rings and three K/L counters. Lane shift and Twin hands give the player a movement break before six Rings and four counters. Follow Crossfire with seven Rings, then Petal lanes or Twin Spirals. Each Ring Slot draws a rhythm with the corresponding number of taps.
@@ -57,4 +57,4 @@ See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](.
 
 The editor groups the authored score into 11 and 9 Phrases. A Spiral expands into ordered Blooms, including paired left and right emissions. Double L into K anchors beat one to the first impact. See the [editor guide](../GUIDE.md#pattern-editor).
 
-The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With two hits it earns 71,801 (B).
+The [reference clear](../ARCHITECTURE.md#health-and-scores) now returns two more Orbs and takes 50.54 s, about one second longer. The first change comes at tick 5271 when 15 shots stay live before the first phase-two Ring Phrase. With the same two hits it earns 71,156 (B).

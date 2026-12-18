@@ -4,7 +4,7 @@ const browserCheck=require('./browser.js');
 const {BOSSES}=require('../engine/registry.js');
 const Timeline=require('../engine/timeline.js');
 const {scoreRun}=require('../engine/scores.js');
-const {play,playStage}=require('../tests/pilot.js');
+const {playPublic}=require('../tests/pilot.js');
 const targets=process.argv.slice(2);
 browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>{
   page.setDefaultTimeout(5000);
@@ -62,7 +62,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   for(const mode of ['story','standard']){
     for(const boss of Object.keys(BOSSES)){
       const log=new Timeline({record:true,build:'pilot'});
-      const d=BOSSES[boss].fight.Stage?playStage(boss,34,log,0,mode):play(true,34,boss,log,0,mode);
+      const d=playPublic(boss,mode,log);
       assert.equal(d.state,'won',boss+' '+mode);
       await button('start').click();
       await button('mode/'+mode).click();

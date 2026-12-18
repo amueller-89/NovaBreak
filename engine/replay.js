@@ -31,9 +31,11 @@ class Replay{
   static beforeColorCheck='5e8575008dbfadcf5cac9318';
   static beforeVesperWings='ed01f995d753f4473925a75c';
   static beforeSwitchback='a6dfcdad471ddfabd03df494';
+  static beforeOniWait='26c5521f5c1fb41e79f49d4e';
   static compatible(recorded,current){
     const {publicModesSim}=Replay;
-    if(current==='26c5521f5c1fb41e79f49d4e'&&recorded!==current)current=Replay.beforeSwitchback;
+    if(current==='1ceb6b61f80f785f2424b868'&&recorded!==current)current=Replay.beforeOniWait;
+    if(current===Replay.beforeOniWait&&recorded!==current)current=Replay.beforeSwitchback;
     if(current===Replay.beforeSwitchback&&recorded!==current)current=Replay.beforeVesperWings;
     if(current===Replay.beforeVesperWings&&recorded!==current)current=Replay.beforeColorCheck;
     if(current===Replay.beforeColorCheck&&recorded!==current)current=Replay.beforeOniMix;
@@ -53,6 +55,14 @@ class Replay{
     this.tape=tape;
     this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
     if(tape.initial.pattern||tape.initial.mode)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
+    if(tape.initial.boss==='oni'&&Replay.compatible(tape.simulation,Replay.beforeOniWait)){
+      this.Simulation=class extends this.Simulation{
+        static recallOniShots=true;
+        static restore(snapshot,emit){
+          return Object.setPrototypeOf(super.restore(snapshot,emit),this.prototype);
+        }
+      };
+    }
     if(tape.initial.mode==='standard'&&Replay.compatible(tape.simulation,Replay.beforeStandardBurns)){
       this.Simulation=class extends this.Simulation{
         static standardDodge=15;

@@ -63,4 +63,11 @@ function playStage(boss,threshold,timeline,seed=0,mode){
   }
   return d;
 }
-module.exports={sidestep,defend,play,steer,playStage};
+// Seed zero drives the same ranked clears in Node and the browser.
+function playPublic(boss,mode,timeline){
+  if(require('../engine/registry.js').BOSSES[boss].fight.Stage)return playStage(boss,34,timeline,0,mode);
+  // Reach for Oni-9's last Orbs a little earlier now that they stay live.
+  const threshold=boss==='oni'&&mode==='standard'?38:34;
+  return play(true,threshold,boss,timeline,0,mode);
+}
+module.exports={sidestep,defend,play,steer,playStage,playPublic};

@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {BOSSES}=require('../../engine/registry.js');
 const {Duel,tick,step,scoreRun}=require('../helpers.js');
-const {play,playStage}=require('../pilot.js');
+const {playPublic}=require('../pilot.js');
 const PatternDuel=require('../../engine/pattern-duel.js');
 const {Scoreboard,Progression,SCORE_KEY}=require('../../engine/scores.js');
 const Timeline=require('../../engine/timeline.js');
@@ -17,6 +17,7 @@ const start=opts=>new PatternDuel(undefined,{mode:'standard',retry:true,timeline
 const roster=Object.keys(BOSSES);
 class PreviousDuel extends PatternDuel{
   static standardDodge=15;
+  static recallOniShots=true;
 }
 
 test('fingerprint includes the profile engine and all public adapters',()=>{
@@ -63,8 +64,7 @@ for(const boss of roster){
   });
   for(const mode of ['standard','story']){
     test(boss+' '+mode+' clears, verifies, seeks and branches without replay credit',()=>{
-      const seed=0;
-      const d=BOSSES[boss].fight.Stage?playStage(boss,34,log(),seed,mode):play(true,34,boss,log(),seed,mode);
+      const d=playPublic(boss,mode,log());
       assert.equal(d.state,'won');
       assert.equal(!!scoreRun(d),mode==='standard');
       const tape=d.timeline.tape(d);

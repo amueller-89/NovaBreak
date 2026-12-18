@@ -29,13 +29,13 @@
       slot.pool=structuredClone(choices);
       for(const p of slot.pool)p.types=type;
     }
-    // Let the last Fan reach the pilot before a count-in recalls the Orbs.
+    // Leave room for the last Fan before the next lane or Ring Phrase.
     first.slots[0].phrase.duration+=.75;
     // Keep Petal lanes in the late dodge alongside the two Twin Spirals.
     pool(second.slots[7],'lanes',[second.slots[2].phrase,...P.candidates(second.slots[7])]);
     for(const phase of [first,second]){
       pool(phase.slots[1],'lanes-or-rings',[...lanes,...rings]);
-      // Recall lingering shots before another lane dodge. Shared IDs keep
+      // Separate lane dodges with a Ring Phrase. Shared IDs keep
       // consecutive Ring sequences from repeating the same rhythm.
       pool(phase.slots[2],'rings',rings);
     }

@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const browserCheck=require('./browser.js');
 const Timeline=require('../engine/timeline.js');
-const {play}=require('../tests/pilot.js');
+const {playPublic}=require('../tests/pilot.js');
 const targets=process.argv.slice(2);
 browserCheck(targets.length?targets:['source','offline'],async(page,mode)=>{
   const regular=page.url(),fresh=new URL(regular);
@@ -53,7 +53,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,mode)=>{
   });
   await cmd('play/oni/0');
   const log=new Timeline({record:true,build:'pilot'});
-  const pilot=play(true,34,'oni',log,0,'standard');
+  const pilot=playPublic('oni','standard',log);
   await page.evaluate(({commands,steps})=>{
     let n=0,x=0,y=0;
     for(let i=0;i<steps;i++){
