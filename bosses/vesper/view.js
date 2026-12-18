@@ -127,9 +127,8 @@ BOSSES.vesper.View=class VesperArena extends Arena{
       const color=done?(done==='miss'?pink:aqua):key==='K'?gold:pendingParry;
       if(key==='K')this.path([[x-17,91],[x,76],[x+17,91],[x,106]],color);
       else this.circle(x,91,13,color);
-      const note=key==='K'?(this.touch?HUD.ring.touchRedirect:HUD.ring.redirect):
-        (this.touch?HUD.ring.touchParry:HUD.ring.parry);
-      this.text(done==='miss'?HUD.ring.miss:note,x,92,17,ink,'center',true);
+      const note=this.ringKey(key==='K');
+      this.text(done==='miss'?HUD.ring.miss:note,x,92,note.length>1?13:17,ink,'center',true);
     }
     const marker=537+48*clamp(cursor,-2,7.6);
     this.path([[marker-6,109],[marker,102],[marker+6,109]],'#fff');

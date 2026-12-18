@@ -141,17 +141,23 @@ The same rules apply in both phases. All three TVs use the ordinary orb tuning. 
 
 ## Controls
 
-| Control | Action |
-| --- | --- |
-| WASD or arrows | Move |
-| J or click in arena | Parry one cyan shot or one closing ring per press. |
-| Space | Roll in your movement direction. |
-| K | Redirect a gold beam or answer a gold note when the marks flash white |
-| L | Clear the descending violet spikes when the arrows flash white |
-| Esc or P | Pause or resume |
-| R | Retry from pause or results |
-| M / F | Mute / fullscreen |
-| Arrow keys, Enter | Navigate menus and confirm |
+Press a button on an Xbox controller to switch prompts. The first active controller with a standard browser mapping takes control. Return to the keyboard, mouse or touch at any time. If the controller disconnects during combat, the game pauses. Release the controls after reconnecting, then press Menu to resume.
+
+| Xbox | Keyboard or mouse | Action |
+| --- | --- | --- |
+| Left stick or D-pad | WASD or arrows | Move |
+| LB | J or click in arena | Parry one cyan shot or one closing ring per press |
+| A | Space | Roll in your movement direction |
+| B | K | Redirect a gold beam or answer a gold note when the marks flash white |
+| Y | L | Clear the descending violet spikes when the arrows flash white |
+| Menu | Esc or P | Pause or resume |
+| X | R | Retry from pause or results |
+| A / B | Enter / Esc | Confirm / back in menus |
+| — | M / F | Mute / fullscreen |
+
+Use the left stick or D-pad to navigate menus and edit initials. In the replay library, left and right select Recent and Saved. In Review, press Menu to play or pause, X to rewind five seconds, LB or RB to jump between hits and Y to take control. With Play selected, left and right step one tick. In Review and Tuning, up and down move between controls, left and right adjust values, and A activates the selected button.
+
+In developer practice, press View for Tuning, X to freeze or resume, RB to step and LT or RT to change speed. Pattern editing still uses the keyboard and pointer. Controller actions work in playtests.
 
 Touch controls support drag steering and four action buttons. The arena is designed for landscape play. Settings include sound, music, counter prompts, screen shake, and scanlines.
 

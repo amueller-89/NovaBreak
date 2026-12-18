@@ -18,7 +18,7 @@ async function browserCheck(modes,check,options={}){
       await page.addInitScript(()=>{window.requestAnimationFrame=cb=>window.nextFrame=cb});
       try{
         await page.goto(mode==='live'?'https://amueller-89.github.io/NovaBreak/?verify='+Date.now():
-          pathToFileURL(path.resolve(mode==='offline'?'Nova Break.html':'index.html')).href);
+          pathToFileURL(path.resolve(mode==='experimental'?'Nova Break Experimental.html':mode==='offline'?'Nova Break.html':'index.html')).href);
         const build=fs.readFileSync('index.html','utf8').match(/const NOVA_BUILD="(\w+)"/)[1];
         if(await page.evaluate(()=>NOVA_BUILD)!==build)throw Error('Stale '+mode+' build');
         await check(page,mode,dir);

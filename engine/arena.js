@@ -21,10 +21,10 @@ function orb(dodge){
 
 // One canvas and one image cache for the lifetime of the page.
 class ArtBank{
-  constructor(canvas,config,touch){
+  constructor(canvas,config,prompts){
     this.c=canvas.getContext('2d',{alpha:false});
     this.config=config;
-    this.touch=touch;
+    this.prompts=prompts;
     for(const boss of Object.values(BOSSES))if(!boss.devOnly)this.load(boss);
     this.pilot=sprite('pilot');
     this.motion=new PilotMotion(this.pilot);
@@ -245,9 +245,15 @@ class Arena extends Effects{
     this.path(pts.map(([a,b])=>[x+a*4.3,y+b*4.3]),on?pink:'#22263d',on?'#ffd3cc':'#777c96',1.5);
     if(on){this.c.fillStyle='white';this.c.fillRect(x,y+4,7,4)}
   }
+  get touch(){return this.prompts?.touch}
+  get keys(){return this.prompts?.keys||HUD.keys}
+  ringKey(redirect){
+    if(this.touch)return redirect?HUD.ring.touchRedirect:HUD.ring.touchParry;
+    return (this.prompts?.pad?this.keys:HUD.ring)[redirect?'redirect':'parry'];
+  }
   promptLabel(name){
     const action=HUD.actions[name];
-    return this.touch?action:formatText(HUD.prompt,{key:HUD.keys[name],action});
+    return this.touch?action:formatText(HUD.prompt,{key:this.keys[name],action});
   }
   health(d){
     const lives=d.tuning.lives;
@@ -300,18 +306,18 @@ class Arena extends Effects{
     if(this.touch)return;
     const actions=['parry','roll','redirect','vault'];
     for(let i=0;i<4;i++){
-      const name=actions[i],key=HUD.keys[name],label=HUD.actions[name],x=267+i*190,y=656;
+      const name=actions[i],key=this.keys[name],label=HUD.actions[name],x=267+i*190,y=656;
       const charge=Math.max(0,1-p.cd[name]/d.cooldown[name]),color=accents[name];
       const active=this.active(d,name);
       this.box(x,y,164,43,active?color:ink+'ee',active?'white':'#647597',9);
       this.box(x+3,y+40,158*charge,3,color,null,1);
-      const w=i===1?61:31;
+      const w=key.length>2?61:31;
       this.box(x+16,y+8,w,25,active?ink:color,null,5);
       this.text(key,x+19+w/2,y+21,16,active?color:ink);
       this.text(label,x+w+32,y+21,17,active?ink:charge===1?'#fff':'#8992a7','left',true);
     }
-    this.text(HUD.move,46,679,17,'#bdd6f3','left',false,4);
-    this.text(HUD.pause,1230,679,17,'#bdd6f3','right',false,4);
+    this.text(this.prompts?.pad?CONTROLLER.move:HUD.move,46,679,17,'#bdd6f3','left',false,4);
+    this.text(this.prompts?.pad?formatText(CONTROLLER.pause,this.keys).toUpperCase():HUD.pause,1230,679,17,'#bdd6f3','right',false,4);
   }
   paint(d,{reveal=1,pilotDrop=0,pose=null}={}){
     const c=this.c;

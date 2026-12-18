@@ -5,6 +5,7 @@ To rewrite the manual, open [how-to-play.js](how-to-play.js). The sections follo
 | What you see | Where to edit it |
 | --- | --- |
 | How to Play, including movement on touch screens | [how-to-play.js](how-to-play.js) |
+| Xbox button names and controller instructions | [controller.js](controller.js) |
 | Title, subtitle, menus, locked slots, settings, button descriptions | [menus.js](menus.js) |
 | Hearts, controls, action bar, prompts, hit feedback, chain count | [combat.js](combat.js) |
 | Boss names, Japanese nameplate subtitles, defeated banner, fight prompts, TV stations | [bosses.js](bosses.js) |

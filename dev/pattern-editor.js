@@ -738,7 +738,11 @@ function createPatternEditor(root){
   }
   window.addEventListener('resize',()=>{if(!root.hidden&&!root.querySelector('dialog[open]'))render()});
   window.addEventListener('pagehide',()=>{if(w)store.write()});
-  return {ready,store,key,observe,collect,get boxes(){return boxes},get repeat(){return repeat},
+  return {ready,store,key,observe,collect,
+    back(){
+      action(root.querySelector('dialog[open]')?'dismiss':'back');
+    },
+    get boxes(){return boxes},get repeat(){return repeat},
     async open(){
       await ready;
       if(ui!=='editor'||!developer)return;

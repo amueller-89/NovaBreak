@@ -7,8 +7,8 @@ function analysisTargets(r){
   return events.flatMap(e=>{
     const kind=e.attack?.split('/')[2];
     if(e.type==='attack'&&kind!=='special')return option(e.tick,labels[kind]||kind);
-    if(e.type==='warn')return option(e.tick,HUD.keys[e.kind]);
-    if(e.type==='judgement')return option(e.tick,labels.judgement+' '+(e.index+1)+' · '+HUD.keys[e.action]);
+    if(e.type==='warn')return option(e.tick,prompts.keys[e.kind]);
+    if(e.type==='judgement')return option(e.tick,labels.judgement+' '+(e.index+1)+' · '+prompts.keys[e.action]);
     if(e.type==='hurt')return option(e.tick,formatText(REPLAY_TEXT.hit,{number:++hit}));
     if(['snap','phaseBreak','station'].includes(e.type))return option(e.tick,labels[e.type]);
     return [];
@@ -107,7 +107,7 @@ function drawAnalysis(r,d){
     const button=document.createElement('button');
     const ms=n=>Math.round(n*1000)+t.offsets;
     const key=e.action||e.kind||e.args?.[0];
-    button.textContent=[e.tick,e.type,e.name,HUD.keys[key]||e.kind,e.reason,e.cause,e.attack,e.cue,e.id,e.value,
+    button.textContent=[e.tick,e.type,e.name,prompts.keys[key]||e.kind,e.reason,e.cause,e.attack,e.cue,e.id,e.value,
       e.result,e.offset!=null?t.offset+' '+ms(e.offset):e.result==='miss'?t.unmatched:'',
       e.window?t.window+' '+ms(e.window):'',e.lockout?t.lockout+' '+ms(e.lockout):'',
       e.remaining?t.remaining+' '+ms(e.remaining):'',e.damage?t.damage+' '+e.damage:''].filter(v=>v!=null&&v!=='').join(' ');

@@ -186,7 +186,7 @@ BOSSES.oni.View=class OniArena extends Arena{
       }
     }
     if(this.config.hints&&!hot){
-      this.text(this.touch?BOSS_TEXT.oni.rollTouch:BOSS_TEXT.oni.roll,clamp(l.origin,110,1170),375,19,'#fff','center',true,6);
+      this.text(this.touch?BOSS_TEXT.oni.rollTouch:formatText(BOSS_TEXT.oni.roll,this.keys),clamp(l.origin,110,1170),375,19,'#fff','center',true,6);
     }
   }
   rhythm(d){
@@ -196,7 +196,7 @@ BOSSES.oni.View=class OniArena extends Arena{
     if(d.mode==='standard')return;
     const start=624,space=34;
     this.box(338,72,597,38,ink+'ee',aqua);
-    this.text(this.config.hints?(this.touch?BOSS_TEXT.oni.parryTouch:BOSS_TEXT.oni.parry):BOSS_TEXT.oni.pulse,413,91,20,aqua,'center',true);
+    this.text(this.config.hints?(this.touch?BOSS_TEXT.oni.parryTouch:formatText(BOSS_TEXT.oni.parry,this.keys)):BOSS_TEXT.oni.pulse,413,91,20,aqua,'center',true);
     this.path([[488,91],[899,91]],null,'#396071',2);
     for(let i=0;i<2;i++){
       const x=488+i*2*space;
@@ -273,7 +273,7 @@ BOSSES.oni.View=class OniArena extends Arena{
     c.restore();
     c.save();c.globalAlpha=enter*(1-exit);
     const hint=overdrive?BOSS_TEXT.oni.phase:
-      this.touch?BOSS_TEXT.oni.introTouch:BOSS_TEXT.oni.intro;
+      this.touch?BOSS_TEXT.oni.introTouch:formatText(BOSS_TEXT.oni.intro,this.keys);
     this.text(hint,640,overdrive?479:658,21,aqua,'center',false,7);
     c.restore();
   }

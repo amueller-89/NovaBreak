@@ -7,12 +7,15 @@ function transport(){
   audioEngine.rate=practice?rate:1;
   $('halt').innerHTML=icon(practice?'bars':'pause');
   $('halt').ariaLabel=practice?MENUS.pauseMenu:MENUS.pause;
-  $('halt').title=formatText(MENUS.pauseShortcut,{action:$('halt').ariaLabel});
+  $('halt').title=prompts.pad?padShortcut($('halt').ariaLabel,padKeys.pause):formatText(MENUS.pauseShortcut,{action:$('halt').ariaLabel});
   if(!practice)return;
   $('modeLabel').title=duel.infiniteHealth?PRACTICE.infiniteHealth:PRACTICE.mode;
   $('freeze').innerHTML=icon(frozen?'play':'pause');
   $('freeze').ariaLabel=frozen?PRACTICE.resume:PRACTICE.freeze;
-  $('freeze').title=formatText(PRACTICE.freezeShortcut,{action:$('freeze').ariaLabel});
+  $('advance').title=prompts.pad?padShortcut(PRACTICE.step,padKeys.advance):PRACTICE.stepShortcut;
+  $('rate').title=prompts.pad?padShortcut(PRACTICE.speed,formatText(CONTROLLER.speed,padKeys)):PRACTICE.speedShortcut;
+  $('tweak').title=prompts.pad?padShortcut(PRACTICE.tuning,padKeys.tuning):PRACTICE.tuningShortcut;
+  $('freeze').title=prompts.pad?padShortcut($('freeze').ariaLabel,padKeys.freeze):formatText(PRACTICE.freezeShortcut,{action:$('freeze').ariaLabel});
   $('transport').classList.toggle('frozen',frozen);
   $('rate').textContent=formatText(PRACTICE.rate,{speed:rate});
 }
@@ -69,10 +72,7 @@ function setupPractice(){
   $('transport').ariaLabel=PRACTICE.controls;
   $('modeLabel').textContent=PRACTICE.indicator;
   $('advance').ariaLabel=PRACTICE.step;
-  $('advance').title=PRACTICE.stepShortcut;
-  $('rate').title=PRACTICE.speedShortcut;
   $('tweak').ariaLabel=PRACTICE.tuning;
-  $('tweak').title=PRACTICE.tuningShortcut;
   let initial=experimentalBuild();
   if(!initial)try{initial=gameStorage.session().novaDev==='1'}catch{}
   developerMode(initial);

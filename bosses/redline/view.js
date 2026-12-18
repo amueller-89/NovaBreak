@@ -8,8 +8,8 @@ BOSSES.redline.View=class RedlineArena extends Arena{
   }
   phaseHint(d){
     const text=BOSS_TEXT.redline;
-    if(d.pattern?.profile.phases[1].id==='redline-switchback')return this.touch?text.switchTouch:text.switchHint;
-    return this.touch?text.phaseTouch:text.jump;
+    if(d.pattern?.profile.phases[1].id==='redline-switchback')return this.touch?text.switchTouch:formatText(text.switchHint,this.keys);
+    return this.touch?text.phaseTouch:formatText(text.jump,this.keys);
   }
   paint(d){
     if(d.change||d.death||(d.state==='intro'&&!d.phase))return this.railMotion.paint(d);
@@ -193,8 +193,8 @@ BOSSES.redline.View=class RedlineArena extends Arena{
         if(taps[i]==='-'){this.circle(x,91,2.7,'#7384ab');continue}
         const k=taps[i]==='K',col=result==='miss'?pink:accents[result]||(k?gold:pendingParry);
         this.box(x-10,79,18,23,col,Math.abs(pos-i)<.25?'white':null,3);
-        const key=k?(this.touch?HUD.ring.touchRedirect:HUD.ring.redirect):(this.touch?HUD.ring.touchParry:HUD.ring.parry);
-        this.text(result==='miss'?HUD.ring.miss:key,x,91,15,ink,'center',true);
+        const key=this.ringKey(k);
+        this.text(result==='miss'?HUD.ring.miss:key,x,91,key.length>1?12:15,ink,'center',true);
       }
       const marker=503+Math.min(24,414/(taps.length-1))*clamp(pos,-.6,taps.length-.6);
       this.path([[marker-6,109],[marker,102],[marker+6,109]],'white');

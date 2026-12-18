@@ -98,6 +98,7 @@ async function openReview(tape,entry,imported=false){
   const screen=new boss.View({...art,motion:new PilotMotion(art.pilot)});
   review={from,choice,tape,entry,reader,screen,playing:false,speed:1,bank:0,
     start:0,end:tape.ticks,lead:0,loop:false,hitboxes:false,events:reader.log.events};
+  player.screenChanged();
   ui='watch';
   screenMusic.set(null);
   $('editor').hidden=true;
@@ -222,10 +223,27 @@ function reviewFrame(delta){
   audioEngine.sync(r.reader.duel);
   drawReview();
 }
+function replayKeyLabel(name){
+  return !prompts.pad&&name==='roll'?HUD.actions.roll:prompts.keys[name];
+}
+function refreshReviewPrompts(){
+  for(const key of review.keycaps){
+    const name=key.dataset.key;
+    if(HUD.actions[name])key.textContent=replayKeyLabel(name);
+  }
+  if(developer){
+    const select=$('attacks'),index=select.selectedIndex;
+    select.length=1;
+    select.insertAdjacentHTML('beforeend',analysisTargets(review));
+    select.selectedIndex=index;
+    review.traceEnd=null;
+  }
+  drawReview();
+}
 function replayKeys(){
   const key=(name,label)=>'<kbd data-key="'+name+'">'+label+'</kbd>';
   const arrows=Object.entries(replayText.directions).map(([name,label])=>key(name,label)).join('');
-  const actions=['parry','redirect','vault','roll'].map(name=>key(name,escapeHTML(name==='roll'?HUD.actions.roll:HUD.keys[name]))).join('');
+  const actions=['parry','redirect','vault','roll'].map(name=>key(name,escapeHTML(replayKeyLabel(name)))).join('');
   return '<div class="replayKeys" role="group" aria-label="'+replayText.inputs+'"><div>'+arrows+'</div>'+actions+'</div>';
 }
 function drawReplayKeys(r){

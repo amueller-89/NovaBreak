@@ -23,7 +23,14 @@ function enableAudio(){
 const gestures=['keydown','pointerdown','pointerup','click'];
 for(const name of gestures)document.addEventListener(name,enableAudio,true);
 document.addEventListener('visibilitychange',()=>screenMusic.sync());
-const art=new ArtBank($('screen'),config,coarse);
+const player=new PlayerControls(0);
+const padKeys={...player.labels(CONTROLLER.buttons),vertical:CONTROLLER.stick};
+const prompts={
+  pad:false,touch:coarse,
+  get keys(){return this.pad?padKeys:HUD.keys}
+};
+$('game').classList.toggle('touchInput',coarse);
+const art=new ArtBank($('screen'),config,prompts);
 let view=art;
 const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
 const modes=['standard','story'];
@@ -48,14 +55,20 @@ if(MENUS.logoText){
   wordmark.textContent=MENUS.logoText;
 }else wordmark.querySelector('img').alt=MENUS.title;
 document.querySelector('.subtitle').textContent=MENUS.subtitle;
-document.querySelector('.hints').innerHTML='<kbd>'+menu.up+'</kbd><kbd>'+menu.down+'</kbd> '+menu.select+' <kbd>'+menu.enter+'</kbd> '+menu.confirm;
+function titleHints(){
+  const hints=document.querySelector('.hints');
+  hints.innerHTML=prompts.pad?
+    '<kbd>'+escapeHTML(CONTROLLER.select)+'</kbd> '+menu.select+' <kbd>'+escapeHTML(padKeys.confirm)+'</kbd> '+menu.confirm:
+    '<kbd>'+menu.up+'</kbd><kbd>'+menu.down+'</kbd> '+menu.select+' <kbd>'+menu.enter+'</kbd> '+menu.confirm;
+}
+titleHints();
 $('menu').ariaLabel=MENUS.main;
 $('screen').ariaLabel=MENUS.arena;
 for(const b of $('touch').querySelectorAll('button'))b.textContent=HUD.touch[b.dataset.action];
 function fullscreenLabel(){
   const action=document.fullscreenElement?MENUS.exitFullscreen:MENUS.fullscreen;
   $('full').ariaLabel=action;
-  $('full').title=formatText(MENUS.fullscreenShortcut,{action});
+  $('full').title=prompts.pad?action:formatText(MENUS.fullscreenShortcut,{action});
 }
 fullscreenLabel();
 const reviewButton=menuButton('review',replayText.review,'film');
@@ -98,7 +111,7 @@ function initialsPanel(){
     const button=(dir,desc)=>'<button data-slot="'+i+'" data-step="'+dir+'" aria-label="'+formatText(desc,{number:i+1})+'">'+icon('up')+'</button>';
     return '<div class="slot">'+button(1,results.next)+'<button data-slot="'+i+'" data-step="0">'+ch+'</button>'+button(-1,results.previous)+'</div>';
   }).join('');
-  return '<div class="entry"><div><strong>'+results.initials+'</strong><small>'+(coarse?results.touch:results.keyboard)+
+  return '<div class="entry"><div><strong>'+results.initials+'</strong><small>'+escapeHTML(initialsHint())+
     '</small></div><div class="letters">'+slots+'</div></div>';
 }
 function editLetter(index,step=0,ch){
@@ -134,10 +147,14 @@ for(let i=0;i<75;i++){
   star.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*52+'%;top:'+Math.random()*73+'%;animation-delay:-'+Math.random()*4+'s';
   $('stars').append(star);
 }
+function soundLabel(){
+  const action=$('sfx').ariaLabel;
+  $('sfx').title=prompts.pad?action:formatText(MENUS.soundShortcut,{action});
+}
 function options(){
   $('sfx').innerHTML=icon(config.sound?'sound':'mute');
   $('sfx').ariaLabel=config.sound?MENUS.mute:MENUS.unmute;
-  $('sfx').title=formatText(MENUS.soundShortcut,{action:$('sfx').ariaLabel});
+  soundLabel();
   $('crt').hidden=!config.scanlines;
   audioEngine.volume();
   screenMusic.sync();
@@ -176,6 +193,7 @@ function resetInput(preserve=false){
 function show(next,index=0,preserve=false){
   scanId++;
   resetInput(preserve);
+  if(ui!==next)player.screenChanged();
   ui=next;
   if(next!=='editor')$('editor').hidden=true;
   const title=duel==null;
@@ -188,7 +206,7 @@ function show(next,index=0,preserve=false){
   $('sfx').hidden=!title;
   const defeat=next==='defeat';
   $('overlay').hidden=!modal||defeat;
-  $('touch').hidden=defeat;
+  $('touch').hidden=defeat||!prompts.touch;
   $('defeat').hidden=!defeat;
   if(defeat){
     $('defeat').dataset.boss=duel.boss;
@@ -261,7 +279,7 @@ function show(next,index=0,preserve=false){
     buttons+=menuButton('back',menu.back,'back');
   } else if(next==='guide'){
     wide=true;heading=manual.title;
-    body='<div class="guide">'+manualRowsHTML(manual,coarse)+'</div>';
+    body='<div class="guide">'+guideRows()+'</div>';
     buttons=menuButton('back',menu.back,'back');
   } else if(next==='scores'){
     wide=true;
@@ -319,6 +337,7 @@ function show(next,index=0,preserve=false){
   choices=next==='fight'?[]:[...(modal?$('panel'):$('menu')).querySelectorAll('nav button:enabled')];
   if(choices.length)select(index);
   bind?.();
+  panelHints();
   if(next==='won'&&document.querySelector('.entry'))editLetter(0);
 }
 function begin(options,retry=false){
@@ -486,10 +505,15 @@ function trackChoice(event){
   const i=choices.indexOf(event.target.closest('button'));
   if(i>=0)select(i,true);
 }
-document.addEventListener('pointermove',trackChoice);
+document.addEventListener('pointerdown',e=>useControls(false,e.pointerType==='touch'||coarse),true);
+document.addEventListener('pointermove',e=>{
+  if(ui!=='fight'&&(e.movementX||e.movementY))useControls(false,e.pointerType==='touch'||coarse);
+  if(!prompts.pad)trackChoice(e);
+});
 document.addEventListener('focusin',trackChoice);
 const bindings={KeyJ:'parry',KeyK:'redirect',KeyL:'vault'};
 document.addEventListener('keydown',e=>{
+  if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)useControls(false,false);
   if(ui==='editor')return editor.key(e);
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
   if(review)return reviewKey(e);
@@ -539,19 +563,23 @@ document.addEventListener('keydown',e=>{
     const roll=duel.state==='fight'&&!duel.held&&!duel.leadTicks&&rollGesture.down(key,e.timeStamp,keys,duel.p.rollAim);
     keys.add(key);
     if(key==='Space'){
-      rollGesture.reset();
-      const [x,y]=move();
-      duel.press('roll',x,y,!x&&!y);
+      pressRoll();
     }else if(roll)duel.press('roll',...roll);
     else if(bindings[key])action(bindings[key]);
   } else if(key==='Enter'||key==='Space'){
     const focused=document.activeElement;
     if(focused.tagName==='BUTTON'&&!choices.includes(focused))focused.click();
     else choices[selected]?.click();
-  } else if(ui==='bosses'&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','KeyA','KeyD','KeyW','KeyS'].includes(key)){
+  } else if(key==='KeyR'&&['pause','lost','won'].includes(ui))command('retry');
+  else navigate(menuDirections[key]);
+});
+const menuDirections={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
+function navigate(direction){
+  if(!direction)return;
+  const step=direction==='left'||direction==='up'?-1:1;
+  const vertical=direction==='up'||direction==='down';
+  if(ui==='bosses'){
     document.activeElement.blur();
-    const step=['ArrowLeft','KeyA','ArrowUp','KeyW'].includes(key)?-1:1;
-    const vertical=['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key);
     const last=choices.length-1,perBoss=developer?2:1,columns=2*perBoss;
     const first=modes.length;
     const current=choices.findIndex(b=>b.getAttribute('aria-pressed')==='true');
@@ -562,23 +590,40 @@ document.addEventListener('keydown',e=>{
     else if(step<0&&selected<first+columns)select(current,true);
     else select(Math.min(last,selected+step*columns),true);
     choices[selected].scrollIntoView({block:'nearest'});
-  } else if(ui==='scores'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(key)){
+  } else if(ui==='scores'&&!vertical){
     if(progress.count<2)return;
-    const step=['ArrowLeft','KeyA'].includes(key)?-1:1;
     switchBoard(roster[(roster.indexOf(board.boss)+step+progress.count)%progress.count]);
     $('scoreBosses').querySelector('[aria-pressed="true"]').focus();
     audioEngine.effect('select');
-  } else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(key)){
+  } else if(vertical&&choices.length){
     document.activeElement.blur();
-    select(selected+(['ArrowUp','KeyW'].includes(key)?-1:1),true);
+    select(selected+step,true);
     choices[selected].scrollIntoView({block:'nearest'});
-  } else if(key==='KeyR'&&['pause','lost','won'].includes(ui))command('retry');
-});
+  }
+}
 document.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{if(review)return watchPlay(false);resetInput();if(ui==='fight'&&!frozen)pause()});
+function suspendControls(){
+  player.suspend();
+  if(review)return watchPlay(false);
+  resetInput();
+  if(ui==='fight'&&!frozen)pause();
+}
+window.addEventListener('blur',suspendControls);
 window.addEventListener('resize',()=>{if(review)drawReview();else if(duel)view.paint(duel)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&review)return watchPlay(false);if(document.hidden&&ui==='fight'&&!frozen)pause()});
-function move(){
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendControls()});
+function pressRoll(){
+  rollGesture.reset();
+  const [x,y]=move(true);
+  duel.press('roll',x,y,!x&&!y);
+}
+function move(rolling=false){
+  if(prompts.pad){
+    // Stick deflection controls walking speed. Roll distance stays constant,
+    // including the four ticks for aiming a roll pressed from neutral.
+    const {x,y}=player;
+    const length=rolling||duel.p.rollAim||duel.buffer?.name==='roll'?Math.hypot(x,y):0;
+    return length?[x/length,y/length]:[x,y];
+  }
   const held=(a,b)=>Number(keys.has(a)||keys.has(b));
   return [ax+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),ay+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')];
 }
@@ -611,6 +656,7 @@ let prev=0,bank=0;
 function frame(now){
   const delta=Math.min(.075,(now-prev)/1000);
   prev=now;
+  pollController(now);
   if(review)reviewFrame(delta);
   else if(ui==='fight'&&(!frozen||stepFrames)){
     if(frozen)stepFrames--;

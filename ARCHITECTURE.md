@@ -15,6 +15,7 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Shared mixer, music scheduler and audio primitives | [audio](engine/audio.js) |
 | Menu and defeat music | [screen music](engine/screen-music.js), [embedded tracks](assets/screen-tracks.js) and [silent browser checks](tools/theme-check.js) |
 | Page, device input, menus, pause, unlocks and results | [game](game.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
+| Controller polling, bindings, navigation and prompts | [Gamepad input](engine/gamepad.js), [browser controls](controls.js) and [button labels](text/controller.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
 | Release proposals and selective JSON downloads | [validation and encoding](dev/release.js), [selection panel](dev/release-panel.js), [inspection](tools/inspect-release.js) |
 | Seeded choices, recording and playback | [random](engine/random.js), [timeline](engine/timeline.js), [reader](engine/replay.js), [validation](engine/recording.js), [tests](tests/engine/replay.test.js) |
@@ -22,6 +23,12 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Viewer, IndexedDB and practice variations | [review](dev/review.js), [library](dev/library.js), [analysis](dev/analysis.js) |
 
 Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosses/redline) and [dead-air](bosses/dead-air). Their IDs are `oni`, `vesper`, `redline` and `deadair`. Keep IDs stable across saves, tuning settings and recordings. The root `combat.js` and `scores.js` forward old Node imports to the engine.
+
+### Controller input
+
+`PlayerControls` holds one player slot, its assigned Gamepad API index and its own edge and movement state. The browser polls once before stepping the simulation. The layout maps physical indices to button positions. Bindings map actions to those positions, and the same bindings select the displayed Xbox labels. Keep device choices out of saved game options and the Duel. Only movement vectors and ordinary action commands enter recordings. The browser adapter does not change the simulation hash.
+
+After both `node build.js` and `node build.js --experimental`, run `node tools/controller-check.js` for simulated Xbox input in source, offline and experimental builds. The check uses the muted Chrome helper. A physical controller is still useful for checking stick feel and browser mapping.
 
 ### Fresh start
 

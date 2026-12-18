@@ -171,7 +171,7 @@ class RedlineMotion{
     c.restore();
     c.save();c.globalAlpha=enter*(1-leave);
     const hint=phase?a.phaseHint(d):
-      a.touch?BOSS_TEXT.redline.introTouch:BOSS_TEXT.redline.intro;
+      a.touch?BOSS_TEXT.redline.introTouch:formatText(BOSS_TEXT.redline.intro,a.keys);
     a.text(hint,640,phase?626:642,21,aqua,'center',false,7);
     c.restore();
   }
