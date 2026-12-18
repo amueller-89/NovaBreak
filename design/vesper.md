@@ -12,7 +12,7 @@ The seed chooses the Call and its whole follow-up together. This keeps the wing 
 
 Both phases use eighth notes at 120 BPM (250 ms per count). A new attempt gives the pilot four unscored counts to move. The first note lands about 1.6 seconds after control returns, including on retry. The phase transition and isolated editor tests keep their own lead-ins.
 
-Before every Call, Vesper draws both wings inward and her rose crystal glints on the two quiet cue tones. The gesture lasts 400 ms and releases on count one. The Call lasts eight counts including Rests (`·`). Vesper folds her wings for two counts, so the first Echo starts **2.5 seconds after the Call begins**.
+Before every Call, Vesper lifts her forewings like a conductor giving an upbeat. Her hindwings follow as a low hum rises over the softened chords. The gesture lasts 400 ms and settles on count one. Keep the chest steady so only the wing lenses flash to mark notes. The Call lasts eight counts including Rests (`·`). Vesper folds her wings for two counts, so the first Echo starts **2.5 seconds after the Call begins**.
 
 - **Phase one · 280 HP** — Call, breath, Echo.
 - **Phase two · 515 HP · Counterpoint** — Call, breath, Echo, breath, Echo. The wings fold and the track shows `READY` for two counts before each Echo. The second Echo starts 2.5 seconds after the first begins.

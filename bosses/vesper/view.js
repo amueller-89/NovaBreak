@@ -1,9 +1,9 @@
 'use strict';
 const vesperRepeating=d=>d.phase&&d.rhythm?.time>=VESPER_REPEAT_REST;
-// Gather on the two quiet cue tones, then open on the first count.
-function vesperFocus(t){
+// The forewings give the upbeat. The hindwings follow and settle on count one.
+function vesperFocus(t,rise=.148,hold=.26){
   if(t<=0||t>=VESPER_CALL)return 0;
-  return easePose(t/.2)*(1-easePose((t-.24)/(VESPER_CALL-.24)));
+  return easePose(t/rise)*(1-easePose((t-hold)/(VESPER_CALL-hold)));
 }
 // Reveal each Echo's Rings and prompts only when its two-count breath begins.
 function vesperLimit(d){
@@ -16,6 +16,10 @@ const mothBody=new Path2D();
 mothBody.rect(0,0,1672,941);
 mothBody.addPath(mothWing);
 mothBody.addPath(mothWing,new DOMMatrix([-1,0,0,1,1672,0]));
+const mothHead=new Path2D('M600 0H1072V207L924 219L857 284L815 284L748 219L600 207Z');
+const mothTorso=new Path2D();
+mothTorso.rect(0,0,1672,941);
+mothTorso.addPath(mothHead);
 
 BOSSES.vesper.View=class VesperArena extends Arena{
   event(name,e){
@@ -47,14 +51,14 @@ BOSSES.vesper.View=class VesperArena extends Arena{
     const echo=vesperRepeating(d)?VESPER_REPEAT:VESPER_ECHO;
     const fold=easePose((t-echo+VESPER_BREATH)/.28)*(1-easePose((t-echo+.13)/.19));
     const entry=d.state==='intro'&&!d.change?easePose(d.intro/1.7):0;
-    c.save();c.translate(b.x,b.y+14+fold*9-entry*100+focus*8);
+    c.save();c.translate(b.x,b.y+14+fold*9-entry*100+focus*5);
     this.glow(0,0,194,d.phase?'#f055994d':'#92ffe538');
     c.scale(.277,.277);c.translate(-836,-350);
     for(const side of [-1,1]){
       c.save();
       if(side===1){c.translate(1672,0);c.scale(-1,1)}
       const goldWing=side===d.goldSide;
-      const open=1-.73*fold-.24*focus;
+      const open=1-.73*fold-.11*focus;
       const col=goldWing?gold:aqua;
       let pulse=goldWing&&d.special?.volley&&d.special.kind==='redirect'?1-d.special.left/d.special.duration:0;
       if(r)r.slots.forEach(({i,key},j)=>{
@@ -62,10 +66,18 @@ BOSSES.vesper.View=class VesperArena extends Arena{
         const age=t-(t>=VESPER_ECHO?r.beats[j]:VESPER_CALL+i*VESPER_STEP);
         if(age>=0)pulse=Math.max(pulse,1-age/.23);
       });
+      const hover=.067*Math.sin(this.time*3.6)*(1-focus)+pulse*.06;
+      if(focus){
+        c.save();c.translate(785,305);
+        c.rotate(hover+.065*vesperFocus(t,.228,.255));
+        c.scale(1-.17*vesperFocus(t,.237,.259),1);c.translate(-785,-305);
+        c.clip(mothWing);c.clip(vesperHind);c.drawImage(img,0,0);c.restore();
+      }
       c.translate(785,305);
-      c.rotate(.067*Math.sin(this.time*3.6)*(1-focus)+fold*.23+pulse*.06+focus*.13);
-      c.scale(open,1);c.translate(-785,-305);
+      c.rotate(hover+fold*.23+focus*.305);
+      c.scale(open,1-.19*focus);c.translate(-785,-305);
       c.save();c.clip(mothWing);
+      if(focus)c.clip(vesperFore);
       c.drawImage(img,0,0);c.restore();
       this.glow(430,231,140+185*pulse,col+(pulse>.1?'e6':'66'));
       this.circle(430,231,65+30*pulse,col,16);
@@ -87,13 +99,14 @@ BOSSES.vesper.View=class VesperArena extends Arena{
     }
     c.save();c.clip(mothBody,'evenodd');
     if(b.flash>0)c.filter='brightness(1.9)';
+    if(focus){
+      const nod=.23*focus;
+      c.save();c.clip(mothTorso,'evenodd');c.drawImage(img,0,0);c.restore();
+      c.translate(836,276);c.scale(1-.15*nod,1-.225*nod);c.translate(-836,-276+11*nod);
+      c.clip(mothHead);
+    }
     c.drawImage(img,0,0);c.restore();
     this.glow(836,350,b.flash>0?215:112,b.flash>0?'#ffffff':'#ff5386aa');
-    if(focus){
-      c.globalAlpha*=focus;
-      this.glow(836,350,145,'#ffb3da');
-      this.path([[836,293],[844,342],[905,350],[844,358],[836,407],[828,358],[767,350],[828,342]],'#fff9e6');
-    }
     c.restore();
   }
   melody(d){

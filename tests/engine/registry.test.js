@@ -49,14 +49,34 @@ test('Vesper keeps background bells out of the retry lead-in and restores them a
   assert.equal(run("track.observe('duet',{});track.beatAt(3,.75);notes.length"),3);
   assert.equal(run('track.resumeAt({index:0,loop:0});track.beatAt(3,.75);notes.length'),3);
 });
-test('Vesper gathers her wings only during the lead-in and opens on the first count',()=>{
+test('Vesper gives the upbeat with her forewings and settles both pairs on count one',()=>{
   const run=load('vesper');
   assert.equal(run('vesperFocus(0)'),0);
   assert.ok(run('vesperFocus(.1)>0 && vesperFocus(.1)<1'));
-  assert.equal(run('vesperFocus(.22)'),1);
+  assert.equal(run('vesperFocus(.15)'),1);
+  assert.ok(run('vesperFocus(.15,.228,.255)<vesperFocus(.15)'));
+  assert.equal(run('vesperFocus(.26)'),1);
   assert.ok(run('vesperFocus(.32)>0 && vesperFocus(.32)<1'));
   assert.equal(run('vesperFocus(VESPER_CALL)'),0);
   assert.equal(run('vesperFocus(VESPER_ECHO)'),0);
+});
+test('Vesper cues each Call with a low rising hum and saves the bells for the notes',()=>{
+  const run=load('vesper');
+  run(`
+    const track=new BOSSES.vesper.Track({config:{music:false}},0);
+    track.ctx={currentTime:3};
+    track.duck={gain:{setValueAtTime(){},linearRampToValueAtTime(){}}};
+    const hums=[],wings=[],bells=[];
+    track.hum=(...args)=>hums.push(args);
+    track.wingRush=(time,side)=>wings.push(side);
+    track.voice=hz=>bells.push(hz);
+    track.effect('duet',{side:1});
+  `);
+  assert.equal(run('bells.length'),0);
+  assert.equal(run('wings.join()'),'-1,1');
+  assert.equal(run('hums.length'),5);
+  assert.ok(run('hums.every(([time,from,to,peak])=>time===3&&from<to&&to<225&&peak<VESPER_CALL)'));
+  assert.equal(run("track.effect('chime',{side:1,key:'J',i:0});bells[0]"),587.33);
 });
 test('Vesper can hide the duet bar in developer practice independently of Rings and prompts',()=>{
   const run=load('vesper');
