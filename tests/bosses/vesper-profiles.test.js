@@ -12,6 +12,7 @@ const {tick}=require('../helpers.js');
 test('Vesper replays from before the opening pause keep their original first note on seek',()=>{
   class PreviousVesper extends PatternDuel{
     static standardDodge=15;
+    resolveTuning(values){return {...super.resolveTuning(values),core:21}}
     get fight(){return {...super.fight,startTime:undefined}}
   }
   for(const mode of ['standard','story']){

@@ -11,7 +11,7 @@ function playbackClass(initial,rules){
   const oni=initial.boss==='oni'&&(rules.recallOniShots||rules.legacyOniFans);
   const vesper=initial.boss==='vesper'&&rules.fixedWings;
   const burns=initial.mode==='standard'&&rules.standardDodge;
-  if(!oni&&!vesper&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown)return Base;
+  if(!oni&&!vesper&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore)return Base;
   return class extends Base{
     static recallOniShots=rules.recallOniShots;
     static legacyOniFans=rules.legacyOniFans;
@@ -26,6 +26,7 @@ function playbackClass(initial,rules){
     }
     resolveTuning(values){
       const t=super.resolveTuning(values);
+      if(rules.legacyCore&&!this.practice)t.core=rules.legacyCore;
       if(rules.twoHearts&&(!this.practice||values?.lives===undefined))t.lives=2;
       return t;
     }

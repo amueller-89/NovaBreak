@@ -16,6 +16,7 @@ const load=t=>new Replay(Recording.parse(JSON.stringify(t),simulation),simulatio
 const start=opts=>new PatternDuel(undefined,{mode:'standard',retry:true,timeline:log(),...opts});
 const roster=Object.keys(BOSSES);
 class PreviousDuel extends PatternDuel{
+  resolveTuning(values){return {...super.resolveTuning(values),core:21}}
   static standardDodge=15;
   static recallOniShots=true;
   static legacyOniFans=true;
@@ -28,13 +29,34 @@ test('fingerprint includes the profile engine and all public adapters',()=>{
   }
 });
 
+test('both public modes use an 18 px Core for contact and keep 42 px parry reach',()=>{
+  for(const mode of ['standard','story']){
+    const d=start({mode});
+    const orb=(d,gap)=>{
+      d.fire(d.p.x+gap+8,d.p.y,0,0,8);
+      d.updateShots(tick);
+    };
+    orb(d,19);
+    assert.equal(d.p.hp,3);
+    d.shots=[];
+    orb(d,18);
+    assert.equal(d.p.hp,2);
+    const second=start({mode,phase:1});
+    assert.equal(second.p.core,18);
+    assert.ok(second.press('parry'));
+    orb(second,42);
+    assert.equal(second.stats.parries,1);
+  }
+});
+
 test('public presets set Burn share and J timing and reject local overrides',()=>{
-  const tuning={window:80,miss:900,damage:250,lives:8};
+  const tuning={window:80,miss:900,damage:250,lives:8,core:21};
   const normal=start({tuning}),story=start({mode:'story',tuning});
   assert.deepEqual(normal.tuning,{...new Duel().tuning,dodge:30});
   assert.deepEqual(story.tuning,{...new Duel().tuning,window:210,miss:340});
   for(const d of [normal,story]){
     d.tune(tuning);
+    assert.deepEqual([d.p.core,d.tuning.reach],[18,42]);
     d.act('parry');
     assert.deepEqual([d.p.left,d.p.cd.parry],d===normal?[.17,.46]:[.21,.34]);
     assert.equal(d.p.hp,3);
@@ -115,7 +137,10 @@ test('legacy ranked and edited attempts still load under the new fingerprint',()
   for(const edited of [true,false]){
     const timeline=new Timeline({record:true,build:'old',simulation:'eb8aad8a69097d7520469279'});
     const pattern=edited?PatternDuel.pack(require('../../engine/patterns.js').original('oni')):undefined;
-    class PreviousOpening extends (edited?PatternDuel:Duel){static legacyOniFans=true}
+    class PreviousOpening extends (edited?PatternDuel:Duel){
+      static legacyOniFans=true;
+      resolveTuning(values){return {...super.resolveTuning(values),core:21}}
+    }
     const d=new PreviousOpening(undefined,{timeline,pattern,retry:true});
     for(let i=0;i<500;i++)d.step(tick);
     assert.deepEqual(load(timeline.tape(d)).duel.capture(),d.capture());

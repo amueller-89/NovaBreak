@@ -90,6 +90,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
           (boss==='deadair'||s.state.rhythm));
         assert.ok(shot,boss+' HUD');
         await advance(shot.state.tick);
+        assert.deepEqual(await page.evaluate(()=>[duel.p.core,duel.tuning.reach]),[18,42]);
         await snap(mode+'-'+boss+'-'+phase);
       }
       await advance(d.tick);

@@ -3,7 +3,8 @@ const {Duel,RULES,tick}=require('./helpers.js');
 const PatternDuel=require('../engine/pattern-duel.js');
 // Estimate the crossing point from the visible velocity. Move toward the
 // middle to avoid red shots and roll if one gets too close.
-function sidestep({p,shots,boss},ahead=160,margin=14){
+// Preserve the pilot's original dodge distances with the 3 px smaller Core.
+function sidestep({p,shots,boss},ahead=160,margin=17){
   const threat=shots.find(a=>a.dodge&&a.vy>0&&p.y>a.y&&p.y-a.y<ahead&&
     Math.abs(a.x+a.vx*(p.y-a.y)/a.vy-p.x)<a.r+p.core+margin);
   // Commit to one side when the big Burn is coming straight down the middle.
@@ -12,7 +13,7 @@ function sidestep({p,shots,boss},ahead=160,margin=14){
 }
 function defend({p,shots},threshold){
   const close=(a,range)=>Math.hypot(a.x-p.x,a.y-p.y)-a.r<=range;
-  if(shots.some(a=>a.dodge&&close(a,p.core+13)&&(a.x-p.x)*a.vx+(a.y-p.y)*a.vy<0))return 'roll';
+  if(shots.some(a=>a.dodge&&close(a,p.core+16)&&(a.x-p.x)*a.vx+(a.y-p.y)*a.vy<0))return 'roll';
   if(shots.some(a=>!a.dodge&&close(a,threshold)))return 'parry';
 }
 
@@ -61,7 +62,7 @@ function playStage(boss,threshold,timeline,seed=0,mode){
     }
     // Give the pilot more room to clear consecutive Burns before a TV switch.
     const early=boss==='deadair'&&d.tuning.dodge>=30;
-    d.step(RULES.step,early?sidestep(live,200,26):sidestep(live),steer(d));
+    d.step(RULES.step,early?sidestep(live,200,29):sidestep(live),steer(d));
   }
   return d;
 }

@@ -56,4 +56,4 @@ See the [controls](../GUIDE.md#redline-the-last-express), [art references](../AR
 
 The editable Original and earlier recordings keep the previous `J J ·` rhythm and lane order. The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Custom profiles keep the synthesized arrangement so edited tap strings drive the music, note strip, judgement and clacks together. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../GUIDE.md#pattern-editor).
 
-The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With two hits it earns 102,302 (A).
+With the 18 px Core, the two hits in the [reference clear](../ARCHITECTURE.md#health-and-scores) land three ticks and one tick later respectively. The clear time and score of 102,302 (A) stay the same.

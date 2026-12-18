@@ -1,7 +1,7 @@
 'use strict';
 // World coordinates are 1280 × 720. All combat clocks are in seconds.
 const RULES = {
-  step: 1 / 120, core: 21, reach: 42, perfect: 26,
+  step: 1 / 120, core: 18, reach: 42, perfect: 26,
   duration: { parry: .17, roll: .245, redirect: .22, vault: .22 },
   cooldown: { parry: .46, roll: .76, redirect: .68, vault: .68 }
 };

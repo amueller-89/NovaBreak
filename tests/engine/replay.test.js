@@ -289,12 +289,16 @@ test('a ranked two-heart death stays exact after the default change, including t
   const reader=load(JSON.parse(tape));
   assert.equal(reader.duel.state,'lost');
   assert.equal(reader.seek(0).p.hp,2);
+  assert.equal(reader.duel.p.core,21);
   const old=reader.branch(300);
   assert.equal(old.p.hp,1);
+  assert.equal(old.p.core,21);
   while(old.tick<reader.tape.ticks)step(old);
   assert.equal(load(save(old)).duel.state,'lost');
   const current=start({retry:true});
   while(current.tick<reader.tape.ticks)step(current);
+  assert.deepEqual([current.p.core,current.stats.hits,current.p.hp],[18,1,2]);
+  step(current);
   assert.deepEqual([current.state,current.stats.hits,current.p.hp],['fight',2,1]);
   assert.equal(load(save(current)).duel.p.hp,1);
 });

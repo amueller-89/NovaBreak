@@ -19,7 +19,7 @@ function series(d){
 
 test('hitbox radius controls edge contact immediately and only in practice',()=>{
   const ranked=new Duel(undefined,{tuning:{core:7}});
-  assert.equal(ranked.p.core,21);
+  assert.equal(ranked.p.core,18);
   assert.equal(tuneValues({core:-1}).core,3);
   assert.equal(tuneValues({core:100}).core,32);
   const d=practice({core:7});

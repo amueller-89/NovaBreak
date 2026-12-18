@@ -57,4 +57,4 @@ See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](.
 
 The editor groups the authored score into 11 and 9 Phrases. A Spiral expands into ordered Blooms, including paired left and right emissions. Double L into K anchors beat one to the first impact. See the [editor guide](../GUIDE.md#pattern-editor).
 
-The [reference clear](../ARCHITECTURE.md#health-and-scores) first changes at tick 1039 when the third Fan aims a Burn down the middle. The pilot steps left and returns the adjacent Orb. The new position changes later aimed attacks. The clear takes 47.06 s with four hits and earns 61,750 (B).
+With the 18 px Core, the [reference clear](../ARCHITECTURE.md#health-and-scores) takes its first hit one tick later and avoids both phase two hits. The pilot clears in 46.38 s with two hits and earns 76,995 (A).
