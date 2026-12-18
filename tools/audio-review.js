@@ -35,6 +35,7 @@ browserCheck(['source'],async page=>{
       async function render(start,seconds,music){
         const secondsToMix=Math.min(seconds,(tape.ticks-start)/120)+2;
         const ctx=new OfflineAudioContext(2,Math.ceil(24000*secondsToMix),24000);
+        if(music)await BOSSES[boss].Track.prepare?.(ctx);
         const a=new Soundtrack({sound:true,music});
         let now=0;
         a.ctx=new Proxy(ctx,{get(o,key){
@@ -54,7 +55,7 @@ browserCheck(['source'],async page=>{
         for(let i=0;i<seconds*120;i++){
           now=i/120;
           if(!reader.step())break;
-          a.rhythm=!!d.rhythm||!!d.death;
+          a.sync(d);
           if(i%5===0)a.schedule();
         }
         const buf=await ctx.startRendering();

@@ -192,6 +192,7 @@ function show(next,index=0,preserve=false){
         continue;
       }
       const boss=BOSSES[id];
+      if(config.music&&config.sound)boss.Track.prepare?.(audioEngine.ctx);
       const img=art[boss.portrait];
       const portrait='<div class="portrait"><img alt="" src="'+img.src+'"></div>';
       const caption=!developer&&!progress.has(id)?menu.modes.story:escapeHTML(boss.title);
@@ -575,7 +576,7 @@ function frame(now){
       }
       if(!duel.held)view.advance(RULES.step,duel);
     }
-    audioEngine.rhythm=!!duel.rhythm||!!duel.death;
+    audioEngine.sync(duel);
     view.paint(duel);
     if(run.editor&&developer){
       if(editor.boxes)drawHitboxes(view,duel);

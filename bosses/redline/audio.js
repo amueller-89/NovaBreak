@@ -3,14 +3,84 @@ BOSSES.redline.Track=class RailTrack extends StageTrack{
   phaseRoot=110;
   chord=[110,165,220,329.63];
   scale=[440,554.37,659.25,880,1108.73];
+  // Keep the third Run's whistle variation. Join on the sustained guitar
+  // note just before the turnaround, one full 20-second Loop apart.
+  static loopStart=17.4;
+  static loopLength=20;
+  static prepare(ctx){
+    if(!ctx)return;
+    return this.loading??=this.decode(ctx).catch(()=>null);
+  }
+  static async decode(ctx){
+    const bytes=Uint8Array.from(atob(DUST_DEVIL_MP3),c=>c.charCodeAt(0));
+    const music=await ctx.decodeAudioData(bytes.buffer);
+    const start=Math.round(this.loopStart*music.sampleRate);
+    const span=this.loopLength*music.sampleRate,fade=Math.round(.06*music.sampleRate);
+    for(let c=0;c<music.numberOfChannels;c++){
+      const samples=music.getChannelData(c);
+      for(let i=0;i<fade;i++){
+        const from=start-fade+i;
+        samples[from+span]+=(samples[from]-samples[from+span])*i/fade;
+      }
+    }
+    this.music=music;
+    return music;
+  }
+  // Follow the simulation even after a shortened nameplate or a Review seek.
+  static position(d){
+    if(d.death)return 37.5+d.death.time;
+    if(d.state==='transition')return 10.5-d.change.recoverAt-1.5+d.change.time;
+    const start=d.phase?10.5:6.5;
+    return d.state==='intro'?Math.max(0,start-d.intro):start+d.stage.tick/120;
+  }
+  fade(){
+    if(!this.player)return;
+    const {gain,source}=this.player,now=this.ctx.currentTime;
+    gain.setTargetAtTime(0,now,.012);
+    source.stop(now+.08);
+    this.player=null;
+  }
+  volume(){
+    super.volume();
+    if(!this.active||!this.config.music||!this.config.sound)this.fade();
+  }
+  disconnect(){this.fade();super.disconnect()}
+  resumeAt(d){this.sync(d)}
+  sync(d){
+    // Edited Phrases can change the Ring grid. Keep their live accompaniment.
+    if(!this.ctx||!this.active||!this.config.music||!this.config.sound||d.pattern&&!d.mode){
+      this.fade();
+      return;
+    }
+    if(!RailTrack.music){RailTrack.prepare(this.ctx);return}
+    if(d.state==='lost'||d.state==='won')return;
+    const now=this.ctx.currentTime,pos=RailTrack.position(d),rate=this.rate;
+    const prev=this.player;
+    if(prev&&prev.rate===rate&&prev.loop===!d.death&&
+       Math.abs(prev.pos+(now-prev.time)*rate-pos)<.045*rate)return;
+    this.fade();
+    const source=this.ctx.createBufferSource(),level=this.ctx.createGain();
+    source.buffer=RailTrack.music;
+    source.playbackRate.value=rate;
+    source.loop=!d.death;
+    source.loopStart=RailTrack.loopStart;
+    source.loopEnd=source.loopStart+RailTrack.loopLength;
+    source.connect(level).connect(this.out);
+    level.gain.setValueAtTime(0,now);
+    level.gain.setTargetAtTime(.68,now,.012);
+    const offset=source.loop&&pos>=source.loopEnd?
+      source.loopStart+(pos-source.loopStart)%RailTrack.loopLength:pos;
+    source.start(now,offset);
+    this.player={source,gain:level.gain,time:now,pos,rate,loop:source.loop};
+  }
   pulse({n,key,break:solo,phase}){
     const t=this.ctx.currentTime,first=n%3===0,tap=key==='J';
-    this.bed.gain.setTargetAtTime(this.config.music?1.55:0,t,.06);
+    this.bed.gain.setTargetAtTime(this.config.music&&!this.player?1.55:0,t,.06);
     // Count in with a quieter pair. Leave the rest free of new attacks.
     if(!solo&&!tap&&(key==='-'||n%3===2))return;
     this.voice(tap?(first?440:660):312,t,.002,.12,tap?.27:.11,first?-.2:.2,this.out,'triangle');
     this.hiss(first?2060:3320,.095,tap?.24:.075,t);
-    if(!this.config.music)return;
+    if(!this.config.music||this.player)return;
     const play=(hz,delay,length,level,pan=0,wave='sine',attack=.006)=>
       this.voice(hz,t+delay,attack,length,level,pan,this.bed,wave);
     const root=[55,55,43.65,49,55,65.41,58.27,49][Math.floor(n/6)%8];
@@ -119,7 +189,7 @@ BOSSES.redline.Track=class RailTrack extends StageTrack{
         return;
       case 'pulse':this.pulse(e);return;
       case 'crossing':
-        if(e.opening&&this.config.music){
+        if(e.opening&&this.config.music&&!this.player){
           this.voice(55,now,.16,2,.19,0,this.bed,'triangle');
           this.voice(164.81,now,.3,1.8,.085,.32,this.bed);
         }

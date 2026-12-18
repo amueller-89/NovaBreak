@@ -43,6 +43,10 @@ class Soundtrack {
     this.active=value;
     this.track?.volume();
   }
+  sync(d){
+    this.rhythm=!!d.rhythm||!!d.death;
+    this.track?.sync?.(d);
+  }
   schedule(){
     const t=this.track;
     if(!this.active||!this.config.music||!this.config.sound||!t?.beatAt||t.ending)return;

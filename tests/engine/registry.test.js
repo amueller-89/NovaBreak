@@ -37,6 +37,46 @@ test('classic scripts register the same complete roster in browser and Node orde
     }
   }
 });
+test('Dust Devil follows the Redline entrance, Crossings, Switchback and wreck',()=>{
+  const run=load('redline');
+  run(`
+    const Rail=BOSSES.redline.Track;
+    const d=new Duel(undefined,{boss:'redline'});
+    const pos=()=>Math.round(Rail.position(d)*120);
+    const step=n=>{for(let i=0;i<n;i++)d.step(RULES.step)};
+  `);
+  assert.equal(run('pos()'),0);
+  assert.equal(run('step(300);d.releaseNameplate();pos()'),666);
+  assert.equal(run('d.phaseStart(0,null,true);pos()'),780);
+  assert.equal(run('d.setInfiniteHealth(true);step(600);pos()'),1380);
+  assert.equal(run('d.phaseBreak();pos()'),852);
+  assert.equal(run('step(408);pos()'),1260);
+  assert.equal(run('d.finish();pos()'),4500);
+});
+test('Redline loops the song in time and stops it on pause, mute or a custom score',()=>{
+  const run=load('redline');
+  run(`
+    const Rail=BOSSES.redline.Track;
+    const starts=[],stops=[];
+    const ctx={currentTime:0,
+      createGain:()=>({connect(){},gain:{setTargetAtTime(){},setValueAtTime(){}}}),
+      createBufferSource:()=>({playbackRate:{},connect:g=>g,
+        start:(t,offset)=>starts.push(offset),stop:t=>stops.push(t)})};
+    Rail.music={};
+    const mixer={ctx,rate:1,active:true,config:{sound:true,music:true}};
+    const t=new Rail(mixer,0);
+    const d={state:'fight',phase:0,stage:{tick:0},mode:'standard',pattern:{}};
+    t.sync(d);
+  `);
+  assert.equal(run('starts[0]'),6.5);
+  assert.equal(run('t.player.source.loopEnd-t.player.source.loopStart'),20);
+  assert.equal(run('ctx.currentTime=45;d.stage.tick=45*120;t.sync(d);starts.length'),1);
+  assert.equal(run('mixer.active=false;t.volume();stops.length'),1);
+  assert.equal(run('mixer.active=true;t.resumeAt(d);starts.at(-1)'),31.5);
+  assert.equal(run('mixer.rate=.5;t.sync(d);t.player.source.playbackRate.value'),.5);
+  assert.equal(run('mixer.config.music=false;t.sync(d);t.player'),null);
+  assert.equal(run('mixer.config.music=true;delete d.mode;t.sync(d);t.player'),null);
+});
 test('Vesper keeps background bells out of the retry lead-in and restores them after the duet',()=>{
   const run=load('vesper');
   run(`

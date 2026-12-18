@@ -13,7 +13,7 @@ const scripts=[
   'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
   'engine/random.js','engine/input.js','engine/timeline.js','engine/replay.js','engine/recording.js','engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
   'engine/duel.js','engine/scores.js','engine/patterns.js',...forBosses('patterns'),'engine/pattern-duel.js',
-  'engine/audio.js',...forBosses('audio'),'engine/pilot-motion.js','engine/effects.js','engine/arena.js',
+  'engine/audio.js','assets/dust-devil.js',...forBosses('audio'),'engine/pilot-motion.js','engine/effects.js','engine/arena.js',
   ...forBosses('motion'),...forBosses('view'),'dev/tuning.js','dev/practice.js',
   'dev/library.js','dev/analysis.js','dev/review.js','dev/release.js','dev/pattern-library.js','dev/pattern-editor.js','dev/release-panel.js','game.js'
 ];

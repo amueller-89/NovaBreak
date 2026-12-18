@@ -8,6 +8,8 @@ Redline unlocks after Vesper. One hand keeps `J J ·` going while the other stee
 
 **Warmup.** Even on retry, two movement-only Crossings teach the route from bottom to middle and back. Each lasts two seconds, with 1.33 s to move on the first and 1.08 s on the second. Two quiet clacks and a Rest count in the first Ring, about 11.5 s with the full entrance or 5 s from retry.
 
+**Dust Devil.** A whistle and electric guitar carry the Western theme under the horn and brakes. The gallop continues through both Crossings. Kick, snare and rim accents bring out each Ring pair. The recording loops from 37.4 s back to 17.4 s after the third Run. The skid reprises the lead-in to the first Run. Derailment goes to the closing riff at 37.5 s.
+
 **Loop.** At 90 BPM, one count is an eighth note (⅓ s, 40 simulation ticks). Each 20 s Loop has two 8 s Runs and a 4 s break. Count from zero within each section.
 
 - **Run, 24 counts.** Three counts in, six repetitions of `J J ·`, then three counts out. The first pair lands on counts 3 and 4, the last on 18 and 19.
@@ -40,7 +42,7 @@ The first hit that empties a health bar teaches the player what to expect on the
 
 ## What changed and why
 
-- **Make the taps audible.** The original 100 BPM arrangement had extra hits between taps. At 90 BPM the kick takes the first J, the snare takes the second, and the Rest stays clear. Save the galloping bass for the Fan break. Rail clacks share the Ring clock and remain audible with music off.
+- **Make the taps audible.** The original 100 BPM arrangement had extra hits between taps. At 90 BPM the kick takes the first J, the snare takes the second, and the Rest stays clear. Rail clacks share the Ring clock and remain audible with music off.
 - **Keep the pilot readable.** Diamonds, scrolling stripes and floating parry labels competed with the next Ring. Use Oni-style cyan Rings and four markers, with at most two Rings visible. Dim passing trains. The note strip records regular parries in cyan and perfects in gold.
 
 ## Open playtest questions
@@ -52,6 +54,6 @@ See the [controls](../README.md#redline-the-last-express), [art references](../A
 
 ## Developer patterns
 
-The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Edited tap strings drive the note strip, judgement and clacks. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../README.md#pattern-editor).
+The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Custom profiles keep the synthesized arrangement so edited tap strings drive the music, note strip, judgement and clacks together. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../README.md#pattern-editor).
 
 The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With two hits it earns 102,302 (A).

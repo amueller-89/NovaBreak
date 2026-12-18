@@ -217,8 +217,8 @@ function reviewFrame(delta){
     if(!r.reader.step()){watchPlay(false);break}
     const d=r.reader.duel;
     if(!d.held)r.screen.advance(RULES.step,d);
-    audioEngine.rhythm=!!d.rhythm||!!d.death;
   }
+  audioEngine.sync(r.reader.duel);
   drawReview();
 }
 function replayKeys(){
