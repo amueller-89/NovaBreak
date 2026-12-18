@@ -10,10 +10,9 @@
       profile.id='vesper-'+mode;
       if(mode==='standard'){
         for(const {slots} of profile.phases){
-          // Draw whole duets by their follow-up. Keep the wing, Scales
-          // and gated Ks with the Call that determines them.
+          // Keep the follow-up, Scales and gated Ks with each Call.
           for(const {phrase} of slots)phrase.types=phrase.moves.some(m=>m.kind==='L')?'vault':'fans';
-          // Keep the wing swap as the fixed close of every Loop.
+          // Keep the final vault sequence as the fixed close of every Loop.
           for(const s of slots.slice(0,-1)){
             s.type=s.phrase.types;
             s.pool=slots.filter(q=>q.phrase.types===s.type).map(q=>structuredClone(q.phrase));

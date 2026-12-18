@@ -123,9 +123,12 @@ const VesperFight={
       const beats=slots.map(({i},j)=>(j>=melody.length?VESPER_REPEAT:VESPER_ECHO)+i*VESPER_STEP);
       d.cleanEcho=false;
       d.lensBreak=0;
-      d.goldSide=speed;
+      // Editor moves and earlier recordings carry an explicit gold wing.
+      // A live Call chooses once at the upbeat, independently of Fan direction.
+      const authored=d.constructor.authoredVesperWings||(d.pattern&&!d.mode);
+      d.goldSide=authored?speed:d.phase?d.choose(d.attackId+'/gold',[-1,1]):1;
       d.rhythm={attack:d.attackId,time:0,end:vesperEnd(d.phase),melody,slots,beats,sound:'echo',miss:'duet',
-        side:speed,call:0,index:0,results:[],count:0,damage:0};
+        side:d.goldSide,call:0,index:0,results:[],count:0,damage:0};
       d.emit('duet',d.rhythm);
     } else if(type==='scales'){
       const gap=d.phase?37:46;

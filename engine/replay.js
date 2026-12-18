@@ -29,9 +29,11 @@ class Replay{
   static beforeStandardBurns='d7c9ea4b5a7947c3111053e3';
   static beforeOniMix='8031c78449ecae7d6097a0a9';
   static beforeColorCheck='5e8575008dbfadcf5cac9318';
+  static beforeVesperWings='ed01f995d753f4473925a75c';
   static compatible(recorded,current){
     const {publicModesSim}=Replay;
-    if(current==='ed01f995d753f4473925a75c'&&recorded!==current)current=Replay.beforeColorCheck;
+    if(current==='a6dfcdad471ddfabd03df494'&&recorded!==current)current=Replay.beforeVesperWings;
+    if(current===Replay.beforeVesperWings&&recorded!==current)current=Replay.beforeColorCheck;
     if(current===Replay.beforeColorCheck&&recorded!==current)current=Replay.beforeOniMix;
     if(current===Replay.beforeOniMix&&recorded!==current)current=Replay.beforeStandardBurns;
     if(current===Replay.beforeStandardBurns&&recorded!==current)current=Replay.beforeVesperLead;
@@ -54,14 +56,16 @@ class Replay{
         static standardDodge=15;
       };
     }
-    if(tape.initial.boss==='vesper'&&Replay.compatible(tape.simulation,Replay.beforeVesperLead)){
+    if(tape.initial.boss==='vesper'&&Replay.compatible(tape.simulation,Replay.beforeVesperWings)){
+      const skipLead=Replay.compatible(tape.simulation,Replay.beforeVesperLead);
       this.Simulation=class extends this.Simulation{
+        static authoredVesperWings=true;
         static restore(snapshot,emit){
           return Object.setPrototypeOf(super.restore(snapshot,emit),this.prototype);
         }
         phaseStart(...args){
           super.phaseStart(...args);
-          this.t=0;
+          if(skipLead)this.t=0;
         }
       };
     }
