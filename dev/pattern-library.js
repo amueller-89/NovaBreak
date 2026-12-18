@@ -17,7 +17,8 @@ class PatternLibrary{
     patternData.validate(r.boss,r.n,r.kind,r.data);
     return r;
   }
-  async load(){
+  async load({temporary=false}={}){
+    if(temporary){this.memory=true;return this}
     try{
       this.db=await new Promise((ok,fail)=>{
         const req=indexedDB.open('nova.patterns',1);

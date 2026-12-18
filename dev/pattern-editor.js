@@ -3,7 +3,7 @@
 function createPatternEditor(root){
   const P=Patterns,L=PatternLibrary,store=new L(),t=htmlText(PATTERN_TEXT),esc=v=>escapeHTML(String(v));
   const clone=structuredClone,id=L.id,parts=L.parts;
-  const ready=store.load();
+  const ready=store.load({temporary:gameStorage.fresh});
   let boss='oni',w,rows=[],undo=[],redo=[],selection=[],mode='phrase',tab='profile',query='',filter='all',sort='updated',match=true;
   let zoom=1,snap=2,ruler='beats',offset=0,cursor=0,ripple=true,seed=1,lead=0,repeat=false,click=false,boxes=false,hp='',branch='auto';
   let message='',timer,drag,modal,pass=[],lastClick,historyKey,lastTape,context=false;

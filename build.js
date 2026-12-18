@@ -9,7 +9,7 @@ const hash=file=>createHash('sha256').update(read(file)).digest('hex').slice(0,8
 const forBosses=file=>BOSS_FOLDERS.map(folder=>'bosses/'+folder+'/'+file+'.js');
 const scripts=[
   'text/patterns.js','text/replay.js','text/menus.js','text/how-to-play.js','text/results.js','text/practice.js','text/combat.js','text/bosses.js',
-  'engine/text.js','engine/keyboard.js',
+  'engine/text.js','engine/keyboard.js','engine/storage.js',
   'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
   'engine/random.js','engine/input.js','engine/timeline.js','engine/replay.js','engine/recording.js','engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
   'engine/duel.js','engine/scores.js','engine/patterns.js',...forBosses('patterns'),'engine/pattern-duel.js',

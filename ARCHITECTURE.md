@@ -23,6 +23,10 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 
 Boss folders are [oni-9](bosses/oni-9), [vesper](bosses/vesper), [redline](bosses/redline) and [dead-air](bosses/dead-air). Their IDs are `oni`, `vesper`, `redline` and `deadair`. Keep IDs stable across saves, tuning settings and recordings. The root `combat.js` and `scores.js` forward old Node imports to the engine.
 
+### Fresh start
+
+The public `?fresh=1` link uses the same scripts as the main game. Route new Web Storage reads and writes through [gameStorage](engine/storage.js). Use memory only for IndexedDB libraries when `gameStorage.fresh` is true. Run `node tools/fresh-check.js` to check isolation and reloads.
+
 ### Health and scores
 
 The default in `TUNING.lives` sets ranked HP and the starting practice value. Each phase refills health and preserves hits. The move to three hearts changes the per-tick health digest in every reference clear. Only health and the [scoring formula](README.md#scoring-and-initials) changed in those fixtures. All inputs, hit ticks, phase timings and counter counts match.

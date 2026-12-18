@@ -1,6 +1,6 @@
 'use strict';
 const replayText=htmlText(REPLAY_TEXT);
-const library=new ReplayLibrary();
+const library=new ReplayLibrary({temporary:gameStorage.fresh});
 let review=null,archiveTab=false,attemptTape=null,branchPoint=null,practiceSeed=null;
 const recordingId=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 function captureAttempt(){

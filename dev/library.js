@@ -2,12 +2,13 @@
 // Recent entries and pinned copies have separate IDs. Each edit is one
 // transaction. Storage failures leave the in-memory copy available to export.
 class ReplayLibrary{
-  constructor(){
+  constructor({temporary=false}={}){
     this.rows=[];
-    this.temporary=false;
+    this.temporary=temporary;
     this.ready=this.load().catch(()=>{this.temporary=true});
   }
   async load(){
+    if(this.temporary)return;
     this.db=await new Promise((resolve,reject)=>{
       const req=indexedDB.open('novaBreak.replays',1);
       req.onupgradeneeded=()=>req.result.createObjectStore('runs',{keyPath:'id'});

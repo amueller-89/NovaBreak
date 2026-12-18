@@ -39,7 +39,7 @@ function developerMode(on){
   $('hilt').setAttribute('aria-pressed',String(on));
   if(!on)infiniteHealth=false;
   if(!experimentalBuild()){
-    try{sessionStorage.novaDev=on?'1':'0'}catch{}
+    try{gameStorage.session().novaDev=on?'1':'0'}catch{}
   }
 }
 function healthToggle(){
@@ -74,7 +74,7 @@ function setupPractice(){
   $('tweak').ariaLabel=PRACTICE.tuning;
   $('tweak').title=PRACTICE.tuningShortcut;
   let initial=experimentalBuild();
-  if(!initial)try{initial=sessionStorage.novaDev==='1'}catch{}
+  if(!initial)try{initial=gameStorage.session().novaDev==='1'}catch{}
   developerMode(initial);
   $('hilt').onclick=()=>{
     if(ui!=='title')return;

@@ -2,7 +2,7 @@
 const rates=[.25,.5,.75,1];
 const tuningKey='novaBreak.practice.v1';
 let preferences={};
-try{preferences=JSON.parse(localStorage[tuningKey]||'{}')||{}}catch{}
+try{preferences=JSON.parse(gameStorage.local().getItem(tuningKey)||'{}')||{}}catch{}
 let rate=rates.includes(preferences.rate)?preferences.rate:1;
 const settings=tuneValues(preferences.settings);
 const storyTiming={...PatternDuel.storyTiming};
@@ -30,7 +30,7 @@ function bossTuning(id,mode=tuningMode()){
   return {...settings,...(mode==='story'?storyTiming:{}),dodge:modeShares[mode][id]};
 }
 function persistTuning(){
-  try{localStorage[tuningKey]=JSON.stringify({settings,storyTiming,modeShares,rate})}catch{}
+  try{gameStorage.local().setItem(tuningKey,JSON.stringify({settings,storyTiming,modeShares,rate}))}catch{}
   if(duel?.practice)duel.tune(bossTuning(duel.boss));
   if(frozen&&duel?.practice)view.paint(duel);
   transport();

@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const source=fs.readFileSync(require.resolve('../../dev/practice.js'),'utf8');
+const source=['../../engine/storage.js','../../dev/practice.js'].map(file=>fs.readFileSync(require.resolve(file),'utf8')).join('\n');
 function boot(experimental,sessionStorage){
   const controls={};
   const page=vm.createContext({

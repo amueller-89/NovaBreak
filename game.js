@@ -1,8 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
+if(gameStorage.fresh)window.addEventListener('pageshow',event=>{
+  if(event.persisted)location.reload();
+});
 const coarse=matchMedia('(pointer:coarse)').matches;
 const config={sound:true,music:true,shake:true,scanlines:true,hints:true,vesperDuetBar:true,standardDuetBar:false};
-try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
+try {Object.assign(config,JSON.parse(gameStorage.local().getItem('novaBreakOptions')||'{}'));}catch{}
 const audioEngine=new Soundtrack(config);
 const screenMusic=new ScreenMusic(audioEngine);
 // Decode as the menu loads. A suspended context resumes on the first gesture.
@@ -25,8 +28,8 @@ let view=art;
 const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
 const modes=['standard','story'];
 let battleMode='standard',bossIndex=modes.length;
-const boards=Scoreboard.forRoster(roster,()=>localStorage);
-const progress=new Progression(roster,boards,()=>localStorage);
+const boards=Scoreboard.forRoster(roster,gameStorage.local);
+const progress=new Progression(roster,boards,gameStorage.local);
 let board=boards.oni,justUnlocked=null;
 const nextBoard=()=>roster[(roster.indexOf(board.boss)+1)%progress.count];
 let result=null,saved=null,letter=0,initials=RESULTS.startingLetters;
@@ -131,7 +134,7 @@ function options(){
   audioEngine.volume();
   screenMusic.sync();
   updateLossSpeaker();
-  try{localStorage.novaBreakOptions=JSON.stringify(config);}catch{}
+  try{gameStorage.local().setItem('novaBreakOptions',JSON.stringify(config));}catch{}
 }
 const editor=createPatternEditor($('editor'));
 editor.ready.then(()=>{if(developer&&ui==='bosses')show('bosses',selected)});

@@ -2,6 +2,8 @@
 
 **[Play Nova Break](https://amueller-89.github.io/NovaBreak/)** — a bullet hell boss rush where every parry sends a shot back. Start Battle shows four slots. Clear each duel to reveal the next boss in order — Oni-9, Vesper, Redline and Dead Air.
 
+[Play from a fresh save](https://amueller-89.github.io/NovaBreak/?fresh=1) to try the latest release with default settings and only Oni-9 unlocked. Your regular saves stay untouched. Reload to clear everything from this visit.
+
 To play locally, open **index.html** from a copy of the repository. No server or dependencies are required. For a single portable file, run `node build.js` and open **Nova Break.html**. High scores stay in the browser, with separate records for the hosted and offline games.
 
 Burn Vector plays in the menus. Solar Crown II starts one second after the boss’s final frame appears and carries through the victory screen. After a loss, Blue Hour II fades in. The speaker in the corner mutes just the defeat music until you turn it back on or reload the game.
