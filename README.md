@@ -10,6 +10,6 @@ Nova Break is a parry-heavy bullet hell you can play in your browser. Learn the 
 - Story Mode with repeatable patterns and more forgiving timing
 - Replays you can rewind and take over to practice a tricky moment
 - A built-in attack pattern editor
-- Keyboard and touch controls, plus offline play
+- Keyboard, touch and Xbox controller support, plus offline play
 
 [Game guide](GUIDE.md) · [Development notes](ARCHITECTURE.md)

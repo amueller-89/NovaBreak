@@ -1,6 +1,6 @@
 # Nova Break shorthand
 
-Use these terms across Core and all four boss threads. The [game guide](GUIDE.md) has the full controls and timing details.
+Use these terms across all threads. J, K and L are design shorthand for Xbox LB, B and Y. Show the active device’s labels in play. The [game guide](GUIDE.md) has the full controls and timing details.
 
 ## Mechanics
 
@@ -11,7 +11,7 @@ Use these terms across Core and all four boss threads. The [game guide](GUIDE.md
 | **Ring** | Closing cyan circle. Tap J on the beat. |
 | **K** | Gold attack that calls for a redirect. |
 | **L** | Violet spike wave that calls for a vault. |
-| **Roll** | Press Space while moving or use Roll on touch. Pass through ordinary danger or change tracks on Redline. |
+| **Roll** | Press Space or Xbox A while moving, or use Roll on touch. Pass through ordinary danger or change tracks on Redline. |
 | **Core** | The pilot’s hitbox. |
 | **Whiff** | Missed parry. |
 | **Lockout** | Recovery after a Whiff. |

@@ -10,7 +10,7 @@ Burn Vector plays in the menus. Solar Crown II starts one second after the bossâ
 
 ## Start Battle
 
-Choose Standard or Story Mode, then pick an unlocked boss. Use the arrow keys and Enter, click or tap. Press Enter twice from the title to go straight into Oni-9 with the current selection.
+Choose Standard or Story Mode, then pick an unlocked boss. Use the arrow keys and Enter, the D-pad and A, a click or a tap. Press Enter twice from the title to go straight into Oni-9 with the current selection.
 
 | | Standard (default) | Story Mode |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Vesper's score layers slow synth chords, stereo bells and a bass pulse that quic
 
 Choose **Review** from pause or results, including after a loss. Drag the timeline or enter a position in seconds. Red diamonds mark hits and gold marks the phase break. The replay clock includes intros, freezes and the Snap. The fight clock counts scored time.
 
-The keycaps below the arena show movement, J, K, L and Roll inputs, including attempts during Lockout. Arrows represent movement from any control scheme. Action keys flash briefly during playback. Pause or step to see the exact input tick.
+The keycaps below the arena show movement and actions with [device-specific labels](#controls), including attempts during Lockout. Arrows represent movement from any control scheme. Action keys flash briefly during playback. Pause or step to see the exact input tick.
 
 | Control | Action |
 | --- | --- |
@@ -182,7 +182,7 @@ Open [How to Play](text/how-to-play.js) or find another screen in the [text dire
 ## Working on the game
 
 - [Design notes](DESIGN.md) cover the shared combat rules, each boss's identity and open playtest questions.
-- The [roadmap](ROADMAP.md) tracks open work, possible improvements and animation coverage for each boss.
+- The [roadmap](ROADMAP.md) tracks agreed work and ideas.
 - The [architecture guide](ARCHITECTURE.md) maps the shared engine, [boss folders](bosses), [practice tools](dev) and [tests](tests). It includes an example of recording and inspecting a run.
 - Run `node build.js` to refresh script and style versions in **index.html** and generate the portable **Nova Break.html**.
 - Run `node --test` to check combat, cinematic timing, full clears, replay, snapshots, scoring and local storage.

@@ -1,6 +1,6 @@
 # Pattern editor
 
-**Implemented · Developer mode only.** See the [editor guide](GUIDE.md#pattern-editor) and [maintenance notes](ARCHITECTURE.md#pattern-practice). Open Patterns from practice, choose a boss and phase, and see the fight that ships today. Pick any Phrase, change it, play through it and its neighbors, then open the run in Review. Public encounters, scores and unlocks stay unchanged.
+**Historical design · Developer mode only.** See the [editor guide](GUIDE.md#pattern-editor) and [maintenance notes](ARCHITECTURE.md#pattern-practice). Open Patterns in developer Settings and choose a boss and phase. Pick any Phrase, change it, play through it and its neighbors, then open the run in Review. Public encounters, scores and unlocks stay unchanged.
 
 ## What you edit
 
@@ -15,7 +15,7 @@ A **Rest** is an empty count inside a rhythm. A **break** is the space before th
 
 A **Type** is a user-defined role such as *opener*, *lane pressure* or *finisher*. A Phrase can have more than one. Keep the Type separate from eligibility rules. Two finishers can require different bosses, space, tempos or starting lanes.
 
-Update [the glossary](GLOSSARY.md) on implementation. Use **Ring sequence** for the narrower rhythm previously called a Phrase. J, K and L keep their current meanings.
+See [the glossary](GLOSSARY.md) for Move, Phrase and Ring sequence.
 
 ## Profiles and saved work
 
@@ -83,22 +83,9 @@ For a faithful preview halfway through a Loop, simulate the lead-in or restore a
 4. **Reproduce the exact test.** Freeze the draft when testing. Extend the replay format for edited runs with a compact validated copy of the referenced pattern data, all eligible alternatives, a content hash and decision log. Reopening must work after the draft is edited or deleted. Reuse the existing compatibility checks. Keep ordinary recordings small. Disclose any simulation fingerprint change before migrating a shipped fight.
 5. **Catch mistakes early.** Block malformed data, unsupported overlaps that overwrite active moves, invalid tracks, unbounded loops and provably impossible schedules. Warn about tight Lockouts, short Tells, lingering Burns and unsafe joins. Check neighboring choices and the Loop seam. Use simulated pilots and human playtests for fairness.
 
-## Implementation checks
-
-| Order | Deliverable | Ready when |
-| --- | --- | --- |
-| 1 | Freeze baselines and inventory the eight phases. Define profile, phase and Phrase revisions, the shared format and per-boss Move catalogs. | Every authored event maps to an editable Move or a documented derived event. Capture multiple Loops, clean and missed Echoes, late-phase attacks and station switches. |
-| 2 | Build the Oni-9 prototype with profile management, keywords, Type assignment, timeline, undo and all three test scopes. | Duplicate double L into K, move K by one eighth, test before saving and return to the edit. Save the Phrase and phase, set a custom profile as default, reload and launch it. Verify draft recovery, independent copies, rollback and Original. |
-| 3 | Connect library backup, import, export, Review and takeover. Add Vesper, Redline and Dead Air in that order. | All eight phases open populated. Check independent defaults, archive fallback, import conflicts and storage failure. Unedited attacks, cues, damage, hits and the four fixed clears match. Reproduce a test after replacing its source draft. |
-| 4 | Enable Type draws in developer practice. Add candidate previews, weights, repeat rules and join checks. | Identical seeds and inputs reproduce the same choices. Different seeds can vary them. Verify early announcements and carry-over on both sides of a boundary. |
-| 5 | Verify and document the release. | Run the full suite, silent browser and offline audio checks, source and standalone builds, then Pages. Confirm developer-only access, untouched progression and replay isolation. Update the manual for developers, architecture, glossary, boss documents and roadmap. |
-
-Core owns the shared schema, editor, playback and regression tests. All four boss adapters follow the same contract. Keep user-facing labels in [text/](text/README.md). No gameplay or public randomization changes are included.
-
-
 ## Release scope
 
-- The protected Original remains the public fight. The editor uses the shipped timed scores and parallel stage adapters with parity tests for Redline and Dead Air. No migration of the public simulation was required.
+- The protected Original is an editing baseline. The [public modes](PUBLIC-MODES.md) select their own profiles through the boss adapters.
 - The grid is a local score ruler. Counter chains start their beat numbering at the first impact. The contact overlay shows the last test. Use Review for actual cue and hit ticks, freezes and audio recovery. Contextual tests rebuild earlier slots with a stationary, invulnerable pilot.
 - The library pins embedded data. Global saves revise matching custom profiles in one batch. Standalone library items retain independent revisions. Backup includes current saved items. Draft export is separate and practice defaults stay local.
 - Split requires a clear boundary between complete Moves. Dead Air uses whole station slots because adding a boundary would add a Snap. Conservative timing checks and carry-over warnings cannot certify that every custom pattern is fair.

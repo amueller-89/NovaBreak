@@ -6,15 +6,15 @@ Nova Break is a boss-only bullet hell game. The pilot deals damage by returning 
 
 - **Make retries teach something.** Story Mode repeats the original order with rhythm previews on Oni-9 and Vesper and a gentler J. Standard draws complete Phrases by Type on each attempt, including retries. Keep each Phrase recognizable and every join playable. Aim and lane placement can respond to the pilot. A player should be able to explain what hit them and what to try next.
 - **Make positioning matter.** J catches one eligible projectile per press. Success resets the parry immediately and leaves the pilot vulnerable to nearby shots. A miss costs recovery time. Cyan shots can be parried. Red shots require movement or a roll. The faint gray outline on the pilot shows the actual hitbox.
-- **Give each action a clear job.** Press Space while moving to roll through ordinary danger. Closing cyan rings follow the pilot through movement and rolls and demand a timed J. K redirects gold attacks. A successful K resets immediately for the next press. L vaults violet spikes descending from above. Keep those shapes distinct even in a crowded field.
+- **Give each action a clear job.** Press Space or Xbox A while moving to roll through ordinary danger. Closing cyan rings follow the pilot through movement and rolls and demand a timed J. K redirects gold attacks. A successful K resets immediately for the next press. L vaults violet spikes descending from above. Keep those shapes distinct even in a crowded field.
 - **Let the finishing hit land.** Phase one ends with a boss-specific reaction. Clear danger, bring the pilot back to center, restore full health and reveal phase two. Pause the score clock throughout. Reserve the full shatter for victory.
 - **Reward mastery.** Each phase starts with three hearts. Deduct 10,000 points per hit across the whole fight. Reward fast clears and perfect parries. Reserve S for no-hit clears worth at least 95,000 points. Keep one local Standard board per boss with three-letter initials. Story Mode skips scoring. Practice settings, infinite health and phase jumps stay separate from scores and unlocks. Infinite health preserves normal hit feedback and recovery.
 
 ## Art and sound
 
-Hold each opening nameplate for about three seconds. A key, click or tap once the name lands starts the pullback early. Leave this unprompted. Retries go straight to combat.
+Hold each opening nameplate for about three seconds. A key, controller button, click or tap once the name lands starts the pullback early. Leave this unprompted. Retries go straight to combat.
 
-After any boss falls, hold the final frame with the boss’s name and “defeated”. Wait for a fresh keypress, click or tap before showing results. Start Solar Crown II one second after the final frame appears. Keep the same timing if the player advances early, and let the music continue through score entry and the high score board.
+After any boss falls, hold the final frame with the boss’s name and “defeated”. Wait for a fresh keypress, controller button, click or tap before showing results. Start Solar Crown II one second after the final frame appears. Keep the same timing if the player advances early, and let the music continue through score entry and the high score board.
 
 Aim for a 1990s sci-fi cartoon with inked silhouettes, hard cel shadows, painted space backdrops and bright arcade accents. Keep the playfield quiet enough to read a shot against it. Show the sword rising on a deflect and the pilot lifting on a vault. Keep action glows faint so the hitbox stays visible.
 
@@ -56,6 +56,4 @@ Test attention and positioning. Three TVs fill the arena, but only one channel i
 
 Use the [shared glossary](GLOSSARY.md) for mechanics, attack patterns and rhythm notation. Track open work and possible directions in the [roadmap](ROADMAP.md).
 
-Use **Nova Break — Core** for shared mechanics, menus, scoring, practice tools and releases. Use **Nova Break — Pattern Editor** for the developer editor, profile library and editing tools. Use each boss thread for its patterns, balance, animation and music. Record decisions that should survive a fresh thread here. Keep exact controls and balance tables in the [game guide](GUIDE.md) and art references in [ART.md](ART.md).
-
-Core works on `main`. Each boss has its own branch and Git worktree so all four can develop in parallel. Each boss owns its attack patterns, art references, animation, soundtrack and focused tests. The shared engine handles combat, timing, nameplate holds, victory labels and score eligibility. See the [architecture guide](ARCHITECTURE.md) for boundaries and [AGENTS.md](AGENTS.md) for branch assignments, merging, testing and publishing.
+See [thread responsibilities](AGENTS.md#threads-and-worktrees). Record durable shared decisions here and fight-specific decisions on the boss page. Keep exact controls and balance tables in the [game guide](GUIDE.md) and art references in [ART.md](ART.md).

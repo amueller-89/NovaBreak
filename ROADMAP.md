@@ -10,12 +10,14 @@
 
 ## Potential
 
-- **Controllers.** Map actions per player for solo play and future multiplayer.
+- **Remapping.** Let players reassign controls and keep prompts in sync.
 - **Two-player co-op.** Explore shared-screen play first. Decide targeting, separate inputs, health, rhythm and ownership of a returned Orb.
 - **Global high scores.** Consider replay verification and separate rankings by mode and fight version.
 - **Community challenges.** Explore a catalog of player-made boss profiles with creator clears, challenge links and individual leaderboards. Deferred.
 
 ## Completed
+
+- [x] **[Xbox controller support](GUIDE.md#controls).** Menus, combat, practice and replays follow the active input device.
 
 - [x] **[Standard and Story Mode](PUBLIC-MODES.md).** Start Battle offers both modes. Standard draws Phrases by Type on each attempt. Story Mode keeps the original order, rhythm previews and gentler J timing. Standard unlocks both modes for the next boss and has local boards. Story unlocks Story only.
 
@@ -33,11 +35,4 @@
 
 - [x] **General refactor.** Each boss owns its patterns, visuals, soundtrack and tests. The [shared engine](ARCHITECTURE.md) handles combat, presentation timing, recording and snapshots. Fixed input clears check all four fights every time the tests run.
 - [x] **Nameplates and victory labels.** A press releases the longer intro hold. Each ending waits on the defeated boss’s name for a fresh press before results.
-- [x] **Boss animations.** Each boss has a distinct intro, phase switch and death. Retries skip the intro. Redline keeps both opening Crossings and the count-in.
-
-| Boss design | Intro | Phase switch | Death |
-| --- | --- | --- | --- |
-| [Oni-9](design/oni-9.md) | Mask close-up, gauntlets and nameplate freeze | Stagger and reignition into Core Overdrive | Armor explosions and reactor blast |
-| [Vesper](design/vesper.md) | Folded descent and full wingspan on a bell | Three wingbeats lift her into Counterpoint | A last bell fades as silk seals the suspended cocoon |
-| [Redline](design/redline.md) | Horn, skyline rush and headlight pose | Near derailment, wheel slam and renewed traction | Coupling snaps, cars tumble and engine breaks apart |
-| [Dead Air](design/dead-air.md) | Three CRTs warm up, host snaps Neon live | Rolling picture snaps back into sync for Second Set | Failed snap, mic drop and CRT fade to black |
+- [x] **Boss animations.** Each boss has a distinct intro, phase switch and death. Retries skip the intro. Redline keeps both opening Crossings and the count-in. See [boss notes](DESIGN.md#bosses).

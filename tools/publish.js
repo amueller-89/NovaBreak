@@ -7,12 +7,14 @@ const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const node=(...args)=>execFileSync(process.execPath,args,{stdio:'inherit'});
 const publish=process.argv[2]==='--publish';
 const branch=git('branch','--show-current');
+const revision=git('rev-parse','HEAD');
 assert.equal(git('rev-parse','--show-toplevel'),process.cwd());
-assert.match(branch,/^(main|codex\/(oni-9|vesper|redline|dead-air|pattern-editor))$/);
+assert.match(branch,/^(main|codex\/(oni-9|vesper|redline|dead-air|pattern-editor|controls))$/);
 if(publish){
   assert.equal(git('status','--porcelain'),'','Commit intended changes before publication');
   git('fetch','origin');
-  git('merge','--ff-only','origin/main');
+  git('merge-base','--is-ancestor','origin/main','HEAD');
+  git('diff','--check','origin/main...HEAD');
 }
 node('build.js','--check');
 node('--test');
@@ -25,6 +27,8 @@ console.log('Verified',branch,git('rev-parse','--short','HEAD'));
 if(publish){
   git('fetch','origin');
   git('merge-base','--is-ancestor','origin/main','HEAD');
+  assert.equal(git('rev-parse','HEAD'),revision,'HEAD changed during verification');
+  assert.equal(git('status','--porcelain'),'','Checkout changed during verification');
   if(branch!=='main')git('push','-u','origin','HEAD');
   git('push','origin',branch==='main'?'main':'HEAD:main');
   console.log('Verify Pages once deployed with node tools/playtest.js all both live');

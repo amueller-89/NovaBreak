@@ -1,6 +1,6 @@
 # Working on Nova Break
 
-Open [index.html](index.html) directly. Run `node build.js` after script, stylesheet or asset edits. It updates the tracked script list and version hashes in the page, then writes the ignored `Nova Break.html` for offline play. Run `node --test` for the whole suite. No package installation is needed.
+Open [index.html](index.html) directly. Run `node build.js` after script, stylesheet or asset edits. It updates the tracked script list and version hashes in the page, then writes the ignored `Nova Break.html` for offline play. The game and `node --test` need no package installation. [Browser checks](#shared-tools) use a separate Chrome setup. Follow [AGENTS.md](AGENTS.md#test-and-publish) for releases.
 
 ## Where a change belongs
 
@@ -13,9 +13,9 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Shared simulation, timing and controls | [duel](engine/duel.js), [rules](engine/rules.js), [input](engine/input.js), [pilot](engine/pilot.js), [projectiles](engine/projectiles.js), [rhythm](engine/rhythm.js) and [cinematics](engine/cinematic.js) |
 | Canvas, HUD, sprite cache and common effects | [arena](engine/arena.js), [effects](engine/effects.js) and [pilot animation](engine/pilot-motion.js) |
 | Shared mixer, music scheduler and audio primitives | [audio](engine/audio.js) |
-| Menu and defeat music | [screen music](engine/screen-music.js), [embedded tracks](assets/screen-tracks.js) and [silent browser checks](tools/theme-check.js) |
-| Page, device input, menus, pause, unlocks and results | [game](game.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
-| Controller polling, bindings, navigation and prompts | [Gamepad input](engine/gamepad.js), [browser controls](controls.js) and [button labels](text/controller.js) |
+| Menu, victory and defeat music | [screen music](engine/screen-music.js), [menu and defeat](assets/screen-tracks.js), [victory](assets/solar-crown.js) and [silent browser checks](tools/theme-check.js) |
+| Page, device input, menus, pause, unlocks and results | [game](game.js), [menus](menus.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
+| Controller polling, bindings, navigation and prompts | [Gamepad input](engine/gamepad.js), [browser controls](controls.js), [menu navigation](menus.js) and [button labels](text/controller.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
 | Release proposals and selective JSON downloads | [validation and encoding](dev/release.js), [selection panel](dev/release-panel.js), [inspection](tools/inspect-release.js) |
 | Seeded choices, recording and playback | [random](engine/random.js), [timeline](engine/timeline.js), [reader](engine/replay.js), [validation](engine/recording.js), [tests](tests/engine/replay.test.js) |
@@ -54,7 +54,7 @@ Review a shared file with `node tools/inspect-release.js path/to/file.json`. Thi
 
 Public starts and retries create a `PatternDuel` from the boss adapter’s `publicProfile(mode)`. Only Standard can rank. Start Battle passes the boss and mode, with a new random 32-bit seed for each Standard attempt. Story Mode uses zero except for Vesper, whose phase two wing colors use a fresh seed while the Phrase order stays fixed. Developer starts use the same cards with phase buttons, an independent mode selection and `practice: true`. A starred profile supplies an embedded pattern in place of the built-in schedule. Settings and the gear share one tuning panel. Practice timing starts from the preset, with separate J and per-boss Burn overrides per mode and shared health and movement sliders. The initial recording includes the applied tuning before the first checkpoint. Plain `Duel` runs the original score and stages for legacy recordings and reference clears.
 
-Public recordings store `initial.mode` and `initial.profileVersion`, the digest of the pinned built-in with display names replaced by stable IDs. Replay reconstructs the profile from code, checks its version and verifies seeded decisions. The simulation fingerprint includes both pattern engine files and every boss adapter. Keep older playback pinned to reviewed fingerprints in `Replay.compatible`.
+Public recordings store `initial.mode` and `initial.profileVersion`, the digest of the pinned built-in with display names replaced by stable IDs. Replay reconstructs the profile from code, checks its version and verifies seeded decisions. The simulation fingerprint includes both pattern engine files and every boss adapter. See [replay compatibility](#replay-compatibility).
 
 ### Pattern practice
 
@@ -102,8 +102,16 @@ The following example works in the source or offline page console. It creates an
 - `reader.branch(n)` copies the command prefix, attaches a new recorder and marks practice. Takeover clears device inputs and retains the simulation buffer. Boss HP and practice changes become replay commands. A view rebuilds the pilot pose and audio bus from the target state. Cosmetics and pre-seek sound tails are disposable.
 - For future gameplay choices use `d.choose('lane', [330, 460, 590])` with a stable ID and scalar values. Store pending choices on the duel or stage. Never use wall time or cosmetic randomness to schedule combat. The seed belongs to the attempt. Playback verifies the recorded choices, and branches continue drawing from restored state.
 - Read external files with `Recording.parse(text, NOVA_SIM)` before constructing a reader. Check file size before reading. Version 1 accepts only bounded JSON data. `NOVA_BUILD` identifies the scripts, and [the simulation fingerprint](tools/version.js) covers rules, simulation code, boss attacks and relevant metadata. Include new combat dependencies there. Change the format version when changing file semantics or digest rules. Verify files as data only.
-- `Replay.compatible` also recognizes the simulation immediately before the K reset change. The reader restores that version’s K cooldown during playback, seeks and takeovers. Both that build and its successor predate configurable lives. For those recordings, missing lives use the original default and checkpoint hashes omit the new field at that default. Snapshots retain the full settings for a takeover. Replays from all three supported builds before the three-heart change retain their original ranked health and any explicit practice overrides. Standard recordings through simulation `d7c9ea4b5a7947c3111053e3` keep the old 15% Burn rate. New Standard fights use 30%. Vesper recordings through simulation `ed01f995d753f4473925a75c` use the original wing assignments on each duet. Compatibility is pinned to specific simulation fingerprints. Review it whenever gameplay changes.
 - Browser storage uses `novaBreak.replays` in IndexedDB with separate IDs for recent and explicit saves. Session memory and downloads still work on storage failure. Never write replay results to scores or progression.
+
+### Replay compatibility
+
+[The registry](engine/replay-versions.js) orders reviewed simulation fingerprints from oldest to newest. A known build can read itself and earlier rows. An unlisted development build can read itself only. Import, playback and timeline hashes share the same historical rules. Keep this playback metadata outside the combat fingerprint. Release tags and script build IDs do not decide compatibility.
+
+1. For a simulation change, compare `node -p "require('./tools/version.js')()"` before and after integrating main. Cover new gameplay dependencies in [tools/version.js](tools/version.js). Coordinate concurrent combat changes with Core. A merged fingerprint can differ from either branch.
+2. Preserve historical behavior in the reader or the boss's pinned profile. Append the reviewed fingerprint and any rule changes. Never relabel an old recording or accept unknown builds to silence a failure.
+3. Save a short, deterministic .nbr from that build under [tests/fixtures/versions](tests/fixtures/versions). Use an exported test run or `Timeline.tape` with the actual simulation and build IDs. Exercise the changed behavior and omit personal data. Existing filenames identify source commits. Keep old files unchanged.
+4. Run `node --test tests/engine/replay-versions.test.js tests/engine/replay.test.js`, the affected boss tests and `node tools/replay-check.js`. Investigate the first differing tick. Recheck the combined build after merges.
 
 ### Shared tools
 
@@ -113,12 +121,18 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | --- | --- |
 | `node tools/playtest.js all both` | All four clear fixtures in source and offline builds. Add `live` after both for Pages. |
 | `node tools/modes-check.js` | Mode controls, retries, both phases, eight clears, Standard scores and mode-specific unlocks. Pass `live` for Pages. |
+| `node tools/controller-check.js` | Xbox input, device switching, prompts, disconnect and replay. Build the experimental file too. |
+| `node tools/roll-check.js` | Keyboard rolls, direction grace, pause, replay and lane changes. |
+| `node tools/fresh-check.js` | First-run defaults, reload and isolation from saved data. |
+| `node tools/theme-check.js` | Menu, loss and victory music transitions. |
+| `node tools/editor-check.js` | Profile editing, tests and Review. |
+| `node tools/lives-check.js` | Practice health, rewind and ranked isolation. |
 | `node tools/practice-check.js` | Guide, phase selection, preset tuning, gear and ranked isolation. Pass `live` for Pages. |
 | `node tools/release-check.js` | Selective JSON downloads, profile imports and practice isolation. Pass `live` for Pages. |
 | `node tools/replay-check.js` | Death, tick stepping, branch retry, storage failures, touch, loops, exports, imports and all four endings. Pass `live` to target Pages. |
 | `node tools/replay.js run.nbr --hit 2` | Input, Tell, windows and attack ID. Also accepts `--phase 2`, `--tick 2475` or `--from 12 --to 15` in seconds. |
 | `node tools/boss-review.js run.nbr --hit 2` | Report and screenshots around the attack and impact with collision outlines. |
-| `node tools/balance.js all 0,1,42` | Compare simulated pilots and failure points on the same seeds. |
+| `node tools/balance.js all 0,1,42` | Compare legacy reference pilots on the same seeds. Use `playPublic` in [tests/pilot.js](tests/pilot.js) for current modes. |
 | `node tools/audio-review.js deadair 1540` | Offline stereo levels with music on and off, cue lead times and a seek to tick 1540. Accepts a recording in place of a boss ID. |
 | `node tools/seek-benchmark.js` | Ten minutes of Dead Air, including a 4× CPU slowdown in Chrome. |
 | `node tools/publish.js` | Local checks only. The explicit `--publish` mode follows AGENTS.md for authorized releases from clean, integrated branches. |
@@ -129,4 +143,4 @@ Use `node --test tests/bosses/vesper.test.js` for one boss and `node --test test
 
 If a clear changes unexpectedly, investigate before updating it. For an intentional change, run `node tools/clear.js vesper` to compare the simulated pilot's new outcome with the reference. Review timing and balance, then use `node tools/clear.js vesper --write` to replace only that boss's fixture. Include the reason in the fight's design notes. Rerun the whole suite and check source and offline play in a separate muted browser.
 
-When adding a fight, register its folder in `BOSS_FOLDERS`, supply all five files, start it as developer-only and add its design notes, focused tests and reference clear. Check both phases, retry, the phase jump and victory. If script versions conflict during integration, merge the source and page edits first, keep one pair of script block markers, then regenerate with `node build.js`.
+When adding a fight, register its folder in `BOSS_FOLDERS`, supply all six files including `patterns.js`, start it as developer-only and add its design notes, focused tests and reference clear. Check both phases, retry, the phase jump and victory. If script versions conflict during integration, merge the source and page edits first, keep one pair of script block markers, then regenerate with `node build.js`.
