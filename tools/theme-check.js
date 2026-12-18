@@ -1,0 +1,126 @@
+'use strict';
+const browser=require('./browser.js');
+const assert=require('node:assert/strict');
+const targets=process.argv.slice(2);
+browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
+  page.setDefaultTimeout(5500);
+  const cmd=name=>page.locator('[data-cmd="'+name+'"]:visible').click();
+  const press=name=>page.keyboard.press(name);
+  const wait=async key=>{
+    await page.waitForFunction(k=>screenMusic.current===k&&(k?!!screenMusic.voice:!screenMusic.voice),key,{polling:30});
+  };
+  const measure=async key=>{
+    const result=await page.evaluate(async key=>{
+      const {source,gain}=screenMusic.voice,b=source.buffer;
+      if(!source.loop||b.numberOfChannels!==2||Math.abs(b.duration-(key==='loss'?48:53+1/3))>.01)throw Error('wrong theme');
+      const ctx=new OfflineAudioContext(2,44100*3,44100);
+      const src=ctx.createBufferSource(),g=ctx.createGain();
+      src.buffer=b;src.loop=true;src.connect(g).connect(ctx.destination);
+      g.gain.value=(key==='loss'?.44:.56)*.44;
+      src.start(0,b.duration-1.5);
+      const mix=await ctx.startRendering();
+      let peak=0,power=0,edge=0;
+      for(let j=0;j<2;j++){
+        const samples=mix.getChannelData(j);
+        edge=Math.max(edge,Math.abs(samples[66150]-samples[66149]));
+        for(const x of samples){power+=x*x;peak=Math.max(peak,Math.abs(x))}
+      }
+      return {duration:b.duration,rms:Math.sqrt(power/(2*mix.length)),peak,edge};
+    },key);
+    assert.ok(result.peak<.5&&result.rms>.006&&result.edge<.03);
+    console.log(mode,key,result);
+  };
+  assert.ok(await page.evaluate(()=>!!audioEngine.ctx));
+  await wait('title');
+  await page.mouse.click(100,100);
+  await page.waitForFunction(()=>audioEngine.ctx.state==='running',null,{polling:30});
+  const intro=await page.evaluate(async()=>{
+    const ctx=new OfflineAudioContext(2,44100*2,44100);
+    const src=ctx.createBufferSource(),gain=ctx.createGain();
+    src.buffer=screenMusic.voice.source.buffer;
+    src.loop=true;
+    src.connect(gain).connect(ctx.destination);
+    ScreenMusic.envelope(gain.gain,'title',0);
+    src.start(0,src.buffer.duration-ScreenMusic.pickup);
+    const mix=await ctx.startRendering(),samples=mix.getChannelData(0);
+    const beat=44100*60/144;
+    const rms=Array.from({length:6},(_,i)=>{
+      const part=samples.slice(i*beat/2,(i+1)*beat/2);
+      return Math.sqrt(part.reduce((sum,x)=>sum+x*x,0)/part.length);
+    });
+    const join=beat*2;
+    return {rms,edge:Math.abs(samples[join]-samples[join-1])};
+  });
+  console.log(mode,'Burn Vector pickup',intro);
+  assert.ok(intro.rms[0]>0&&intro.rms[0]<intro.rms[3]*.25&&intro.edge<.03);
+  await wait('title');await measure('title');
+  await page.evaluate(()=>window.first=screenMusic.voice.source);
+  await cmd('start');
+  assert.ok(await page.evaluate(()=>screenMusic.voice.source===first));
+  await press('Escape');await cmd('settings');
+  await cmd('music');await wait(null);
+  await cmd('music');await wait('title');
+  await cmd('sound');await wait(null);await cmd('sound');await wait('title');
+  await press('Escape');await cmd('start');await cmd('mode/story');await cmd('play/oni/0');
+  await wait(null);
+  // Let the actual fight take all three hearts, advance past the loss transition.
+  const lose=async()=>{
+    await page.evaluate(()=>{
+      for(let i=0;i<18000&&duel.state!=='lost';i++)duel.step(RULES.step);
+      for(let i=0;i<32;i++)nextFrame(prev+72);
+    });
+    assert.equal(await page.evaluate(()=>ui),'lost');
+  };
+  await lose();await wait('loss');await measure('loss');
+  const timing=await page.evaluate(async()=>{
+    const ctx=new OfflineAudioContext(1,44100*4,44100);
+    const src=ctx.createConstantSource(),gain=ctx.createGain();
+    src.connect(gain).connect(ctx.destination);
+    const delay=screenMusic.voice.start-screenMusic.entered;
+    ScreenMusic.envelope(gain.gain,'loss',delay);
+    src.start(delay);
+    const y=(await ctx.startRendering()).getChannelData(0);
+    const points=[1.49,1.5,2,2.5,3,3.5,3.9].map(t=>+y[Math.round(t*44100)].toFixed(4));
+    return {delay,points};
+  });
+  assert.ok(Math.abs(timing.delay-1.5)<1e-9);
+  assert.ok([0,0,.06875,.22,.37125,.44,.44].every((v,i)=>Math.abs(v-timing.points[i])<.0002));
+  console.log(mode,timing);
+  const state=()=>page.evaluate(()=>[config.music,config.sound,localStorage.novaBreakOptions]);
+  const before=await state();
+  await page.locator('#lossSpeaker').click();
+  assert.ok(await page.evaluate(()=>screenMusic.lossMuted&&$('lossSpeaker').ariaLabel===MENUS.unmuteLoss));
+  assert.deepEqual(await state(),before);
+  await page.locator('#lossSpeaker').click();
+  assert.ok(await page.evaluate(()=>!screenMusic.lossMuted&&$('lossSpeaker').ariaLabel===MENUS.muteLoss));
+  assert.deepEqual(await state(),before);
+  await page.setViewportSize({width:375,height:720});
+  await page.screenshot({path:dir+'/'+mode+'-small.png'});
+  await page.setViewportSize({width:1280,height:720});
+  await page.screenshot({path:dir+'/'+mode+'-lost.png'});
+  await page.evaluate(()=>window.lastSong=screenMusic.voice.source);
+  await cmd('guide');await press('Escape');
+  assert.ok(await page.evaluate(()=>screenMusic.voice.source===lastSong));
+  await cmd('review');await page.locator('#watchBack').waitFor();
+  await wait(null);
+  await page.locator('#watchBack').click();await wait('loss');
+  await press('r');await wait(null);
+  await lose();await wait('loss');await cmd('title');await wait('title');
+  await page.evaluate(()=>{show('bosses',2);show('title')});
+  await wait('title');
+  await cmd('start');await cmd('mode/story');await cmd('play/oni/0');
+  await page.evaluate(({inputs,steps})=>{
+    let n=0,x=0,y=0;
+    for(let i=0;i<steps;i++){
+      if(inputs[n]?.[0]===i){
+        const [,a,b,k]=inputs[n++];x=a;y=b;if(k)duel.act(k);
+      }
+      duel.step(RULES.step,x,y);
+    }
+    for(let i=0;i<32;i++)nextFrame(prev+72);
+  },require('../tests/fixtures/oni.json'));
+  assert.equal(await page.evaluate(()=>ui),'defeat');
+  await wait(null);await press('Enter');await wait(null);
+  assert.equal(await page.evaluate(()=>ui),'won');
+  console.log(mode,'menu, settings, lost, guide, review, retry, home, win OK');
+}).catch(e=>{console.error(e);process.exitCode=1});

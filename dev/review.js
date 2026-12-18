@@ -99,6 +99,7 @@ async function openReview(tape,entry,imported=false){
   review={from,choice,tape,entry,reader,screen,playing:false,speed:1,bank:0,
     start:0,end:tape.ticks,lead:0,loop:false,hitboxes:false,events:reader.log.events};
   ui='watch';
+  screenMusic.set(null);
   $('editor').hidden=true;
   audioEngine.playing=false;
   for(const id of ['title','cover','stars','overlay','touch','transport','tools'])$(id).hidden=true;
@@ -117,9 +118,9 @@ function exitReview(){
   $('review').hidden=true;
   $('review').replaceChildren();
   audioEngine.playing=false;
+  audioEngine.resync(duel);
   show(r.from,r.choice);
   if(r.from==='editor'){$('overlay').hidden=true;editor.open()}
-  audioEngine.resync(duel);
   if(duel)view.paint(duel);
 }
 function restorePose(screen,d,events){

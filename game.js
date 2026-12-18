@@ -4,6 +4,22 @@ const coarse=matchMedia('(pointer:coarse)').matches;
 const config={sound:true,music:true,shake:true,scanlines:true,hints:true,vesperDuetBar:true,standardDuetBar:false};
 try {Object.assign(config,JSON.parse(localStorage.novaBreakOptions||'{}'));}catch{}
 const audioEngine=new Soundtrack(config);
+const screenMusic=new ScreenMusic(audioEngine);
+// Decode as the menu loads. A suspended context resumes on the first gesture.
+if(config.music&&config.sound){
+  audioEngine.unlock();
+  screenMusic.prepare('title');
+}
+function enableAudio(){
+  audioEngine.unlock();
+  screenMusic.sync();
+  if(audioEngine.ctx?.state==='running'){
+    for(const name of gestures)document.removeEventListener(name,enableAudio,true);
+  }
+}
+const gestures=['keydown','pointerdown','pointerup','click'];
+for(const name of gestures)document.addEventListener(name,enableAudio,true);
+document.addEventListener('visibilitychange',()=>screenMusic.sync());
 const art=new ArtBank($('screen'),config,coarse);
 let view=art;
 const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
@@ -113,6 +129,8 @@ function options(){
   $('sfx').title=formatText(MENUS.soundShortcut,{action:$('sfx').ariaLabel});
   $('crt').hidden=!config.scanlines;
   audioEngine.volume();
+  screenMusic.sync();
+  updateLossSpeaker();
   try{localStorage.novaBreakOptions=JSON.stringify(config);}catch{}
 }
 const editor=createPatternEditor($('editor'));
@@ -167,6 +185,9 @@ function show(next,index=0,preserve=false){
   }
   $('cover').inert=$('title').inert=$('field').inert=modal;
   audioEngine.playing=next==='fight'&&!frozen;
+  const titleMenu=title&&next!=='editor';
+  const afterLoss=next==='lost'||(next==='guide'&&duel?.state==='lost');
+  screenMusic.set(titleMenu?'title':afterLoss?'loss':null);
   transport();
   document.activeElement?.blur();
   let heading='',sub='',body='',buttons='',wide=false,bind;
@@ -251,12 +272,21 @@ function show(next,index=0,preserve=false){
     buttons=(enter?menuButton('save',results.save,'save'):boardButton)+menuButton('retry',menu.again,'retry')+reviewButton+homeButton;
   } else if(next==='lost'){
     const s=duel.stats;
+    bind=()=>{
+      updateLossSpeaker();
+      $('lossSpeaker').onclick=e=>{
+        e.currentTarget.blur();
+        screenMusic.toggleLoss();
+        updateLossSpeaker();
+      };
+    };
     heading=results.lost;
     sub=formatText(results.lostAttempt,{attempt:pad(attempt),phase:pad(duel.phase+1)});
     const hints=results.hints;
     const hint=hints[duel.boss]?.[duel.cause]??hints[duel.cause];
     const values=[clockText(duel.elapsed),s.parries,s.perfect,s.counters];
-    body='<p>'+(Array.isArray(hint)?hint[duel.phase]:hint)+'</p><div class="stats">'+
+    body='<button class="close" id="lossSpeaker"></button>'+
+      '<p>'+(Array.isArray(hint)?hint[duel.phase]:hint)+'</p><div class="stats">'+
       results.stats.map((label,i)=>'<div><b>'+values[i]+'</b>'+label+'</div>').join('')+'</div>';
     buttons=retryButton+reviewButton+guideButton+homeButton;
   }
@@ -294,6 +324,7 @@ function begin(options,retry=false){
   view=new boss.View(art);
   endDelay=0;
   audioEngine.restart(boss.id,run.phase||0);
+  screenMusic.prepare('loss');
   // Plain Duel runs fixed reference inputs with the original tuning.
   const patterned=run.mode||run.pattern;
   duel=new (patterned?PatternDuel:Duel)((type,info)=>{
@@ -403,6 +434,14 @@ function pause(){
   if(ui==='fight'&&!endDelay) show('pause');
   else if(ui==='pause') show('fight');
   else if(['guide','settings','scores','bosses','tuning','release','library'].includes(ui))command('back');
+}
+function updateLossSpeaker(){
+  const button=$('lossSpeaker');
+  if(!button)return;
+  button.disabled=!config.sound||!config.music;
+  const muted=screenMusic.lossMuted||button.disabled;
+  button.innerHTML=icon(muted?'mute':'sound');
+  button.ariaLabel=button.title=muted?MENUS.unmuteLoss:MENUS.muteLoss;
 }
 function mute(){
   config.sound=!config.sound;audioEngine.unlock();options();

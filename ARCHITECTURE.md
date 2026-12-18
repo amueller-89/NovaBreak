@@ -13,6 +13,7 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Shared simulation, timing and controls | [duel](engine/duel.js), [rules](engine/rules.js), [input](engine/input.js), [pilot](engine/pilot.js), [projectiles](engine/projectiles.js), [rhythm](engine/rhythm.js) and [cinematics](engine/cinematic.js) |
 | Canvas, HUD, sprite cache and common effects | [arena](engine/arena.js), [effects](engine/effects.js) and [pilot animation](engine/pilot-motion.js) |
 | Shared mixer, music scheduler and audio primitives | [audio](engine/audio.js) |
+| Menu and defeat music | [screen music](engine/screen-music.js), [embedded tracks](assets/screen-tracks.js) and [silent browser checks](tools/theme-check.js) |
 | Page, device input, menus, pause, unlocks and results | [game](game.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
 | Release proposals and selective JSON downloads | [validation and encoding](dev/release.js), [selection panel](dev/release-panel.js), [inspection](tools/inspect-release.js) |

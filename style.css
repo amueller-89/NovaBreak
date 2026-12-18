@@ -83,6 +83,12 @@ kbd{font:inherit;border-radius:4px;padding:.05em .4em;border:1px solid #d6e0ffab
 #panel.wide{width:min(94vw,640px)}
 #panel :is(.close,.gear){position:absolute;top:14px;font-size:18px;width:32px}
 #panel .close{right:14px}
+#panel[data-screen="lost"] .eyebrow{padding-inline:26px;text-wrap:balance}
+#panel #lossSpeaker{color:var(--aqua)}
+#panel #lossSpeaker:disabled{opacity:.55;cursor:default}
+@media (max-width:480px){
+ #panel #lossSpeaker{right:9px;top:10px}
+}
 #panel .gear{left:14px}
 h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margin:0 0 .58em;letter-spacing:-.03em;text-transform:uppercase}
 .eyebrow{display:block;color:var(--aqua);font-size:clamp(11px,1.7vh,16px);text-transform:uppercase;letter-spacing:.22em;margin:0 0 10px}

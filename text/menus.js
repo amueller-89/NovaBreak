@@ -41,6 +41,8 @@ const MENUS = {
   exitFullscreen: "Exit fullscreen",
   fullscreenShortcut: "{action} (F)",
   mute: "Mute",
+  muteLoss: "Mute defeat music",
+  unmuteLoss: "Unmute defeat music",
   unmute: "Unmute",
   soundShortcut: "{action} (M)",
   pause: "Pause",
