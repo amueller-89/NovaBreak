@@ -6,8 +6,8 @@ Nova Break is a bullet hell boss rush you can play in your browser. The bosses s
 
 ## Features
 
-- Four two-phase bosses with original music and ’90s sci-fi cartoon art
-- Standard with randomized attacks and local high scores
+- Four scifi-anime inspired bosses
+- Standard Mode with randomized attacks and local high scores
 - Story Mode with repeatable patterns and more forgiving timing
 - Replays you can rewind and take over to practice a tricky moment
 - A built-in attack pattern editor
