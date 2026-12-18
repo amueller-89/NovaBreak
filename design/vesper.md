@@ -4,9 +4,9 @@ Vesper unlocks after Oni-9. Make the player feel like a duet partner. Listen to 
 
 ## Public profiles
 
-**Story** plays the fixed Loop below with the duet bar visible. **Standard** hides the bar. Slots 1 and 3 draw from the two crossing Fan duets. Slot 2 draws from the two L duets, including double L in phase two. Each pair has equal odds. Slot 4 always closes the Loop with the wing swap and L sequence. A duet can return after an intervening Phrase.
+**Story** plays the fixed Loop below with the duet bar visible. **Standard** hides the bar. Slots 1 and 3 draw from the two crossing Fan duets. Slot 2 draws from the two L duets, including double L in phase two. Each pair has equal odds. Slot 4 always closes the Loop with the final L sequence. A duet can return after an intervening Phrase.
 
-The seed chooses the Call and its whole follow-up together. This keeps the wing assignment, two-count breaths, miss response and return to center in sync. The fourth duet’s wing swap travels with that Phrase. Rings, wing flashes, bells and the separate counter prompt setting work in both modes. Developer practice keeps its own duet bar toggle.
+The seed chooses the Call and its whole follow-up together. The wing colors are independent of the follow-up, including the direction of the Fan. Rings, wing flashes, bells and the separate counter prompt setting work in both modes. Developer practice keeps its own duet bar toggle.
 
 ## Story Loop
 
@@ -24,7 +24,7 @@ Before every Call, Vesper lifts her forewings like a conductor giving an upbeat.
 | 3 | `J · K J · · J J` | `K · J J K · J J` | Crossing Fans |
 | 4 | `K J · J · K · J` | `J J K · J · K J` | L into a fast Fan |
 
-The gold lens starts on the player’s right. The wings swap roles for duet 4, then the Loop repeats.
+In phase one, cyan stays on the player’s left and gold on the right. At the start of every phase two windup, both modes draw the gold side with equal odds. Repeats are allowed. The lenses, stereo bells, K beam and clean lens break follow that assignment through both Echoes. Custom editor duets retain their authored side.
 
 ## What the answer changes
 

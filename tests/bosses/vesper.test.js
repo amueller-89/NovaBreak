@@ -130,7 +130,7 @@ for(const phase of [0,1]){
     assert.deepEqual(cracks,[answers.length]);
     assert.equal(d.stats.perfect,phase?8:3);
     assert.equal(d.stats.counters,repeats);
-    assert.equal(d.lensBreak,1);
+    assert.equal(d.lensBreak,d.goldSide);
     assert.deepEqual(warnings,[]);
   });
   for(const miss of phase?[2,7]:[2]){
@@ -222,7 +222,8 @@ test('Vesper phase two brings the far Orb into the second L Tell on either wing'
         d.press('parry');
       }
     }
-    const target=d.goldSide===1?360:920;
+    // The Fan follows Vesper's movement, independent of the gold lens.
+    const target=d.b.x>640?360:920;
     d.step(tick,Math.abs(target-d.p.x)>2?Math.sign(target-d.p.x):0);
   }
   assert.equal(vaults.length,4);
@@ -240,7 +241,7 @@ test('Vesper lets a final Fan return land before starting a new Call',()=>{
   assert.equal(d.state,'transition');
   assert.equal(d.index,0);
 });
-test('Vesper loops both scores, swaps the lead wing and keeps practice unranked',()=>{
+test('Vesper keeps gold on the right in phase one and draws at every phase two windup',()=>{
   for(const phase of [0,1]){
     const calls=[];
     const d=new Duel((e,r)=>{
@@ -250,9 +251,9 @@ test('Vesper loops both scores, swaps the lead wing and keeps practice unranked'
       assert.ok(r.melody.some(n=>n.key==='J'));
       assert.deepEqual(r.slots,phase?[...r.melody,...r.melody]:r.melody);
       if(phase)r.melody.forEach((_,i)=>assert.equal(r.beats[i+r.melody.length],r.beats[i]+2.5));
-    },{boss:'vesper',phase,invulnerable:true});
+    },{boss:'vesper',phase,seed:2,invulnerable:true});
     advance(d,d.intro+(phase?57:47));
-    assert.deepEqual(calls,[1,1,1,-1,1]);
+    assert.deepEqual(calls,phase?[1,-1,-1,1,1]:[1,1,1,1,1]);
     assert.equal(d.p.hp,3);
     assert.ok(d.practice);
   }

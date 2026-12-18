@@ -298,7 +298,7 @@ function begin(options,retry=false){
   duel=new (patterned?PatternDuel:Duel)((type,info)=>{
     view.event(type,info);
     audioEngine.effect(type,info);
-  },{seed:run.mode==='story'?0:developer&&practiceSeed!==null?practiceSeed:recordingId(),
+  },{seed:run.mode==='story'&&!boss.seedStory?0:developer&&practiceSeed!==null?practiceSeed:recordingId(),
     timeline:new Timeline({record:true,inspect:!!run.editor,build:NOVA_BUILD,simulation:NOVA_SIM}),
     ...run,retry,infiniteHealth:developer&&infiniteHealth,tuning:developer&&patterned?bossTuning(run.boss,run.mode||practiceMode):undefined});
   if(run.testHP)duel.setBossHP(run.testHP);

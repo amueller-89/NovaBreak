@@ -3,13 +3,13 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const P=require('../../engine/patterns.js');
 const PatternDuel=require('../../engine/pattern-duel.js');
+const Timeline=require('../../engine/timeline.js');
+const Recording=require('../../engine/recording.js');
+const Replay=require('../../engine/replay.js');
+const current=require('../../tools/version.js')();
 const {tick}=require('../helpers.js');
 
 test('Vesper replays from before the opening pause keep their original first note on seek',()=>{
-  const Timeline=require('../../engine/timeline.js');
-  const Recording=require('../../engine/recording.js');
-  const Replay=require('../../engine/replay.js');
-  const current=require('../../tools/version.js')();
   class PreviousVesper extends PatternDuel{
     static standardDodge=15;
     get fight(){return {...super.fight,startTime:undefined}}
@@ -28,9 +28,57 @@ test('Vesper replays from before the opening pause keep their original first not
 
 const profile=mode=>P.adapters.vesper.publicProfile(mode);
 function start(mode,phase,seed,emit){
-  return new PatternDuel(emit,{boss:'vesper',phase,seed,retry:true,infiniteHealth:true,
-    pattern:PatternDuel.pack(profile(mode))});
+  return new PatternDuel(emit,{boss:'vesper',mode,phase,seed,retry:true,infiniteHealth:true});
 }
+
+test('Vesper records one equal wing choice at the upbeat and holds it through both Echoes',()=>{
+  class CheckDraw extends PatternDuel{
+    choose(id,options){
+      if(id.endsWith('/gold'))assert.deepEqual(options,[-1,1]);
+      return super.choose(id,options);
+    }
+  }
+  for(const mode of ['standard','story']){
+    const first=new Set();
+    for(let seed=0;seed<8;seed++){
+      const timeline=new Timeline({record:true,build:'test',simulation:current});
+      const d=new CheckDraw(undefined,{boss:'vesper',mode,phase:1,seed,retry:true,timeline,infiniteHealth:true});
+      while(!d.rhythm)d.step(tick);
+      const side=d.goldSide,at=d.tick,id=d.attackId+'/gold';
+      first.add(side);
+      assert.equal(d.rhythm.call,0);
+      while(d.rhythm){
+        assert.equal(d.rhythm.side,side);
+        assert.equal(d.goldSide,side);
+        d.step(tick);
+      }
+      assert.deepEqual(timeline.decisions.filter(([,key])=>key.endsWith('/gold')),[[at,id,side]]);
+      const tape=Recording.parse(JSON.stringify(timeline.tape(d)),current);
+      const r=new Replay(tape,current);
+      assert.equal(r.seek(at).goldSide,side);
+      assert.equal(r.seek(at+720).rhythm.side,side);
+    }
+    assert.equal(first.size,2);
+  }
+});
+
+test('Vesper recordings before the wing draw keep their authored sides through seek and takeover',()=>{
+  class PreviousVesper extends PatternDuel{static authoredVesperWings=true}
+  const timeline=new Timeline({record:true,build:'old',simulation:'ed01f995d753f4473925a75c'});
+  const calls=[];
+  const d=new PreviousVesper((name,e)=>{
+    if(name==='duet')calls.push([d.tick,e.side]);
+  },{boss:'vesper',mode:'story',phase:1,retry:true,infiniteHealth:true,timeline});
+  for(let i=0;i<120*50&&calls.length<4;i++)d.step(tick);
+  assert.deepEqual(calls.map(([,side])=>side),[1,1,1,-1]);
+  const tape=Recording.parse(JSON.stringify(timeline.tape(d)),current);
+  const r=new Replay(tape,current);
+  assert.equal(r.seek(d.tick).goldSide,-1);
+  const branch=r.branch(d.tick-1);
+  branch.step(tick);
+  assert.equal(branch.goldSide,-1);
+  assert.deepEqual(branch.timeline.decisions,[]);
+});
 
 test('Vesper public profiles are independent, valid and leave Original unchanged',()=>{
   const original=P.original('vesper');
@@ -73,10 +121,12 @@ for(const phase of [0,1]){
 
   test(`Vesper phase ${phase+1} plays all Standard joins with clean and missed Echoes`,()=>{
     const joins=new Set();
-    for(const seed of [2,7,8]){
+    for(const seed of [2,7,8,9]){
       const calls=[];
       const d=start('standard',phase,seed,(name,e)=>{
         if(name==='duet'){
+          assert.equal(e.side,d.goldSide);
+          if(!phase)assert.equal(e.side,1);
           assert.equal(d.shots.length+d.returns.length,0);
           assert.equal(d.special,null);
           const id=d.sequence[calls.length%4].p.id;
@@ -84,6 +134,7 @@ for(const phase of [0,1]){
           calls.push({id,chimes:[],echoes:[],scales:0,ks:0,ls:0,cracks:0});
         }
         const c=calls.at(-1);
+        if(name==='chime'||name==='echo')assert.equal(e.side,d.goldSide);
         if(name==='chime')c.chimes.push([e.key,d.elapsed]);
         if(name==='echo')c.echoes.push([e.key,d.elapsed]);
         if(name==='crack')c.cracks++;
@@ -136,7 +187,7 @@ test('Vesper public modes set the bar independently of practice preferences and 
   screen.text=key=>draws.push(key);
   function render(mode,bar,hints,practice=false){
     const d=start(mode,0,0);
-    d.mode=mode;d.practice=practice;
+    d.practice=practice;
     for(let i=0;i<480;i++)d.step(tick);
     screen.config={hints,vesperDuetBar:bar,standardDuetBar:bar};
     screen.rhythm(d);
