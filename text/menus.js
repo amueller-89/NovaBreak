@@ -8,6 +8,12 @@ const MENUS = {
   enter: "Enter",
   confirm: "Confirm",
 
+  soundtrack: "Soundtrack",
+  tracks: {
+    title: "Burn Vector", menuVictory: "Solar Crown II", menuLoss: "Blue Hour II",
+    oni: "Oni-9", vesper: "The Mourning Bell", redline: "Dust Devil",
+    tidal: "Tidal", neon: "Neon", volt: "Volt"
+  },
   start: "Start battle",
   settings: "Settings",
   main: "Main menu",

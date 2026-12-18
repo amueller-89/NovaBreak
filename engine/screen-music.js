@@ -51,6 +51,43 @@ class ScreenMusic {
       param.linearRampToValueAtTime(volume*x*x*(3-2*x),t+duration*x);
     }
   }
+  // Give the procedural themes their own output and clock. A menu selection
+  // never starts a Duel, advances a boss or uses the practice speed.
+  playBand(key,channel){
+    const {ctx,out,config}=this.mixer;
+    const gain=ctx.createGain();
+    gain.connect(out);
+    const Band=BOSSES[channel<0?key:'deadair'].Track;
+    const track=new Band({ctx,out:gain,config,active:true,rate:1},0);
+    const program=channel<0?null:Band.programs[channel];
+    if(program)track.observe('station',{channel});
+    if(key==='vesper')track.vesperSolo=false;
+    const start=ctx.currentTime;
+    gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(.72,start+.28);
+    let next=start,i=0;
+    const schedule=()=>{
+      const now=ctx.currentTime;
+      next=Math.max(next,now);
+      while(next<now+.12){
+        if(program){
+          track.stationBeat({channel,step:i%program.steps,verse:Math.floor(i/program.steps)},next);
+          next+=program.ticks/120;
+        }else{
+          track.beatAt(i,next,now);
+          next+=track.interval;
+        }
+        i++;
+      }
+    };
+    schedule();
+    const timer=setInterval(schedule,40);
+    const stop=time=>{
+      clearInterval(timer);
+      setTimeout(()=>{track.disconnect();gain.disconnect()},Math.max(0,time-ctx.currentTime)*1000);
+    };
+    this.voice={gain,source:{stop},start};
+  }
   async sync(){
     const {ctx,out,config}=this.mixer;
     const key=ctx&&config.sound&&config.music&&!document.hidden?this.target:null;
@@ -67,13 +104,23 @@ class ScreenMusic {
     }
     if(!key)return;
     try{
-      const buffer=await this.load(key);
+      const channel=['tidal','neon','volt'].indexOf(key);
+      if(channel>=0||key==='oni'||key==='vesper')return this.playBand(key,channel);
+      const theme=key==='menuLoss'?'loss':key==='menuVictory'?'victory':key;
+      const rail=key==='redline'?BOSSES.redline.Track:null;
+      const buffer=await (rail?rail.prepare(ctx):this.load(theme));
+      if(!buffer)throw Error('Missing audio buffer');
       if(request!==this.request||out!==this.mixer.out)return;
       const source=ctx.createBufferSource(),gain=ctx.createGain(),level=ctx.createGain();
       source.buffer=buffer;
       source.loop=true;
       const t=Math.max(ctx.currentTime,this.startAt);
-      ScreenMusic.envelope(gain.gain,key,t);
+      if(rail){
+        source.loopStart=rail.loopStart;
+        source.loopEnd=rail.loopStart+rail.loopLength;
+        gain.gain.setValueAtTime(0,t);
+        gain.gain.linearRampToValueAtTime(.58,t+.22);
+      }else ScreenMusic.envelope(gain.gain,theme,t);
       level.gain.value=key==='loss'&&this.lossMuted?0:1;
       source.connect(gain).connect(level).connect(out);
       source.onended=()=>{source.disconnect();gain.disconnect();level.disconnect()};

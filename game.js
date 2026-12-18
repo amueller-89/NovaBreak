@@ -38,7 +38,8 @@ let battleMode='standard',bossIndex=modes.length;
 const boards=Scoreboard.forRoster(roster,gameStorage.local);
 const progress=new Progression(roster,boards,gameStorage.local);
 let board=boards.oni,justUnlocked=null;
-let result=null,saved=null,letter=0,initials=RESULTS.startingLetters;
+let lastInitials=board.lastName(RESULTS.startingLetters);
+let result=null,saved=null,letter=0,initials=lastInitials,enteringLoss=false;
 let run={};
 const keys=new Set(),rollGesture=new KeyboardRoll();
 let ui='title',backTo='title',duel,attempt=0,selected=0,choices=[],endDelay=0;
@@ -105,7 +106,13 @@ function options(){
 }
 const editor=createPatternEditor($('editor'));
 editor.ready.then(()=>{if(developer&&ui==='bosses')show('bosses',selected)});
+const jukebox=new Jukebox();
 setupPractice();
+$('hilt').addEventListener('click',()=>{
+  if(ui!=='title')return;
+  jukebox.refresh();
+  screenMusic.set(jukebox.key);
+});
 options();
 function resetInput(preserve=false){
   rollGesture.reset();
@@ -118,6 +125,7 @@ function show(next,index=0,preserve=false){
   resetInput(preserve);
   if(ui!==next)player.screenChanged();
   ui=next;
+  if(next!=='lost')enteringLoss=false;
   if(next!=='editor')$('editor').hidden=true;
   const title=duel==null;
   const modal=next!=='title'&&next!=='fight';
@@ -126,7 +134,9 @@ function show(next,index=0,preserve=false){
   $('tools').hidden=modal;
   $('full').hidden=!document.fullscreenEnabled||!title;
   $('halt').hidden=title;
+  $('speaker').hidden=!title;
   $('sfx').hidden=!title;
+  jukebox.refresh();
   const defeat=next==='defeat';
   $('overlay').hidden=!modal||defeat;
   $('touch').hidden=defeat||!prompts.touch;
@@ -138,11 +148,11 @@ function show(next,index=0,preserve=false){
   $('cover').inert=$('title').inert=$('field').inert=modal;
   audioEngine.playing=next==='fight'&&!frozen;
   const titleMenu=title&&next!=='editor';
-  const afterLoss=next==='lost'||(next==='guide'&&duel?.state==='lost');
+  const afterLoss=next==='lost'||(['guide','scores'].includes(next)&&duel?.state==='lost');
   // The boss's final frame, results and post-clear board share one cue.
   const victory=defeat||next==='won'||(next==='scores'&&duel?.state==='won');
   if(victory)screenMusic.set('victory',defeat?1:0);
-  else screenMusic.set(titleMenu?'title':afterLoss?'loss':null,afterLoss?1.5:0);
+  else screenMusic.set(titleMenu?jukebox.key:afterLoss?'loss':null,afterLoss?1.5:0);
   transport();
   document.activeElement?.blur();
   renderMenu(next,index,modal);
@@ -249,12 +259,20 @@ function command(cmd){
       if(ui==='tuning'){show(tuningReturn,tuningIndex);break}
       if(ui==='scores'&&duel)board=boards[duel.boss];
       show(backTo,backIndex);break;
+    case 'record':
+      if(ui!=='lost'||saved||!board.qualifies(result))break;
+      initials=lastInitials;
+      enteringLoss=true;show('lost');break;
+    case 'cancelScore':
+      if(!enteringLoss)break;
+      enteringLoss=false;show('lost');break;
     case 'save':
-      if(ui!=='won'||saved||!result)break;
+      if((ui!=='won'&&!enteringLoss)||saved||!result)break;
       saved=board.add(result,initials);
-      if(!saved){show('won');break}
+      if(!saved){enteringLoss=false;show(ui);break}
+      lastInitials=initials;
       audioEngine.effect('record');
-      backTo='won';backIndex=1;show('scores');break;
+      backTo=ui;backIndex=ui==='won'?1:0;show('scores');break;
     case 'scores':
       if(ui==='title'){board=boards.oni;board.load()}
       else if(!result)return;
@@ -326,6 +344,15 @@ document.addEventListener('keydown',e=>{
   if(review)return reviewKey(e);
   if(e.target.id==='practiceSeed'&&e.code!=='Escape')return;
   const key=e.code;
+  if(ui==='title'&&jukebox.visible){
+    if(key==='Escape'||menuDirections[key]||key==='Space'||key==='Enter'){
+      e.preventDefault();
+      if(!e.repeat)jukebox.navigate(menuDirections[key],key==='Space'||key==='Enter',key==='Escape');
+      return;
+    }
+  }else if(ui==='title'&&e.target.closest?.('#speaker')&&['Space','Enter'].includes(key)){
+    e.preventDefault();if(!e.repeat)e.target.click();return;
+  }
   if(ui==='release'&&key!=='Escape'&&e.target.closest?.('#releaseForm'))return;
   if(ui==='tuning'&&key!=='Escape'&&key!=='KeyT'&&e.target.matches?.('input,select'))return;
   if((key==='Space'||key==='Enter')&&e.target.closest?.('#transport'))return;
@@ -341,7 +368,9 @@ document.addEventListener('keydown',e=>{
     show('won');
     return;
   }
-  if(ui==='won'&&document.querySelector('.entry')){
+  if(ui==='lost'&&key==='Space')return command('retry');
+  if(enteringLoss&&key==='Escape')return command('cancelScore');
+  if((ui==='won'||enteringLoss)&&document.querySelector('.entry')){
     const ch=e.key.toUpperCase();
     if(/^[A-Z]$/.test(ch)){
       e.preventDefault();document.activeElement.blur();
@@ -487,6 +516,7 @@ function frame(now){
       if(endDelay>(duel.death?.resultsDelay??(duel.death?1.12:.64))){
         captureAttempt();
         result=scoreRun(duel);
+        initials=lastInitials;
         justUnlocked=progress.clear(duel);
         if(result)board.load();
         show(duel.state==='won'?'defeat':duel.state);

@@ -9,7 +9,7 @@ function memory(){
   return {getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
 }
 
-test('only completed victories earn points and phase healing preserves hits',()=>{
+test('unfinished battles stay unscored and phase healing preserves hits',()=>{
   const d=new Duel();
   assert.equal(scoreRun(d),null);
   d.state='fight';
@@ -161,4 +161,46 @@ test('old scores retain their totals and ranks alongside new clears with up to f
   db.setItem(SCORE_KEY,JSON.stringify([...bad,{...saved.rows[0],scoring:3}]));
   saved.load();
   assert.deepEqual(saved.rows,[]);
+});
+
+test('Standard defeats rank by boss progress below clears, survive reload and never unlock',()=>{
+  const db=memory(),load=()=>Scoreboard.forRoster(roster,()=>db);
+  const boards=load();
+  const loss={boss:'oni',state:'lost',mode:'standard',elapsed:12,stats:{hits:3,perfect:2},
+    phase:0,b:{max:260,hp:195}};
+  const a=scoreRun(loss);
+  assert.equal(a.total,2500);
+  assert.equal(scoreRun({...loss,elapsed:1}).total,a.total);
+  assert.equal(scoreRun({...loss,mode:'story'}),null);
+  for(const flags of [{practice:true},{inspection:true}])assert.equal(scoreRun({...loss,...flags}),null);
+  const b=scoreRun({...loss,phase:1,b:{max:360,hp:90},stats:{hits:5,perfect:10}});
+  assert.equal(b.total,17500);
+  boards.oni.add(a,'AAA');boards.oni.add(b,'XYZ');
+  assert.equal(load().vesper.lastName('AAA'),'XYZ');
+  assert.deepEqual(load().oni.rows.map(r=>r.total),[17500,2500]);
+  assert.equal(new Progression(roster,load(),()=>db).count,1);
+  boards.vesper.add(a,'DDD');
+  boards.deadair.add(b,'EEE');
+  const p=new Progression(roster,load(),()=>db);
+  assert.ok(!p.finished&&p.count===1);
+  const win=tally(200000,4,0);
+  boards.oni.add(win,'WIN');
+  assert.equal(load().oni.rows[0].name,'WIN');
+  for(let i=0;i<10;i++)boards.oni.add(win,'WIN');
+  assert.ok(!load().oni.qualifies(b));
+  assert.equal(boards.oni.add(b,'LOW'),null);
+  assert.equal(load().oni.lastName('AAA'),'WIN');
+});
+test('only a Standard final clear or a historical final winning score unlocks tracks',()=>{
+  const data={};
+  const p=progression(data);
+  for(const id of roster.slice(0,-1))p.clear(victory(id));
+  assert.ok(!p.finished);
+  for(const props of [{mode:'story'},{practice:true},{inspection:true},{state:'lost'}]){
+    p.clear(Object.assign(victory('deadair'),props));
+    assert.ok(!p.finished);
+  }
+  p.clear(victory('deadair'));
+  assert.ok(p.finished&&progression(data).finished);
+  assert.ok(progression({},['deadair']).finished);
 });

@@ -6,7 +6,7 @@
 
 To play locally, open **index.html** from a copy of the repository. No server or dependencies are required. For a single portable file, run `node build.js` and open **Nova Break.html**. High scores stay in the browser, with separate records for the hosted and offline games.
 
-Burn Vector plays in the menus. Solar Crown II starts one second after the boss’s final frame appears and carries through the victory screen. After a loss, Blue Hour II fades in. The speaker in the corner mutes just the defeat music until you turn it back on or reload the game.
+Burn Vector plays in the menus by default. Clear Dead Air on Standard to unlock the soundtrack dropdown beside the speaker. Developer mode also shows it. Press Y on Xbox to choose a track. The selection stays in this browser. Solar Crown II starts one second after the boss’s final frame appears and carries through the victory screen. After a loss, Blue Hour II fades in. The speaker in the corner mutes just the defeat music until you turn it back on or reload the game.
 
 ## Start Battle
 
@@ -175,7 +175,9 @@ Each boss has a local Standard top ten. Standard victories unlock the next fight
 
 **S requires a no-hit clear and at least 95,000 points.** Once you take a hit, A is the highest possible grade. A starts at 75,000, B at 55,000 and C at 40,000. Lower scores earn D. Phase healing leaves the hit count intact. The timer excludes pauses, introductions and impact freezes. Earlier leaderboard entries retain the scores and grades they earned.
 
-For a top-ten clear, type three letters and press Enter to save. You can also move between letters with Left and Right, cycle letters with Up and Down, or tap the arrows. Escape moves the selection to Fight Again. High Scores shows the local top ten for each boss unlocked in Standard. Select a boss icon or use the left and right arrow keys to switch boards. Ties favor faster runs, then fewer hits, then more perfect parries. Identical results keep their original order. If browser storage is blocked, the board lasts until reload.
+A Standard defeat can also enter the top ten. Each boss phase is worth up to 10,000 points in proportion to damage dealt. Clears always place above defeats. P1 or P2 shows where an attempt ended. Select **Save score** to enter initials or press Space to retry immediately.
+
+For a top-ten score, type three letters and press Enter to save. Your last saved initials carry across bosses in this browser. You can also move between letters with Left and Right, cycle letters with Up and Down, or tap the arrows. Escape moves the selection to Fight Again. High Scores shows the local top ten for each boss unlocked in Standard. Select a boss icon or use the left and right arrow keys to switch boards. Ties favor faster runs, then fewer hits, then more perfect parries. Identical results keep their original order. If browser storage is blocked, the board lasts until reload.
 
 ## Editing game text
 

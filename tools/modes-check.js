@@ -152,9 +152,11 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
         assert.ok(await page.evaluate(()=>screenMusic.voice.source===winSong));
       }
       await button('title').click();
+      assert.equal(await page.locator('#musicToggle').isVisible(),boss==='deadair'&&mode==='standard');
     }
   }
   await page.reload();
+  assert.ok(await page.locator('#musicToggle').isVisible());
   await button('scores').click();
   assert.deepEqual(await page.evaluate(()=>[progress.count,progress.storyCount,board.rows.length]),[4,4,1]);
   assert.equal(await page.locator('#panel [data-cmd=swapMode]').count(),0);

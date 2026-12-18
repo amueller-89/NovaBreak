@@ -98,6 +98,10 @@ function padPanel(root,direction,confirm){
 function padMenu(input){
   const {actions,direction,pressed}=input;
   const has=name=>actions.includes(name);
+  if(ui==='title'&&jukebox.available){
+    if(has('tracks'))return jukebox.visible?jukebox.close():jukebox.open();
+    if(jukebox.visible)return jukebox.navigate(direction,has('confirm'),has('back'));
+  }
   if(ui==='defeat'){
     if(pressed)show('won');
     return;
@@ -112,7 +116,8 @@ function padMenu(input){
     if(has('back'))editor.back();
     return;
   }
-  if(ui==='won'&&selected===0&&document.querySelector('.entry')){
+  if(enteringLoss&&has('back'))return command('cancelScore');
+  if((ui==='won'||enteringLoss)&&selected===0&&document.querySelector('.entry')){
     if(has('back'))return select(1,true);
     if(direction){
       const change=direction==='up'?1:direction==='down'?-1:0;

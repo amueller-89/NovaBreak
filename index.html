@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080e22">
 <title></title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="assets/nova.svg">
-<link rel="stylesheet" href="style.css?v=00238a40">
+<link rel="stylesheet" href="style.css?v=0dc3c3cc">
 <link rel="preload" as="image" href="assets/hero.png">
 </head>
 <body>
@@ -82,7 +82,11 @@
     </div>
   </div>
   <aside id="tools">
-    <button id="sfx"><svg><use href="#sound"/></svg></button>
+    <div id="speaker">
+      <button id="sfx"><svg><use href="#sound"/></svg></button>
+      <button id="musicToggle" aria-expanded="false" aria-controls="musicList" hidden></button>
+      <div id="musicList" role="group" hidden></div>
+    </div>
     <button id="full"><svg><use href="#expand"/></svg></button>
     <button id="halt" hidden><svg><use href="#pause"/></svg></button>
   </aside>
@@ -94,19 +98,19 @@
   <div id="crt"></div>
 </main>
 <!-- scripts -->
-<script>const NOVA_BUILD="6d345c028be4aba2", NOVA_SIM="c4bd8fca0d62a06263430767";</script>
+<script>const NOVA_BUILD="18c5a30958b941d6", NOVA_SIM="c4bd8fca0d62a06263430767";</script>
 <script src="text/patterns.js?v=062d7c07"></script>
 <script src="text/replay.js?v=76dcf146"></script>
-<script src="text/menus.js?v=6dac7727"></script>
+<script src="text/menus.js?v=dabbf504"></script>
 <script src="text/controller.js?v=bcf6f953"></script>
 <script src="text/how-to-play.js?v=a6109b84"></script>
-<script src="text/results.js?v=44068287"></script>
+<script src="text/results.js?v=f7531ff8"></script>
 <script src="text/practice.js?v=fb5231a3"></script>
 <script src="text/combat.js?v=10710251"></script>
 <script src="text/bosses.js?v=606298dc"></script>
 <script src="engine/text.js?v=5985131e"></script>
 <script src="engine/keyboard.js?v=de3ed98c"></script>
-<script src="engine/gamepad.js?v=9f096143"></script>
+<script src="engine/gamepad.js?v=58d38ba3"></script>
 <script src="engine/storage.js?v=2edad0f8"></script>
 <script src="engine/rules.js?v=198850aa"></script>
 <script src="engine/registry.js?v=692b2841"></script>
@@ -129,7 +133,7 @@
 <script src="engine/rhythm.js?v=3ec02917"></script>
 <script src="engine/cinematic.js?v=429a1c37"></script>
 <script src="engine/duel.js?v=ef06a9cb"></script>
-<script src="engine/scores.js?v=01f10cfa"></script>
+<script src="engine/scores.js?v=0a41ffd5"></script>
 <script src="engine/patterns.js?v=61802faf"></script>
 <script src="bosses/oni-9/patterns.js?v=d7e6b21c"></script>
 <script src="bosses/vesper/patterns.js?v=3b124963"></script>
@@ -138,13 +142,13 @@
 <script src="engine/pattern-duel.js?v=062ab106"></script>
 <script src="assets/screen-tracks.js?v=7e435fa1"></script>
 <script src="assets/solar-crown.js?v=986ab82a"></script>
-<script src="engine/screen-music.js?v=37956d9b"></script>
+<script src="engine/screen-music.js?v=93276820"></script>
 <script src="engine/audio.js?v=87e88570"></script>
 <script src="assets/dust-devil.js?v=fb2bd5a9"></script>
 <script src="bosses/oni-9/audio.js?v=9c423eee"></script>
 <script src="bosses/vesper/audio.js?v=278bc7dc"></script>
 <script src="bosses/redline/audio.js?v=0300ddec"></script>
-<script src="bosses/dead-air/audio.js?v=eb87305e"></script>
+<script src="bosses/dead-air/audio.js?v=61fcdee0"></script>
 <script src="engine/pilot-motion.js?v=f030d924"></script>
 <script src="engine/effects.js?v=cf45d29b"></script>
 <script src="engine/arena.js?v=70874ebf"></script>
@@ -165,8 +169,9 @@
 <script src="dev/pattern-library.js?v=84a0ba00"></script>
 <script src="dev/pattern-editor.js?v=04a45980"></script>
 <script src="dev/release-panel.js?v=cde84338"></script>
-<script src="controls.js?v=c73c8710"></script>
-<script src="menus.js?v=4a5947e3"></script>
-<script src="game.js?v=a848c27a"></script>
+<script src="controls.js?v=5d6d7a8b"></script>
+<script src="menus.js?v=9b9a0a3c"></script>
+<script src="jukebox.js?v=d8b4368d"></script>
+<script src="game.js?v=ec25ec58"></script>
 <!-- /scripts -->
 </body></html>

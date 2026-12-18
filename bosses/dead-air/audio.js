@@ -43,12 +43,13 @@ BOSSES.deadair.Track=class BroadcastTrack extends StageTrack{
   }
   // Each station has its own meter, instruments, tempo and harmony.
   // Emit notes on simulation ticks so the practice controls also move the score.
-  stationBeat({channel,step:i,verse}){
+  static get programs(){return PROGRAMS}
+  stationBeat({channel,step:i,verse},t=this.ctx.currentTime){
     if(!this.config.music||!this.stationBus)return;
-    const t=this.ctx.currentTime,bus=this.stationBus;
+    const bus=this.stationBus;
     const play=(hz,len,level,pan=0,wave='sine',delay=0,attack=.005)=>
       this.voice(hz,t+delay/this.rate,attack,len,level,pan,bus,wave);
-    const kick=()=>this.tone(158,36,.34,.52,'sine',0,bus);
+    const kick=()=>this.tone(158,36,.34,.52,'sine',Math.max(0,t-this.ctx.currentTime),bus);
     const snare=()=>{
       play(183,.21,.23,0,'triangle');
       this.hiss(1980,.26,.38,t,bus);

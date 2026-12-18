@@ -4,6 +4,9 @@ const BOARD_SIZE=10;
 // A winning pilot can lose all but the last heart in each phase.
 const MAX_CLEAR_HITS=2*((typeof module==='undefined'?TUNING:require('./rules.js').TUNING).lives[0]-1);
 const SCORE_KEY='novaBreak.highScores.v1';
+const INITIALS_KEY='novaBreak.initials';
+const validName=name=>typeof name==='string'&&/^[A-Z]{3}$/.test(name);
+const hasClear=board=>board?.rows.some(row=>row.scoring!==3);
 const RANKS={S:95000,A:75000,B:55000,C:40000,D:0};
 
 function grade(points,hits=0){
@@ -25,28 +28,51 @@ function publicClear(duel){
   return duel.state==='won'&&!duel.practice&&!duel.inspection;
 }
 
+// Losses measure progress only. Each phase is worth 10,000 points.
+function attemptScore(ms,hits,perfect,phase,hp,max){
+  const total=phase*10000+Math.floor((max-hp)*10000/max);
+  return {ms,hits,perfect,phase,hp,max,total,scoring:3};
+}
+
 function scoreRun(duel){
+  if(duel.state==='lost'&&duel.mode==='standard'&&!duel.practice&&!duel.inspection){
+    return attemptScore(Math.max(1,Math.round(duel.elapsed*1000)),duel.stats.hits,duel.stats.perfect,
+      duel.phase,duel.b.hp,duel.b.max);
+  }
   if(!publicClear(duel)||duel.mode==='story')return null;
   return tally(Math.max(1,Math.round(duel.elapsed*1000)),duel.stats.hits,duel.stats.perfect);
 }
 
 function compareScores(a,b){
+  if((a.scoring===3)!==(b.scoring===3))return a.scoring===3?1:-1;
   return b.total-a.total||a.ms-b.ms||a.hits-b.hits||b.perfect-a.perfect;
 }
 
 function readBoard(raw){
   const rows=JSON.parse(raw||'[]');
   if(!Array.isArray(rows))return [];
-  return rows.filter(row=>row&&typeof row.name==='string'&&/^[A-Z]{3}$/.test(row.name)
+  return rows.filter(row=>row&&validName(row.name)
     &&Number.isSafeInteger(row.ms)&&row.ms>0
-    &&[undefined,1,2].includes(row.scoring)
-    &&Number.isInteger(row.hits)&&row.hits>=0&&row.hits<=(row.scoring===2?MAX_CLEAR_HITS:2)
+    &&Number.isInteger(row.hits)&&row.hits>=0
+    &&(row.scoring===3?
+      [0,1].includes(row.phase)&&row.hits>=3&&row.hits<=3+2*row.phase&&
+      Number.isInteger(row.max)&&row.max>0&&row.max<=9999&&
+      Number.isInteger(row.hp)&&row.hp>=0&&row.hp<=row.max:
+      [undefined,1,2].includes(row.scoring)&&row.hits<=(row.scoring===2?MAX_CLEAR_HITS:2))
     &&Number.isSafeInteger(row.perfect)&&row.perfect>=0&&row.perfect<1000)
-    .map(row=>({...tally(row.ms,row.hits,row.perfect,row.scoring??1),name:row.name}))
+    .map(row=>row.scoring===3?
+      {...attemptScore(row.ms,row.hits,row.perfect,row.phase,row.hp,row.max),name:row.name}:
+      {...tally(row.ms,row.hits,row.perfect,row.scoring??1),name:row.name})
     .sort(compareScores).slice(0,BOARD_SIZE);
 }
 
 class Scoreboard{
+  lastName(fallback){
+    try{
+      const name=this.storage().getItem(INITIALS_KEY);
+      return validName(name)?name:fallback;
+    }catch{return fallback}
+  }
   static forRoster(roster,storage){
     return Object.fromEntries(roster.map(boss=>{
       const key=boss==='oni'?SCORE_KEY:'novaBreak.'+boss+'.v1';
@@ -73,12 +99,13 @@ class Scoreboard{
   }
   add(score,name){
     this.load();
-    if(!this.qualifies(score)||typeof name!=='string'||!/^[A-Z]{3}$/.test(name))return null;
+    if(!this.qualifies(score)||!validName(name))return null;
     const entry={...score,name};
     this.rows=[...this.rows,entry].sort(compareScores).slice(0,BOARD_SIZE);
     try{
-      this.storage().setItem(this.key,JSON.stringify(this.rows,['name','ms','hits','perfect','scoring']));
+      this.storage().setItem(this.key,JSON.stringify(this.rows,['name','ms','hits','perfect','scoring','phase','hp','max']));
     }catch{this.temporary=true}
+    try{this.storage().setItem(INITIALS_KEY,name)}catch{}
     return entry;
   }
 }
@@ -90,10 +117,12 @@ class Progression{
     this.count=1;
     // Legacy Vesper scores also prove Oni-9 was cleared. Older experimental
     // boards stay intact without bypassing the new unlock order.
-    if(boards.vesper?.rows.length)this.count=3;
-    else if(boards.oni.rows.length)this.count=2;
+    if(hasClear(boards.vesper))this.count=3;
+    else if(hasClear(boards.oni))this.count=2;
     this.storyCount=this.count;
     const read=key=>{try{return storage().getItem(key)}catch{return null}};
+    const last=roster.at(-1);
+    this.finished=read(this.finishKey())==='1'||!!hasClear(boards[last]);
     for(let i=this.count;i<roster.length;i++){
       const key=this.key(roster[i]),previous=boards[roster[i-1]];
       const shared=read(key)==='1';
@@ -101,10 +130,11 @@ class Progression{
       // Story-only score identifies the clear. Never rewrite retired boards.
       let storyWin=false;
       try{storyWin=readBoard(read(previous.key+'.story')).length>0}catch{}
-      if(this.count===i&&(read(key+'.standard')==='1'||shared&&(!storyWin||previous.rows.length)))this.count++;
+      if(this.count===i&&(read(key+'.standard')==='1'||shared&&(!storyWin||hasClear(previous))))this.count++;
       if(this.storyCount===i&&(this.count>i||shared||storyWin||read(key+'.story')==='1'))this.storyCount++;
     }
   }
+  finishKey(){return 'novaBreak.cleared.'+this.roster.at(-1)+'.standard'}
   key(id){return id==='vesper'?'novaVesperUnlocked':'novaBreak.unlocked.'+id}
   has(id,mode='standard'){
     const i=this.roster.indexOf(id);
@@ -114,6 +144,10 @@ class Progression{
     if(!publicClear(d))return null;
     const mode=d.mode??'standard';
     const index=this.roster.indexOf(d.boss);
+    if(mode==='standard'&&index===this.roster.length-1&&this.has(d.boss,mode)){
+      this.finished=true;
+      try{this.storage().setItem(this.finishKey(),'1')}catch{}
+    }
     const next=this.roster[index+1];
     if(!next||!this.has(d.boss,mode)||this.has(next,mode))return null;
     if(mode==='standard')this.count++;

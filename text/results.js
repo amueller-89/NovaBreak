@@ -34,7 +34,10 @@ const RESULTS = {
   blankScore: "—",
   temporary: "Browser storage unavailable. Scores last until reload.",
   local: "Saved in this browser",
-  first: "Defeat {boss} to set the first score.",
+  first: "No scores yet",
+  attemptPhase: "P{phase}",
+  newBest: "New best",
+  saveAttempt: "Save score · {points}",
 
   // Player defeat
   lost: "Defeated",

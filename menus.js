@@ -63,7 +63,8 @@ function leaderTable(){
     const row=board.rows[i];
     const pos='<td>'+pad(i+1)+'</td>';
     if(!row)return '<tr class="vacant">'+pos+'<td>'+results.blankName+'</td>'+('<td>'+results.blankScore+'</td>').repeat(3)+'</tr>';
-    return '<tr class="'+(row===saved?'record':'')+'">'+pos+'<td>'+row.name+'</td><td class="rank '+row.rank+'">'+results.grades[row.rank]+
+    const rank=row.scoring===3?formatText(results.attemptPhase,{phase:row.phase+1}):results.grades[row.rank];
+    return '<tr class="'+(row===saved?'record':'')+'">'+pos+'<td>'+row.name+'</td><td class="rank '+(row.rank||'attempt')+'">'+rank+
       '</td><td>'+runTime(row.ms)+'</td><td>'+points(row.total)+'</td></tr>';
   }).join('');
   const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+results.grades[rank]+'</b> '+
@@ -197,6 +198,7 @@ function renderMenu(next,index,modal){
   } else if(next==='lost'){
     const s=duel.stats;
     bind=()=>{
+      if(!$('lossSpeaker'))return;
       updateLossSpeaker();
       $('lossSpeaker').onclick=e=>{
         e.currentTarget.blur();
@@ -212,7 +214,17 @@ function renderMenu(next,index,modal){
     body='<button class="close" id="lossSpeaker"></button>'+
       '<p>'+(Array.isArray(hint)?hint[duel.phase]:hint)+'</p><div class="stats">'+
       results.stats.map((label,i)=>'<div><b>'+values[i]+'</b>'+label+'</div>').join('')+'</div>';
-    buttons=retryButton+reviewButton+guideButton+homeButton;
+    const offer=!saved&&board.qualifies(result);
+    if(enteringLoss&&offer){
+      body=initialsPanel();
+      buttons=menuButton('save',formatText(results.saveAttempt,{points:points(result.total)}),'save')+
+        menuButton('cancelScore',menu.back,'back');
+    }else{
+      const best=offer&&board.rows.length&&result.total>board.rows[0].total;
+      const label=offer?formatText(results.saveAttempt,{points:points(result.total)}):'';
+      const record=offer?menuButton('record',label+(best?'<small>'+results.newBest+'</small>':''),'save'):'';
+      buttons=retryButton+record+reviewButton+guideButton+homeButton;
+    }
   }
   if(duel?.mode&&['pause','lost','won'].includes(next))sub=menu.modes[duel.mode]+' · '+sub;
   if(run.editor&&developer&&['pause','lost','won'].includes(next)){
@@ -232,5 +244,5 @@ function renderMenu(next,index,modal){
   if(choices.length)select(index);
   bind?.();
   panelHints();
-  if(next==='won'&&document.querySelector('.entry'))editLetter(0);
+  if((next==='won'||next==='lost')&&document.querySelector('.entry'))editLetter(0);
 }

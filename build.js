@@ -15,7 +15,7 @@ const scripts=[
   'engine/duel.js','engine/scores.js','engine/patterns.js',...forBosses('patterns'),'engine/pattern-duel.js',
   'assets/screen-tracks.js','assets/solar-crown.js','engine/screen-music.js','engine/audio.js','assets/dust-devil.js',...forBosses('audio'),'engine/pilot-motion.js','engine/effects.js','engine/arena.js',
   ...forBosses('motion'),...forBosses('view'),'dev/tuning.js','dev/practice.js',
-  'dev/library.js','dev/analysis.js','dev/review.js','dev/release.js','dev/pattern-library.js','dev/pattern-editor.js','dev/release-panel.js','controls.js','menus.js','game.js'
+  'dev/library.js','dev/analysis.js','dev/review.js','dev/release.js','dev/pattern-library.js','dev/pattern-editor.js','dev/release-panel.js','controls.js','menus.js','jukebox.js','game.js'
 ];
 const tags=scripts.map(file=>'<script src="'+file+'?v='+hash(file)+'"></script>');
 const buildId=createHash('sha256').update(tags.join('\n')).digest('hex').slice(0,16);

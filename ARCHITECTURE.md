@@ -13,7 +13,7 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Shared simulation, timing and controls | [duel](engine/duel.js), [rules](engine/rules.js), [input](engine/input.js), [pilot](engine/pilot.js), [projectiles](engine/projectiles.js), [rhythm](engine/rhythm.js) and [cinematics](engine/cinematic.js) |
 | Canvas, HUD, sprite cache and common effects | [arena](engine/arena.js), [effects](engine/effects.js) and [pilot animation](engine/pilot-motion.js) |
 | Shared mixer, music scheduler and audio primitives | [audio](engine/audio.js) |
-| Menu, victory and defeat music | [screen music](engine/screen-music.js), [menu and defeat](assets/screen-tracks.js), [victory](assets/solar-crown.js) and [silent browser checks](tools/theme-check.js) |
+| Menu, victory and defeat music | [track selector](jukebox.js), [screen music](engine/screen-music.js), [menu and defeat](assets/screen-tracks.js), [victory](assets/solar-crown.js) and [silent browser checks](tools/theme-check.js) |
 | Page, device input, menus, pause, unlocks and results | [game](game.js), [menus](menus.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
 | Controller polling, bindings, navigation and prompts | [Gamepad input](engine/gamepad.js), [browser controls](controls.js), [menu navigation](menus.js) and [button labels](text/controller.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
@@ -38,7 +38,7 @@ The public `?fresh=1` link uses the same scripts as the main game. Route new Web
 
 The default in `TUNING.lives` sets ranked HP and the starting practice value. Each phase refills health and preserves hits. The move to three hearts changes the per-tick health digest in every reference clear. Only health and the [scoring formula](GUIDE.md#scoring-and-initials) changed in those fixtures. All inputs, hit ticks, phase timings and counter counts match.
 
-Only Standard uses the leaderboard. Old `.story` score keys remain read-only. Story victories advance Story access only. Standard victories advance both modes. New unlock flags append `.story` or `.standard` to the original unlock keys. Standard also writes the original flag. When an older shared flag has only a Story score, credit Story access. Preserve shared access when the difficulty is unknown. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Never trust a stored total or rank.
+Only Standard uses the leaderboard. Old `.story` score keys remain read-only. Story victories advance Story access only. Standard victories advance both modes. New unlock flags append `.story` or `.standard` to the original unlock keys. Standard also writes the original flag. When an older shared flag has only a Story score, credit Story access. Preserve shared access when the difficulty is unknown. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Version 3 rows store Standard losses with phase, boss HP and phase maximum. Recompute progress from those fields and exclude losses from legacy unlock checks. A Standard clear of the last boss saves a completion flag even if the player skips initials. The soundtrack picker also accepts a historical win on that boss’s Standard board. Never trust a stored total or rank.
 
 ### Keyboard rolls
 
@@ -125,6 +125,7 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | `node tools/controller-check.js` | Xbox input, device switching, prompts, disconnect and replay. Build the experimental file too. |
 | `node tools/roll-check.js` | Keyboard rolls, direction grace, pause, replay and lane changes. |
 | `node tools/fresh-check.js` | First-run defaults, reload and isolation from saved data. |
+| `node tools/jukebox-check.js` | Menu track audio and unlocks, saving attempts, retry and initials across devices and reloads. |
 | `node tools/theme-check.js` | Menu, loss and victory music transitions. |
 | `node tools/editor-check.js` | Profile editing, tests and Review. |
 | `node tools/lives-check.js` | Practice health, rewind and ranked isolation. |

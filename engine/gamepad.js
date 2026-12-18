@@ -8,7 +8,7 @@ const xboxLayout={
 };
 const xboxBindings={
   fight:{parry:'leftBumper',roll:'south',redirect:'east',vault:'north',pause:'menu'},
-  menu:{confirm:'south',back:'east',pause:'menu',retry:'west',tuning:'view'},
+  menu:{confirm:'south',back:'east',pause:'menu',retry:'west',tuning:'view',tracks:'north'},
   practice:{freeze:'west',advance:'rightBumper',slower:'leftTrigger',faster:'rightTrigger',tuning:'view'},
   review:{confirm:'south',back:'east',play:'menu',rewind:'west',prevHit:'leftBumper',nextHit:'rightBumper',takeOver:'north'}
 };
