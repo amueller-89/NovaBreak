@@ -1,6 +1,6 @@
 # Nova Break shorthand
 
-Use these terms across Core and all four boss threads. The [README](README.md) has the full controls and timing details.
+Use these terms across Core and all four boss threads. The [game guide](GUIDE.md) has the full controls and timing details.
 
 ## Mechanics
 

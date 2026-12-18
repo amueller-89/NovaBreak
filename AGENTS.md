@@ -60,7 +60,7 @@ Each existing conversation has a dedicated checkout. Use the thread title to fin
 
 - Run edits, builds, tests, local servers and Git commands from your own checkout. If the chat opens elsewhere, use the matching worktree as the working directory. Leave other checkouts and unrelated edits untouched. Use separate ports and temporary files for concurrent playtests.
 - Start new work by fetching `origin` and integrating `origin/main` in your own clean checkout. Use `git merge --ff-only origin/main` when possible. If histories have diverged, merge normally and preserve both sets of changes.
-- Read [DESIGN.md](DESIGN.md) and the relevant [README](README.md) section for context. Shared files may change concurrently. Resolve mechanical conflicts yourself. Run `node build.js` after merging source changes. This regenerates the script block and script and style hashes in `index.html` using the first eight hex digits of each file’s SHA-256. Commit the updated page. Ask the user when the intended behavior is ambiguous.
+- Read [DESIGN.md](DESIGN.md) and the relevant [game guide](GUIDE.md) section for context. Shared files may change concurrently. Resolve mechanical conflicts yourself. Run `node build.js` after merging source changes. This regenerates the script block and script and style hashes in `index.html` using the first eight hex digits of each file’s SHA-256. Commit the updated page. Ask the user when the intended behavior is ambiguous.
 
 ## Experimental builds
 

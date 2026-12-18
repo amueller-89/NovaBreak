@@ -65,12 +65,12 @@ The original J-only opening gave way to mixed J and K. Phase two gained a second
 - Phase one rose from 215 to 280 HP to give clean runs room to finish the third Echo. How often do players reach its last note? Compare ordinary and perfect returns while preserving the perfect damage reward.
 - Does the second wing fold give players enough warning to come back in on time, including when duet 3 restarts on K?
 
-**References** · [Design](../DESIGN.md) · [Glossary](../GLOSSARY.md) · [Player guide](../README.md#vesper-the-mourning-bell) · [Art](../ART.md)
+**References** · [Design](../DESIGN.md) · [Glossary](../GLOSSARY.md) · [Player guide](../GUIDE.md#vesper-the-mourning-bell) · [Art](../ART.md)
 
 **Tuning** · [vesperScore](../bosses/vesper/attacks.js) · [updateRhythm](../engine/rhythm.js) · [Wing and track cues](../bosses/vesper/view.js) · [Nocturne](../bosses/vesper/audio.js) · [Combat tests](../tests/bosses/vesper.test.js)
 
 ## Developer patterns
 
-The editor presents all eight Calls with derived Echoes. Clean and Missed test overrides select the Scales branch while preserving actual note judgements and combined return damage. See the [editor guide](../README.md#pattern-editor).
+The editor presents all eight Calls with derived Echoes. Clean and Missed test overrides select the Scales branch while preserving actual note judgements and combined return damage. See the [editor guide](../GUIDE.md#pattern-editor).
 
 The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With one hit it earns 83,093 (A).

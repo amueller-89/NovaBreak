@@ -57,10 +57,10 @@ The [earlier Instant Replay design](https://github.com/amueller-89/NovaBreak/blo
 - With sound on, do the snap, brief gap in music and new downbeat feel like one switch? Can players move clear before protection ends?
 - Does Second Set need a new positioning challenge, or does sustaining the same read for longer hold up?
 
-See the [design goals](../DESIGN.md#dead-air), [glossary](../GLOSSARY.md), [practice controls](../README.md#developer-practice) and [art references](../ART.md#dead-air-sprite). Check [station timing](../bosses/dead-air/attacks.js), [visual cues](../bosses/dead-air/view.js), [music](../bosses/dead-air/audio.js) and [switch tests](../tests/bosses/dead-air.test.js) together when tuning a Snap.
+See the [design goals](../DESIGN.md#dead-air), [glossary](../GLOSSARY.md), [practice controls](../GUIDE.md#developer-practice) and [art references](../ART.md#dead-air-sprite). Check [station timing](../bosses/dead-air/attacks.js), [visual cues](../bosses/dead-air/view.js), [music](../bosses/dead-air/audio.js) and [switch tests](../tests/bosses/dead-air.test.js) together when tuning a Snap.
 
 ## Developer patterns
 
-The editor uses six whole station slots per phase. Emitter offsets and gaps follow active ticks across station boundaries. A contextual test carries Ghosts into the selected station. Check the stage adapter whenever the public schedule changes. See the [editor guide](../README.md#pattern-editor).
+The editor uses six whole station slots per phase. Emitter offsets and gaps follow active ticks across station boundaries. A contextual test carries Ghosts into the selected station. Check the stage adapter whenever the public schedule changes. See the [editor guide](../GUIDE.md#pattern-editor).
 
 The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With no hits it earns 91,114 (A).

@@ -51,10 +51,10 @@ Frame the [horned mask and crimson armor](../ART.md#bosspng) against the night s
 
 Can a new player recognize the switch from dodging to J by the first count-in, including with sound muted? In Standard, can they switch from six Rings to reading four individual K/L Tells?
 
-See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](../README.md#starting-balance). In [attack schedule](../bosses/oni-9/attacks.js), inspect the returned `score(phase)` after all timing shifts. The internal `ring` event fires a Bloom. `rhythm` starts a Ring Phrase.
+See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](../GUIDE.md#starting-balance). In [attack schedule](../bosses/oni-9/attacks.js), inspect the returned `score(phase)` after all timing shifts. The internal `ring` event fires a Bloom. `rhythm` starts a Ring Phrase.
 
 ## Developer patterns
 
-The editor groups the authored score into 11 and 9 Phrases. A Spiral expands into ordered Blooms, including paired left and right emissions. Double L into K anchors beat one to the first impact. See the [editor guide](../README.md#pattern-editor).
+The editor groups the authored score into 11 and 9 Phrases. A Spiral expands into ordered Blooms, including paired left and right emissions. Double L into K anchors beat one to the first impact. See the [editor guide](../GUIDE.md#pattern-editor).
 
 The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With two hits it earns 71,801 (B).

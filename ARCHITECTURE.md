@@ -29,7 +29,7 @@ The public `?fresh=1` link uses the same scripts as the main game. Route new Web
 
 ### Health and scores
 
-The default in `TUNING.lives` sets ranked HP and the starting practice value. Each phase refills health and preserves hits. The move to three hearts changes the per-tick health digest in every reference clear. Only health and the [scoring formula](README.md#scoring-and-initials) changed in those fixtures. All inputs, hit ticks, phase timings and counter counts match.
+The default in `TUNING.lives` sets ranked HP and the starting practice value. Each phase refills health and preserves hits. The move to three hearts changes the per-tick health digest in every reference clear. Only health and the [scoring formula](GUIDE.md#scoring-and-initials) changed in those fixtures. All inputs, hit ticks, phase timings and counter counts match.
 
 Only Standard uses the leaderboard. Old `.story` score keys remain read-only. Story victories advance Story access only. Standard victories advance both modes. New unlock flags append `.story` or `.standard` to the original unlock keys. Standard also writes the original flag. When an older shared flag has only a Story score, credit Story access. Preserve shared access when the difficulty is unknown. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Never trust a stored total or rank.
 
@@ -39,7 +39,7 @@ Space rolls immediately in a held direction. From neutral, protection and cooldo
 
 ### Release files
 
-[Export for release](README.md#export-for-release) produces local `nova-release` JSON, version 1. The top-level `build` and `simulation` identify the source version. They provide context and do not authenticate the sender. Each entry in `profiles` maps a boss ID to `{revision, data}` with a self-contained profile. `tuning` contains only selected slider keys in their stored units, including a sparse `dodge` map keyed by boss. Omitted entries mean leave unchanged. The file must contain at least one selection and fit within 8 MiB.
+[Export for release](GUIDE.md#export-for-release) produces local `nova-release` JSON, version 1. The top-level `build` and `simulation` identify the source version. They provide context and do not authenticate the sender. Each entry in `profiles` maps a boss ID to `{revision, data}` with a self-contained profile. `tuning` contains only selected slider keys in their stored units, including a sparse `dodge` map keyed by boss. Omitted entries mean leave unchanged. The file must contain at least one selection and fit within 8 MiB.
 
 Review a shared file with `node tools/inspect-release.js path/to/file.json`. This validates it and compares each selected phase and tuning value with the checkout. Phase comparisons include IDs, names and keywords, so inspect the actual moves before drawing gameplay conclusions. The pattern editor accepts profile copies after confirmation and ignores tuning. No export or import changes public balance. For a requested release, port the agreed changes to the game, check any simulation or replay impact, test and publish through the normal Git workflow.
 

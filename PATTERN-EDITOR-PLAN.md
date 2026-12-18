@@ -1,6 +1,6 @@
 # Pattern editor
 
-**Implemented · Developer mode only.** See the [editor guide](README.md#pattern-editor) and [maintenance notes](ARCHITECTURE.md#pattern-practice). Open Patterns from practice, choose a boss and phase, and see the fight that ships today. Pick any Phrase, change it, play through it and its neighbors, then open the run in Review. Public encounters, scores and unlocks stay unchanged.
+**Implemented · Developer mode only.** See the [editor guide](GUIDE.md#pattern-editor) and [maintenance notes](ARCHITECTURE.md#pattern-practice). Open Patterns from practice, choose a boss and phase, and see the fight that ships today. Pick any Phrase, change it, play through it and its neighbors, then open the run in Review. Public encounters, scores and unlocks stay unchanged.
 
 ## What you edit
 

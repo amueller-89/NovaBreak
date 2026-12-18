@@ -1,6 +1,6 @@
 # Replay, rewind and development tools
 
-**Implemented.** See the [player controls](README.md#rewind-and-save-a-fight) and [verification commands](ARCHITECTURE.md#shared-tools). Phrase editing depends on future validated boss formats. Core owns the recorder, replay viewer, practice tools and shared Codex skills. The four boss threads supply fight-specific cues and regression cases. Boss pattern changes require separate design decisions.
+**Implemented.** See the [player controls](GUIDE.md#rewind-and-save-a-fight) and [verification commands](ARCHITECTURE.md#shared-tools). Phrase editing depends on future validated boss formats. Core owns the recorder, replay viewer, practice tools and shared Codex skills. The four boss threads supply fight-specific cues and regression cases. Boss pattern changes require separate design decisions.
 
 ## What should be possible
 

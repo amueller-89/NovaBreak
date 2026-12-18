@@ -50,10 +50,10 @@ The first hit that empties a health bar teaches the player what to expect on the
 - Can a new player hear when to start tapping after the warmup? With sound muted, can they read the first Ring and the next safe track together?
 - In Switchback, do players lose the beat when the Crossing Tell lands on a J, or when they roll?
 
-See the [controls](../README.md#redline-the-last-express), [art references](../ART.md#redline-and-dead-air), [schedule](../bosses/redline/attacks.js), [visuals](../bosses/redline/view.js), [music](../bosses/redline/audio.js) and [timing tests](../tests/bosses/redline.test.js).
+See the [controls](../GUIDE.md#redline-the-last-express), [art references](../ART.md#redline-and-dead-air), [schedule](../bosses/redline/attacks.js), [visuals](../bosses/redline/view.js), [music](../bosses/redline/audio.js) and [timing tests](../tests/bosses/redline.test.js).
 
 ## Developer patterns
 
-The editable Original and earlier recordings keep the previous `J J ·` rhythm and lane order. The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Custom profiles keep the synthesized arrangement so edited tap strings drive the music, note strip, judgement and clacks together. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../README.md#pattern-editor).
+The editable Original and earlier recordings keep the previous `J J ·` rhythm and lane order. The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Custom profiles keep the synthesized arrangement so edited tap strings drive the music, note strip, judgement and clacks together. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../GUIDE.md#pattern-editor).
 
 The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With two hits it earns 102,302 (A).

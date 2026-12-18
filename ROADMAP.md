@@ -19,15 +19,15 @@
 
 - [x] **[Standard and Story Mode](PUBLIC-MODES.md).** Start Battle offers both modes. Standard draws Phrases by Type on each attempt. Story Mode keeps the original order, rhythm previews and gentler J timing. Standard unlocks both modes for the next boss and has local boards. Story unlocks Story only.
 
-- [x] **[Ranked scoring](README.md#scoring-and-initials).** Deduct 10,000 points per hit. S requires 95,000 points and no hits. Keep scores and grades earned under the previous rules.
-- [x] **[Export for release](README.md#export-for-release).** Download selected profiles and tuning in one versioned JSON file. Friends can import profile copies. Publishing stays a separate decision.
-- [x] **Practice lives.** Set 1–9 hearts per phase in [Tuning](README.md#developer-practice). The HUD, phase refill and replay follow the setting. Ranked fights and fresh practice sessions start each phase with three hearts.
+- [x] **[Ranked scoring](GUIDE.md#scoring-and-initials).** Deduct 10,000 points per hit. S requires 95,000 points and no hits. Keep scores and grades earned under the previous rules.
+- [x] **[Export for release](GUIDE.md#export-for-release).** Download selected profiles and tuning in one versioned JSON file. Friends can import profile copies. Publishing stays a separate decision.
+- [x] **Practice lives.** Set 1–9 hearts per phase in [Tuning](GUIDE.md#developer-practice). The HUD, phase refill and replay follow the setting. Ranked fights and fresh practice sessions start each phase with three hearts.
 - [x] **Directional rolls.** [Space rolls](ARCHITECTURE.md#keyboard-rolls) accept a direction just after the press. Touch retains its Roll button.
 - [x] **Phrase test timing.** Allow three active seconds for the last projectiles and returns before leaving or repeating a Phrase test.
 
-- [x] **[Developer pattern editor](README.md#pattern-editor).** The four bosses have 48 authored Phrase slots across eight phases. Edit on the beat grid, manage tagged profiles, set practice defaults and test seeded choices through Review. Shared edits default to the current profile. [Implementation notes](PATTERN-EDITOR-PLAN.md).
+- [x] **[Developer pattern editor](GUIDE.md#pattern-editor).** The four bosses have 48 authored Phrase slots across eight phases. Edit on the beat grid, manage tagged profiles, set practice defaults and test seeded choices through Review. Shared edits default to the current profile. [Implementation notes](PATTERN-EDITOR-PLAN.md).
 
-- [x] **[Replays and rewind](README.md#rewind-and-save-a-fight).** Review after death or from pause, seek to any tick and try a new unranked response. The replay controls show movement and action presses at each tick. Save locally or exchange verified .nbr files.
+- [x] **[Replays and rewind](GUIDE.md#rewind-and-save-a-fight).** Review after death or from pause, seek to any tick and try a new unranked response. The replay controls show movement and action presses at each tick. Save locally or exchange verified .nbr files.
 - [x] **Developer analysis.** Jump to an attack, hit or Phrase, loop with a lead-in, inspect the Core and threats, reuse seeds, and branch with HP and tuning changes.
 - [x] **[Shared Codex skills](ARCHITECTURE.md#shared-tools).** `$playtest`, `$publish`, `$replay`, `$balance`, `$audio-review` and `$boss-review`.
 
