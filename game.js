@@ -109,7 +109,8 @@ setupPractice();
 options();
 function resetInput(preserve=false){
   rollGesture.reset();
-  keys.clear();moveId=null;ax=ay=0;if(!preserve)duel?.clearBuffer();
+  keys.clear();moveId=null;ax=ay=0;
+  if(!preserve&&duel?.state!=='lost')duel?.clearBuffer();
   $('stick').hidden=true;
 }
 function show(next,index=0,preserve=false){
@@ -237,7 +238,7 @@ function command(cmd){
       });
       break;
     case 'tuning':
-      if(!developer||!['settings','bosses','pause','fight'].includes(ui))return;
+      if(!developer||!['settings','bosses','pause','fight'].includes(ui)||(ui==='fight'&&endDelay))return;
       tuningReturn=ui;tuningIndex=selected;show('tuning');break;
     case 'defaults':
       if(ui!=='tuning')return;
@@ -365,12 +366,14 @@ document.addEventListener('keydown',e=>{
   }
   if(key==='Escape'||key==='KeyP')return pause();
   if(ui==='fight') {
-    if(endDelay||duel.releaseNameplate())return;
-    const roll=duel.state==='fight'&&!duel.held&&!duel.leadTicks&&rollGesture.down(key,e.timeStamp,keys,duel.p.rollAim);
+    const lost=duel.state==='lost';
+    if((endDelay&&!lost)||duel.releaseNameplate())return;
+    const roll=(duel.state==='fight'||lost)&&!duel.held&&!duel.leadTicks&&
+      rollGesture.down(key,e.timeStamp,keys,duel.p.rollAim);
     keys.add(key);
     if(key==='Space'){
       pressRoll();
-    }else if(roll)duel.press('roll',...roll);
+    }else if(roll)action('roll',roll);
     else if(bindings[key])action(bindings[key]);
   } else if(key==='Enter'||key==='Space'){
     const focused=document.activeElement;
@@ -392,6 +395,7 @@ window.addEventListener('resize',()=>{if(review)drawReview();else if(duel)view.p
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendControls()});
 function pressRoll(){
   rollGesture.reset();
+  if(duel.state==='lost')return action('roll');
   const [x,y]=move(true);
   duel.press('roll',x,y,!x&&!y);
 }
@@ -406,8 +410,12 @@ function move(rolling=false){
   const held=(a,b)=>Number(keys.has(a)||keys.has(b));
   return [ax+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),ay+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')];
 }
-function action(name){
-  duel.press(name,...move());
+function action(name,direction){
+  if(duel.state==='lost'){
+    duel.timeline?.observeLoss(performance.now(),name);
+    return;
+  }
+  duel.press(name,...(direction||move()));
 }
 $('field').addEventListener('pointerdown',e=>{
   if(ui!=='fight'||frozen||e.target.closest('#transport'))return;
@@ -448,14 +456,20 @@ function frame(now){
         if(rollGesture.aim&&duel.p.rollAim&&!mx&&!my)duel.step(RULES.step,...rollGesture.aim);
         else duel.step(RULES.step,mx,my);
         rollGesture.aim=null;
-        if(duel.state!=='fight'||duel.held)rollGesture.reset();
+        if(duel.state!=='lost'&&(duel.state!=='fight'||duel.held))rollGesture.reset();
         if(run.editor){
           editor.observe(duel);
           if(duel.completed&&duel.pattern.scope!=='full'){bank=0;break}
         }
-        if(duel.state==='lost'||duel.state==='won')captureAttempt();
+        if(duel.state==='won')captureAttempt();
       }
       if(!duel.held)view.advance(RULES.step,duel);
+    }
+    if(duel.state==='lost'&&duel.timeline?.record&&attemptTape?.end.state!=='lost'){
+      const log=duel.timeline,time=performance.now();
+      log.beginLoss(duel,time);
+      log.observeLoss(time,'move',mx,my);
+      if(time-log.loss.start>=Timeline.afterHitMs)captureAttempt();
     }
     audioEngine.sync(duel);
     view.paint(duel);

@@ -376,6 +376,7 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 .watchHead{height:var(--head);border-bottom:1px solid #33476b}
 .watchHead strong,#analysis strong{color:var(--aqua);font:italic 900 1.15em Arcade;text-transform:uppercase;letter-spacing:.04em}
 #reviewStatus{flex:1;color:var(--gold);font-size:.85em}
+#review #latePress{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.88em}
 #review button,#review select{min-height:2.4em;display:inline-flex;align-items:center;justify-content:center}
 #review button:hover,.archiveTabs button:hover,.dial select:hover,#review select:hover{border-color:var(--aqua);color:var(--aqua);background:#193458}
 #review button:disabled{opacity:.42;cursor:default}

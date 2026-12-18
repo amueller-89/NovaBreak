@@ -4,6 +4,9 @@
 // does not advance the simulation. Playback never touches browser storage.
 class Timeline{
   static versions=typeof module==='undefined'?ReplayVersions:require('./replay-versions.js');
+  static afterHitMs=200;
+  static maxObservations=512;
+  static actions=['parry','redirect','vault','roll'];
   constructor({build,simulation=build,record=false,inspect=false,index=false}={}){
     if(record&&!build)throw Error('Recording needs a build identifier');
     this.simulation=simulation;
@@ -13,6 +16,7 @@ class Timeline{
     this.inspect=inspect;
   }
   start(d,retry){
+    this.loss=null;
     this.events=[];
     this.commands=[];
     this.hits=[];
@@ -77,6 +81,23 @@ class Timeline{
     if(this.record)this.commands.push([d.tick,name,...structuredClone(args)]);
     if(this.inspect&&name!=='move')this.mark(d,'input',{name,args:structuredClone(args)});
   }
+  // Wall-clock observations after defeat never enter the command stream.
+  beginLoss(d,now){
+    if(this.record&&d.state==='lost'&&!this.loss){
+      this.loss={start:now,inputs:[],x:d.moveX,y:d.moveY};
+    }
+  }
+  observeLoss(now,name,x,y){
+    const loss=this.loss;
+    if(!loss||loss.inputs.length>=Timeline.maxObservations)return;
+    const ms=now-loss.start;
+    if(ms<0||ms>Timeline.afterHitMs)return;
+    if(name==='move'){
+      if(x===loss.x&&y===loss.y)return;
+      loss.x=x;loss.y=y;
+      loss.inputs.push([Math.round(ms),name,x,y]);
+    }else if(Timeline.actions.includes(name))loss.inputs.push([Math.round(ms),name]);
+  }
   cue(d,type,data){
     if(type==='hurt')this.hits.push([d.tick,d.cause,d.hitSource??null]);
     if(!this.inspect)return;
@@ -96,7 +117,8 @@ class Timeline{
   }
   tape(d){
     if(!this.record||d.timeline!==this)throw Error('No matching recording');
-    return structuredClone({format:1,simulation:this.simulation,decisions:this.decisions,checks:this.checks,
+    const format=this.loss?{format:2,afterHit:this.loss.inputs}:{format:1};
+    return structuredClone({...format,simulation:this.simulation,decisions:this.decisions,checks:this.checks,
       final:this.stateDigest(d.capture()),build:this.build,initial:this.initial,commands:this.commands,
       hits:this.hits,ticks:d.tick,end:Timeline.outcome(d)});
   }

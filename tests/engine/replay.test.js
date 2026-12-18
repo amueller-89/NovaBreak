@@ -14,6 +14,59 @@ function start(options={}){
 const save=d=>d.timeline.tape(d);
 const load=t=>new Replay(Recording.parse(JSON.stringify(t),simulation),simulation,{inspect:true});
 const step=d=>d.step(RULES.step);
+test('200 ms of observed inputs extend Review without changing the fatal tick or takeover',()=>{
+  const d=start();
+  while(d.state!=='lost'&&d.tick<6000)step(d);
+  const hit=d.tick,old=save(d),log=d.timeline;
+  assert.equal(load(old).duration,hit);
+  log.beginLoss(d,1000);
+  log.observeLoss(999,'parry');
+  log.observeLoss(1016.7,'parry');
+  log.observeLoss(1025,'move',-1,0);
+  log.observeLoss(1027,'move',-1,0);
+  log.observeLoss(1050,'pause');
+  log.observeLoss(1090,'redirect');
+  log.observeLoss(1200,'vault');
+  log.observeLoss(1200.1,'roll');
+  const tape=save(d),reader=load(tape);
+  assert.deepEqual(tape.afterHit,[[17,'parry'],[25,'move',-1,0],[90,'redirect'],[200,'vault']]);
+  assert.deepEqual({...tape,format:1,afterHit:undefined},{...old,afterHit:undefined});
+  assert.equal(reader.duration,hit+24);
+  reader.seek(hit-1);
+  for(let i=0;i<=24;i++){
+    assert.ok(reader.step());
+    assert.equal(reader.tick,hit+i);
+    assert.equal(reader.duel.tick,hit);
+    assert.equal(reader.inputsAtCursor().parry,i===2?0:undefined);
+    assert.equal(reader.inputsAtCursor().left,i>=3?0:undefined);
+  }
+  assert.equal(reader.inputsAtCursor().vault,0);
+  assert.equal(reader.step(),false);
+  assert.deepEqual(reader.seek(hit+2).capture(),d.capture());
+  assert.deepEqual(reader.inputsAtCursor(),{parry:0});
+  assert.throws(()=>reader.branch(hit+1),/Rewind/);
+  const branch=reader.branch(hit-1);
+  branch.setInfiniteHealth(true);
+  step(branch);
+  assert.equal(save(branch).afterHit,undefined);
+  assert.equal(load(save(branch)).duel.state,'fight');
+  assert.deepEqual(tape,save(d));
+});
+test('post-hit metadata is bounded, loss-only and cannot inject commands',()=>{
+  const d=start();
+  const invalid=data=>assert.throws(()=>load(data),/invalid/);
+  invalid({...save(d),format:2,afterHit:[]});
+  while(d.state!=='lost'&&d.tick<6000)step(d);
+  d.timeline.beginLoss(d,0);
+  const t=save(d);
+  assert.equal(load(t).duration,d.tick+24);
+  for(const afterHit of [null,[[201,'roll']],[[-1,'parry']],[[20,'parry'],[1,'vault']],
+    [[0,'takeControl']],[[1,'move',0,3]],[[1,'roll',1,1]],Array(513).fill([10,'parry'])]){
+    invalid({...t,afterHit});
+  }
+  invalid({...t,format:1});
+  invalid({...t,hits:[]});
+});
 test('compatibility excludes art, copy and audio but includes simulation code and metadata',()=>{
   const base=fingerprint(()=>'-');
   assert.equal(base,fingerprint(f=>/audio|text|view|motion/.test(f)?'changed':'-'));

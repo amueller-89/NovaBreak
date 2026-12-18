@@ -56,6 +56,8 @@ Choose **Review** from pause or results, including after a loss. Drag the timeli
 
 The keycaps below the arena show movement and actions with [device-specific labels](#controls), including attempts during Lockout. Arrows represent movement from any control scheme. Action keys flash briefly during playback. Pause or step to see the exact input tick.
 
+New defeat replays keep 200 ms of inputs after the final hit. The fight stays frozen. Select a label like **J +17 ms** to jump to the press the game detected 17 ms after impact.
+
 | Control | Action |
 | --- | --- |
 | Space or P | Play or pause |

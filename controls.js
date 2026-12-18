@@ -51,7 +51,12 @@ function useControls(pad,touch=false){
 
 function padFight(input){
   const {actions,pressed}=input;
-  if(endDelay)return;
+  if(endDelay){
+    if(duel.state==='lost'&&pressed){
+      for(const name of actions)if(Timeline.actions.includes(name))action(name);
+    }
+    return;
+  }
   if(actions.includes('pause'))return pause();
   if(developer&&duel.practice){
     if(actions.includes('tuning'))return command('tuning');

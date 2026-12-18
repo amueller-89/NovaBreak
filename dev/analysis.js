@@ -17,7 +17,7 @@ function analysisTargets(r){
 function analysisPanel(){
   const t=replayText;
   return '<aside id="analysis" hidden><strong>'+t.analysis+'</strong><output id="clocks"></output>'+
-    '<label>'+t.tick+' <input id="jumpTick" type="number" step="1" min="0" max="'+review.tape.ticks+'"></label>'+
+    '<label>'+t.tick+' <input id="jumpTick" type="number" step="1" min="0" max="'+review.reader.duration+'"></label>'+
     '<label>'+t.seed+' '+review.tape.initial.seed+' <button id="reuse">'+t.reuse+'</button></label>'+
     '<label><input id="hitboxes" type="checkbox"> '+t.core+'</label>'+
     '<select id="attacks" aria-label="'+t.attack+'"><option value="">'+t.attack+'</option>'+
@@ -51,11 +51,11 @@ function bindAnalysis(){
     $('loop').ariaPressed=String(r.loop);
   };
   $('markA').onclick=()=>{
-    if(r.reader.duel.tick<r.end)r.start=r.reader.duel.tick;
+    if(r.reader.tick<r.end)r.start=r.reader.tick;
     bounds();
   };
   $('markB').onclick=()=>{
-    if(r.reader.duel.tick>r.start)r.end=r.reader.duel.tick;
+    if(r.reader.tick>r.start)r.end=r.reader.tick;
     bounds();
   };
   $('lead').oninput=e=>{r.lead=Math.max(0,e.target.valueAsNumber||0)};
@@ -90,14 +90,14 @@ function drawAnalysis(r,d){
   if(r.hitboxes)drawHitboxes(r.screen,d);
   if($('analysis').hidden)return;
   const t=REPLAY_TEXT;
-  if(document.activeElement!==$('jumpTick'))$('jumpTick').value=d.tick;
+  if(document.activeElement!==$('jumpTick'))$('jumpTick').value=r.reader.tick;
   $('clocks').textContent=t.clock+' '+replayTime(Math.round(d.elapsed*120))+' · '+t.phase+' '+(d.phase+1);
   const ids=new Set(d.shots.filter(a=>!a.dead&&d.liveShot(a)).map(a=>a.attack));
   for(const a of [d.lanes,d.special,d.rhythm])if(a)ids.add(a.attack);
   if(d.stage?.crossing)ids.add(d.stage.crossingId);
   if(d.held)ids.add(t.snap);
   $('threats').textContent=[...ids].join(' · ')||t.none;
-  const end=r.events.findLastIndex(e=>e.tick<=d.tick);
+  const end=r.events.findLastIndex(e=>e.tick<=r.reader.tick);
   if(end===r.traceEnd)return;
   r.traceEnd=end;
   $('trace').replaceChildren();
@@ -107,7 +107,8 @@ function drawAnalysis(r,d){
     const button=document.createElement('button');
     const ms=n=>Math.round(n*1000)+t.offsets;
     const key=e.action||e.kind||e.args?.[0];
-    button.textContent=[e.tick,e.type,e.name,prompts.keys[key]||e.kind,e.reason,e.cause,e.attack,e.cue,e.id,e.value,
+    button.textContent=e.type==='late'?e.tick+' '+lateLabel(e):
+      [e.tick,e.type,e.name,prompts.keys[key]||e.kind,e.reason,e.cause,e.attack,e.cue,e.id,e.value,
       e.result,e.offset!=null?t.offset+' '+ms(e.offset):e.result==='miss'?t.unmatched:'',
       e.window?t.window+' '+ms(e.window):'',e.lockout?t.lockout+' '+ms(e.lockout):'',
       e.remaining?t.remaining+' '+ms(e.remaining):'',e.damage?t.damage+' '+e.damage:''].filter(v=>v!=null&&v!=='').join(' ');

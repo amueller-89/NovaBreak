@@ -38,11 +38,21 @@ function playbackClass(initial,rules){
 }
 class Replay{
   static versions=ReplayLog.versions;
+  static duration(tape){
+    return tape.ticks+(tape.format===2?ReplayLog.afterHitMs*120/1000:0);
+  }
+  // The Review cursor can keep moving while the verified Duel stays frozen.
+  get tick(){return this.duel.tick+this.extra}
   static compatible(recorded,current){return Replay.versions.compatible(recorded,current)}
   constructor(tape,simulation,{emit=()=>{},inspect=false,defer=false}={}){
     if(!Replay.compatible(tape.simulation,simulation))throw Error('Replay build mismatch');
     if(!Number.isSafeInteger(tape.ticks)||tape.ticks<0)throw Error('Invalid recording length');
     this.tape=tape;
+    this.duration=Replay.duration(tape);
+    this.extra=0;
+    this.afterHit=(tape.afterHit||[]).map(([ms,name,x,y])=>({
+      tick:tape.ticks+Math.max(1,Math.round(ms*120/1000)),ms,name,x,y
+    }));
     this.Simulation=playbackClass(tape.initial,Replay.versions.rulesFor(tape.simulation));
     this.log=new ReplayLog({index:true,inspect,simulation:tape.simulation});
     this.next=0;
@@ -92,7 +102,11 @@ class Replay{
   }
   step(){
     const d=this.duel;
-    if(d.tick>=this.tape.ticks)return false;
+    if(d.tick>=this.tape.ticks){
+      if(this.tick>=this.duration)return false;
+      this.extra++;
+      return true;
+    }
     this.commands();
     const before=this.log.checks.length;
     d.step(this.Simulation.stepSeconds,d.moveX,d.moveY);
@@ -116,7 +130,9 @@ class Replay{
   }
   seek(tick,emit=()=>{}){
     if(!this.ready||!Number.isFinite(tick))throw Error('Invalid seek');
-    tick=Math.max(0,Math.min(this.tape.ticks,Math.round(tick)));
+    tick=Math.max(0,Math.min(this.duration,Math.round(tick)));
+    this.extra=Math.max(0,tick-this.tape.ticks);
+    tick-=this.extra;
     const snap=this.log.snapshots.findLast(s=>s.state.tick<=tick);
     this.next=snap.next;
     const d=this.duel=this.Simulation.restore(snap.state);
@@ -128,11 +144,16 @@ class Replay{
   // Show inputs at the command tick, including rejected and buffered presses.
   // The cursor normally precedes this tick's commands. At the end it follows them.
   inputsAtCursor(trail=0){
-    const {tick,moveX,moveY}=this.duel,rows=this.tape.commands;
+    const {moveX,moveY}=this.duel,tick=this.tick,rows=this.tape.commands;
     let x=moveX,y=moveY,i=this.next;
     while(rows[i]?.[0]===tick)i++;
     const ages={};
     let sampled=false;
+    if(this.extra)for(const e of this.afterHit){
+      if(e.tick>tick)break;
+      if(e.name==='move'){x=e.x;y=e.y}
+      else if(tick-e.tick<=trail)ages[e.name]=tick-e.tick;
+    }
     for(let j=i-1;j>=0&&rows[j][0]>=tick-trail;j--){
       const [at,name,a,b,c]=rows[j];
       if(name==='move'&&at===tick&&!sampled){x=a;y=b;sampled=true}

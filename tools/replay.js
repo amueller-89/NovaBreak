@@ -26,8 +26,8 @@ function report(args){
   const target=v.tick??hit?.[0];
   const tell=hit&&events.findLast(e=>e.tick<=hit[0]&&e.type==='attack'&&e.attack===hit[2]);
   const start=Math.max(0,Math.round(v.from!==undefined?v.from*120:target===undefined?0:target-120));
-  const end=Math.min(t.ticks,Math.round(v.to!==undefined?v.to*120:target===undefined?t.ticks:target+24));
-  if(start>end||target>t.ticks)throw Error('Outside recording');
+  const end=Math.min(reader.duration,Math.round(v.to!==undefined?v.to*120:target===undefined?reader.duration:target+24));
+  if(start>end||target>reader.duration)throw Error('Outside recording');
   const {boss,seed,mode,profileVersion}=t.initial;
   if(mode)console.log('Mode',mode,'profile version',profileVersion);
   console.log(boss,'seed',seed,'build',JSON.stringify(t.build),t.end.state,t.ticks,'ticks',t.end.elapsed.toFixed(3),'fight seconds');
@@ -54,6 +54,17 @@ function report(args){
   }
   console.log(lines.slice(0,160).join('\n'));
   if(lines.length>160)console.log('Narrow the range to see',lines.length-160,'additional events');
+  if(t.end.state==='lost'&&end>=t.ticks&&(!phase||phase===t.end.phase+1)){
+    if(!t.afterHit)console.log('No post-hit capture in this recording');
+    else{
+      console.log('After final hit (200 ms, observed inputs only)');
+      for(const e of reader.afterHit){
+        if(e.tick<start||e.tick>end)continue;
+        const action=e.name==='move'?'move '+e.x+' '+e.y:label(e.name);
+        console.log(e.tick,action,'+'+e.ms+' ms');
+      }
+    }
+  }
   return {t,reader,start,end,target,tell,phase};
 }
 if(require.main===module){

@@ -59,14 +59,52 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await page.keyboard.press('Enter');
   await page.evaluate(()=>{
     for(let i=0;i<12000&&duel.state!=='lost';i++)duel.step(RULES.step);
+    // Keep input times deterministic even across separate browser events.
+    window.testMs=1000;
+    performance.now=()=>window.testMs;
+    nextFrame(prev+10);
+    window.testMs=1017;
+  });
+  await page.keyboard.press('j');
+  await page.evaluate(()=>{
+    testMs=1050;
+    const pad={index:0,connected:true,mapping:'standard',axes:[0,0],
+      buttons:Array.from({length:17},(_,i)=>({pressed:i===1}))};
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+    nextFrame(prev+33);
+    nextFrame(prev+10);
+    delete navigator.getGamepads;
+    testMs=1100;
+  });
+  await page.touchscreen.tap(540,370);
+  await page.locator('#touch [data-action=roll]').tap();
+  await page.evaluate(()=>{testMs=1201});
+  await page.keyboard.press('l');
+  await page.evaluate(()=>{
     for(let i=0;i<18;i++)nextFrame(prev+72);
+    delete performance.now;
   });
   assert.equal(await page.evaluate(()=>ui),'lost');
   await cmd('review');await watch();
   await checkMarkers();
   const {t,file}=await download('death');
   assert.equal(t.end.state,'lost');
+  assert.deepEqual(t.afterHit,[[17,'parry'],[50,'redirect'],[100,'roll']]);
   assert.equal(await tick(),t.ticks);
+  assert.equal(await page.evaluate(()=>review.reader.tick),t.ticks+24);
+  await click('#prevHit');
+  assert.equal(await page.evaluate(()=>review.reader.tick),t.ticks);
+  assert.ok(await page.locator('#takeOver').isDisabled());
+  await click('#nextTick');await click('#nextTick');
+  assert.equal(await page.locator('#latePress').textContent(),'J +17 ms');
+  assert.equal(await page.locator('.replayKeys [data-key=parry].lit').count(),1);
+  await screenshot('late');
+  await click('#watchPlay');
+  await page.evaluate(()=>{for(let i=0;i<5;i++)nextFrame(prev+60)});
+  assert.equal(await page.evaluate(()=>review.reader.tick),t.ticks+24);
+  await click('#latePress');
+  assert.equal(await page.evaluate(()=>review.reader.tick),t.ticks+12);
+  await click('#prevHit');
   await click('#rewind');
   assert.equal(await tick(),t.ticks-600);
   await page.keyboard.press('ArrowLeft');
@@ -105,6 +143,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await page.setInputFiles('#replayFile',file);
   await watch();
   assert.deepEqual(await page.evaluate(()=>review.tape.hits),t.hits);
+  assert.deepEqual(await page.evaluate(()=>review.tape.afterHit),t.afterHit);
   await click('#watchBack');
   await page.keyboard.press('Escape');
   await page.evaluate(()=>{developerMode(true);begin({boss:'oni',practice:true})});
@@ -149,7 +188,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await page.evaluate(async()=>{await library.ready});
   assert.equal(await page.evaluate(()=>library.temporary),true);
   await page.locator('#menu [data-cmd=start]').tap();
-  await page.locator('.opponent:not(:disabled)').tap();
+  await page.locator('[data-cmd="play/oni/0"]').tap();
   await page.evaluate(()=>{while(duel.tick<900)duel.step(RULES.step)});
   await page.locator('#touch [data-action=roll]').tap();
   assert.equal(await page.evaluate(()=>duel.stats.rolls),1);

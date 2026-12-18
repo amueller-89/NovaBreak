@@ -42,6 +42,8 @@ const REPLAY_TEXT = {
   time: "Jump to seconds",
   timeline: "Replay position",
   inputs: "Recorded inputs",
+  late: "{key} +{ms} ms",
+  afterHit: "Jump to input after the final hit",
   directions: { left: "←", up: "↑", down: "↓", right: "→" },
   marker: "Phase {phase}",
   inspect: "Inspect",

@@ -30,14 +30,14 @@ function replayPanel(){
     '<button data-cmd="import">'+icon('expand')+t.import+'</button></div>'+
     '<div id="archiveStatus" role="status">'+(library.temporary?t.temporary:'')+'</div>';
   const buttons=rows.map(({tape:r,date,id})=>{
-    const compatible=Replay.compatible(r.simulation,NOVA_SIM)&&r.format===1;
+    const compatible=Replay.compatible(r.simulation,NOVA_SIM)&&Recording.supports(r.format);
     const state=r.initial.practice||r.commands.some(c=>c[1]==='takeControl')?'practice':r.end.state;
     const mode=r.initial.mode?menu.modes[r.initial.mode]+' · ':'';
     const label=compatible?t.state[state]||t.state.other:t.older;
     const name=developer||progress.has(r.initial.boss,'story')?bossName(r.initial.boss):menu.unknown;
     const when=new Date(date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
     return '<button class="runRow" data-cmd="'+(compatible?'watch/':'download/')+id+'">'+icon(compatible?'play':'save')+
-      '<span>'+name+'<small>'+when+'</small></span><span>'+replayTime(r.ticks)+'<small>'+mode+label+'</small></span></button>';
+      '<span>'+name+'<small>'+when+'</small></span><span>'+replayTime(Replay.duration(r))+'<small>'+mode+label+'</small></span></button>';
   }).join('');
   return {body:body+(rows.length?'':'<p>'+t.empty+'</p>'),buttons:buttons+menuButton('back',menu.back,'back')};
 }
@@ -96,8 +96,9 @@ async function openReview(tape,entry,imported=false){
   const boss=BOSSES[tape.initial.boss];
   art.load(boss);
   const screen=new boss.View({...art,motion:new PilotMotion(art.pilot)});
+  const late=reader.afterHit.filter(e=>e.name!=='move').map(({tick,ms,name})=>({type:'late',tick,ms,action:name}));
   review={from,choice,tape,entry,reader,screen,playing:false,speed:1,bank:0,
-    start:0,end:tape.ticks,lead:0,loop:false,hitboxes:false,events:reader.log.events};
+    start:0,end:reader.duration,lead:0,loop:false,hitboxes:false,late,events:reader.log.events.concat(late)};
   player.screenChanged();
   ui='watch';
   screenMusic.set(null);
@@ -109,7 +110,7 @@ async function openReview(tape,entry,imported=false){
   $('game').classList.add('watching');
   $('review').hidden=false;
   reviewControls();
-  seekReview(from==='library'?0:tape.ticks);
+  seekReview(from==='library'?0:reader.duration);
   $('watchPlay').focus({preventScroll:true});
 }
 function exitReview(){
@@ -174,7 +175,7 @@ function takeOver(){
 }
 function watchPlay(on){
   const r=review;
-  if(on&&r.reader.duel.tick>=r.tape.ticks)seekReview(r.loop?loopStart():0);
+  if(on&&r.reader.tick>=r.reader.duration)seekReview(r.loop?loopStart():0);
   r.playing=on;r.bank=0;
   audioEngine.rate=r.speed;
   audioEngine.playing=on;
@@ -213,18 +214,21 @@ function reviewFrame(delta){
   r.bank+=delta*r.speed;
   while(r.bank>=RULES.step){
     r.bank-=RULES.step;
-    if(r.loop&&r.reader.duel.tick>=r.end){
+    if(r.loop&&r.reader.tick>=r.end){
       seekReview(loopStart());watchPlay(true);break;
     }
     if(!r.reader.step()){watchPlay(false);break}
     const d=r.reader.duel;
-    if(!d.held)r.screen.advance(RULES.step,d);
+    if(!d.held&&!r.reader.extra)r.screen.advance(RULES.step,d);
   }
   audioEngine.sync(r.reader.duel);
   drawReview();
 }
 function replayKeyLabel(name){
   return !prompts.pad&&name==='roll'?HUD.actions.roll:prompts.keys[name];
+}
+function lateLabel(e){
+  return formatText(REPLAY_TEXT.late,{key:replayKeyLabel(e.action),ms:e.ms});
 }
 function refreshReviewPrompts(){
   for(const key of review.keycaps){
@@ -258,7 +262,7 @@ function drawReplayKeys(r){
   }
 }
 function reviewControls(){
-  const r=review,t=replayText,total=r.tape.ticks;
+  const r=review,t=replayText,total=r.reader.duration;
   const btn=(id,label,content=label)=>'<button id="'+id+'" type="button" aria-label="'+label+'" title="'+label+'">'+content+'</button>';
   const duration=replayTime(total);
   const marker=(tick,label,kind)=>'<i class="'+kind+'" title="'+label+'" style="left:'+100*tick/(total||1)+'%"></i>';
@@ -267,7 +271,7 @@ function reviewControls(){
   const pinned=r.entry?.pinned;
   $('review').innerHTML='<div class="watchHead">'+btn('watchBack',menu.back,icon('back'))+
     '<strong>'+bossName(r.tape.initial.boss)+(r.tape.initial.mode?' · '+menu.modes[r.tape.initial.mode]:'')+'</strong><span id="reviewStatus" role="status">'+(library.temporary?t.temporary:'')+'</span>'+
-    (developer?btn('inspect',t.inspect):'')+btn('keep',pinned?t.remove:t.save)+btn('export',t.export)+'</div>'+
+    btn('latePress',t.afterHit,'')+(developer?btn('inspect',t.inspect):'')+btn('keep',pinned?t.remove:t.save)+btn('export',t.export)+'</div>'+
     '<div class="watchControls"><div class="rail"><span id="watchTime"></span><div class="track">'+markers+
     '<input aria-label="'+t.timeline+'" id="scrub" type="range" min="0" max="'+total+'" value="0"></div><span>'+duration+'</span></div>'+
     replayKeys()+'<div class="watchButtons">'+btn('rewind',t.rewind)+btn('prevHit',t.previousHit,t.previousSymbol)+btn('prevTick',t.previousTick,t.minusTick)+
@@ -279,12 +283,13 @@ function reviewControls(){
   r.keycaps=$('review').querySelectorAll('.replayKeys kbd');
   $('watchBack').onclick=exitReview;
   $('watchPlay').onclick=()=>watchPlay(!r.playing);
-  const jump=n=>seekReview(r.reader.duel.tick+n);
+  const jump=n=>seekReview(r.reader.tick+n);
   $('prevTick').onclick=()=>jump(-1);
   $('nextTick').onclick=()=>jump(1);
   $('rewind').onclick=()=>jump(-600);
-  $('prevHit').onclick=()=>seekReview(r.tape.hits.findLast(([n])=>n<r.reader.duel.tick)?.[0]??0);
-  $('nextHit').onclick=()=>seekReview(r.tape.hits.find(([n])=>n>r.reader.duel.tick)?.[0]??total);
+  $('prevHit').onclick=()=>seekReview(r.tape.hits.findLast(([n])=>n<r.reader.tick)?.[0]??0);
+  $('nextHit').onclick=()=>seekReview(r.tape.hits.find(([n])=>n>r.reader.tick)?.[0]??total);
+  $('latePress').onclick=()=>seekReview(r.late.findLast(e=>e.tick<=r.reader.tick)?.tick);
   $('scrub').oninput=e=>{r.pending=e.target.valueAsNumber};
   $('scrub').onchange=e=>{r.pending=null;seekReview(e.target.valueAsNumber)};
   $('jump').onchange=e=>seekReview(Math.round(e.target.valueAsNumber*120));
@@ -310,12 +315,15 @@ function reviewControls(){
   if(developer)bindAnalysis();
 }
 function drawReview(){
-  const r=review,d=r.reader.duel;
+  const r=review,d=r.reader.duel,tick=r.reader.tick;
   r.screen.paint(d);
   drawReplayKeys(r);
-  $('watchTime').textContent=replayTime(d.tick);
-  $('scrub').value=d.tick;
-  if(document.activeElement!==$('jump'))$('jump').value=(d.tick/120).toFixed(3);
+  const late=r.late.findLast(e=>e.tick<=tick);
+  $('latePress').hidden=!late;
+  if(late)$('latePress').textContent=lateLabel(late);
+  $('watchTime').textContent=replayTime(tick);
+  $('scrub').value=tick;
+  if(document.activeElement!==$('jump'))$('jump').value=(tick/120).toFixed(3);
   $('takeOver').disabled=['lost','dying','won'].includes(d.state);
   if(developer){$('branchHP').disabled=d.state!=='fight';drawAnalysis(r,d)}
 }
