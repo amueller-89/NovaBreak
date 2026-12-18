@@ -119,11 +119,11 @@ Click the sword hilt, choose **Settings → Patterns**, then select a boss. All 
 
 Phase one opens with two Crossings before any Rings appear. Move up to the middle track, then back down to the bottom track. Each Crossing lasts two seconds. Listen for the two clacks that count you into the first Run.
 
-Tap **J J ·** six times in a row at 90 BPM. Each count lasts a third of a second. Tap on the kick, tap on the snare, then rest. The rail clacks mark both taps even with music off. Watch the cyan rings meet the four markers around your pilot. The note strip turns gold for a perfect parry and cyan for a regular parry.
+Tap **J J ·** in phase one and **J K ·** in Switchback. Each Run repeats the pair six times at 90 BPM. Parry on the kick, answer the snare, then rest for one count (⅓ s). Use J for cyan rings and K for gold rings with inward arrows. The rail clacks mark both taps even with music off.
 
-While parrying, use W or S to move to the cyan track before the other two light up. Press Space while moving up or down to roll one lane (130 units) in 200 ms. You can parry in the middle of the roll. A roll alone cannot block a ring.
+Use W or S to reach the cyan track. Press Space while moving up or down to roll one lane (130 units) in 200 ms. Both J and K work mid-roll. A roll alone cannot block a ring.
 
-The clear track changes three times per run in phase one and five times in Switchback. After two runs, dodge or parry three ordinary fans, then redirect the headlight in phase one or vault the spikes in phase two.
+Phase one has three Crossings per Run. Switchback has four, including a move between the outer tracks and a fakeout. When the cyan track jumps and its edges flash, you have one second to reach its new position. After two Runs, dodge or parry three Fans, then redirect the headlight in phase one or vault the spikes in Switchback.
 
 ## Dead Air, the Pirate Broadcaster
 

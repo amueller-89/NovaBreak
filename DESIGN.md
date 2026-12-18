@@ -42,7 +42,7 @@ Make the fight feel like a duet. Play one eight-count Call. Fold the wings for t
 
 ### [Redline](design/redline.md)
 
-Let Redline loom over the pilot, then teach the cyan track with two Crossings before the first Run. Give each hand its own job. Tap `J J ·` in long, steady runs while steering to the cyan track. One directional roll travels exactly one lane and still allows parries. The rail clacks carry the pulse. Phase two changes lanes more often.
+Let Redline loom over the pilot, then teach the cyan track with two Crossings before the first Run. Give each hand its own job. Tap `J J ·` while steering to the cyan track. Switchback keeps the same rail clacks and changes the answer to `J K ·`. Both inputs work during a one-lane roll. Give players time to cross both lanes and a full second to follow the final cyan track after a fakeout.
 
 **Playtest question** — Can the player read the next safe track without losing the beat?
 
