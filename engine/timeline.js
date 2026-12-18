@@ -3,6 +3,7 @@
 // cinematic or Snap. A command at tick N precedes step N+1. A paused menu
 // does not advance the simulation. Playback never touches browser storage.
 class Timeline{
+  static versions=typeof module==='undefined'?ReplayVersions:require('./replay-versions.js');
   constructor({build,simulation=build,record=false,inspect=false,index=false}={}){
     if(record&&!build)throw Error('Recording needs a build identifier');
     this.simulation=simulation;
@@ -43,13 +44,10 @@ class Timeline{
       this.snapshots=this.snapshots.filter(s=>s.boundary||s.state.tick%this.stride===0);
     }
   }
-  static predatesLives(simulation){
-    return simulation==='3fcf9e0f76ad0c7da87fd281'||simulation==='a92a101fe293b80c36407ac2';
-  }
   stateDigest(state){
     // Historical checkpoints omitted the lives setting. Keep full modern
     // snapshots for seeking and include non-default lives on new branches.
-    if(Timeline.predatesLives(this.simulation)&&state.tuning.lives===2){
+    if(Timeline.versions.rulesFor(this.simulation).omitDefaultLives&&state.tuning.lives===2){
       const {lives,...tuning}=state.tuning;
       return Timeline.digest({...state,tuning});
     }

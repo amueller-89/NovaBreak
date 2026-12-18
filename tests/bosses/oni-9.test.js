@@ -122,7 +122,7 @@ test('Oni-9 waits for Twin Spirals and preserves the old recall on replay seek a
   class Previous extends PatternDuel{static recallOniShots=true}
   for(const Game of [PatternDuel,Previous]){
     const legacy=Game===Previous;
-    const timeline=new Timeline({record:true,build:'test',simulation:legacy?Replay.beforeOniWait:simulation});
+    const timeline=new Timeline({record:true,build:'test',simulation:legacy?'26c5521f5c1fb41e79f49d4e':simulation});
     const d=new Game(undefined,{boss:'oni',mode:'standard',retry:true,seed:2102392865,infiniteHealth:true,timeline});
     const due=d.events.find(e=>e.type==='rhythm').time;
     for(let i=0;d.t+tick<due&&i<10/tick;i++)d.step(tick);

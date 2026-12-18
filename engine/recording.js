@@ -13,14 +13,14 @@ const Recording={
     const int=(n,max=0xffffffff)=>Number.isInteger(n)&&n>=0&&n<=max;
     const fields=(o,keys)=>check(o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.split(' ').length&&keys.split(' ').every(k=>Object.hasOwn(o,k)));
-    const log=typeof module==='undefined'?Timeline:require('./timeline.js');
+    const reader=typeof module==='undefined'?Replay:require('./replay.js');
+    if(t?.format!==1||!reader.compatible(t.simulation,simulation))throw Error('version');
+    const rules=reader.versions.rulesFor(t.simulation);
     const settings=o=>{
-      if(log.predatesLives(t?.simulation)&&o&&!Object.hasOwn(o,'lives'))o={...o,lives:2};
+      if(rules.omitDefaultLives&&o&&!Object.hasOwn(o,'lives'))o={...o,lives:2};
       fields(o,Object.keys(tuning).join(' '));
       for(const [k,[,min,max,step]] of Object.entries(tuning))check(Number.isFinite(o[k])&&o[k]>=min&&o[k]<=max&&o[k]%step===0);
     };
-    const reader=typeof module==='undefined'?Replay:require('./replay.js');
-    if(t?.format!==1||!reader.compatible(t.simulation,simulation))throw Error('version');
     fields(t,'format simulation decisions checks final build initial commands hits ticks end');
     check(typeof t.build==='string'&&t.build.length<=80&&int(t.final));
     if(!int(t.ticks,this.maxTicks))throw Error('size');
@@ -28,8 +28,7 @@ const Recording={
     const custom=Object.hasOwn(init,'pattern');
     const builtIn=Object.hasOwn(init,'mode');
     fields(init,'seed boss phase practice retry infiniteHealth tuning'+(custom?' pattern':builtIn?' mode profileVersion':''));
-    if(builtIn)check([simulation,reader.publicModesSim,reader.spaceRollSim,reader.beforeVesperLead,reader.beforeStandardBurns,
-      reader.beforeOniMix,reader.beforeColorCheck,reader.beforeVesperWings,reader.beforeSwitchback,reader.beforeOniWait].includes(t.simulation)&&
+    if(builtIn)check(rules.publicModes&&
       ['standard','story'].includes(init.mode)&&int(init.profileVersion));
     if(custom){
       check(init.practice===true);

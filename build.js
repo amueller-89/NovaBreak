@@ -11,11 +11,11 @@ const scripts=[
   'text/patterns.js','text/replay.js','text/menus.js','text/controller.js','text/how-to-play.js','text/results.js','text/practice.js','text/combat.js','text/bosses.js',
   'engine/text.js','engine/keyboard.js','engine/gamepad.js','engine/storage.js',
   'engine/rules.js','engine/registry.js',...forBosses('attacks'),...forBosses('boss'),
-  'engine/random.js','engine/input.js','engine/timeline.js','engine/replay.js','engine/recording.js','engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
+  'engine/random.js','engine/input.js','engine/replay-versions.js','engine/timeline.js','engine/replay.js','engine/recording.js','engine/pilot.js','engine/projectiles.js','engine/rhythm.js','engine/cinematic.js',
   'engine/duel.js','engine/scores.js','engine/patterns.js',...forBosses('patterns'),'engine/pattern-duel.js',
   'assets/screen-tracks.js','assets/solar-crown.js','engine/screen-music.js','engine/audio.js','assets/dust-devil.js',...forBosses('audio'),'engine/pilot-motion.js','engine/effects.js','engine/arena.js',
   ...forBosses('motion'),...forBosses('view'),'dev/tuning.js','dev/practice.js',
-  'dev/library.js','dev/analysis.js','dev/review.js','dev/release.js','dev/pattern-library.js','dev/pattern-editor.js','dev/release-panel.js','controls.js','game.js'
+  'dev/library.js','dev/analysis.js','dev/review.js','dev/release.js','dev/pattern-library.js','dev/pattern-editor.js','dev/release-panel.js','controls.js','menus.js','game.js'
 ];
 const tags=scripts.map(file=>'<script src="'+file+'?v='+hash(file)+'"></script>');
 const buildId=createHash('sha256').update(tags.join('\n')).digest('hex').slice(0,16);

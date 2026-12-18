@@ -2,87 +2,47 @@
 // A checkpoint is the state after N steps, before commands at tick N.
 // The endpoint also includes commands issued since the final step.
 const ReplayLog=typeof module==='undefined'?Timeline:require('./timeline.js');
-// Keep original health and K rules through playback, seek and takeover.
-const fixedOrderSim='eb8aad8a69097d7520469279';
-const priorHealth='d289fc2ef7e936706683ae3c';
-function historicalRules(Base,priorK){
+// Bind legacy behavior to this reader only. Restore the same subclass when
+// seeking so takeovers inherit the original rules without changing live play.
+function playbackClass(initial,rules){
+  const patterned=initial.pattern||initial.mode;
+  const Base=patterned?(typeof module==='undefined'?PatternDuel:require('./pattern-duel.js')):
+    (typeof module==='undefined'?Duel:require('./duel.js').Duel);
+  const oni=initial.boss==='oni'&&rules.recallOniShots;
+  const vesper=initial.boss==='vesper'&&rules.fixedWings;
+  const burns=initial.mode==='standard'&&rules.standardDodge;
+  if(!oni&&!vesper&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown)return Base;
   return class extends Base{
+    static recallOniShots=oni;
+    static authoredVesperWings=vesper;
+    static standardDodge=burns||Base.standardDodge;
+    static restore(snapshot,emit){
+      return Object.setPrototypeOf(super.restore(snapshot,emit),this.prototype);
+    }
+    phaseStart(...args){
+      super.phaseStart(...args);
+      if(vesper&&rules.skipVesperLead)this.t=0;
+    }
     resolveTuning(values){
       const t=super.resolveTuning(values);
-      if(!this.practice||values?.lives===undefined)t.lives=2;
+      if(rules.twoHearts&&(!this.practice||values?.lives===undefined))t.lives=2;
       return t;
     }
     counter(kind,damage){
       const remaining=this.p.cd.redirect;
       super.counter(kind,damage);
-      if(priorK&&kind==='redirect')this.p.cd.redirect=remaining;
-    }
-    static restore(snapshot,emit){
-      return Object.setPrototypeOf(super.restore(snapshot,emit),this.prototype);
+      if(rules.keepRedirectCooldown&&kind==='redirect')this.p.cd.redirect=remaining;
     }
   };
 }
 class Replay{
-  static publicModesSim='80d94b6ae29538b28e9231e7';
-  static spaceRollSim='9a2971c4f96101ce9d279689';
-  static beforeVesperLead='da62aaa1a0bd0e3d08d183b1';
-  static beforeStandardBurns='d7c9ea4b5a7947c3111053e3';
-  static beforeOniMix='8031c78449ecae7d6097a0a9';
-  static beforeColorCheck='5e8575008dbfadcf5cac9318';
-  static beforeVesperWings='ed01f995d753f4473925a75c';
-  static beforeSwitchback='a6dfcdad471ddfabd03df494';
-  static beforeOniWait='26c5521f5c1fb41e79f49d4e';
-  static compatible(recorded,current){
-    const {publicModesSim}=Replay;
-    if(current==='1ceb6b61f80f785f2424b868'&&recorded!==current)current=Replay.beforeOniWait;
-    if(current===Replay.beforeOniWait&&recorded!==current)current=Replay.beforeSwitchback;
-    if(current===Replay.beforeSwitchback&&recorded!==current)current=Replay.beforeVesperWings;
-    if(current===Replay.beforeVesperWings&&recorded!==current)current=Replay.beforeColorCheck;
-    if(current===Replay.beforeColorCheck&&recorded!==current)current=Replay.beforeOniMix;
-    if(current===Replay.beforeOniMix&&recorded!==current)current=Replay.beforeStandardBurns;
-    if(current===Replay.beforeStandardBurns&&recorded!==current)current=Replay.beforeVesperLead;
-    if(current===Replay.beforeVesperLead&&recorded!==current)current=Replay.spaceRollSim;
-    if(current===Replay.spaceRollSim&&recorded!==current)current=publicModesSim;
-    return !!current&&(recorded===current||
-      (current===publicModesSim&&recorded===fixedOrderSim)||
-      ([publicModesSim,fixedOrderSim].includes(current)&&(recorded===priorHealth||ReplayLog.predatesLives(recorded)))||
-      (current===priorHealth&&ReplayLog.predatesLives(recorded))||
-      (recorded==='3fcf9e0f76ad0c7da87fd281'&&current==='a92a101fe293b80c36407ac2'));
-  }
+  static versions=ReplayLog.versions;
+  static compatible(recorded,current){return Replay.versions.compatible(recorded,current)}
   constructor(tape,simulation,{emit=()=>{},inspect=false,defer=false}={}){
     if(!Replay.compatible(tape.simulation,simulation))throw Error('Replay build mismatch');
     if(!Number.isSafeInteger(tape.ticks)||tape.ticks<0)throw Error('Invalid recording length');
     this.tape=tape;
-    this.Simulation=typeof module==='undefined'?Duel:require('./duel.js').Duel;
-    if(tape.initial.pattern||tape.initial.mode)this.Simulation=typeof module==='undefined'?PatternDuel:require('./pattern-duel.js');
-    if(tape.initial.boss==='oni'&&Replay.compatible(tape.simulation,Replay.beforeOniWait)){
-      this.Simulation=class extends this.Simulation{
-        static recallOniShots=true;
-        static restore(snapshot,emit){
-          return Object.setPrototypeOf(super.restore(snapshot,emit),this.prototype);
-        }
-      };
-    }
-    if(tape.initial.mode==='standard'&&Replay.compatible(tape.simulation,Replay.beforeStandardBurns)){
-      this.Simulation=class extends this.Simulation{
-        static standardDodge=15;
-      };
-    }
-    if(tape.initial.boss==='vesper'&&Replay.compatible(tape.simulation,Replay.beforeVesperWings)){
-      const skipLead=Replay.compatible(tape.simulation,Replay.beforeVesperLead);
-      this.Simulation=class extends this.Simulation{
-        static authoredVesperWings=true;
-        static restore(snapshot,emit){
-          return Object.setPrototypeOf(super.restore(snapshot,emit),this.prototype);
-        }
-        phaseStart(...args){
-          super.phaseStart(...args);
-          if(skipLead)this.t=0;
-        }
-      };
-    }
-    if(tape.simulation===priorHealth||ReplayLog.predatesLives(tape.simulation))
-      this.Simulation=historicalRules(this.Simulation,tape.simulation==='3fcf9e0f76ad0c7da87fd281');
+    this.Simulation=playbackClass(tape.initial,Replay.versions.rulesFor(tape.simulation));
     this.log=new ReplayLog({index:true,inspect,simulation:tape.simulation});
     this.next=0;
     this.verified={hits:0,decisions:0};

@@ -6,11 +6,22 @@ const Replay=require('../engine/replay.js');
 const Recording=require('../engine/recording.js');
 const sim=require('./version.js')();
 const modes=process.argv.slice(2);
+const recordings=fs.readdirSync('tests/fixtures',{recursive:true})
+  .filter(file=>file.endsWith('.nbr')).map(file=>fs.readFileSync('tests/fixtures/'+file,'utf8'));
 const wins={};
 browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   page.on('pageerror',console.error);
   page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
   page.setDefaultTimeout(4500);
+  const verified=await page.evaluate(files=>files.map(text=>{
+    const tape=Recording.parse(text,NOVA_SIM);
+    const reader=new Replay(tape,NOVA_SIM);
+    reader.seek(Math.floor(tape.ticks/2));
+    reader.scan(tape.ticks);
+    return tape.simulation;
+  }),recordings);
+  assert.deepEqual(new Set(verified),new Set(Replay.versions.ids));
+  console.log(mode,verified.length,'recordings verified through seek');
   const click=selector=>page.locator(selector).click();
   const cmd=name=>click('[data-cmd="'+name+'"]:visible');
   const screenshot=name=>page.screenshot({path:dir+'/'+mode+'-'+name+'.png'});
