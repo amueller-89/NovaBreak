@@ -11,7 +11,8 @@ Use these terms across all threads. J, K and L are design shorthand for Xbox LB,
 | **Ring** | Closing cyan circle. Tap J on the beat. |
 | **K** | Gold attack that calls for a redirect. |
 | **L** | Violet spike wave that calls for a vault. |
-| **Roll** | Press Space or Xbox A while moving, or use Roll on touch. Pass through ordinary danger or change tracks on Redline. |
+| **Spot dodge** | Press Space, Xbox A or touch Roll with no direction to dodge in place. |
+| **Roll** | Hold a direction when dodging or choose one within the first four frames at 60 FPS. Pass through ordinary danger or change tracks on Redline. |
 | **Core** | The pilot’s hitbox. |
 | **Whiff** | Missed parry. |
 | **Lockout** | Recovery after a Whiff. |

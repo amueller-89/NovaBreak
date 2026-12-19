@@ -42,7 +42,7 @@ Only Standard uses the leaderboard. Old `.story` score keys remain read-only. St
 
 ### Keyboard rolls
 
-Space rolls immediately in a held direction. From neutral, protection and cooldown start on the press. Allow four simulation ticks for movement input before using the pilot’s facing. Travel ends on the original tick, including Redline’s one-lane roll. A fourth `true` argument on a neutral roll press records this grace period. Earlier recordings and the touch button keep their immediate direction. Check with `node tools/roll-check.js`.
+Space, Xbox A and touch Roll launch immediately with a held direction. A neutral press records a fourth `true` argument and starts a spot dodge. Spin, protection and cooldown begin on the press. Movement sampled after up to eight neutral simulation ticks (four frames at 60 FPS) launches a full roll. Only travel speeds up, including Redline’s one-lane roll. Later input leaves the dodge stationary. Historical playback retains the four-tick facing fallback and delayed spin. Unflagged roll commands keep their immediate launch. Check with `node tools/roll-check.js`.
 
 ### Release files
 

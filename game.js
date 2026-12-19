@@ -41,7 +41,8 @@ let board=boards.oni,justUnlocked=null;
 let lastInitials=board.lastName(RESULTS.startingLetters);
 let result=null,saved=null,letter=0,initials=lastInitials,enteringLoss=false;
 let run={};
-const keys=new Set(),rollGesture=new KeyboardRoll();
+const keys=new Set();
+let rollTap=null;
 let ui='title',backTo='title',duel,attempt=0,selected=0,choices=[],endDelay=0;
 let moveId=null,ox=0,oy=0,ax=0,ay=0;
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -117,7 +118,7 @@ $('hilt').addEventListener('click',()=>{
 });
 options();
 function resetInput(preserve=false){
-  rollGesture.reset();
+  rollTap=null;
   keys.clear();moveId=null;ax=ay=0;
   if(!preserve&&duel?.state!=='lost')duel?.clearBuffer();
   $('stick').hidden=true;
@@ -400,12 +401,10 @@ document.addEventListener('keydown',e=>{
   if(ui==='fight') {
     const lost=duel.state==='lost';
     if((endDelay&&!lost)||duel.releaseNameplate())return;
-    const roll=(duel.state==='fight'||lost)&&!duel.held&&!duel.leadTicks&&
-      rollGesture.down(key,e.timeStamp,keys,duel.p.rollAim);
     keys.add(key);
-    if(key==='Space'){
-      pressRoll();
-    }else if(roll)action('roll',roll);
+    // Keep a direction tapped and released between two movement samples.
+    if(!lost&&duel.p.rollAim&&!rollTap&&menuDirections[key])rollTap=move();
+    if(key==='Space')pressRoll();
     else if(bindings[key])action(bindings[key]);
   } else if(key==='Enter'||key==='Space'){
     const focused=document.activeElement;
@@ -426,7 +425,7 @@ window.addEventListener('blur',suspendControls);
 window.addEventListener('resize',()=>{if(review)drawReview();else if(duel)view.paint(duel)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendControls()});
 function pressRoll(){
-  rollGesture.reset();
+  rollTap=null;
   if(duel.state==='lost')return action('roll');
   const [x,y]=move(true);
   duel.press('roll',x,y,!x&&!y);
@@ -434,7 +433,7 @@ function pressRoll(){
 function move(rolling=false){
   if(prompts.pad){
     // Stick deflection controls walking speed. Roll distance stays constant,
-    // including the four ticks for aiming a roll pressed from neutral.
+    // including when a spot dodge becomes a roll.
     const {x,y}=player;
     const length=rolling||duel.p.rollAim||duel.buffer?.name==='roll'?Math.hypot(x,y):0;
     return length?[x/length,y/length]:[x,y];
@@ -442,16 +441,17 @@ function move(rolling=false){
   const held=(a,b)=>Number(keys.has(a)||keys.has(b));
   return [ax+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),ay+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')];
 }
-function action(name,direction){
+function action(name){
   if(duel.state==='lost'){
     duel.timeline?.observeLoss(performance.now(),name);
     return;
   }
-  duel.press(name,...(direction||move()));
+  duel.press(name,...move());
 }
 $('field').addEventListener('pointerdown',e=>{
   if(ui!=='fight'||frozen||e.target.closest('#transport'))return;
   if(duel.releaseNameplate())return;
+  if(e.target.dataset.action==='roll')return pressRoll();
   if(e.target.dataset.action){action(e.target.dataset.action);return}
   if(e.pointerType==='mouse') {action('parry');return}
   moveId=e.pointerId;
@@ -485,10 +485,9 @@ function frame(now){
     while(bank>=RULES.step) {
       bank-=RULES.step;
       if(!endDelay&&!['won','lost'].includes(duel.state)){
-        if(rollGesture.aim&&duel.p.rollAim&&!mx&&!my)duel.step(RULES.step,...rollGesture.aim);
+        if(rollTap&&duel.p.rollAim&&!mx&&!my)duel.step(RULES.step,...rollTap);
         else duel.step(RULES.step,mx,my);
-        rollGesture.aim=null;
-        if(duel.state!=='lost'&&(duel.state!=='fight'||duel.held))rollGesture.reset();
+        rollTap=null;
         if(run.editor){
           editor.observe(duel);
           if(duel.completed&&duel.pattern.scope!=='full'){bank=0;break}

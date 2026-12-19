@@ -18,7 +18,15 @@ const DuelInput={
       this.p.vx=x/scale;this.p.vy=y/scale;
     }
     if(!this.tryAction(name))return false;
-    if(this.buffer.aim&&!x&&!y)this.p.rollAim=true;
+    if(this.buffer.aim&&!x&&!y){
+      const p=this.p;
+      p.rollAim=true;
+      if(!this.constructor.legacyRoll){
+        const r=p.railRoll||p;
+        r.dx=r.dy=0;
+        r.spin={direction:p.face||1,duration:r.duration};
+      }
+    }
     this.buffer=null;
     return true;
   },

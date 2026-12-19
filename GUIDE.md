@@ -149,13 +149,15 @@ Press a button on an Xbox controller to switch prompts. The first active control
 | --- | --- | --- |
 | Left stick or D-pad | WASD or arrows | Move |
 | LB | J or click in arena | Parry one cyan shot or one closing ring per press |
-| A | Space | Roll in your movement direction |
+| A | Space | Dodge in place or roll in your movement direction |
 | B | K | Redirect a gold beam or answer a gold note when the marks flash white |
 | Y | L | Clear the descending violet spikes when the arrows flash white |
 | Menu | Esc or P | Pause or resume |
 | X | R | Retry from pause or results |
 | A / B | Enter / Esc | Confirm / back in menus |
 | — | M / F | Mute / fullscreen |
+
+With no direction held, Space or Xbox A starts a spot dodge. Choose a direction within four frames at 60 FPS (about 67 ms) to turn it into a full roll. The spin and protection start immediately. A held direction starts travel right away. Rings still require J.
 
 Use the left stick or D-pad to navigate menus and edit initials. In the replay library, left and right select Recent and Saved. In Review, press Menu to play or pause, X to rewind five seconds, LB or RB to jump between hits and Y to take control. With Play selected, left and right step one tick. In Review and Tuning, up and down move between controls, left and right adjust values, and A activates the selected button.
 
@@ -201,6 +203,6 @@ Open [How to Play](text/how-to-play.js) or find another screen in the [text dire
 | Redline | 340 | 515 |
 | Dead Air | 320 | 465 |
 
-Standard gives J a 170 ms window and 460 ms Lockout from the press on a Whiff. Story Mode gives 210 ms and 340 ms respectively. A regular J deals 7 damage and a perfect J deals 11. For an Orb, the distance from the pilot’s center to the Orb’s near edge at the catch determines the result. Up to 26 px is perfect and over 26 through 42 px is regular. K and L each deal 20. Both specials are active for 220 ms. Roll grants 245 ms of invulnerability against ordinary attacks and takes 760 ms to recharge.
+Standard gives J a 170 ms window and 460 ms Lockout from the press on a Whiff. Story Mode gives 210 ms and 340 ms respectively. A regular J deals 7 damage and a perfect J deals 11. For an Orb, the distance from the pilot’s center to the Orb’s near edge at the catch determines the result. Up to 26 px is perfect and over 26 through 42 px is regular. K and L each deal 20. Both specials are active for 220 ms. A spot dodge or roll protects against ordinary attacks for 30 simulation ticks (250 ms) and takes 92 ticks (about 767 ms) to recharge from the press. Redline uses a 24-tick roll with protection through tick 23.
 
 Oni-9's Ring sequences use eighth notes at 132 BPM. Vesper uses eighth notes at 120 BPM. For a Ring on any boss, J within ±38 ms of the beat is perfect. The rest of the J window is regular, up to ±85 ms in Standard and ±105 ms in Story Mode. The clock keeps running through hits and counters. A missed ring costs one heart and gives 320 ms of protection to recover.

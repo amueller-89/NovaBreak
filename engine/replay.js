@@ -11,8 +11,9 @@ function playbackClass(initial,rules){
   const oni=initial.boss==='oni'&&(rules.recallOniShots||rules.legacyOniFans);
   const vesper=initial.boss==='vesper'&&rules.fixedWings;
   const burns=initial.mode==='standard'&&rules.standardDodge;
-  if(!oni&&!vesper&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore)return Base;
+  if(!oni&&!vesper&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore&&!rules.legacyRoll)return Base;
   return class extends Base{
+    static legacyRoll=rules.legacyRoll;
     static recallOniShots=rules.recallOniShots;
     static legacyOniFans=rules.legacyOniFans;
     static authoredVesperWings=vesper;

@@ -65,17 +65,19 @@ const Pilot={
     this.returns.push({x:p.x,y:p.y,kind,damage:Math.round(damage*this.tuning.damage/100)});
     this.emit('counter',{x:p.x,y:p.y,kind,beat:!!(this.rhythm||this.stage),combo:this.stage?.combo,train:this.rhythm?.train});
   },
-  // Neutral Space starts protection and cooldown on the press. Wait up to
-  // four ticks for a direction, keeping the original endpoint and end tick.
+  // A neutral dodge can launch through tick eight (four 60 Hz frames).
+  // Only travel accelerates. Older tapes auto-launch forward after tick four.
   aimRoll(dt){
     const p=this.p,r=p.railRoll||p;
-    if(!p.vx&&!p.vy&&r.duration-r.left<4*dt-1e-8){
+    const legacy=this.constructor.legacyRoll;
+    if(!p.vx&&!p.vy&&r.duration-r.left<(legacy?4:8)*dt-1e-8){
       if(p.railRoll)r.left-=dt;
       return false;
     }
     delete p.rollAim;
+    if(!legacy&&!p.vx&&!p.vy)return true;
     if(p.railRoll){
-      p.railRoll={...this.stage.roll(p),duration:r.left,left:r.left};
+      p.railRoll={...r,...this.stage.roll(p),duration:r.left,left:r.left};
     }else{
       p.dx=p.vx||(!p.vy?p.face:0);
       p.dy=p.vy;
@@ -95,7 +97,10 @@ const Pilot={
     let speed=roll?720:284*this.tuning.move/100;
     if(roll&&p.rollTravel){
       speed*=Math.ceil(p.duration/dt)/Math.ceil(p.rollTravel/dt);
-      if(p.left<=dt)delete p.rollTravel;
+    }
+    if(roll&&p.left<=dt){
+      delete p.rollTravel;
+      delete p.spin;
     }
     if(p.railRoll)return this.stage.moveRoll(p,dt);
     p.x=pilotClamp(p.x+dt*speed*(roll?p.dx:p.vx),38,1242);

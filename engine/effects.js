@@ -71,6 +71,9 @@ class Effects{
     this.effects=this.effects.filter(a=>a.life>0);
   }
   rotation(p){
+    // Keep the spin clock and direction from the press even on a late turn.
+    const r=p.railRoll||p;
+    if(r.spin&&(p.railRoll||p.action==='roll'))return (1-r.left/r.spin.duration)*TAU*r.spin.direction;
     if(p.rollAim)return 0;
     if(p.railRoll)return (1-p.railRoll.left/p.railRoll.duration)*TAU*Math.sign(p.railRoll.dy||p.railRoll.dx);
     return p.action==='roll'?(1-p.left/(p.rollTravel||RULES.duration.roll))*TAU*Math.sign(p.dx||1):p.vx*.2;

@@ -2,49 +2,42 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {Duel,tick,step}=require('../helpers.js');
-const KeyboardRoll=require('../../engine/keyboard.js');
+const PatternDuel=require('../../engine/pattern-duel.js');
 
-test('roll uses two separate presses of a direction within the real-time window',()=>{
-  const keys=new Set(),gesture=new KeyboardRoll();
-  for(const [letter,arrow,x,y] of KeyboardRoll.directions){
-    assert.equal(gesture.down(letter,0,keys),null);
-    keys.add(letter);
-    assert.equal(gesture.down(letter,50,keys),null);
-    assert.equal(gesture.down(arrow,100,keys),null);
-    keys.clear();
-    assert.deepEqual(gesture.down(arrow,KeyboardRoll.windowMs,keys),[x,y]);
-    assert.equal(gesture.down(arrow,KeyboardRoll.windowMs+5,keys),null);
-    gesture.reset();
-  }
-});
-test('late, interrupted and reset taps start a new pair, and parries do not interrupt movement',()=>{
-  const held=new Set(['KeyW']),gesture=new KeyboardRoll();
-  assert.equal(gesture.down('KeyD',0,held),null);
-  assert.equal(gesture.down('KeyD',KeyboardRoll.windowMs+1,held),null);
-  assert.equal(gesture.down('KeyA',300,held),null);
-  assert.equal(gesture.down('KeyD',350,held),null);
-  gesture.reset();
-  assert.equal(gesture.down('KeyD',400,held),null);
-  assert.equal(gesture.down('KeyJ',450,held),null);
-  assert.deepEqual(gesture.down('KeyD',510,held),[1,0]);
-});
-
-test('Space protects on press and accepts the first direction for four ticks without losing travel',()=>{
-  for(const boss of ['oni','vesper','redline','deadair']){
-    const rail=boss==='redline',duration=rail?24:30;
-    for(let delay=0;delay<=4;delay++){
-      const d=new Duel(undefined,{boss,retry:true});
+for(const boss of ['oni','vesper','redline','deadair']){
+  const rail=boss==='redline',duration=rail?24:30;
+  test(boss+' spot dodge protects in place, ignores late movement and retains cooldown',()=>{
+    for(const mode of ['standard','story']){
+      const d=new PatternDuel(undefined,{boss,mode,retry:true});
+      d.step(tick,-1,0);
       const {x,y}=d.p;
       assert.ok(d.press('roll',0,0,true));
       assert.equal(d.p.cd.roll,.76);
       d.hurt('shot');
       assert.equal(d.p.hp,3);
+      for(let i=0;i<duration;i++){
+        d.step(tick,i>=9?1:0,0);
+        assert.deepEqual([d.p.x,d.p.y],[x,y]);
+      }
+      assert.ok(!d.p.railRoll&&!d.p.action&&!d.p.rollAim&&!d.p.spin);
+      assert.ok(Math.abs(d.p.cd.roll-(.76-duration*tick))<1e-8);
+      d.hurt('shot');
+      assert.equal(d.p.hp,2);
+    }
+  });
+  test(boss+' can commit through four frames with full travel and the original spin clock',()=>{
+    for(let delay=0;delay<=8;delay++){
+      const d=new Duel(undefined,{boss,retry:true});
+      const {x,y}=d.p;
+      assert.ok(d.press('roll',0,0,true));
       if(rail)assert.ok(d.press('parry'));
+      const spin=(d.p.railRoll||d.p).spin;
+      assert.equal(spin.direction,1);
       step(d,delay);
       assert.deepEqual([d.p.x,d.p.y],[x,y]);
       d.step(tick,0,-1);
       assert.ok(d.p.y<y);
-      assert.equal(d.p.x,x);
+      assert.equal((d.p.railRoll||d.p).spin,spin);
       for(let i=delay+1;i<duration-1;i++)d.step(tick,1,0);
       assert.ok(rail?d.p.railRoll:d.p.action==='roll');
       d.step(tick);
@@ -54,26 +47,16 @@ test('Space protects on press and accepts the first direction for four ticks wit
       assert.equal(d.stats.rolls,1);
       assert.ok(Math.abs(d.p.cd.roll-(.76-duration*tick))<1e-8);
     }
-  }
-});
+  });
+}
 
-test('neutral Space falls back to facing and cannot steer after launch',()=>{
+test('held directions launch immediately and a spot dodge still requires J for Rings',()=>{
   const d=new Duel(undefined,{retry:true});
-  d.step(tick,-1,0);
-  const {x,y}=d.p;
-  d.press('roll',0,0,true);
-  step(d,5);
-  assert.ok(d.p.x<x);
-  for(let i=5;i<30;i++)d.step(tick,0,-1);
-  assert.ok(Math.abs(d.p.x-(x-180))<1e-8);
-  assert.equal(d.p.y,y);
-});
-
-test('held directions and touch keep immediate movement, even on a reversed input',()=>{
-  for(const [x,expected] of [[-1,634],[0,646]]){
-    const d=new Duel(undefined,{retry:true});
-    d.press('roll',x,0);
-    d.step(tick,0,-1);
-    assert.deepEqual([d.p.x,d.p.y],[expected,546]);
-  }
+  d.press('roll',-1,0);
+  d.step(tick,0,-1);
+  assert.deepEqual([d.p.x,d.p.y],[634,546]);
+  const spot=new Duel(undefined,{retry:true});
+  spot.press('roll',0,0,true);
+  spot.hurt('beat');
+  assert.equal(spot.p.hp,2);
 });

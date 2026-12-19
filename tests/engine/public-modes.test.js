@@ -16,6 +16,7 @@ const load=t=>new Replay(Recording.parse(JSON.stringify(t),simulation),simulatio
 const start=opts=>new PatternDuel(undefined,{mode:'standard',retry:true,timeline:log(),...opts});
 const roster=Object.keys(BOSSES);
 class PreviousDuel extends PatternDuel{
+  static legacyRoll=true;
   resolveTuning(values){return {...super.resolveTuning(values),core:21}}
   static standardDodge=15;
   static recallOniShots=true;

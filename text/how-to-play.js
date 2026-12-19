@@ -15,7 +15,7 @@ const MANUAL = {
   roll: {
     key: "Space",
     name: "Roll",
-    description: "Roll through red orbs or out of striped lanes."
+    description: "Dodge in place or move to roll."
   },
   redirect: {
     key: "K",

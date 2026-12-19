@@ -91,6 +91,14 @@ browserCheck(modes.length?modes:['source','offline','experimental'],async(page,m
   await frame([Menu]);await screen('pause');await frame();await press(Menu);await screen('fight');
   await read(()=>window.dispatchEvent(new Event('blur')));
   await frame([A]);await screen('pause');await frame();await press(A);await screen('fight');
+  await read(()=>begin({boss:'oni',mode:'standard'},true));
+  await frame([A]);await frame([],[],14);
+  assert.deepEqual(await read(()=>[duel.stats.rolls,duel.p.x,duel.p.y]),[1,640,546]);
+  await read(()=>begin({boss:'oni',mode:'standard'},true));
+  await frame([A]);await frame([],[],3);
+  assert.equal(await read(()=>duel.tick),8);
+  await frame([],[-.4,0]);await frame([],[],10);
+  assert.ok(await read(()=>Math.abs(duel.p.x-460)<1e-8));
   await read(()=>{developerMode(true);begin({boss:'vesper',mode:'story'},true)});
   await press(X);assert.ok(await read(()=>frozen));
   const tick=await read(()=>duel.tick);
