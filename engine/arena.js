@@ -42,6 +42,28 @@ class ArtBank{
   load(boss){
     for(const [key,name] of Object.entries(boss.art))this[key]??=sprite(name);
   }
+  // Keep one bright copy for the selected fight. A filter on the game canvas
+  // also filters every clipped limb, spark and glow drawn before restore().
+  prepare(boss){
+    this.load(boss);
+    const source=this[boss.portrait];
+    if(this.hit?.source===source)return;
+    const hit=this.hit={source,image:source};
+    const render=()=>{
+      const copy=document.createElement('canvas');
+      copy.width=source.naturalWidth;
+      copy.height=source.naturalHeight;
+      // Prefer a CPU-backed source for this one-time draw. The game canvas
+      // keeps its normal acceleration and only samples the finished pixels.
+      const c=copy.getContext('2d',{willReadFrequently:true});
+      if(!c||!('filter' in c))return;
+      c.filter='brightness('+(boss.View.hitBrightness??1.9)+')';
+      c.drawImage(source,0,0);
+      hit.image=copy;
+    };
+    if(source.complete&&source.naturalWidth)render();
+    else source.addEventListener('load',render,{once:true});
+  }
   loadPracticeArt(){
     for(const boss of Object.values(BOSSES))if(boss.devOnly)this.load(boss);
   }

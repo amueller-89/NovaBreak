@@ -40,8 +40,7 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
     const color=PROGRAMS[s.channel].color;
     c.save();c.translate(b.x,b.y+21);c.scale(.18,.18);c.translate(-768,-440);
     c.save();c.clip(hostBody,'evenodd');
-    if(b.flash)c.filter='brightness(1.9)';
-    c.drawImage(img,0,0);c.restore();
+    c.drawImage(b.flash?this.hit.image:img,0,0);c.restore();
     for(const side of [-1,1]){
       const x=side<0?180:1340;
       c.save();

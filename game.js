@@ -175,7 +175,7 @@ function begin(options,retry=false){
   attempt++;
   result=saved=null;
   const boss=BOSSES[run.boss||'oni'];
-  art.load(boss);
+  art.prepare(boss);
   view=new boss.View(art);
   endDelay=0;
   audioEngine.restart(boss.id,run.phase||0);

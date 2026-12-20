@@ -1,5 +1,6 @@
 'use strict';
 BOSSES.oni.View=class OniArena extends Arena{
+  static hitBrightness=2;
   event(name,e){
     const {x,y}=e;
     switch(name){
@@ -38,19 +39,19 @@ BOSSES.oni.View=class OniArena extends Arena{
     draw();c.restore();
     oniBackdrop(this,d);
   }
-  castPose(d,focus,pulse,pose){
+  castPose(d,focus,pulse,pose,image){
     const c=this.c;
     c.save();
     c.translate(-142,-100);c.scale(284/1312,261/1199);
     // Clip out both arms before drawing the moving joints.
     c.clip(pose?oniArmor:bossTorso,'evenodd');
-    c.drawImage(this.boss,0,0);
+    c.drawImage(image,0,0);
     c.restore();
     if(pose){
       c.save();
       this.path([[-14,-54],[14,-54],[12,-26],[-12,-26]],'#24142e');
       c.translate(-142,-100+pose.bow);c.scale(284/1312,261/1199);
-      c.clip(oniMask);c.drawImage(this.boss,0,0);
+      c.clip(oniMask);c.drawImage(image,0,0);
       c.restore();
     }
     for(const side of [-1,1]){
@@ -63,7 +64,7 @@ BOSSES.oni.View=class OniArena extends Arena{
       c.translate(-77,0);c.rotate(-angle);c.translate(77,0);
       c.translate(-142,-100);c.scale(284/1312,261/1199);
       c.clip(gauntlet);
-      c.drawImage(this.boss,0,0);
+      c.drawImage(image,0,0);
       c.restore();
       const x=side*palmX;
       this.glow(x,palmY,23+focus*14,(d.rhythm?aqua:pink)+'c0');
@@ -121,10 +122,9 @@ BOSSES.oni.View=class OniArena extends Arena{
     }
     c.restore();
     if(this.boss.naturalWidth){
-      if(flash>0)c.filter='brightness(2)';
-      if(r||pose)this.castPose(d,focus,pulse,pose);
-      else c.drawImage(this.boss,-142,-100,284,261);
-      c.filter='none';
+      const image=flash>0?this.hit.image:this.boss;
+      if(r||pose)this.castPose(d,focus,pulse,pose,image);
+      else c.drawImage(image,-142,-100,284,261);
     }
     const charge=d.special?1-d.special.left/d.special.duration:focus*(.42+.5*pulse);
     if(!r&&!pose)for(const sign of [-1,1]){

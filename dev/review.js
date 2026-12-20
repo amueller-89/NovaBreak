@@ -94,7 +94,7 @@ async function openReview(tape,entry,imported=false){
   if(imported)entry=await library.add(tape);
   if(scan!==scanId||from!==ui)return;
   const boss=BOSSES[tape.initial.boss];
-  art.load(boss);
+  art.prepare(boss);
   const screen=new boss.View({...art,motion:new PilotMotion(art.pilot)});
   const late=reader.afterHit.filter(e=>e.name!=='move').map(({tick,ms,name})=>({type:'late',tick,ms,action:name}));
   review={from,choice,tape,entry,reader,screen,playing:false,speed:1,bank:0,

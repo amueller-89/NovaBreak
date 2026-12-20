@@ -121,6 +121,7 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | Command | What it checks |
 | --- | --- |
 | `node tools/playtest.js all both` | All four clear fixtures in source and offline builds. Add `live` after both for Pages. |
+| `node tools/flash-check.js` | All four bosses reuse a prepared hit sprite across retries. Checks Oni-9’s moving gauntlets during Rings. Pass `live` for Pages. |
 | `node tools/modes-check.js` | Mode controls, retries, both phases, eight clears, Standard scores and mode-specific unlocks. Pass `live` for Pages. |
 | `node tools/controller-check.js` | Xbox input, device switching, prompts, disconnect and replay. Build the experimental file too. |
 | `node tools/roll-check.js` | Keyboard rolls, direction grace, pause, replay and lane changes. |

@@ -105,9 +105,7 @@ BOSSES.redline.View=class RedlineArena extends Arena{
         c.drawImage(this.redline,85,609,1366,415,-165,-38,330,100);
         this.glow(157,7,78,gold);this.circle(157,7,12,'white');
       }else{
-        if(b.flash>0)c.filter='brightness(1.9)';
-        c.drawImage(this.redline,206,0,1192,550,-168,-87,348,161);
-        c.filter='none';
+        c.drawImage(b.flash>0?this.hit.image:this.redline,206,0,1192,550,-168,-87,348,161);
         const charge=d.special?.kind==='redirect'?1-d.special.left/d.special.duration:0;
         this.glow(119,4,50+charge*112,gold);
         this.path([[82,4],[114,-1],[177+charge*85,5],[114,9]],'#fff9cd');

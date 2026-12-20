@@ -37,6 +37,28 @@ test('classic scripts register the same complete roster in browser and Node orde
     }
   }
 });
+test('hit sprites survive retries and a late image load cannot replace the next boss',()=>{
+  const run=load();
+  run(`
+    const draws=[];
+    const document={createElement:()=>({getContext:()=>({
+      filter:'none',drawImage(image){draws.push([image,this.filter])}
+    })})};
+    const bank=Object.create(ArtBank.prototype);
+    bank.load=()=>{};
+    let ready;
+    bank.boss={naturalWidth:1312,naturalHeight:1199,addEventListener:(type,fn)=>{ready=fn}};
+    bank.vesper={complete:true,naturalWidth:1672,naturalHeight:941};
+    bank.prepare(BOSSES.oni);
+    const first=bank.hit;
+  `);
+  assert.ok(run('first.image===bank.boss'));
+  run('bank.prepare(BOSSES.vesper);const second=bank.hit;bank.prepare(BOSSES.vesper);ready()');
+  assert.ok(run('bank.hit===second&&second.image.width===1672&&first.image.width===1312'));
+  assert.equal(run('draws.length'),2);
+  assert.equal(run('draws[0][1]'),'brightness(1.9)');
+  assert.equal(run('draws[1][1]'),'brightness(2)');
+});
 test('Dust Devil follows the Redline entrance, Crossings, Switchback and wreck',()=>{
   const run=load('redline');
   run(`

@@ -98,14 +98,14 @@ BOSSES.vesper.View=class VesperArena extends Arena{
       c.restore();
     }
     c.save();c.clip(mothBody,'evenodd');
-    if(b.flash>0)c.filter='brightness(1.9)';
+    const body=b.flash>0?this.hit.image:img;
     if(focus){
       const nod=.23*focus;
-      c.save();c.clip(mothTorso,'evenodd');c.drawImage(img,0,0);c.restore();
+      c.save();c.clip(mothTorso,'evenodd');c.drawImage(body,0,0);c.restore();
       c.translate(836,276);c.scale(1-.15*nod,1-.225*nod);c.translate(-836,-276+11*nod);
       c.clip(mothHead);
     }
-    c.drawImage(img,0,0);c.restore();
+    c.drawImage(body,0,0);c.restore();
     this.glow(836,350,b.flash>0?215:112,b.flash>0?'#ffffff':'#ff5386aa');
     c.restore();
   }
