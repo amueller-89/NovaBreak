@@ -44,7 +44,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,mode)=>{
   await cmd('settings');
   await cmd('hints');await cmd('scanlines');
   await page.keyboard.press('Escape');
-  await cmd('start');
+  await cmd('start');await cmd('leaveDojo');
   assert.equal(await page.locator('.opponent.locked').count(),3);
   assert.equal(await page.locator('.phases button').count(),0);
   await page.evaluate(()=>{

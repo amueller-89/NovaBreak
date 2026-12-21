@@ -22,7 +22,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
     assert.deepEqual([data.build,data.simulation],await page.evaluate(()=>[NOVA_BUILD,NOVA_SIM]));
     return {path,data};
   };
-  await cmd('start');
+  await cmd('start');await cmd('leaveDojo');
   assert.equal(await page.locator('[data-cmd="release"]').count(),0);
   await page.keyboard.press('Escape');await click('#hilt');await cmd('settings');
   await cmd('patterns');await act('save/profile');

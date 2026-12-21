@@ -10,7 +10,11 @@ Burn Vector plays in the menus by default. Clear Dead Air on Standard to unlock 
 
 ## Start Battle
 
-Choose Standard or Story Mode, then pick an unlocked boss. Use the arrow keys and Enter, the D-pad and A, a click or a tap. Press Enter twice from the title to go straight into Oni-9 with the current selection.
+The first time you choose **Start Battle**, a crane mentor welcomes you to the dojo. Watch the example on each card, then choose **Try it**. Each short exercise advances on success. A hit or missed goal brings the same card back with **Retry** and **Quit tutorial**. You can also pause to leave. Finish or quit to reach boss selection. Choose **Tutorial** below the mode buttons to start over.
+
+The dojo uses Story Mode parry timing. Learn blue Orbs, red Burns and quick parries, then play the same five Rings with and without the rhythm bar. Practice K, L and double L into K before rolling into a safe lane. Training never scores, unlocks bosses or saves a replay.
+
+Choose Standard or Story Mode, then pick an unlocked boss. Use the arrow keys and Enter, the D-pad and A, a click or a tap. After your first visit, press Enter twice from the title to go straight into Oni-9 with the current selection.
 
 | | Standard (default) | Story Mode |
 | --- | --- | --- |

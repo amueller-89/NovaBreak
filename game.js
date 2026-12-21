@@ -34,7 +34,8 @@ const art=new ArtBank($('screen'),config,prompts);
 let view=art;
 const roster=Object.keys(BOSSES).filter(id=>!BOSSES[id].devOnly);
 const modes=['standard','story'];
-let battleMode='standard',bossIndex=modes.length;
+const firstBoss=modes.length+1;
+let battleMode='standard',bossIndex=firstBoss;
 const boards=Scoreboard.forRoster(roster,gameStorage.local);
 const progress=new Progression(roster,boards,gameStorage.local);
 let board=boards.oni,justUnlocked=null;
@@ -127,6 +128,7 @@ function show(next,index=0,preserve=false){
   scanId++;
   resetInput(preserve);
   if(ui!==next)player.screenChanged();
+  if(ui==='lesson')art.dojo.remove();
   ui=next;
   if(next!=='lost')enteringLoss=false;
   if(next!=='editor')$('editor').hidden=true;
@@ -151,7 +153,7 @@ function show(next,index=0,preserve=false){
   }
   $('cover').inert=$('title').inert=$('field').inert=modal;
   audioEngine.playing=next==='fight'&&!frozen;
-  const titleMenu=title&&next!=='editor';
+  const titleMenu=title&&next!=='editor'&&!(next==='lesson'&&run.started);
   const afterLoss=next==='lost'||(['guide','scores'].includes(next)&&duel?.state==='lost');
   // The boss's final frame, results and post-clear board share one cue.
   const victory=defeat||next==='won'||(next==='scores'&&duel?.state==='won');
@@ -240,8 +242,14 @@ function command(cmd){
       if(ui==='editor'){backTo='title';backIndex=4;show('settings',1);break}
       // A practice clear returns to the same cards as Start Battle.
     case 'start':
-      backTo='title';backIndex=0;show('bosses',modes.length);break;
+      backTo='title';backIndex=0;
+      if(!tutorialSeen)return lessonCard();
+      show('bosses',firstBoss);break;
+    case 'tutorial':return lessonCard();
+    case 'drill':return startDrill();
+    case 'leaveDojo':return leaveDojo();
     case 'retry':
+      if(duel?.lesson)return startDrill();
       if(branchPoint){captureAttempt();resumeBranch(branchPoint)}
       else begin(run,true);
       break;
@@ -252,7 +260,7 @@ function command(cmd){
       });
       break;
     case 'tuning':
-      if(!developer||!['settings','bosses','pause','fight'].includes(ui)||(ui==='fight'&&endDelay))return;
+      if(duel?.lesson||!developer||!['settings','bosses','pause','fight'].includes(ui)||(ui==='fight'&&endDelay))return;
       tuningReturn=ui;tuningIndex=selected;show('tuning');break;
     case 'defaults':
       if(ui!=='tuning')return;
@@ -290,6 +298,7 @@ function command(cmd){
 }
 let backIndex=0;
 function pause(){
+  if(ui==='lesson')return leaveDojo();
   if(ui==='fight'&&!endDelay) show('pause');
   else if(ui==='pause') show('fight');
   else if(['guide','settings','scores','bosses','tuning','release','library'].includes(ui))command('back');
@@ -392,7 +401,7 @@ document.addEventListener('keydown',e=>{
   }
   if(key==='KeyM')return mute();
   if(key==='KeyF')return fullscreen();
-  if(ui==='fight'&&developer&&duel.practice){
+  if(ui==='fight'&&developer&&duel.practice&&!duel.lesson){
     const cmd={KeyP:'freeze',Period:'advance',BracketLeft:'slower',BracketRight:'faster'}[key];
     if(cmd)return practiceControl(cmd);
     if(frozen&&key!=='Escape')return;
@@ -476,10 +485,11 @@ function frame(now){
   const delta=Math.min(.075,(now-prev)/1000);
   prev=now;
   pollController(now);
-  if(review)reviewFrame(delta);
+  if(ui==='lesson')run.demo.frame(delta);
+  else if(review)reviewFrame(delta);
   else if(ui==='fight'&&(!frozen||stepFrames)){
     if(frozen)stepFrames--;
-    const dt=frozen?(run.editor?1:2)*RULES.step:delta*(duel.practice&&developer?rate:1);
+    const dt=frozen?(run.editor?1:2)*RULES.step:delta*(duel.practice&&developer&&!duel.lesson?rate:1);
     bank+=dt;
     const [mx,my]=move();
     while(bank>=RULES.step) {
@@ -504,6 +514,10 @@ function frame(now){
     }
     audioEngine.sync(duel);
     view.paint(duel);
+    if(duel.lesson){
+      lessonResult(dt);
+      requestAnimationFrame(frame);return;
+    }
     if(run.editor&&developer){
       if(editor.boxes)drawHitboxes(view,duel);
       if(duel.pattern?.scope!=='full'&&(duel.completed||['transition','dying'].includes(duel.state))&&duel.state!=='lost'){

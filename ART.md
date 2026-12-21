@@ -45,3 +45,10 @@ Use case: background-extraction. Produce the single isolated central DEAD AIR TV
 ### [The broadcast towers](assets/broadcast.png)
 
 Use case: precise-object-edit. Remove all characters, ALL TVs, microphone, wires and the spotlights in the two corners from this artwork. Produce a beautiful empty playable environment plate, panoramic full bleed 16:9 frame. Preserve the original retro 1990s OVA background painting. Deep midnight starfield, blue planet far at upper right, two dark orbital pirate radio towers and large dishes at extreme left and right sides, subtle tiny window lights. A dark receding magenta perspective grid floor with horizon at the BOTTOM 15% only. Keep the whole center extremely dark, open, almost black navy, uncluttered for gameplay. A little analog grain. No characters, no foreground objects, no lettering or HUD.
+
+## Tutorial
+
+The built-in image generation tool created both original dojo assets in the same hand-inked sci-fi anime style as the pilot.
+
+- [Orbital dojo](assets/dojo.png) — A training hall at night, red beams, paper lanterns, sword racks at the edges and a polished blue floor. The open window frames the city and a ringed planet. Keep the center dark for the pilot and incoming shots.
+- [Crane mentor](assets/mentor.png) — A smiling white crane with gold wire glasses and teal robes, hovering cross-legged with palms open. Front view on transparent pixels. Use the same sprite on the cards and in combat.

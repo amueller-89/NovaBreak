@@ -313,7 +313,7 @@ class Arena extends Effects{
     return d.special?.kind===name||(d.rhythm&&name==='parry');
   }
   hud(d){
-    const {p,b}=d;
+    const {b}=d;
     this.health(d);
     this.text(BOSSES[d.boss].name.toUpperCase(),338,30,26,'#fff','left',true,4);
     this.text(formatText(HUD.phase,{phase:'0'+(d.phase+1)}),947,30,17,'#ffdad2','right',false,3);
@@ -325,6 +325,10 @@ class Arena extends Effects{
     }
     for(let i=1;i<12;i++)this.path([[338+i*50,51],[334+i*50,60]],null,ink,2);
     this.text(clockText(d.elapsed),1178,42,23,'#fff','right',false,4);
+    this.actionBar(d);
+  }
+  actionBar(d){
+    const {p}=d;
     if(this.touch)return;
     const actions=['parry','roll','redirect','vault'];
     for(let i=0;i<4;i++){

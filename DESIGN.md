@@ -20,6 +20,10 @@ Aim for a 1990s sci-fi cartoon with inked silhouettes, hard cel shadows, painted
 
 Use pose, sound and motion to announce an attack before impact. A player should be able to hear the beat, distinguish a clean counter from a miss and still read the attack with sound muted. Keep essential timing cues audible with music off.
 
+## Tutorial
+
+Let the crane mentor demonstrate each answer in the orbital dojo. Keep cards short and use the actual pilot, attacks and input labels in the examples. Each drill isolates a single skill from Oni-9. Start with three all-blue Fans, restore the Standard Burns, then teach immediate parry resets. Repeat the same Ring sequence without the bar so players learn to read the markers. End with the two special counters, double L into K and a roll into the gap. A miss repeats just that card. See the [guide](GUIDE.md#start-battle) for access and retries.
+
 ## Bosses
 
 Start Battle stacks Standard (the default) and Story Mode in a side panel beside the boss cards. Bosses unlock in order — Oni-9, Vesper, Redline and Dead Air. Standard clears open both modes for the next boss. Story clears open only Story Mode. Highlighting a Story-only boss disables Standard. Locked slots show only a question mark and “Unknown threat”. In developer mode, the same cards expose both phases of every fight. Settings and the gear let you override the chosen preset for unranked practice. Each boss name links to its thread’s design notes.

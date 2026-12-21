@@ -58,7 +58,7 @@ browser(targets.length?targets:['source','offline'],async (page,mode,dir)=>{
   assert.ok(intro.rms[0]>0&&intro.rms[0]<intro.rms[3]*.25&&intro.edge<.03);
   await wait('title');await measure('title');
   await page.evaluate(()=>window.first=screenMusic.voice.source);
-  await cmd('start');
+  await cmd('start');await cmd('leaveDojo');
   assert.ok(await page.evaluate(()=>screenMusic.voice.source===first));
   for(const modeId of ['standard','story']){
     const option=page.locator('[data-cmd="mode/'+modeId+'"]');

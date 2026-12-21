@@ -37,6 +37,7 @@ function useControls(pad,touch=false){
   $('game').classList.toggle('touchInput',touch);
   $('touch').hidden=!touch||!!review||ui==='defeat';
   titleHints();fullscreenLabel();soundLabel();panelHints();
+  if(ui==='lesson')tutorialHint();
   if(ui==='guide')$('panel').querySelector('.guide').innerHTML=guideRows();
   const entry=$('panel').querySelector('.entry small');
   if(entry)entry.textContent=initialsHint();
@@ -58,7 +59,7 @@ function padFight(input){
     return;
   }
   if(actions.includes('pause'))return pause();
-  if(developer&&duel.practice){
+  if(developer&&duel.practice&&!duel.lesson){
     if(actions.includes('tuning'))return command('tuning');
     const control=actions.find(a=>['freeze','advance','slower','faster'].includes(a));
     if(control)return practiceControl(control);
@@ -147,7 +148,7 @@ function pollController(now){
   // Embedders may deny gamepad access through Permissions Policy.
   try{pads=navigator.getGamepads()}catch{pads=[]}
   const contexts=review?['review']:ui==='fight'?['fight']:['menu'];
-  if(ui==='fight'&&developer&&duel.practice)contexts.push('practice');
+  if(ui==='fight'&&developer&&duel.practice&&!duel.lesson)contexts.push('practice');
   const input=player.poll(pads,now,contexts);
   if(!input)return;
   if(input.disconnected){

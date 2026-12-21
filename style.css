@@ -594,3 +594,40 @@ h2{font:italic 900 clamp(28px,min(6vw,6vh),52px)/1 Arcade,Arial,sans-serif;margi
 #musicList button[aria-pressed=true]:after{content:"";width:15px;height:13px;background:linear-gradient(currentColor 0 0) 0 60%/3px 55%,linear-gradient(currentColor 0 0) 50% 50%/3px 100%,linear-gradient(currentColor 0 0) 100% 50%/3px 69%;background-repeat:no-repeat}
 #tools #musicList button:nth-child(5),#tools #musicList button:nth-child(8){border-top-color:#415378}
 @media(max-width:400px){#tools #musicList button{min-height:39px}}
+
+/* Training dojo */
+#panel nav [data-cmd=tutorial]{font-size:clamp(14px,1.8vw,21px);height:clamp(37px,7vh,58px);margin-top:5px}
+#panel nav [data-cmd=tutorial]:after{display:none}
+#overlay:has([data-screen=lesson]){background:var(--ink);backdrop-filter:none;isolation:isolate}
+#overlay>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.81}
+#panel[data-screen=lesson]{
+ width:min(50vw,600px);margin-left:34vw;padding:clamp(14px,4vh,38px) clamp(20px,3vw,42px);
+ background:linear-gradient(145deg,#172e4bfc,#070d24fa 72%);text-align:left;
+}
+#panel[data-screen=lesson]>img{position:absolute;right:104%;top:50%;width:min(36vw,65vh);translate:0 -50%;filter:drop-shadow(0 10px 14px #0007);animation:floatMentor 4s ease-in-out infinite}
+@keyframes floatMentor{50%{translate:0 -47%}}
+#panel[data-screen=lesson] .eyebrow b{color:#ff979a}
+#panel[data-screen=lesson] h2{font-size:clamp(23px,min(3.55vw,5.7vh),43px);margin:0}
+.steps{display:flex;gap:4px;margin:2.5vh 0 1.5vh}
+.steps i{height:4px;flex:1;background:#445173;transform:skew(-22deg)}
+.steps .lit{background:var(--aqua)}
+#example{display:block;width:100%;aspect-ratio:50/19;background:#071129;border:1px solid #576d96}
+#lessonHint{margin:2.6vh 0;font:700 clamp(16px,min(1.7vw,3vh),21px)/1.55 Console,sans-serif;color:#edf5ff;text-wrap:pretty}
+#lessonHint kbd{font-size:.9em;color:var(--aqua);white-space:nowrap}
+#lessonHint .redirect{color:var(--gold)}
+#lessonHint .vault{color:var(--purple)}
+#panel[data-screen=lesson] nav{display:grid;grid-template-columns:2fr 3fr;gap:6%}
+#panel[data-screen=lesson] nav button{justify-content:center;padding:0;transform:none;font-size:clamp(13px,min(1.5vw,2.7vh),20px)}
+#panel[data-screen=lesson] nav button:after{display:none}
+@media (max-aspect-ratio:1/1),(max-width:620px) and (orientation:portrait){
+ #panel[data-screen=lesson]{margin:23vh 0 0;width:min(90vw,540px)}
+ #panel[data-screen=lesson]>img{width:min(25vh,45vw);right:50%;top:0;translate:50% -95%;animation:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #panel[data-screen=lesson]{width:55vw;padding:10px 18px}
+ #panel[data-screen=lesson] .eyebrow{margin-bottom:4px}
+ #panel[data-screen=lesson] nav button{height:32px}
+ #lessonHint{font-size:14px;margin:7px 0;line-height:1.35}
+ #example{height:34vh;object-fit:contain}
+ .steps{margin:7px 0}
+}

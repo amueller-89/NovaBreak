@@ -15,7 +15,7 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   assert.equal(await page.locator('.guide .row').count(),5);
   await snap('guide');
   await press('Escape');await page.locator('#hilt').click();
-  await cmd('start');
+  await cmd('start');await cmd('leaveDojo');
   assert.equal(await page.locator('.devBoss').count(),4);
   assert.equal(await page.locator('.phases button').count(),8);
   assert.equal(await page.locator('#panel input, #panel nav [data-cmd=tuning]').count(),0);

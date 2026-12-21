@@ -16,6 +16,7 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Menu, victory and defeat music | [track selector](jukebox.js), [screen music](engine/screen-music.js), [menu and defeat](assets/screen-tracks.js), [victory](assets/solar-crown.js) and [silent browser checks](tools/theme-check.js) |
 | Page, device input, menus, pause, unlocks and results | [game](game.js), [menus](menus.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
 | Controller polling, bindings, navigation and prompts | [Gamepad input](engine/gamepad.js), [browser controls](controls.js), [menu navigation](menus.js) and [button labels](text/controller.js) |
+| Unrecorded tutorial drills, examples and mentor | [TutorialDuel](engine/tutorial.js), [dojo view and cards](tutorial.js) and [lesson text](text/tutorial.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
 | Release proposals and selective JSON downloads | [validation and encoding](dev/release.js), [selection panel](dev/release-panel.js), [inspection](tools/inspect-release.js) |
 | Seeded choices, recording and playback | [random](engine/random.js), [timeline](engine/timeline.js), [reader](engine/replay.js), [validation](engine/recording.js), [tests](tests/engine/replay.test.js) |
@@ -122,6 +123,7 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | --- | --- |
 | `node tools/playtest.js all both` | All four clear fixtures in source and offline builds. Add `live` after both for Pages. |
 | `node tools/flash-check.js` | All four bosses reuse a prepared hit sprite across retries. Checks Oni-9’s moving gauntlets during Rings. Pass `live` for Pages. |
+| `node tools/tutorial-check.js` | First Start Battle, retry, touch, menu reentry, nine clean drills and return to ranked play. |
 | `node tools/modes-check.js` | Mode controls, retries, both phases, eight clears, Standard scores and mode-specific unlocks. Pass `live` for Pages. |
 | `node tools/controller-check.js` | Xbox input, device switching, prompts, disconnect and replay. Build the experimental file too. |
 | `node tools/roll-check.js` | Keyboard rolls, direction grace, pause, replay and lane changes. |

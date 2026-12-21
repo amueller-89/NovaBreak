@@ -55,7 +55,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
     return {t,file};
   };
   await screenshot('home');
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');await cmd('leaveDojo');
   await page.keyboard.press('Enter');
   await page.evaluate(()=>{
     for(let i=0;i<12000&&duel.state!=='lost';i++)duel.step(RULES.step);

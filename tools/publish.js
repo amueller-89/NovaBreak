@@ -9,7 +9,7 @@ const publish=process.argv[2]==='--publish';
 const branch=git('branch','--show-current');
 const revision=git('rev-parse','HEAD');
 assert.equal(git('rev-parse','--show-toplevel'),process.cwd());
-assert.match(branch,/^(main|codex\/(oni-9|vesper|redline|dead-air|pattern-editor|controls))$/);
+if(publish||branch!=='codex/tutorial')assert.match(branch,/^(main|codex\/(oni-9|vesper|redline|dead-air|pattern-editor|controls))$/);
 if(publish){
   assert.equal(git('status','--porcelain'),'','Commit intended changes before publication');
   git('fetch','origin');

@@ -2,7 +2,7 @@
 let developer=false,infiniteHealth=false;
 let frozen=false,stepFrames=0,tuningReturn='settings',tuningIndex=0,practiceMode='standard';
 function transport(){
-  const practice=duel?.practice&&developer&&ui!=='defeat';
+  const practice=duel?.practice&&!duel.lesson&&developer&&ui!=='defeat';
   $('transport').hidden=!practice;
   audioEngine.rate=practice?rate:1;
   $('halt').innerHTML=icon(practice?'bars':'pause');

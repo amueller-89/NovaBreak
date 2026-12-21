@@ -18,7 +18,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   assert.equal(await slider.evaluate(el=>el.previousElementSibling.value.trim()),'9');
   await screenshot('tune');
   await page.reload();
-  await cmd('start');await cmd('play/oni/0');
+  await cmd('start');await cmd('leaveDojo');await cmd('play/oni/0');
   await frames(175);
   await press('Enter');await frames(130);
   assert.equal(await page.evaluate(()=>duel.state),'fight');

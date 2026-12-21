@@ -43,7 +43,9 @@ browserCheck(modes.length?modes:['source','offline','experimental'],async(page,m
   await page.keyboard.press('ArrowUp');
   assert.deepEqual(await caps(),['WASD','J','Space','K','L']);
   await press(B);await press(Up);
-  await frame([A],[0,0],30);await screen('bosses');
+  await frame([A],[0,0],30);await screen('lesson');
+  assert.match(await page.locator('#lessonHint').textContent(),/LB/);
+  await frame();await press(B);await screen('bosses');
   await frame();await press(Left);
   assert.equal(await page.locator('#modeTip-standard').isVisible(),true);
   await press(Down);

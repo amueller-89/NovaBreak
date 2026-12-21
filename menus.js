@@ -28,7 +28,7 @@ function navigate(direction){
   if(ui==='bosses'){
     document.activeElement.blur();
     const last=choices.length-1,perBoss=developer?2:1,columns=2*perBoss;
-    const first=modes.length;
+    const first=firstBoss;
     const current=choices.findIndex(b=>b.getAttribute('aria-pressed')==='true');
     if(selected<first)select(vertical?(selected+step+first)%first:bossIndex,true);
     else if(!vertical&&step<0&&selected!==last&&(selected-first)%columns===0)select(current,true);
@@ -37,7 +37,8 @@ function navigate(direction){
     else if(step<0&&selected<first+columns)select(current,true);
     else select(Math.min(last,selected+step*columns),true);
     choices[selected].scrollIntoView({block:'nearest'});
-  } else if(ui==='scores'&&!vertical){
+  } else if(ui==='lesson')select(selected+step,true);
+  else if(ui==='scores'&&!vertical){
     if(progress.count<2)return;
     switchBoard(roster[(roster.indexOf(board.boss)+step+progress.count)%progress.count]);
     $('scoreBosses').querySelector('[aria-pressed="true"]').focus();
@@ -116,7 +117,7 @@ function battleMenu(){
     art.loadPracticeArt();
     body='<button class="gear" data-cmd="tuning" aria-label="'+practiceText.tuning+'" title="'+practiceText.tuningShortcut+'">'+icon('cog')+'</button>';
   }
-  bossIndex=modes.length;
+  bossIndex=firstBoss;
   let buttons='<div class="modePanel">';
   for(const mode of modes){
     const tip='modeTip-'+mode;
@@ -124,7 +125,7 @@ function battleMenu(){
       '<span>'+menu.modes[mode]+'</span></button>'+
       '<span class="modeTip" role="tooltip" id="'+tip+'">'+menu.modeTips[mode]+'</span>';
   }
-  buttons+='</div>';
+  buttons+=menuButton('tutorial',escapeHTML(TUTORIAL.title),'book')+'</div>';
   for(const id of developer?Object.keys(BOSSES):roster){
     if(!developer&&!progress.has(id,'story')){
       buttons+='<button class="opponent locked" disabled><div class="portrait">'+menu.unknownIcon+'</div><span>'+menu.unknown+'</span></button>';
@@ -144,7 +145,12 @@ function battleMenu(){
 
 function renderMenu(next,index,modal){
   let heading='',sub='',body='',buttons='',wide=false,bind;
-  if(next==='library'){
+  if(next==='lesson'){
+    ({heading,sub,body,buttons,bind}=lessonPanel());
+  }else if(next==='pause'&&duel.lesson){
+    heading=menu.paused;sub=escapeHTML(lessonNumber(run.lesson));
+    buttons=menuButton('resume',menu.resume,'play')+retryButton+menuButton('leaveDojo',escapeHTML(TUTORIAL.quit),'back');
+  }else if(next==='library'){
     heading=replayText.library;sub=menu.title;wide=true;
     ({body,buttons}=replayPanel());
   }else if(next==='bosses'){
@@ -226,7 +232,7 @@ function renderMenu(next,index,modal){
       buttons=retryButton+record+reviewButton+guideButton+homeButton;
     }
   }
-  if(duel?.mode&&['pause','lost','won'].includes(next))sub=menu.modes[duel.mode]+' · '+sub;
+  if(duel?.mode&&!duel.lesson&&['pause','lost','won'].includes(next))sub=menu.modes[duel.mode]+' · '+sub;
   if(run.editor&&developer&&['pause','lost','won'].includes(next)){
     buttons+=menuButton('patterns',escapeHTML(PATTERN_TEXT.return),'back');
   }

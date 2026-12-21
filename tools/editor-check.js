@@ -15,7 +15,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   const screen=()=>page.evaluate(()=>ui);
   const name=async value=>{await page.locator('#patternName').fill(value);await act('dialog/ok')};
   await page.evaluate(()=>editor.ready.then(()=>true));
-  await cmd('start');
+  await cmd('start');await cmd('leaveDojo');
   assert.equal(await page.locator('[data-cmd="patterns"]').count(),0);
   await cmd('back');
   await click('#hilt');
