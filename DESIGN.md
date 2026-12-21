@@ -22,7 +22,7 @@ Use pose, sound and motion to announce an attack before impact. A player should 
 
 ## Tutorial
 
-Let the crane mentor demonstrate each answer in the orbital dojo. Keep cards short and use the actual pilot, attacks and input labels in the examples. Each drill isolates a single skill from Oni-9. Start with three all-blue Fans, restore the Standard Burns, then teach immediate parry resets. Repeat the same Ring sequence without the bar so players learn to read the markers. End with the two special counters, double L into K and a roll into the gap. A miss repeats just that card. See the [guide](GUIDE.md#start-battle) for access and retries.
+Let the crane mentor demonstrate each answer in the orbital dojo. Keep cards short and use the actual pilot, attacks and input labels in the examples. Each drill isolates a single skill from Oni-9. Start with three all-blue Fans, restore the Standard Burns, then teach immediate parry resets with three evenly spaced taps about 350 ms apart. Keep the menu music playing under the combat cues. Repeat the same Ring sequence without the bar so players learn to read the markers. End with the two special counters, double L into K and a roll into the gap. A miss repeats just that card. See the [guide](GUIDE.md#start-battle) for access and retries.
 
 ## Bosses
 

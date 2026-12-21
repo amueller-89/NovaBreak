@@ -18,6 +18,13 @@ browserCheck(targets.length?targets:['source','offline'],async(page,mode,dir)=>{
     for(let i=0;i<140&&ui==='fight';i++)nextFrame(prev+70);
     return [ui,run.lesson,run.failure];
   });
+  const rememberMusic=async()=>{
+    await page.waitForFunction(()=>!!screenMusic.voice,null,{polling:25});
+    await read(()=>{window.menuSource=screenMusic.voice.source});
+  };
+  const continuous=async()=>assert.ok(await read(()=>!audioEngine.active&&
+    screenMusic.current===jukebox.key&&screenMusic.voice?.source===menuSource));
+  await rememberMusic();
   await press('Enter');
   assert.equal(await read(()=>ui),'lesson');
   await read(async()=>{
@@ -28,19 +35,23 @@ browserCheck(targets.length?targets:['source','offline'],async(page,mode,dir)=>{
   await snap('intro');
   await press('Enter');
   await advance(123);
+  await continuous();
   await snap('dojo');
   await press('Escape');
   assert.equal(await read(()=>ui),'pause');
   await press('r');
   assert.deepEqual(await finish(),['lesson',0,'hit']);
+  await continuous();
   await snap('retry');
   assert.equal(await button('drill').textContent(),'Retry');
   await press('Enter');
   assert.deepEqual(await read(()=>[ui,duel.lesson,duel.tick]),['fight','orbs',0]);
   await press('Escape');
   await button('leaveDojo').click();
+  await continuous();
   await snap('select');
   await page.reload();
+  await rememberMusic();
   await press('Enter');
   assert.equal(await read(()=>ui),'bosses');
   await press('ArrowLeft');await press('ArrowUp');await press('Enter');
@@ -59,11 +70,12 @@ browserCheck(targets.length?targets:['source','offline'],async(page,mode,dir)=>{
   await press('Escape');await button('leaveDojo').click();
   await button('tutorial').click();
   const rings=[158,210,265,350,375];
-  const taps=[[158,280,365],[158,280,365],[135,202,338],rings,rings,[192],[205],[180,296,414],[100]];
+  const taps=[[158,280,365],[158,280,365],[138,180,222],rings,rings,[192],[205],[180,296,414],[100]];
   for(const [index,ticks] of taps.entries()){
     await read(()=>{for(let i=0;i<6;i++)nextFrame(prev+60)});
     await snap('card-'+index);
     await press('Enter');
+    await continuous();
     for(const tick of ticks){
       if(index===1&&tick===365){
         await advance(310);await page.keyboard.down('d');await advance(334);await page.keyboard.up('d');
@@ -75,11 +87,13 @@ browserCheck(targets.length?targets:['source','offline'],async(page,mode,dir)=>{
       if(index===8)await page.keyboard.up('d');
     }
     const result=await finish();
+    await continuous();
     if(index===8)assert.equal(result[0],'bosses');
     else assert.deepEqual(result,['lesson',index+1,null],mode+' drill '+index);
   }
   assert.deepEqual(await read(()=>[progress.count,progress.storyCount,library.rows.length,attempt,boards.oni.rows.length]),[1,1,0,0,0]);
   await press('Enter');
   assert.deepEqual(await read(()=>[ui,duel.mode,duel.practice]),['fight','standard',false]);
-  console.log(mode,'first visit, failure, pause, touch, menu return and nine lessons OK');
+  assert.ok(await read(()=>audioEngine.active&&screenMusic.target===null));
+  console.log(mode,'continuous menu music, first visit, failure, pause, touch, menu return and nine lessons OK');
 },{hasTouch:true}).catch(e=>{console.error(e);process.exitCode=1});

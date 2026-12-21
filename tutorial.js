@@ -54,7 +54,7 @@ class LessonDemo extends DojoArena{
     this.clip={
       orbs:{start:155,end:206,taps:[158]},
       burns:{start:306,end:418,taps:[158,280,365]},
-      burst:{start:121,end:390,taps:[135,202,338]},
+      burst:{start:121,end:270,taps:[138,180,222]},
       rhythm:rings,memory:rings,
       redirect:{start:161,end:243,taps:[192]},
       vault:{start:181,end:255,taps:[205]},
@@ -82,7 +82,7 @@ class LessonDemo extends DojoArena{
     this.advance(RULES.step,d);
   }
   frame(delta){
-    this.bank+=delta*(ringLesson(this.d)?1:.6);
+    this.bank+=delta*(ringLesson(this.d)||this.d.lesson==='burst'?1:.6);
     while(this.bank>=RULES.step){
       this.bank-=RULES.step;
       if(this.d.outcome||this.d.tick>=this.clip.end){
@@ -140,7 +140,7 @@ function lessonCard(index=0,failure=null){
   art.mentor.alt=art.dojo.alt='';
   duel=null;
   view=art;
-  run={lesson:index,failure,started:!!(index||failure)};
+  run={lesson:index,failure};
   endDelay=bank=0;
   show('lesson');
   $('overlay').prepend(art.dojo);
@@ -152,8 +152,7 @@ function startDrill(){
     view.event(name,data);
     audioEngine.effect(name,data);
   });
-  if(!run.started)audioEngine.restart();
-  run.started=true;
+  audioEngine.restart();
   frozen=false;
   endDelay=bank=0;
   show('fight');

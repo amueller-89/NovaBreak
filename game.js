@@ -152,8 +152,10 @@ function show(next,index=0,preserve=false){
     $('defeat').firstChild.textContent=duel.defeatLabel;
   }
   $('cover').inert=$('title').inert=$('field').inert=modal;
-  audioEngine.playing=next==='fight'&&!frozen;
-  const titleMenu=title&&next!=='editor'&&!(next==='lesson'&&run.started);
+  // Keep the menu voice across cards, drills and pauses. The dojo uses
+  // Oni's attack cues with the combat music scheduler off.
+  audioEngine.playing=next==='fight'&&!frozen&&!duel.lesson;
+  const titleMenu=(title&&next!=='editor')||duel?.lesson;
   const afterLoss=next==='lost'||(['guide','scores'].includes(next)&&duel?.state==='lost');
   // The boss's final frame, results and post-clear board share one cue.
   const victory=defeat||next==='won'||(next==='scores'&&duel?.state==='won');

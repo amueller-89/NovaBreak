@@ -26,6 +26,14 @@ class TutorialDuel extends TutorialBase{
     const events=drills[lesson];
     // Preserve the exact opening timestamps. Oni aims a Burn on the third Fan.
     this.events=events[0]===fans[0]?events:events.map(e=>({...e,time:.45+(e.time-events[0].time)}));
+    if(lesson==='burst'){
+      // The final Fan travels farther. Launch it early for three even taps.
+      // Keep neighboring hand shots outside J reach on an early second tap.
+      this.events.forEach((e,i)=>{
+        e.time=[.45,.75,1][i];
+        if(i<2)e.args[2]=.16;
+      });
+    }
     this.goal=events[0].type==='rhythm'?events[0].args[0].length:events.length;
     this.traveled=false;
     this.outcome=null;

@@ -40,7 +40,7 @@ test('both Ring drills keep the same count-in, beat grid and timing',()=>{
 });
 test('every lesson has a short clean route and fails on the first hit',()=>{
   const opening=[158,280,365],rings=[158,210,265,350,375];
-  const routes=[opening,opening,[135,202,338],rings,rings,[192],[205],[180,296,414],[100]];
+  const routes=[opening,opening,[138,180,222],rings,rings,[192],[205],[180,296,414],[100]];
   assert.equal(routes.length,TutorialDuel.lessons.length);
   for(const [index,taps] of routes.entries()){
     const d=play(index,taps,index===1);
@@ -61,4 +61,12 @@ test('walking to safety without a roll or evading the gold beam does not pass',(
     }
     assert.equal(d.outcome,'miss');
   }
+});
+test('Quick Parries accepts three even taps with a little timing variation',()=>{
+  for(const a of [-10,0,10])for(const b of [-10,0,10])for(const c of [-10,0,10]){
+    const d=play(2,[138+a,180+b,222+c]);
+    assert.equal(d.outcome,'pass');
+    assert.equal(d.stats.parries,3);
+  }
+  assert.equal(play(2,[138,180]).outcome,'hit');
 });

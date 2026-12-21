@@ -5,7 +5,6 @@
 ## Open
 
 - [ ] **Create boss profiles with your own AI.** Let players describe how a fight should feel in plain language and give their preferred AI assistant an exported profile plus concise, structured instructions. Document the JSON fields, boss-specific Moves, timing and Loop rules with a valid example. Show how to validate the result, import it as a copy and try it in practice. The game needs no built-in AI or account.
-- [ ] **Oni-9 tutorial panels.** Teach the first fight in short steps. A new player should be able to tell an Orb from a Burn, recognize a Ring and know when to use K and L.
 - [ ] **Reduce on-screen clutter.** Make the pilot’s Core, incoming attacks and the next Tell easy to read together. The recurring red dodge reminder has been removed. Check the busiest moments with prompts on and off.
 
 ## Potential
@@ -17,6 +16,8 @@
 - **Phone support (very low priority).** Keep it experimental. Prioritize keyboard and controller play on computers and defer phone-specific layout and control improvements.
 
 ## Completed
+
+- [x] **[Tutorial](GUIDE.md#start-battle).** Nine short dojo lessons teach Oni-9’s attacks with a crane mentor.
 
 - [x] **[Xbox controller support](GUIDE.md#controls).** Menus, combat, practice and replays follow the active input device.
 
