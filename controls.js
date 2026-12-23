@@ -17,6 +17,7 @@ function padShortcut(action,button){
   return formatText(CONTROLLER.shortcut,{action,button});
 }
 function panelHints(){
+  updateShareButton();
   const gear=$('panel').querySelector('.gear');
   if(gear)gear.title=prompts.pad?padShortcut(PRACTICE.tuning,padKeys.tuning):PRACTICE.tuningShortcut;
   const close=$('panel').querySelector('.close[data-cmd=back]');
@@ -117,8 +118,9 @@ function padMenu(input){
     if(has('back'))editor.back();
     return;
   }
-  if(enteringLoss&&has('back'))return command('cancelScore');
-  if((ui==='won'||enteringLoss)&&selected===0&&document.querySelector('.entry')){
+  if(enteringScore&&has('back'))return command('cancelScore');
+  if(has('share')&&document.querySelector('.entry #shareScores'))return command('shareScores');
+  if((ui==='won'||enteringScore)&&selected===0&&document.querySelector('.entry')){
     if(has('back'))return select(1,true);
     if(direction){
       const change=direction==='up'?1:direction==='down'?-1:0;

@@ -58,21 +58,44 @@ function switchBoard(id){
     button.setAttribute('aria-pressed',button.dataset.cmd==='board/'+id);
   }
   $('scoreTable').innerHTML=leaderTable();
+  if(globalBoard)refreshGlobal();
 }
-function leaderTable(){
+async function refreshGlobal(){
+  const table=$('scoreTable'),boss=board.boss;
+  const success=await onlineScores.load(boss);
+  if(globalBoard&&table===$('scoreTable')&&boss===board.boss)table.innerHTML=leaderTable(!success);
+}
+function leaderTable(unavailable=false){
+  const scores=globalBoard?onlineScores.cache.get(board.boss):board.rows;
   const rows=Array.from({length:BOARD_SIZE},(_,i)=>{
-    const row=board.rows[i];
+    const row=scores?.[i];
     const pos='<td>'+pad(i+1)+'</td>';
     if(!row)return '<tr class="vacant">'+pos+'<td>'+results.blankName+'</td>'+('<td>'+results.blankScore+'</td>').repeat(3)+'</tr>';
-    const rank=row.scoring===3?formatText(results.attemptPhase,{phase:row.phase+1}):results.grades[row.rank];
+    const rank=row.phase!=null?formatText(results.attemptPhase,{phase:row.phase+1}):results.grades[row.rank]??escapeHTML(row.rank);
     return '<tr class="'+(row===saved?'record':'')+'">'+pos+'<td>'+row.name+'</td><td class="rank '+(row.rank||'attempt')+'">'+rank+
       '</td><td>'+runTime(row.ms)+'</td><td>'+points(row.total)+'</td></tr>';
   }).join('');
   const targets=Object.entries(RANKS).map(([rank,min])=>'<span><b class="rank '+rank+'">'+results.grades[rank]+'</b> '+
     (min?formatText(rank==='S'?results.cleanMinimum:results.minimum,{thousands:min/1000}):results.lowest)+'</span>').join('');
-  const notice=board.temporary?results.temporary:board.rows.length?results.local:formatText(results.first,{boss:bossName(board.boss)});
+  const notice=globalBoard?(unavailable?results.unavailable:!scores?results.loading:scores.length?results.world:results.first):
+    board.temporary?results.temporary:board.rows.length?results.local:results.first;
   return '<div class="targets" aria-label="'+results.thresholds+'">'+targets+'</div><table class="board"><thead><tr>'+
     results.columns.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div class="notice">'+notice+'</div>';
+}
+function canRecord(){
+  return !saved&&!!result&&(board.qualifies(result)||onlineScores.sharing);
+}
+function shareButton(){
+  if(gameStorage.fresh)return '';
+  return '<button id="shareScores" class="setting" data-cmd="shareScores"><span></span><b></b></button>';
+}
+function updateShareButton(){
+  const button=$('shareScores');
+  if(!button)return;
+  button.setAttribute('aria-pressed',onlineScores.sharing);
+  button.firstChild.textContent=prompts.pad&&ui!=='settings'?padShortcut(RESULTS.share,padKeys.share):RESULTS.share;
+  button.lastChild.textContent=onlineScores.sharing?MENUS.on:MENUS.off;
+  if(ui!=='settings')button.blur();
 }
 function initialsPanel(){
   const slots=[...initials].map((ch,i)=>{
@@ -80,7 +103,7 @@ function initialsPanel(){
     return '<div class="slot">'+button(1,results.next)+'<button data-slot="'+i+'" data-step="0">'+ch+'</button>'+button(-1,results.previous)+'</div>';
   }).join('');
   return '<div class="entry"><div><strong>'+results.initials+'</strong><small>'+escapeHTML(initialsHint())+
-    '</small></div><div class="letters">'+slots+'</div></div>';
+    '</small>'+shareButton()+'</div><div class="letters">'+slots+'</div></div>';
 }
 function editLetter(index,step=0,ch){
   letter=(index+3)%3;
@@ -101,7 +124,7 @@ function scoreCard(enter){
     return '<div><span>'+label+'</span><b'+(amount<0?' class="penalty"':'')+'>'+value+'</b></div>';
   };
   const damage=r.hits?formatText(r.hits===1?results.oneHit:results.manyHits,r):results.noHits;
-  const notice=enter?'':saved?formatText(results.saved,saved):formatText(results.cutoff,{points:points(board.rows.at(-1).total)});
+  const notice=enter?'':saved&&!saved.globalOnly?formatText(results.saved,saved):formatText(results.cutoff,{points:points(board.rows.at(-1).total)});
   return '<div class="scoreline"><div class="badge rank '+r.rank+'">'+results.grades[r.rank]+'</div><div><small>'+results.total+'</small><b>'+
     points(r.total)+'</b></div></div><div class="breakdown">'+
     line(results.clearBonus,r.victory)+line(formatText(results.timeBonus,{time:runTime(r.ms)}),r.speed)+
@@ -177,6 +200,8 @@ function renderMenu(next,index,modal){
       const on=config[k];
       buttons+='<button class="setting" aria-pressed="'+on+'" data-cmd="'+k+'">'+name+'<b>'+(on?menu.on:menu.off)+'</b></button>';
     }
+    buttons+=shareButton();
+    if(onlineScores.token)buttons+='<button id="deleteScores" data-cmd="deleteScores">'+results.remove+'</button>';
     buttons+=menuButton('back',menu.back,'back');
   } else if(next==='guide'){
     wide=true;heading=manual.title;
@@ -186,7 +211,9 @@ function renderMenu(next,index,modal){
     wide=true;
     heading=menu.scores;
     body='<div id="scoreTable">'+leaderTable()+'</div>';
-    buttons=menuButton('back',menu.back,'back');
+    const tab=(cmd,label,on)=>'<button data-cmd="'+cmd+'" aria-pressed="'+on+'">'+label+'</button>';
+    buttons=tab('localBoard',results.localTab,!globalBoard)+tab('globalBoard',results.globalTab,globalBoard)+menuButton('back',menu.back,'back');
+    if(globalBoard)bind=refreshGlobal;
   } else if(next==='won'&&duel.practice){
     heading=practiceText.clear;sub=developer?practiceText.unranked:replayText.unranked;
     body='<p>'+formatText(practiceText.result,{boss:bossName(duel.boss),time:clockText(duel.elapsed)})+'</p>';
@@ -196,11 +223,14 @@ function renderMenu(next,index,modal){
     sub=justUnlocked?formatText(results.unlocked,{boss:bossName(justUnlocked)}):bossName(duel.boss);
     buttons=menuButton('retry',menu.again,'retry')+reviewButton+homeButton;
   } else if(next==='won'){
-    const enter=!saved&&board.qualifies(result);
+    const local=board.qualifies(result);
+    const enter=canRecord()&&(local||enteringScore);
     heading=results.victory;
     sub=justUnlocked?formatText(results.unlocked,{boss:bossName(justUnlocked)}):formatText(results.attempt,{boss:bossName(duel.boss),attempt:pad(attempt)});
     body=scoreCard(enter);
-    buttons=(enter?menuButton('save',results.save,'save'):boardButton)+menuButton('retry',menu.again,'retry')+reviewButton+homeButton;
+    buttons=(enter?menuButton('save',local?results.save:results.submit,'save'):boardButton)+menuButton('retry',menu.again,'retry');
+    if(!enter&&canRecord())buttons+=menuButton('record',results.submit,'save');
+    buttons+=reviewButton+homeButton;
   } else if(next==='lost'){
     const s=duel.stats;
     bind=()=>{
@@ -220,14 +250,14 @@ function renderMenu(next,index,modal){
     body='<button class="close" id="lossSpeaker"></button>'+
       '<p>'+(Array.isArray(hint)?hint[duel.phase]:hint)+'</p><div class="stats">'+
       results.stats.map((label,i)=>'<div><b>'+values[i]+'</b>'+label+'</div>').join('')+'</div>';
-    const offer=!saved&&board.qualifies(result);
-    if(enteringLoss&&offer){
+    const offer=canRecord();
+    if(enteringScore&&offer){
       body=initialsPanel();
-      buttons=menuButton('save',formatText(results.saveAttempt,{points:points(result.total)}),'save')+
+      buttons=menuButton('save',board.qualifies(result)?formatText(results.saveAttempt,{points:points(result.total)}):results.submit,'save')+
         menuButton('cancelScore',menu.back,'back');
     }else{
       const best=offer&&board.rows.length&&result.total>board.rows[0].total;
-      const label=offer?formatText(results.saveAttempt,{points:points(result.total)}):'';
+      const label=offer?(board.qualifies(result)?formatText(results.saveAttempt,{points:points(result.total)}):results.submit):'';
       const record=offer?menuButton('record',label+(best?'<small>'+results.newBest+'</small>':''),'save'):'';
       buttons=retryButton+record+reviewButton+guideButton+homeButton;
     }

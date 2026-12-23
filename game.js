@@ -38,9 +38,25 @@ const firstBoss=modes.length+1;
 let battleMode='standard',bossIndex=firstBoss;
 const boards=Scoreboard.forRoster(roster,gameStorage.local);
 const progress=new Progression(roster,boards,gameStorage.local);
+const onlineScores=new GlobalScores(gameStorage.local,boss=>{
+  if(ui==='scores'&&globalBoard&&board.boss===boss)refreshGlobal();
+});
+let globalBoard=false;
+if(gameStorage.fresh)onlineScores.sharing=false;
+else{
+  window.addEventListener('online',()=>onlineScores.flush());
+  window.addEventListener('storage',e=>{
+    if(e.key===GlobalScores.preference||e.key===null){
+      onlineScores.setSharing(e.newValue==='on',false);
+      updateShareButton();
+    }
+    if(e.key===GlobalScores.token||e.key===null)onlineScores.token=e.newValue;
+  });
+  onlineScores.flush();
+}
 let board=boards.oni,justUnlocked=null;
 let lastInitials=board.lastName(RESULTS.startingLetters);
-let result=null,saved=null,letter=0,initials=lastInitials,enteringLoss=false;
+let result=null,saved=null,letter=0,initials=lastInitials,enteringScore=false;
 let run={};
 const keys=new Set();
 let rollTap=null;
@@ -125,12 +141,13 @@ function resetInput(preserve=false){
   $('stick').hidden=true;
 }
 function show(next,index=0,preserve=false){
+  if(next!=='scores')globalBoard=false;
   scanId++;
   resetInput(preserve);
   if(ui!==next)player.screenChanged();
   if(ui==='lesson')art.dojo.remove();
   ui=next;
-  if(next!=='lost')enteringLoss=false;
+  if(next!=='lost'&&next!=='won')enteringScore=false;
   if(next!=='editor')$('editor').hidden=true;
   const title=duel==null;
   const modal=next!=='title'&&next!=='fight';
@@ -233,6 +250,34 @@ function command(cmd){
     return;
   }
   switch(cmd){
+    case 'localBoard':case 'globalBoard':
+      globalBoard=cmd==='globalBoard';
+      show('scores',globalBoard?1:0);break;
+    case 'shareScores':
+      if(gameStorage.fresh||onlineScores.deleting)return;
+      onlineScores.setSharing(!onlineScores.sharing);
+      updateShareButton();
+      if(enteringScore&&!canRecord())command('cancelScore');
+      else if(ui==='won'&&!canRecord())show('won',1);
+      break;
+    case 'deleteScores':
+      if(ui==='settings'&&!onlineScores.deleting){
+        const button=$('deleteScores');
+        if(button.dataset.confirm){
+          button.disabled=true;
+          button.textContent=RESULTS.removing;
+          onlineScores.remove().then(ok=>{
+            if(ui!=='settings')return;
+            show('settings',selected);
+            if(!ok&&$('deleteScores'))$('deleteScores').textContent=RESULTS.tryDelete;
+          });
+          updateShareButton();
+        }else{
+          button.dataset.confirm='true';
+          button.textContent=RESULTS.confirmDelete;
+        }
+      }
+      break;
     case 'patterns':
       if(!developer)return;
       editor.collect(duel);
@@ -274,23 +319,30 @@ function command(cmd){
       if(ui==='scores'&&duel)board=boards[duel.boss];
       show(backTo,backIndex);break;
     case 'record':
-      if(ui!=='lost'||saved||!board.qualifies(result))break;
+      if(!['won','lost'].includes(ui)||!canRecord())break;
       initials=lastInitials;
-      enteringLoss=true;show('lost');break;
+      enteringScore=true;show(ui);break;
     case 'cancelScore':
-      if(!enteringLoss)break;
-      enteringLoss=false;show('lost');break;
+      if(!enteringScore)break;
+      enteringScore=false;show(ui,ui==='won'?1:0);break;
     case 'save':
-      if((ui!=='won'&&!enteringLoss)||saved||!result)break;
-      saved=board.add(result,initials);
-      if(!saved){enteringLoss=false;show(ui);break}
+      if((ui!=='won'&&!enteringScore)||saved||!result)break;
+      const entry={...result,build:NOVA_BUILD,simulation:NOVA_SIM};
+      const local=board.add(entry,initials);
+      if(!local&&!onlineScores.sharing){enteringScore=false;show(ui);break}
+      saved=local||{name:initials,globalOnly:true};
+      globalBoard=!local;
+      if(!local){
+        try{gameStorage.local().setItem(INITIALS_KEY,initials)}catch{}
+      }
+      onlineScores.submit(board.boss,initials,entry);
       lastInitials=initials;
       audioEngine.effect('record');
-      backTo=ui;backIndex=ui==='won'?1:0;show('scores');break;
+      backTo=ui;backIndex=ui==='won'?1:0;show('scores',2);break;
     case 'scores':
       if(ui==='title'){board=boards.oni;board.load()}
       else if(!result)return;
-      backTo=ui;backIndex=selected;show(cmd);break;
+      backTo=ui;backIndex=selected;show(cmd,2);break;
     case 'guide':case 'settings':backTo=ui;backIndex=selected;show(cmd);break;
     default:if(Object.hasOwn(config,cmd)) {
       config[cmd]=!config[cmd];options();
@@ -384,8 +436,8 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(ui==='lost'&&key==='Space')return command('retry');
-  if(enteringLoss&&key==='Escape')return command('cancelScore');
-  if((ui==='won'||enteringLoss)&&document.querySelector('.entry')){
+  if(enteringScore&&key==='Escape')return command('cancelScore');
+  if((ui==='won'||enteringScore)&&document.querySelector('.entry')){
     const ch=e.key.toUpperCase();
     if(/^[A-Z]$/.test(ch)){
       e.preventDefault();document.activeElement.blur();

@@ -120,6 +120,8 @@ browserCheck(modes.length?modes:['source','offline','experimental'],async(page,m
   });
   await press(A);await screen('won');
   assert.match(await page.locator('.entry small').textContent(),/D-pad.*A Save.*B Skip/);
+  await press(Y);assert.equal(await read(()=>onlineScores.sharing),false);
+  await press(Y);assert.equal(await read(()=>onlineScores.sharing),true);
   await press(Up);await press(Right);await press(Down);
   assert.equal(await read(()=>initials),'BZA');
   await press(A);await screen('scores');

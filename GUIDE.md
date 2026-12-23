@@ -183,7 +183,17 @@ Each boss has a local Standard top ten. Standard victories unlock the next fight
 
 A Standard defeat can also enter the top ten. Each boss phase is worth up to 10,000 points in proportion to damage dealt. Clears always place above defeats. P1 or P2 shows where an attempt ended. Select **Save score** to enter initials or press Space to retry immediately.
 
-For a top-ten score, type three letters and press Enter to save. Your last saved initials carry across bosses in this browser. You can also move between letters with Left and Right, cycle letters with Up and Down, or tap the arrows. Escape moves the selection to Fight Again. High Scores shows the local top ten for each boss unlocked in Standard. Select a boss icon or use the left and right arrow keys to switch boards. Ties favor faster runs, then fewer hits, then more perfect parries. Identical results keep their original order. If browser storage is blocked, the board lasts until reload.
+Type three letters and press Enter to save. Your last saved initials carry across bosses in this browser. You can also move between letters with Left and Right, cycle letters with Up and Down, or tap the arrows. Escape moves the selection to Fight Again. High Scores shows Local and Global boards for bosses unlocked in Standard. Select a boss icon or use Left and Right to switch bosses. Use Up and Down to choose Local, Global or Back. Ties favor faster runs, then fewer hits, then more perfect parries. Identical results keep their original order. If browser storage is blocked, the local board lasts until reload.
+
+### Global high scores
+
+**Share globally** starts on. Turn it off in Settings or beside your initials (Y on Xbox). Saving sends that Standard result in the background. Skip initials to skip sharing. Older local scores stay local. **Submit globally** is available even if a run misses the local top ten. The download works offline and can send pending scores when you reconnect. Switching sharing off cancels pending uploads.
+
+Global shows the best result per browser for each boss, up to ten entries. Points and grades stay as earned across updates. Only initials, grade or phase, time and points appear publicly. Anyone can use the same initials. Scores are self-reported.
+
+A private random key links submissions from this browser, including on a shared device. The hosted game, downloaded files and different browsers may have separate keys. The service keeps tie-break stats, submission time and game versions privately. It receives no replay. Best results stay until replaced or deleted. Other submissions expire after 30 days.
+
+Use **Settings → Delete my global scores** and confirm to remove this browser's submissions and turn sharing off. Local scores and unlocks stay intact. Do this before clearing site data, which also removes your deletion key.
 
 ## Editing game text
 
