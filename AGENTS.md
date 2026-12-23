@@ -11,6 +11,7 @@ Browser boss battles in plain JavaScript, Canvas 2D and Web Audio. Open `index.h
 | Core | `main` | Shared engine, menus, tools, integration and numbered releases |
 | Tutorial | `codex/tutorial` | Dojo, mentor and guided lessons |
 | Controls | `codex/controls` | Devices, bindings, player assignment, navigation and prompts |
+| Global High Scores | `codex/global-high-scores` | Score sharing, leaderboard and Cloudflare service |
 | Pattern Editor | `codex/pattern-editor` | Profiles, library, editor and practice authoring |
 | Oni-9 | `codex/oni-9` | Oni-9 |
 | Vesper | `codex/vesper` | Vesper |

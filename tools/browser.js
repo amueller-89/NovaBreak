@@ -14,6 +14,8 @@ async function browserCheck(modes,check,options={}){
     for(const mode of modes){
       const page=await browser.newPage({viewport:{width:1280,height:720},...options});
       const errors=[];
+      // Synthetic clears and initials must never reach the public leaderboard.
+      await page.route('https://nova-break-scores.*/**',route=>route.abort());
       page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(()=>{window.requestAnimationFrame=cb=>window.nextFrame=cb});
       try{

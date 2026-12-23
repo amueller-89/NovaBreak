@@ -24,6 +24,17 @@ const RESULTS = {
   cutoff: "Top 10 cutoff · {points}",
 
   // High scores
+  localTab: "Local",
+  globalTab: "Global",
+  share: "Share globally",
+  submit: "Submit globally",
+  world: "Global top 10",
+  loading: "Loading scores…",
+  unavailable: "Global scores unavailable",
+  remove: "Delete my global scores",
+  confirmDelete: "Confirm deletion",
+  removing: "Deleting…",
+  tryDelete: "Try deleting again",
   thresholds: "Rank thresholds",
   grades: { S: "S", A: "A", B: "B", C: "C", D: "D" },
   cleanMinimum: "{thousands}K+ · No hits",

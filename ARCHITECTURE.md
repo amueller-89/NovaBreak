@@ -15,6 +15,7 @@ Open [index.html](index.html) directly. Run `node build.js` after script, styles
 | Shared mixer, music scheduler and audio primitives | [audio](engine/audio.js) |
 | Menu, victory and defeat music | [track selector](jukebox.js), [screen music](engine/screen-music.js), [menu and defeat](assets/screen-tracks.js), [victory](assets/solar-crown.js) and [silent browser checks](tools/theme-check.js) |
 | Page, device input, menus, pause, unlocks and results | [game](game.js), [menus](menus.js), [page](index.html), [styles](style.css) and [scoring](engine/scores.js) |
+| Global score sharing and storage | [Browser client](engine/global-scores.js), [Worker](leaderboard/worker.mjs) and [D1 schema](leaderboard/schema.sql) |
 | Controller polling, bindings, navigation and prompts | [Gamepad input](engine/gamepad.js), [browser controls](controls.js), [menu navigation](menus.js) and [button labels](text/controller.js) |
 | Unrecorded tutorial drills, examples and mentor | [TutorialDuel](engine/tutorial.js), [dojo view and cards](tutorial.js) and [lesson text](text/tutorial.js) |
 | Practice controls, rates, tuning panel and preferences | [practice](dev/practice.js) and [tuning](dev/tuning.js) |
@@ -39,7 +40,17 @@ The public `?fresh=1` link uses the same scripts as the main game. Route new Web
 
 The default in `TUNING.lives` sets ranked HP and the starting practice value. Each phase refills health and preserves hits. The move to three hearts changes the per-tick health digest in every reference clear. Only health and the [scoring formula](GUIDE.md#scoring-and-initials) changed in those fixtures. All inputs, hit ticks, phase timings and counter counts match.
 
-Only Standard uses the leaderboard. Old `.story` score keys remain read-only. Story victories advance Story access only. Standard victories advance both modes. New unlock flags append `.story` or `.standard` to the original unlock keys. Standard also writes the original flag. When an older shared flag has only a Story score, credit Story access. Preserve shared access when the difficulty is unknown. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Version 3 rows store Standard losses with phase, boss HP and phase maximum. Recompute progress from those fields and exclude losses from legacy unlock checks. A Standard clear of the last boss saves a completion flag even if the player skips initials. The soundtrack picker also accepts a historical win on that boss’s Standard board. Never trust a stored total or rank.
+Only Standard uses the leaderboard. Old `.story` score keys remain read-only. Story victories advance Story access only. Standard victories advance both modes. New unlock flags append `.story` or `.standard` to the original unlock keys. Standard also writes the original flag. When an older shared flag has only a Story score, credit Story access. Preserve shared access when the difficulty is unknown. Entries without a `scoring` version use the original totals and grades. Version 2 saves the statistics for up to four hits per victory, applies a flat penalty and reserves S for clean runs. Version 3 rows store Standard losses with phase, boss HP and phase maximum. Recompute progress from those fields and exclude losses from legacy unlock checks. A Standard clear of the last boss saves a completion flag even if the player skips initials. The soundtrack picker also accepts a historical win on that boss’s Standard board. Never trust a stored total or rank when reading local storage. Keep old scoring formulas available by version. New local rows also carry the build and simulation that produced them.
+
+### Global scores
+
+The [player guide](GUIDE.md#global-high-scores) covers sharing and ownership. Only a new save with a Standard result can enqueue an upload. The browser keeps up to 24 pending submissions for seven days, retrying on startup, reconnect and with increasing delays. Sharing is disabled for fresh sessions. The board and the upload queue have no role in progression. Automated browsers block the production service.
+
+The Worker accepts score-only JSON at `POST /v1/scores/<boss>`. A random bearer token in browser storage identifies the contributor. D1 stores its SHA-256 digest and a unique submission ID per contributor so retries are safe. Keep tokens out of URLs, logs, exports and public reads. `DELETE /v1/scores` removes only the caller's rows. `GET /v1/scores/<boss>` projects only public fields. The daily task removes non-best rows over 30 days old. Provider recovery copies may outlive deletion.
+
+Keep stable boss IDs. Build, simulation and scoring version describe the run and never partition the board. The service accepts the submitted grade and points without recomputing them. A future replay protocol can use a separate endpoint and write the same ranked fields. Preserve v1 for downloaded builds.
+
+GitHub Pages publishes the game only. For service changes run `node --test tests/engine/global-worker.test.mjs`, then deploy from `leaderboard/` with `npx wrangler deploy`. The existing D1 binding is in [wrangler.toml](leaderboard/wrangler.toml). For a new empty database, apply `npx wrangler d1 execute nova-break-scores --remote --file schema.sql` once. Use additive migrations for later schema changes. Deploy compatible service updates before publishing the game.
 
 ### Keyboard rolls
 
@@ -127,6 +138,7 @@ Use Node 22 or newer. Browser checks additionally use an external installation o
 | `node tools/modes-check.js` | Mode controls, retries, both phases, eight clears, Standard scores and mode-specific unlocks. Pass `live` for Pages. |
 | `node tools/controller-check.js` | Xbox input, device switching, prompts, disconnect and replay. Build the experimental file too. |
 | `node tools/roll-check.js` | Keyboard rolls, direction grace, pause, replay and lane changes. |
+| `node tools/global-scores-check.js` | Mocked service, offline retries, sharing, local cutoff, historical scores and deletion. Pass `live` for Pages. |
 | `node tools/fresh-check.js` | First-run defaults, reload and isolation from saved data. |
 | `node tools/jukebox-check.js` | Menu track audio and unlocks, saving attempts, retry and initials across devices and reloads. |
 | `node tools/theme-check.js` | Menu, loss and victory music transitions. |

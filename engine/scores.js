@@ -60,9 +60,15 @@ function readBoard(raw){
       Number.isInteger(row.hp)&&row.hp>=0&&row.hp<=row.max:
       [undefined,1,2].includes(row.scoring)&&row.hits<=(row.scoring===2?MAX_CLEAR_HITS:2))
     &&Number.isSafeInteger(row.perfect)&&row.perfect>=0&&row.perfect<1000)
-    .map(row=>row.scoring===3?
-      {...attemptScore(row.ms,row.hits,row.perfect,row.phase,row.hp,row.max),name:row.name}:
-      {...tally(row.ms,row.hits,row.perfect,row.scoring??1),name:row.name})
+    .map(row=>{
+      const score=row.scoring===3?attemptScore(row.ms,row.hits,row.perfect,row.phase,row.hp,row.max):
+        tally(row.ms,row.hits,row.perfect,row.scoring??1);
+      if(typeof row.build==='string'&&typeof row.simulation==='string'){
+        score.build=row.build;
+        score.simulation=row.simulation;
+      }
+      return {...score,name:row.name};
+    })
     .sort(compareScores).slice(0,BOARD_SIZE);
 }
 
@@ -103,7 +109,7 @@ class Scoreboard{
     const entry={...score,name};
     this.rows=[...this.rows,entry].sort(compareScores).slice(0,BOARD_SIZE);
     try{
-      this.storage().setItem(this.key,JSON.stringify(this.rows,['name','ms','hits','perfect','scoring','phase','hp','max']));
+      this.storage().setItem(this.key,JSON.stringify(this.rows,['name','ms','hits','perfect','scoring','phase','hp','max','build','simulation']));
     }catch{this.temporary=true}
     try{this.storage().setItem(INITIALS_KEY,name)}catch{}
     return entry;

@@ -1,0 +1,16 @@
+name = "nova-break-scores"
+main = "worker.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nova-break-scores"
+database_id = "f9bc7b9a-03b7-4912-bb85-6cb467467831"
+
+[triggers]
+crons = ["17 3 * * *"]
