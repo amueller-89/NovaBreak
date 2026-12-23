@@ -114,6 +114,20 @@ function centerOniBurn(fan){
   }
 }
 
+// Leave space for a small correction around the pilot's parry reach.
+// Check the closest pass through the last Ring, including any turn left
+// in the first 1.6 seconds of a Petal's flight.
+function oniThreat(d,s,seconds=0){
+  const x=d.p.x-s.x,y=d.p.y-s.y;
+  const room=Math.max(d.p.core,d.tuning.reach)+s.r+8;
+  if(x*x+y*y<=room*room)return true;
+  if(!seconds)return false;
+  const speed2=s.vx*s.vx+s.vy*s.vy;
+  const t=Math.min(seconds,Math.max(0,(x*s.vx+y*s.vy)/speed2));
+  const turn=Math.abs(s.curve)*Math.max(0,1.6-s.age);
+  return Math.hypot(x-s.vx*t,y-s.vy*t)<=room+turn*seconds*Math.sqrt(speed2);
+}
+
 const OniFight={
   titleAt:ONI_SLAM,score,resultsDelay:1.12,
   start(d){
@@ -156,8 +170,10 @@ const OniFight={
   },
   wait(d,event){
     if(event.type!=='rhythm'||d.constructor.recallOniShots)return false;
-    // Hold the schedule, not the pilot, projectiles or combat clock.
-    return d.shots.length>0||d.elapsed+1e-8<(d.oniRingReady??0);
+    if(d.elapsed+1e-8<(d.oniRingReady??0))return true;
+    if(d.constructor.waitForAllOniShots)return d.shots.length>0;
+    const end=BEAT_LEAD+event.args[0].at(-1)*EIGHTH+d.duration.parry/2;
+    return d.shots.some(s=>oniThreat(d,s,end));
   },
   attack(duel,{type,time,args:[n,speed,offset,hand=0]}){
     const {b,p}=duel;
@@ -194,9 +210,11 @@ const OniFight={
     }
   },
   hazards(d,dt){
-    // Shots resolve later this tick. Count any existing break toward the
-    // one second of clear sky before Story Mode's first click.
-    if(d.mode==='story'&&d.shots.length&&!d.constructor.recallOniShots)d.oniRingReady=d.elapsed+1;
+    // Story's break runs from the last nearby shot, even if a distant
+    // projectile is still crossing the screen.
+    if(d.mode==='story'&&!d.constructor.recallOniShots&&d.shots.length){
+      if(d.constructor.waitForAllOniShots||d.shots.some(s=>oniThreat(d,s)))d.oniRingReady=d.elapsed+1;
+    }
     const l=d.lanes;
     if(!l)return;
     const wasWarning=l.left>0;

@@ -38,7 +38,7 @@ Each parry catches the single closest bullet within reach. The others keep flyin
 
 **Parry cyan orbs and dodge red ones.** Red orbs cannot be parried. Move around them or roll through them. They make up 30% of ordinary shots in Standard and 15% in Story Mode, distributed in a repeatable pattern each phase. Cyan timing rings, Vesper's scales and melody, and special counters keep their original defenses.
 
-When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. Tap once as each cyan ring reaches the four markers around your pilot. The rings track you through movement and rolls. In Story Mode the dots below the boss health bar preview the rhythm, starting with **tap, tap, tap … tap-tap**.
+When Oni-9 draws his gauntlets together and his visor glints, listen for two count-in clicks. You can hold position for the Rings while distant shots fly past. Story Mode gives you a second after the last nearby shot. Tap once as each cyan ring reaches the four markers around your pilot. The rings track you through movement and rolls. In Story Mode the dots below the boss health bar preview the rhythm, starting with **tap, tap, tap … tap-tap**.
 
 In Standard, phase two opens with five Rings. Read the next three attacks one at a time. Press **K** for gold or **L** for violet on the white flash. Either color can repeat and the spacing changes. After the lanes and Fans, answer six Rings and four more counters. Crossfire leads into seven Rings.
 

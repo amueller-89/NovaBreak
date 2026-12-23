@@ -6,12 +6,12 @@ Oni-9 opens Nova Break. A first clear unlocks Vesper. Teach **when to pick one O
 
 - **Fans.** Let the pilot stand still and parry the first two center Orbs. Move the third Fan’s nearest Burn to the center so the pilot has to move or roll. Leave a cyan Orb on either side for a sidestep and J. Each Fan aims at release. J returns one Orb and resets on success. Neighboring shots stay live, so pick a gap and dodge red Burns.
 - **Striped lanes.** Press Space while moving left or right to roll out of the targeted stripe. Stay in the gap through the 0.48 s strike. Lane shift and Lane into L give 1.28 s of warning. The other lane Phrases give 1.06 s.
-- **Ring Phrases.** Every Orb and Burn finishes before the count-in. Standard can start it on the next tick. Story Mode leaves at least one second after the last shot. Oni-9 draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Rings follow through rolls. A miss leaves the next beat in place.
+- **Ring Phrases.** Start the count-in when the pilot can hold position through the last Ring. Orbs and Burns elsewhere keep flying and remain dangerous if the pilot moves into them. Story Mode leaves one second after the last nearby shot. Oni-9 draws his gauntlets together and flashes his visor. Two clicks count in the first J on beat three. Rings follow through rolls. A miss leaves the next beat in place.
 - **K and L.** Redirect gold or vault violet on the white flash. Each counter has a 220 ms window and returns 20 damage. A successful K resets immediately. L retains its cooldown.
 
 ## Story and Original Loops
 
-Times follow the authored schedule in seconds from each Loop’s start. Waiting for shots pauses that schedule and shifts later attacks together. Movement, parries and the scoring clock continue. The first J lands 0.91 s after the count-in begins. Each symbol is an eighth note at 132 BPM (227 ms). The [public timing presets](../PUBLIC-MODES.md) allow ±85 ms for Standard and ±105 ms for Story Mode. Perfect stays at ±38 ms.
+Times follow the authored schedule in seconds from each Loop’s start. Only a Ring count-in can delay the public schedule. Check for shots within J reach plus 8 px or on course to enter that space through the final J window. Allow for the remaining turn of curving Petals. Shift later attacks together. Movement, parries and the scoring clock continue. The first J lands 0.91 s after the count-in begins. Each symbol is an eighth note at 132 BPM (227 ms). The [public timing presets](../PUBLIC-MODES.md) allow ±85 ms for Standard and ±105 ms for Story Mode. Perfect stays at ±38 ms.
 
 | Phase | First J | Phrase |
 | --- | ---: | --- |
@@ -57,4 +57,4 @@ See the [shared rules](../DESIGN.md), [glossary](../GLOSSARY.md) and [balance](.
 
 The editor groups the authored score into 11 and 9 Phrases. A Spiral expands into ordered Blooms, including paired left and right emissions. Double L into K anchors beat one to the first impact. See the [editor guide](../GUIDE.md#pattern-editor).
 
-With the 18 px Core, the [reference clear](../ARCHITECTURE.md#health-and-scores) takes its first hit one tick later and avoids both phase two hits. The pilot clears in 46.38 s with two hits and earns 76,995 (A).
+The [reference clear](../ARCHITECTURE.md#health-and-scores) first changes at tick 4857. The first phase-two count-in starts with 16 shots still flying safely past the pilot. The clear takes 43.42 s with the same two hits and earns 79,351 (A).

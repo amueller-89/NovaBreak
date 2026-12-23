@@ -8,13 +8,14 @@ function playbackClass(initial,rules){
   const patterned=initial.pattern||initial.mode;
   const Base=patterned?(typeof module==='undefined'?PatternDuel:require('./pattern-duel.js')):
     (typeof module==='undefined'?Duel:require('./duel.js').Duel);
-  const oni=initial.boss==='oni'&&(rules.recallOniShots||rules.legacyOniFans);
+  const oni=initial.boss==='oni'&&(rules.recallOniShots||rules.legacyOniFans||rules.waitForAllOniShots);
   const vesper=initial.boss==='vesper'&&rules.fixedWings;
   const burns=initial.mode==='standard'&&rules.standardDodge;
   if(!oni&&!vesper&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore&&!rules.legacyRoll)return Base;
   return class extends Base{
     static legacyRoll=rules.legacyRoll;
     static recallOniShots=rules.recallOniShots;
+    static waitForAllOniShots=rules.waitForAllOniShots;
     static legacyOniFans=rules.legacyOniFans;
     static authoredVesperWings=vesper;
     static standardDodge=burns||Base.standardDodge;

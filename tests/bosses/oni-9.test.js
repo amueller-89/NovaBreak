@@ -136,14 +136,10 @@ test('Oni-9 lets the last opening Fan reach a stationary pilot before the first 
   d.p.guard=5;
   advance(d,3.15);
   assert.ok(d.shots.some(s=>s.r===11&&s.y>=d.p.y-50&&s.y<=d.p.y+50));
+  assert.equal(d.rhythm,null);
   advance(d,.4);
-  assert.ok(d.shots.length);
-  assert.equal(d.rhythm,null);
-  for(let i=0;d.shots.length&&i<2/tick;i++)d.step(tick);
-  assert.equal(d.shots.length,0);
-  assert.equal(d.rhythm,null);
-  d.step(tick);
   assert.ok(d.rhythm);
+  assert.ok(d.shots.length);
 });
 
 test('Oni-9 waits for Twin Spirals and preserves the old recall on replay seek and takeover',()=>{
@@ -184,26 +180,60 @@ test('Oni-9 waits for Twin Spirals and preserves the old recall on replay seek a
   }
 });
 
-test('Oni-9 allows a final J, waits for the last Burn and gives Story one clear second',()=>{
+test('Petal lanes lead into Rings while distant shots finish, including after takeover',()=>{
+  const Replay=require('../../engine/replay.js');
+  const simulation=require('../../tools/version.js')();
+  class Previous extends PatternDuel{static waitForAllOniShots=true}
+  for(const Game of [PatternDuel,Previous]){
+    const legacy=Game===Previous;
+    const timeline=new Timeline({record:true,build:'test',simulation:legacy?'656ac47feed03d45169eb83b':simulation});
+    const d=new Game(undefined,{boss:'oni',mode:'standard',retry:true,seed:4097561059,infiniteHealth:true,timeline});
+    assert.equal(d.sequence[1].p.id,'oni-1-2');
+    advance(d,10);
+    const replay=new Replay(timeline.tape(d),simulation);
+    const fork=replay.branch(900);
+    advance(fork,2.5);
+    for(const run of [d,replay.seek(1200),fork]){
+      assert.equal(!!run.rhythm,!legacy);
+      assert.ok(run.shots.length>0);
+    }
+    assert.deepEqual(new Replay(fork.timeline.tape(fork),simulation).duel.capture(),fork.capture());
+  }
+});
+
+test('Oni-9 allows a final J and counts the Story break from the last nearby Orb',()=>{
   for(const mode of ['standard','story']){
     const d=new PatternDuel(undefined,{boss:'oni',mode,retry:true});
     d.events=[{time:tick,type:'rhythm',args:[[0,2]]}];
     d.fire(d.p.x,d.p.y-25,Math.PI/2,120);
-    d.fire(1280,100,0,120);
-    d.shots[1].dodge=true;
+    d.fire(800,100,0,120);
+    const burn=d.shots[1];
+    burn.dodge=true;
     d.act('parry');
     d.step(tick);
     assert.equal(d.stats.parries,1);
-    assert.equal(d.shots.length,1);
-    assert.ok(d.shots[0].dodge);
-    for(let i=0;d.shots.length&&i<60;i++)d.step(tick);
-    assert.equal(d.shots.length,0);
     assert.equal(d.rhythm,null);
     const clear=d.elapsed;
     for(let i=0;!d.rhythm&&i<150;i++)d.step(tick);
     assert.ok(d.rhythm);
     assert.ok(Math.abs(d.elapsed-clear-(mode==='story'?1:tick))<1e-8);
+    assert.deepEqual(d.shots,[burn]);
+    assert.ok(burn.x>800);
   }
+});
+
+test('Oni-9 waits for a crossing Burn through the last Ring but ignores a receding one',()=>{
+  const d=new PatternDuel(undefined,{boss:'oni',mode:'standard',retry:true});
+  d.events=[{time:tick,type:'rhythm',args:[[0,2,4,6]]}];
+  d.fire(d.p.x-400,d.p.y,0,200);
+  const burn=d.shots[0];
+  burn.dodge=true;
+  d.p.guard=4;
+  advance(d,2);
+  assert.equal(d.rhythm,null);
+  advance(d,.4);
+  assert.ok(d.rhythm);
+  assert.ok(d.shots.includes(burn)&&burn.x>d.p.x);
 });
 
 test('Oni-9 Standard repeats each seed and redraws through the normal Loop decisions',()=>{
@@ -254,6 +284,9 @@ test('Oni-9 public Loops leave all dodges, count-ins and counter variations play
         const dx=l&&l.left<.68&&l.left>.42?(l.origin>640?-1:1):0;
         if(dx&&l.left<.64&&!d.p.action&&Math.abs(d.p.x-l.origin)<60)d.act('roll');
         d.step(tick,dx,0);
+        if(d.rhythm&&d.rhythm.index<d.rhythm.beats.length){
+          assert.ok(d.shots.every(s=>Math.hypot(s.x-d.p.x,s.y-d.p.y)>d.tuning.reach+s.r));
+        }
         if(d.lanes?.left<=0){
           const gap=Math.abs(d.p.x-l.origin);
           const edge=l.width/2+d.p.core;

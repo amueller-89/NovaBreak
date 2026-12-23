@@ -26,10 +26,11 @@ const ReplayVersions=(()=>{
   add('ed01f995d753f4473925a75c'); // Color Check
   add('a6dfcdad471ddfabd03df494',{fixedWings:false});
   add('26c5521f5c1fb41e79f49d4e'); // Switchback
-  add('1ceb6b61f80f785f2424b868',{recallOniShots:false});
+  add('1ceb6b61f80f785f2424b868',{recallOniShots:false,waitForAllOniShots:true});
   add('f7ce1d1329d3b0bbe83d2cbf',{legacyOniFans:false});
   add('c4bd8fca0d62a06263430767',{legacyCore:null});
   add('656ac47feed03d45169eb83b',{legacyRoll:false});
+  add('241529afe54af06446cb7975',{waitForAllOniShots:false});
 
   return Object.freeze({
     ids:Object.freeze([...versions.keys()]),
