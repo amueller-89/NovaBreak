@@ -8,11 +8,18 @@ function boot(experimental,sessionStorage){
   const controls={};
   const page=vm.createContext({
     sessionStorage,document:{documentElement:{hasAttribute:name=>experimental&&name==='data-experimental'}},
-    $:id=>controls[id]??={setAttribute(){},blur(){}},PRACTICE:{},ui:'title',
+    $:id=>controls[id]??={setAttribute(name,value){this[name]=value},blur(){}},PRACTICE:{},ui:'title',
     audioEngine:{unlock(){},effect(){}}
   });
   vm.runInContext(source+'\nsetupPractice()',page);
-  return {enabled:()=>!controls.devBadge.hidden,toggle:()=>controls.hilt.onclick()};
+  return {
+    enabled(){
+      const active=!controls.devBadge.hidden;
+      assert.equal(controls.hilt['aria-pressed'],String(active));
+      return active;
+    },
+    toggle:()=>controls.hilt.onclick()
+  };
 }
 test('experimental builds default to developer mode without changing regular sessions',()=>{
   const storage={novaDev:'0'};

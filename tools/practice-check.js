@@ -11,10 +11,14 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   const slider=page.locator('input[data-key="window"]');
   const burns=page.locator('input[data-key="dodge"][data-boss="oni"]');
   const home=async()=>{await press('Escape');await cmd('title')};
+  const glow=page.locator('#hiltGlow');
+  assert.equal(await glow.isVisible(),false);
   await cmd('guide');
   assert.equal(await page.locator('.guide .row').count(),5);
   await snap('guide');
   await press('Escape');await page.locator('#hilt').click();
+  assert.ok(await glow.isVisible());
+  await snap('hilt');
   await cmd('start');await cmd('leaveDojo');
   assert.equal(await page.locator('.devBoss').count(),4);
   assert.equal(await page.locator('.phases button').count(),8);
@@ -67,7 +71,9 @@ browserCheck(targets.length?targets:['source','offline'],async(page,build,dir)=>
   await cmd('start');await cmd('mode/standard');await cmd('play/oni/0');
   assert.deepEqual(await page.evaluate(()=>[duel.mode,duel.seed,duel.tuning.window,duel.practice]),['standard',124,170,true]);
   assert.equal(await page.evaluate(()=>duel.tuning.dodge),31);
-  await home();await page.locator('#hilt').click();await cmd('start');
+  await home();await page.locator('#hilt').click();
+  assert.equal(await glow.isVisible(),false);
+  await cmd('start');
   assert.equal(await page.locator('.phases').count(),0);
   assert.equal(await page.locator('.opponent.locked').count(),3);
   await cmd('mode/story');await cmd('play/oni/0');
