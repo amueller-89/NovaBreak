@@ -139,9 +139,9 @@ In the second Run of each phase, a double bell and five dots beside the Rings an
 
 ## Dead Air, the Pirate Broadcaster
 
-All three TVs shoot at once. Watch LIVE to see which TV can hurt you. Parry its cyan shots and dodge its red ones. Trails and hollow outlines carry the TV color. The next TV lights up a second before the host snaps.
+All three TVs shoot at once. Neon fires wide, straight Fans. Tidal’s waves curl in opposite directions on alternate volleys. Volt fires three quick pulses down the same lanes, alternating between aiming at you and leaving a gap down the middle. Watch LIVE to see which TVs can hurt you. Trails and hollow outlines carry the TV color.
 
-The Snap cuts the music and sends every shot into the background for half a second. Keep moving. As the radio winds up for one second, the incoming TV’s shots light up cyan and red. They still pass through you. Use the preview to find a gap. When LIVE returns on the new downbeat, you can parry again and have 300 ms of protection to move clear.
+The Snap cuts the music and sends every shot into the background for half a second. Keep moving. As the radio winds up for one second, the incoming TVs’ shots light up. **Parry the lit cyan Orbs while you’re safe.** Red shots still pass through you. When LIVE returns, dodge red from every lit TV. You have 300 ms of protection to move clear.
 
 In developer practice, open **Tuning → Dead Air** to adjust **Inactive time** and **Wind-up time** independently from 0 to 3,000 ms. Changes take effect on the next Snap.
 
@@ -151,7 +151,9 @@ In developer practice, open **Tuning → Dead Air** to adjust **Inactive time** 
 | 02 Neon | Pink | Syncopated bass and electric piano |
 | 03 Volt | Lime | Four-on-the-floor drums and a chiptune lead |
 
-The same rules apply in both phases. All three TVs use the ordinary orb tuning. At 100% dodge-only, Dead Air becomes a survival drill because no shots can be returned.
+Phase one has one Live TV. Second Set has two for each full Phrase. If the host snaps with less than 30% of that phase’s health, all three TVs go Live for two seconds after wind-up. Watch THEN for the lineup that stays Live when the countdown ends.
+
+All three TVs use the ordinary Orb tuning. At 100% dodge-only, Dead Air becomes a survival drill because no shots can be returned.
 
 ## Controls
 

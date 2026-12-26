@@ -7,6 +7,8 @@ const PROGRAMS=[
   {color:'#baff54',ticks:30,steps:16}
 ];
 const DIAL=[1,2,0,2,1,0];
+const AIR_SOLO=[[0],[1],[2]],AIR_PAIR=[[0,2],[1,0],[2,1]],AIR_ALL=[0,1,2];
+const AIR_TRIO_TICKS=240;
 const AIR_EMITTERS=SCREENS.map((_,source)=>({
   kind:'emitter',source,at:source*10/120,gap:[77,67,61][source],
   spread:[.152,.18,.139][source],speed:[232,262,283][source],width:7
@@ -55,6 +57,7 @@ class Broadcast{
     if(this.remaining>0)return false;
     const legacy=d.tuning.airInactive===undefined;
     if(!this.snapTicks){
+      if(this.liveCount)this.trio=d.b.hp*10<d.b.max*3;
       if(!legacy){
         this.inactive=Math.round(d.tuning.airInactive*.12);
         this.windup=Math.round(d.tuning.airWindup*.12);
@@ -78,7 +81,19 @@ class Broadcast{
   get switching(){return this.snapTicks>0&&!this.held}
   get winding(){return this.switching&&this.snapTicks>this.inactive}
   get progress(){return this.winding?(this.snapTicks-this.inactive)/this.windup:0}
-  liveShot(a){return !this.switching&&(a.channel===undefined||a.channel===this.channel)}
+  lineup(channel){
+    return this.liveCount===2?AIR_PAIR[channel]:AIR_SOLO[channel];
+  }
+  get liveChannels(){
+    return this.trio&&this.age<=AIR_TRIO_TICKS?AIR_ALL:this.lineup(this.channel);
+  }
+  nextChannels(d){
+    // Lock the preview at the Snap, even if a return lands during wind-up.
+    const trio=this.switching?this.trio:d.b.hp*10<d.b.max*3;
+    return this.liveCount&&trio?AIR_ALL:this.lineup(this.nextChannel);
+  }
+  liveShot(a){return !this.switching&&(a.channel===undefined||this.liveChannels.includes(a.channel))}
+  previewParry(d,a){return this.liveCount&&this.winding&&this.nextChannels(d).includes(a.channel)}
   prompt(){return null}
   advance(d){
     // tick is the station schedule. Fans keep their own continuous clock,
@@ -104,11 +119,22 @@ class Broadcast{
   fireFans(d,tick){
     for(const m of this.emitters(d)){
       const i=m.source,at=tick-Math.round(m.at*120);
-      if(at<0||at%m.gap)continue;
-      const volley=at/m.gap,x=SCREENS[i],y=TV_HEIGHT[i];
-      d.markAttack('fan',i+'/'+volley);
+      if(at<0)continue;
+      const volt=i===2&&this.liveCount;
+      const delay=at%m.gap,spacing=Math.round(m.gap*.28);
+      if(delay&&(!volt||delay!==spacing&&delay!==2*spacing))continue;
+      const volley=Math.floor(at/m.gap),x=SCREENS[i],y=TV_HEIGHT[i];
       const aim=Math.atan2(d.p.y-y,d.p.x-x);
       const center=Math.max(.44,Math.min(Math.PI-.44,aim));
+      if(volt){
+        this.burst(d,m,volley,delay/spacing,center);
+        continue;
+      }
+      if(i===0&&this.liveCount){
+        this.wave(d,m,volley,center);
+        continue;
+      }
+      d.markAttack('fan',i+'/'+volley);
       for(let j=-m.width;j<=m.width;j++){
         const angle=center+j*m.spread;
         if(angle<.07||angle>Math.PI-.07)continue;
@@ -118,9 +144,40 @@ class Broadcast{
       }
     }
   }
+  wave(d,m,volley,center){
+    // Alternate the curl and stagger the speed across each crest.
+    const turn=volley%2?1:-1;
+    d.markAttack('wave',volley);
+    const width=Math.max(1,Math.floor(m.width/2));
+    for(let j=-width;j<=width;j++){
+      const angle=center+j*m.spread*2-turn*.40;
+      if(angle<.07||angle>Math.PI-.07)continue;
+      const speed=m.speed*(1+.16*Math.sin(j*.9+volley*Math.PI/2));
+      d.fire(SCREENS[0],TV_HEIGHT[0],angle,speed,j?7:10,turn*.34);
+      d.shots.at(-1).channel=0;
+    }
+  }
+  burst(d,m,volley,pulse,center){
+    // Alternate a direct Burst and a split one. Lock the lanes at
+    // the first pulse so the pilot can step out of a whole Burst.
+    if(!pulse||this.burstAim===undefined)this.burstAim=center;
+    d.markAttack('burst',volley+'/'+pulse);
+    const width=Math.floor(m.width/4);
+    const edge=width&&volley%2?width-.5:width;
+    for(let lane=-edge;lane<=edge;lane++){
+      const angle=this.burstAim+lane*3*m.spread;
+      if(angle<.07||angle>Math.PI-.07)continue;
+      d.fire(SCREENS[2],TV_HEIGHT[2],angle,m.speed,lane?7:10);
+      d.shots.at(-1).channel=2;
+    }
+  }
 }
 const AirFight={
   emitters:AIR_EMITTERS,titleAt:AIR_CUT.title,Stage:Broadcast,resultsDelay:.55,
+  start(d){
+    // Older recordings keep one channel, three Fans and a passive preview.
+    if(!d.constructor.legacyAirFans)d.stage.liveCount=d.phase+1;
+  },
   entrance(d,before,t){d.stage.showCues(d,'opening',t,t-before)},
   recover(d,t,dt){d.stage.showCues(d,'recovery',t,dt)},
   finish(d){d.emit('airCue',{cue:'cut'})},

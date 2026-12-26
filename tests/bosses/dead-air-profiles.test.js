@@ -57,6 +57,10 @@ for(const phase of [0,1]){
       for(let i=0;i<12;i++){
         if(mode==='story')assert.equal(dial(d),'120210');
         const live=s.channel,next=s.nextChannel;
+        assert.equal(s.liveChannels.length,phase+1);
+        const preview=s.nextChannels(d);
+        assert.equal(preview.length,phase+1);
+        assert.notDeepEqual([...preview].sort(),[...s.liveChannels].sort());
         assert.notEqual(next,live);
         assert.deepEqual(cues.splice(0),[['station',live],['stationBeat',live]]);
         step(d,s.limit-1);
@@ -70,6 +74,7 @@ for(const phase of [0,1]){
         assert.equal(s.nextChannel,next);
         step(d,1);
         assert.equal(s.channel,next);
+        assert.deepEqual(s.liveChannels,preview);
         assert.ok(shots.some(a=>d.shots.includes(a)&&d.liveShot(a)));
         assert.ok(d.p.guard>.28);
       }

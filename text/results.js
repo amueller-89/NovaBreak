@@ -70,6 +70,6 @@ const RESULTS = {
       "Keep parrying the rings even as you roll between tracks.",
       "Parry cyan rings and redirect gold ones. Both work during a roll."
     ],
-    deadair: { shot: "Shots pass through you during the Snap and wind-up. Find a gap, then parry cyan and dodge red when LIVE returns." }
+    deadair: { shot: "Parry lit cyan shots during wind-up while you’re safe. When LIVE returns, dodge red from every lit TV." }
   }
 };

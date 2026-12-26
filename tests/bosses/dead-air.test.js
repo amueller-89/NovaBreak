@@ -58,13 +58,79 @@ test('Dead Air recovers on Neon and signs off without another Snap, shatter or s
   assert.deepEqual(events.map(e=>e[0]),['stationBeat','hit','cut','wind','miss','off','off','drop','off','line','dot']);
   assert.deepEqual(events.filter(e=>e[0]==='off').map(e=>e[1]),[0,2,1]);
 });
-test('all three TVs fire concurrently with a single live channel',()=>{
+test('all three TVs fire concurrently with a single Live channel in phase one',()=>{
   const d=fight('deadair');
   step(d,99);
   assert.equal(d.rhythm,null);
   assert.deepEqual(new Set(d.shots.map(a=>a.channel)),new Set([0,1,2]));
   assert.equal(new Set(d.shots.filter(a=>d.liveShot(a)).map(a=>a.channel)).size,1);
 });
+test('Tidal reverses the curl, Neon spreads straight and Volt locks three pulses before splitting',()=>{
+  const d=fight('deadair');
+  const volley=attack=>d.shots.filter(a=>a.attack==='deadair/0/'+attack);
+  step(d,21);
+  const first=volley('burst/0/0');
+  assert.equal(first.length,3);
+  const direction=shots=>shots.map(a=>[a.vx,a.vy]);
+  for(let i=0;i<34;i++)d.step(RULES.step,-1,0);
+  for(const pulse of [1,2])assert.deepEqual(direction(volley('burst/0/'+pulse)),direction(first));
+  step(d,27);
+  assert.equal(volley('burst/1/0').length,2);
+  assert.equal(volley('fan/1/0').length,15);
+  assert.ok(volley('fan/1/0').every(a=>a.curve===0));
+  for(const n of [0,1]){
+    const shots=volley('wave/'+n);
+    assert.ok(shots.length>3);
+    assert.ok(shots.every(a=>Math.sign(a.curve)===(n?1:-1)));
+  }
+});
+test('wind-up J returns one lit Orb while Burns and hollow Ghosts stay harmless',()=>{
+  const d=fight('deadair'),s=d.stage;
+  s.age=s.tick=640;
+  step(d,60);
+  const orb={x:d.p.x,y:d.p.y,vx:0,vy:0,r:8,age:0,channel:2};
+  const burn={...orb,dodge:true},ghost={...orb,channel:1},second={...orb,x:orb.x+25};
+  d.shots=[burn,ghost,orb,second];
+  assert.ok(d.shots.every(a=>!d.parryableShot(a)));
+  step(d,1);
+  assert.deepEqual(d.shots.map(a=>d.parryableShot(a)),[false,false,true,true]);
+  d.act('parry');
+  step(d,1);
+  assert.deepEqual(d.shots,[burn,ghost,second]);
+  assert.equal(d.stats.parries,1);
+  assert.equal(d.p.cd.parry,0);
+  step(d,50);
+  assert.ok(d.b.hp<d.b.max);
+  assert.equal(d.stats.hits,0);
+});
+for(const phase of [0,1]){
+  test('phase '+(phase+1)+' latches a two-second trio strictly below 30% at the Snap',()=>{
+    for(const hp of [30,29]){
+      const d=new Duel(undefined,{boss:'deadair',phase,retry:true,infiniteHealth:true});
+      const s=d.stage,normal=phase?[2,1]:[2],incoming=hp===29?[0,1,2]:normal;
+      d.b.max=100;d.b.hp=hp;
+      step(d,640);
+      assert.deepEqual(s.liveChannels,phase?[1,0]:[1]);
+      assert.deepEqual(s.nextChannels(d),incoming);
+      step(d,61);
+      d.b.hp=hp===29?30:29;
+      assert.deepEqual(s.nextChannels(d),incoming);
+      const orbs=[0,1,2].map(channel=>({channel}));
+      const active=()=>orbs.filter(a=>d.liveShot(a)).map(a=>a.channel);
+      assert.deepEqual(active(),[]);
+      assert.deepEqual(orbs.map(a=>d.parryableShot(a)),orbs.map(a=>incoming.includes(a.channel)));
+      step(d,119);
+      for(let i=0;i<480;i++){
+        step(d,1);
+        const expected=i<240?incoming:normal;
+        assert.deepEqual(active(),[...expected].sort());
+      }
+      assert.equal(s.channel,2);
+      step(d,1);
+      assert.ok(s.switching);
+    }
+  });
+}
 test('ghost shots pass through the pilot, never stealing a parry',()=>{
   const d=fight('deadair');
   step(d,1);

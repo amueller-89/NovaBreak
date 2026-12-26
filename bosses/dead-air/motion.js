@@ -170,7 +170,7 @@ function paintBroadcast(v,d){
       c.translate(x+(i-1)*zoom*(dying?171:123),TV_HEIGHT[i]+zoom*(center?(dying?325:175):dying?-16:112));
       c.scale(size,size);c.rotate((i-1)*.07+roll*.08*Math.sin(t*14+i));
       c.globalAlpha=.18+.82*power;
-      v.television(i,center&&age>=0&&!dying,false,0);
+      v.television(i,d.stage.liveChannels.includes(i)&&age>=0&&!dying,false,0);
       if(power<1||roll||age<0){
         c.globalAlpha=1;
         c.fillStyle='#05091c';c.fillRect(-48,-24,80,48);

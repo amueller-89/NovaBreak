@@ -22,13 +22,13 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
   }
   sky(d){this.stageSky(d,this.broadcast,'#0705182b')}
   starsLayer(d){
-    const c=this.c,s=d.stage;
+    const c=this.c,s=d.stage,incoming=s.nextChannels(d);
     for(const [i,x] of SCREENS.entries()){
-      const live=s.channel===i,col=PROGRAMS[i].color;
+      const live=s.liveChannels.includes(i),col=PROGRAMS[i].color;
       const g=c.createLinearGradient(0,0,0,504);
       g.addColorStop(0,col);g.addColorStop(1,col+'00');
       const origin=x+(i-1)*142+Math.sin(d.elapsed*2+i)*42;
-      c.save();c.globalAlpha=s.snapTicks?.07+(s.winding&&s.nextChannel===i?.57*s.progress:0):live?.64:.13;
+      c.save();c.globalAlpha=s.snapTicks?.07+(s.winding&&incoming.includes(i)?.57*s.progress:0):live?.64:.13;
       if(d.change)c.globalAlpha*=smooth(Math.abs(d.change.time-1)/.6);
       this.path([[origin-25,0],[origin+25,0],[x+134,500],[x-134,500]],g);
       c.restore();
@@ -71,8 +71,8 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
     if(d.state==='intro'&&!d.change)return;
     if(s.switching)this.snapFlash(b,s,color);
     for(const [i,x] of SCREENS.entries()){
-      const live=s.channel===i&&!s.snapTicks;
-      const next=i===s.nextChannel&&s.remaining<1;
+      const live=s.liveChannels.includes(i)&&!s.snapTicks;
+      const next=s.nextChannels(d).includes(i)&&s.remaining<1;
       c.save();c.translate(x,TV_HEIGHT[i]);c.rotate((i-1)*.07);
       this.television(i,live,next,beat);
       if(next&&s.winding){
@@ -127,14 +127,14 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
     if(!d.stage.switching)this.drawFans(d);
   }
   drawFans(d){
-    const s=d.stage;
+    const s=d.stage,incoming=s.nextChannels(d);
     for(const solid of [false,true])for(const a of d.shots){
-      const preview=s.winding&&a.channel===s.nextChannel;
+      const preview=s.winding&&incoming.includes(a.channel);
       if(solid!==(preview||d.liveShot(a)))continue;
       const {x,y,r}=a,col=PROGRAMS[a.channel].color;
       if(!solid){
         if(a.age<.12&&Math.abs(x-SCREENS[a.channel])<51&&Math.abs(y-TV_HEIGHT[a.channel])<30)continue;
-        const next=a.channel===s.nextChannel&&s.remaining<1;
+        const next=incoming.includes(a.channel)&&s.remaining<1;
         this.circle(x,y,r-1,col+(s.switching?'45':next?'c0':'7a'),next?2:1.55);
         continue;
       }
@@ -151,14 +151,20 @@ BOSSES.deadair.View=class BroadcastArena extends Arena{
     const s=d.stage;
     if(s.bar<0||d.state==='won'||d.change)return;
     const live=PROGRAMS[s.channel],next=PROGRAMS[s.nextChannel];
-    const color=s.switching?next.color:live.color;
+    const now=s.liveChannels,incoming=s.nextChannels(d);
+    const color=(s.switching?incoming:now).length===3?'#fff':s.switching?next.color:live.color;
     this.box(332,72,606,38,ink+'f2',color);
     this.box(338,76,176,30,s.snapTicks&&!s.winding?'#fff':color,null,4);
     const labels=BOSS_TEXT.deadair;
-    const station=(template,i)=>formatText(template,{number:'0'+(i+1),station:labels.stations[i]});
-    this.text(s.winding?labels.windup:s.snapTicks?labels.snap:station(labels.currentStation,s.channel),428,91,18,ink,'center',true);
-    this.text(s.switching?labels.safe:this.config.hints?labels.hint:labels.onAir,632,91,15,'#fff','center',true);
-    this.text(station(labels.nextStation,s.nextChannel),842,91,16,next.color,'center',true);
+    const names=ids=>ids.length===3?labels.all:ids.map(i=>labels.stations[i]).join(' + ');
+    const current=now.length===3?formatText(labels.trio,{time:(Math.ceil((AIR_TRIO_TICKS-s.age+1)/12)/10).toFixed(1)}):
+      now.length===2?names(now):formatText(labels.currentStation,{number:'0'+(s.channel+1),station:names(now)});
+    const cue=s.winding&&s.liveCount?labels.safeParry:labels.safe;
+    const upcoming=now.length===3&&!s.switching?formatText(labels.then,{station:names(s.lineup(s.channel))}):
+      formatText(labels.nextStation,{number:incoming.length===1?'0'+(s.nextChannel+1):'',station:names(incoming)});
+    this.text(s.winding?labels.windup:s.snapTicks?labels.snap:current,428,91,18,ink,'center',true);
+    this.text(s.switching?cue:this.config.hints?labels.hint:labels.onAir,632,91,15,'#fff','center',true);
+    this.text(upcoming,842,91,16,now.length===3&&!s.switching?live.color:incoming.length===3?'#fff':next.color,'center',true);
     const bar=s.switching?s.progress:Math.max(0,1-s.pos/(s.limit?s.limit/live.ticks:live.steps));
     this.box(337,107,600*bar,3,color,null,0);
     if(s.combo>1)this.text(formatText(HUD.chain,{count:s.combo}),1110,92,18,aqua,'center',true,4);

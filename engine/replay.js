@@ -13,8 +13,10 @@ function playbackClass(initial,rules){
   const rail=initial.boss==='redline'&&rules.legacyRail;
   const burns=initial.mode==='standard'&&rules.standardDodge;
   const frozenSnap=initial.boss==='deadair'&&rules.frozenSnap;
-  if(!frozenSnap&&!oni&&!vesper&&!rail&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore&&!rules.legacyRoll)return Base;
+  const legacyAirFans=initial.boss==='deadair'&&rules.legacyAirFans;
+  if(!legacyAirFans&&!oni&&!vesper&&!rail&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore&&!rules.legacyRoll)return Base;
   return class extends Base{
+    static legacyAirFans=legacyAirFans;
     static legacyRail=rail;
     static legacyRoll=rules.legacyRoll;
     static recallOniShots=rules.recallOniShots;

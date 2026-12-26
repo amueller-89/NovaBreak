@@ -47,11 +47,28 @@ function steer(d){
   const delta=330+s.safe*130-d.p.y;
   return Math.abs(delta)>3?Math.sign(delta):0;
 }
+// Step to the nearer side of a diagonal Burn. Moving toward the middle
+// crosses the other TV's lanes when two or three sets are Live together.
+function avoidBroadcast({p,shots}){
+  let soon=.7,dx=0;
+  for(const a of shots){
+    if(!a.dodge||a.vy<=0||a.y>=p.y)continue;
+    const time=(p.y-a.y)/a.vy;
+    if(time>=soon)continue;
+    const gap=p.x-(a.x+time*a.vx);
+    if(Math.abs(gap)*a.vy/Math.hypot(a.vx,a.vy)>a.r+p.core+24)continue;
+    dx=p.x<100?1:p.x>1180?-1:gap>0?1:-1;
+    soon=time;
+  }
+  return dx;
+}
 function playStage(boss,threshold,timeline,seed=0,mode){
   const d=new (mode?PatternDuel:Duel)(undefined,{boss,timeline,seed,mode});
+  const broadcast=boss==='deadair'&&mode==='standard';
+  let dx=0;
   for(let i=0;i<120*140&&d.state!=='won'&&d.state!=='lost';i++){
     const {p,special:s,rhythm:r}=d;
-    const live={p,shots:d.shots.filter(a=>d.liveShot(a))};
+    const live={p,shots:d.shots.filter(a=>d.liveShot(a)||broadcast&&d.parryableShot(a))};
     if(!p.action&&i%4===0){
       if(s&&s.left<.15)d.act(s.kind);
       else if(r&&r.beats[r.index]-r.time<.024)d.act(r.slots?.[r.index].key==='K'?'redirect':'parry');
@@ -60,9 +77,8 @@ function playStage(boss,threshold,timeline,seed=0,mode){
         if(action)d.act(action);
       }
     }
-    // Give the pilot more room to clear consecutive Burns before a TV switch.
-    const early=boss==='deadair'&&d.tuning.dodge>=30;
-    d.step(RULES.step,early?sidestep(live,200,29):sidestep(live),steer(d));
+    if(broadcast&&i%4===0)dx=avoidBroadcast(live);
+    d.step(RULES.step,broadcast?dx:sidestep(live),steer(d));
   }
   return d;
 }

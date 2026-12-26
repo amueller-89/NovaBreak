@@ -23,6 +23,9 @@ const Projectiles={
   liveShot(a){
     return this.stage?.liveShot?.(a)??true;
   },
+  parryableShot(a){
+    return !a.dodge&&(this.liveShot(a)||!!this.stage?.previewParry?.(this,a));
+  },
   updateShots(dt) {
     const {p}=this;
     let nearest=Infinity,target=null;
@@ -36,9 +39,9 @@ const Projectiles={
       a.x+=a.vx*dt;
       a.y+=a.vy*dt;
       if(a.x < -18||a.x>1298||a.y<0||a.y>746) {a.dead=true;continue;}
-      if(!this.liveShot(a))continue;
+      if(p.action!=='parry'||!this.parryableShot(a))continue;
       const gap=Math.hypot(a.x-p.x,a.y-p.y)-a.r;
-      if(!a.dodge&&p.action==='parry'&&gap<=this.tuning.reach&&gap<nearest){
+      if(gap<=this.tuning.reach&&gap<nearest){
         nearest=gap;
         target=a;
       }
