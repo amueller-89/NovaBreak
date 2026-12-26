@@ -41,6 +41,23 @@ class RailStage{
   unsafe(p){
     return RAILS.some((y,i)=>i!==this.safe&&Math.abs(p.y-y)<=LANE/2+p.core);
   }
+  // The Tell spans the track. Only the moving car can hit the Core.
+  carriage(i){
+    if(!this.hot||i===this.safe)return null;
+    const dir=i<this.safe?this.dir:-this.dir;
+    const w=344,h=104;
+    const x=640+dir*(this.passage-.5)*(1280+w+96);
+    return {x,y:RAILS[i],dir,w,h};
+  }
+  contact(p){
+    return RAILS.some((_,i)=>{
+      const car=this.carriage(i);
+      if(!car)return false;
+      const dx=Math.max(0,Math.abs(p.x-car.x)-car.w/2);
+      const dy=Math.max(0,Math.abs(p.y-car.y)-car.h/2);
+      return dx*dx+dy*dy<=p.core*p.core;
+    });
+  }
   roll(p){
     const y=Math.sign(p.vy);
     return {x:p.x,y:p.y,dx:y?0:Math.sign(p.vx||p.face)*LANE,dy:y*LANE,left:.2,duration:.2};
@@ -157,7 +174,7 @@ class RailStage{
     this.passage=(local-lead)/(period-lead);
     if(this.hot){
       if(local===lead)d.emit('depart',{dir:this.dir});
-      if(this.unsafe(d.p))d.hurt('rail',this.crossingId);
+      if(d.constructor.legacyRail?this.unsafe(d.p):this.contact(d.p))d.hurt('rail',this.crossingId);
     }
   }
 }

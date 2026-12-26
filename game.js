@@ -4,7 +4,7 @@ if(gameStorage.fresh)window.addEventListener('pageshow',event=>{
   if(event.persisted)location.reload();
 });
 const coarse=matchMedia('(pointer:coarse)').matches;
-const config={sound:true,music:true,shake:true,scanlines:true,hints:true,vesperDuetBar:true,standardDuetBar:false};
+const config={sound:true,music:true,shake:true,scanlines:true,hints:true,vesperDuetBar:true,standardDuetBar:false,redlineWhistle:false};
 try {Object.assign(config,JSON.parse(gameStorage.local().getItem('novaBreakOptions')||'{}'));}catch{}
 const audioEngine=new Soundtrack(config);
 const screenMusic=new ScreenMusic(audioEngine);

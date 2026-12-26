@@ -15,7 +15,7 @@ test('Redline Story keeps the fixed opening and both modes leave Original intact
   for(const mode of ['story','standard']){
     const profile=publicProfile(mode);
     Patterns.validate('redline',0,'profile',profile);
-    if(mode==='story')assert.deepEqual(profile.phases[0],original.phases[0]);
+    if(mode==='story')assert.deepEqual(profile.phases[0].slots.slice(0,3),original.phases[0].slots.slice(0,3));
     profile.phases.forEach(({slots,opening,hp},n)=>{
       const base=original.phases[n];
       assert.equal(hp,base.hp);
@@ -31,6 +31,9 @@ test('Redline Story keeps the fixed opening and both modes leave Original intact
 });
 
 test('recorded Redline profiles keep the old phase two notes and Crossings',()=>{
+  for(const [mode,version] of [['story',2037490301],['standard',1789018754]]){
+    assert.equal(PatternDuel.builtIn('redline',mode,version).hash,version);
+  }
   for(const [mode,version] of [['story',58516779],['standard',1914890854]]){
     const profile=PatternDuel.builtIn('redline',mode,version);
     assert.equal(profile.hash,version);
@@ -58,8 +61,8 @@ test('Switchback marks the final track a second before each fakeout passes',()=>
     }
     d.step(RULES.step,0,steer(d));
   }
-  assert.deepEqual(passes.map(([,lane])=>lane),[1,0,2,0,1,2,2,0]);
-  assert.deepEqual(changes,[passes[3],passes[6]].map(([t,lane])=>[t-120,lane]));
+  assert.deepEqual(passes.map(([,lane])=>lane),[1,0,2,0,1,0,1,2,1,0]);
+  assert.deepEqual(changes,[passes[3],passes[4]].map(([t,lane])=>[t-120,lane]));
   assert.equal(d.stats.hits,0);
   assert.equal(d.stats.parries,12);
   assert.equal(d.stats.counters,12);
@@ -81,6 +84,25 @@ test('K works mid-roll and on the same tick in either order. J cannot answer it'
 });
 
 for(const phase of [0,1]){
+  test('phase '+(phase+1)+' cues a five-track sweep once and allows walking every change',()=>{
+    for(const mode of ['story','standard']){
+      const cues=[],tells=[];
+      const d=new PatternDuel(name=>{
+        const s=d.stage;
+        if(name==='railSweep')cues.push(s.tick);
+        if(name==='crossing'&&s.sweep!==undefined)tells.push([s.tick,s.safe]);
+      },{boss:'redline',phase,mode,retry:true,seed:4});
+      const start=phase?0:opening;
+      for(let i=0;i<start+48*count;i++){
+        const r=d.rhythm;
+        if(r&&r.beats[r.index]-r.time<=RULES.step+1e-8)d.act(d.stage.prompt(d));
+        d.step(RULES.step,0,steer(d));
+      }
+      assert.equal(d.stats.hits,0);
+      assert.equal(cues.length,1);
+      assert.deepEqual(tells,[0,1,2,1,0].map((lane,i)=>[cues[0]+3*count*i,lane]));
+    }
+  });
   test('Redline Standard phase '+(phase+1)+' draws repeatable, playable joins on the clack grid',()=>{
     const pattern=PatternDuel.pack(Patterns.adapters.redline.publicProfile('standard'));
     const joins=new Set(),start=phase?0:opening;
@@ -100,7 +122,7 @@ for(const phase of [0,1]){
         if(s.crossing&&s.unsafe(d.p)&&!d.p.cd.roll&&s.warning<.8)
           assert.ok(d.press('roll',0,steer(d)));
         // Slip through the Fans with two horizontal rolls and pick off nearby Orbs.
-        if(beat===48)assert.equal(s.crossings,phase?8:6);
+        if(beat===48)assert.equal(s.crossings,phase?10:8);
         if(beat===48||beat===51)assert.ok(d.press('roll',phase&&beat===51?-1:1,0));
         if(d.special&&d.special.left<.15&&!d.p.action)d.act(d.special.kind);
         else if(s.break&&!d.p.action&&defend(d,30)==='parry')d.act('parry');
@@ -223,15 +245,32 @@ test('Redline enters safely, then teaches two Crossings before counting in',()=>
   assert.equal(d.rhythm.beats[0],1);
   assert.equal(d.stage.prompt(d),'parry');
 });
-test('the opening Crossings punish staying on the starting track',()=>{
+test('the opening cars hit in opposite horizontal order, leaving clear track behind',()=>{
+  for(const [lane,ticks] of [[0,[168,193,218]],[2,[218,193,168]]]){
+    for(const [i,x] of [100,640,1180].entries()){
+      const d=fight('redline'),s=d.stage;
+      d.p.x=x;d.p.y=330+130*lane;
+      step(d,ticks[i]-1);
+      assert.equal(d.p.hp,3);
+      assert.equal(s.carriage(1),null);
+      assert.equal(s.contact(d.p),false);
+      step(d,1);
+      assert.equal(d.cause,'rail');
+      assert.equal(s.contact(d.p),true);
+      assert.equal(d.p.hp,2);
+      step(d,20);
+      assert.equal(s.hot,true);
+      assert.equal(s.contact(d.p),false);
+    }
+  }
+});
+test('the Core can enter a red track behind the passing carriage',()=>{
   const d=fight('redline');
-  step(d,4*count);
-  assert.equal(d.p.hp,3);
-  step(d,1);
-  assert.equal(d.cause,'rail');
-  assert.equal(d.p.hp,2);
-  step(d,opening-4*count-1);
-  assert.equal(d.p.hp,2);
+  d.p.x=100;d.p.y=460;
+  step(d,190);
+  for(let i=0;i<49;i++)d.step(RULES.step,0,-1);
+  assert.ok(d.stage.hot&&d.stage.unsafe(d.p));
+  assert.equal(d.stats.hits,0);
 });
 for(const phase of [0,1]){
   test('Redline phase '+(phase+1)+' keeps six tap pairs running through lane changes',()=>{

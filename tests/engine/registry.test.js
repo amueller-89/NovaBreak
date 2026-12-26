@@ -75,6 +75,21 @@ test('Dust Devil follows the Redline entrance, Crossings, Switchback and wreck',
   assert.equal(run('step(408);pos()'),1260);
   assert.equal(run('d.finish();pos()'),4500);
 });
+test('Redline adds the fakeout whistle only with developer tuning enabled',()=>{
+  const run=load('redline');
+  run(`
+    const track=Object.create(BOSSES.redline.Track.prototype);
+    track.config={};
+    let whistles=0;
+    track.whistle=()=>whistles++;
+    track.hiss=()=>{};
+    const cue=name=>track.cue(name,{lane:0},0,()=>{},()=>{});
+  `);
+  assert.equal(run("developer=true;cue('railSwitch');whistles"),0);
+  assert.equal(run("track.config.redlineWhistle=true;cue('railSweep');whistles"),0);
+  assert.equal(run("cue('railSwitch');whistles"),1);
+  assert.equal(run("developer=false;cue('railSwitch');whistles"),1);
+});
 test('Redline loops the song in time and stops it on pause, mute or a custom score',()=>{
   const run=load('redline');
   run(`

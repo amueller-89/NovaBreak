@@ -8,6 +8,7 @@ const PRACTICE = {
   result: "{boss} defeated in {time}.",
   infiniteHealth: "Infinite health",
   vesperDuetBar: "Vesper duet bar",
+  redlineWhistle: "Redline fakeout whistle",
 
   controls: "Practice controls",
   mode: "Practice",

@@ -8,7 +8,7 @@ BOSSES.redline.View=class RedlineArena extends Arena{
   }
   phaseHint(d){
     const text=BOSS_TEXT.redline;
-    if(d.pattern?.profile.phases[1].id==='redline-switchback')return this.touch?text.switchTouch:formatText(text.switchHint,this.keys);
+    if(['redline-switchback','redline-sweep-1'].includes(d.pattern?.profile.phases[1].id))return this.touch?text.switchTouch:formatText(text.switchHint,this.keys);
     return this.touch?text.phaseTouch:formatText(text.jump,this.keys);
   }
   paint(d){
@@ -88,47 +88,36 @@ BOSSES.redline.View=class RedlineArena extends Arena{
     const c=this.c,{stage:s,b}=d,dir=s.dir||1;
     const ride=d.state==='intro'?0:.45;
     const t=this.time;
-    const engine=(x,y,direction,tail=false)=>{
-      const scale=tail?.7:1-.36*ride;
-      c.save();c.translate(x,y);c.scale(direction*scale,scale);
-      for(let j=6;j>=1;j--){
-        const dx=-318*j,dy=(tail?0:1-ride)*Math.sin(t*4-j*.85)*26+Math.sin(t*23+j)*2;
-        c.save();c.translate(dx,dy);c.rotate((1-ride)*Math.cos(t*4-j*.85)*.065);
-        c.drawImage(this.redline,85,609,1366,415,-165,-38,330,100);
-        // A single pulse through the train, never a second pattern to read.
-        c.fillStyle=s.hot?'#ffd972':'#572235';
-        c.globalAlpha*=.28+.72*(1-s.pos%1);
-        for(let k=0;k<13;k++)c.fillRect(-119+18.75*k,-14,14.3,10);
-        c.restore();
-      }
-      if(tail){
-        c.drawImage(this.redline,85,609,1366,415,-165,-38,330,100);
-        this.glow(157,7,78,gold);this.circle(157,7,12,'white');
-      }else{
-        c.drawImage(b.flash>0?this.hit.image:this.redline,206,0,1192,550,-168,-87,348,161);
-        const charge=d.special?.kind==='redirect'?1-d.special.left/d.special.duration:0;
-        this.glow(119,4,50+charge*112,gold);
-        this.path([[82,4],[114,-1],[177+charge*85,5],[114,9]],'#fff9cd');
-        this.glow(-157,0,44,s.phase?gold:pink);
-      }
-      if(!tail)for(let i=0;i<20;i++){
-        const f=(t*4+i*.136)%1,x=-107-f*260-(i%3)*120,y=62-f*f*(i%6)*12;
-        this.path([[x,y],[x-34*(1-f),y-6]],null,i%2?gold:'#ff6727',2);
-      }
-      c.restore();
-    };
-    c.save();
-    if(s.hot){
-      c.save();
-      c.globalAlpha=.6*(1-smooth((s.passage-.72)/.28));
-      for(const [i,y] of RAILS.entries()){
-        if(i===s.safe)continue;
-        const side=i<s.safe?dir:-dir;
-        engine(640+side*(s.passage*1830-620),y,side,true);
-      }
+    if(s.hot)for(const i of RAILS.keys()){
+      const car=s.carriage(i);
+      if(!car)continue;
+      const {x,y,w,h,dir}=car;
+      c.save();c.translate(x,y);c.scale(dir,1);
+      c.drawImage(this.redline,96,625,1344,384,-w/2,-h/2,w,h);
+      this.glow(w/2-9,0,66,gold);this.circle(w/2-9,0,9,'white');
       c.restore();
     }
-    engine(b.x,b.y+Math.sin(t*26)*1.5,dir);
+    const scale=1-.36*ride;
+    c.save();c.translate(b.x,b.y+Math.sin(t*26)*1.5);c.scale(dir*scale,scale);
+    for(let j=6;j>=1;j--){
+      const dx=-318*j,dy=(1-ride)*Math.sin(t*4-j*.85)*26+Math.sin(t*23+j)*2;
+      c.save();c.translate(dx,dy);c.rotate((1-ride)*Math.cos(t*4-j*.85)*.065);
+      c.drawImage(this.redline,85,609,1366,415,-165,-38,330,100);
+      // A single pulse through the train, never a second pattern to read.
+      c.fillStyle=s.hot?'#ffd972':'#572235';
+      c.globalAlpha*=.28+.72*(1-s.pos%1);
+      for(let k=0;k<13;k++)c.fillRect(-119+18.75*k,-14,14.3,10);
+      c.restore();
+    }
+    c.drawImage(b.flash>0?this.hit.image:this.redline,206,0,1192,550,-168,-87,348,161);
+    const charge=d.special?.kind==='redirect'?1-d.special.left/d.special.duration:0;
+    this.glow(119,4,50+charge*112,gold);
+    this.path([[82,4],[114,-1],[177+charge*85,5],[114,9]],'#fff9cd');
+    this.glow(-157,0,44,s.phase?gold:pink);
+    for(let i=0;i<20;i++){
+      const f=(t*4+i*.136)%1,x=-107-f*260-(i%3)*120,y=62-f*f*(i%6)*12;
+      this.path([[x,y],[x-34*(1-f),y-6]],null,i%2?gold:'#ff6727',2);
+    }
     c.restore();
   }
   rhythm(d){
@@ -181,7 +170,11 @@ BOSSES.redline.View=class RedlineArena extends Arena{
       moving?(d.p.y>RAILS[s.safe]?BOSS_TEXT.redline.up:BOSS_TEXT.redline.down):s.crossing?BOSS_TEXT.redline.safe:
       s.bar===0&&!s.phase&&s.pos<(s.tapStart??3)?BOSS_TEXT.redline.pairs:d.definition.name.toUpperCase();
     this.box(332,72,606,38,ink+'f2',moving?amber:aqua);
-    this.text(label,410,91,17,moving?amber:aqua,'center',true);
+    if(s.crossing&&s.sweep!==undefined){
+      const route=s.sweepRoute.map(({lane},i)=>[354+i*28,81+lane*10]);
+      this.path(route,null,'#87cfcf',2);
+      route.forEach(([x,y],i)=>this.circle(x,y,i===s.sweep?6:3,i===s.sweep?'white':i<s.sweep?'#527584':aqua));
+    }else this.text(label,410,91,17,moving?amber:aqua,'center',true);
     if(s.warmup)this.text(formatText(BOSS_TEXT.redline.crossing,{number:s.warmup,total:OPENING_TRACKS.length}),702,91,17,'white','center',true);
     else if(s.break)this.text(BOSS_TEXT.redline.fans,702,91,17,'white','center',true);
     else{

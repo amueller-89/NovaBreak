@@ -121,6 +121,23 @@ BOSSES.redline.Track=class RailTrack extends StageTrack{
       play(brass*1.006,0,.73,.041,.44,'triangle',.05);
     }
   }
+  whistle(now){
+    // Steam attack and slightly detuned pipes that sag as the pressure drops.
+    this.hiss(1720,.38,.28,now);
+    for(const [hz,level] of [[392,.1],[493.88,.075],[588,.088],[594,.045]]){
+      const pipe=this.ctx.createOscillator(),env=this.ctx.createGain();
+      pipe.frequency.setValueAtTime(hz*.9,now);
+      pipe.frequency.linearRampToValueAtTime(hz,now+.065);
+      pipe.frequency.linearRampToValueAtTime(hz*.99,now+.34);
+      pipe.frequency.linearRampToValueAtTime(hz*.89,now+.58);
+      env.gain.setValueAtTime(0,now);
+      env.gain.linearRampToValueAtTime(level,now+.065);
+      env.gain.linearRampToValueAtTime(level*.8,now+.32);
+      env.gain.exponentialRampToValueAtTime(.0001,now+.62);
+      pipe.connect(env).connect(this.out);
+      pipe.start(now);pipe.stop(now+.62);
+    }
+  }
   cue(name,e,now,note,sweep){
     switch(name){
       case 'railBeacon':
@@ -190,8 +207,15 @@ BOSSES.redline.Track=class RailTrack extends StageTrack{
         return;
       case 'pulse':this.pulse(e);return;
       case 'railSwitch':
+        if(this.config.redlineWhistle&&developer)this.whistle(now);
         sweep(e.lane===0?550:1100,e.lane===0?1100:550,.23,.15,'triangle');
         this.hiss(3250,.12,.15,now);
+        return;
+      case 'railSweep':
+        for(const delay of [0,1/6]){
+          note(659.25,.62,.18,0,delay);
+          note(1710,.31,.07,0,delay);
+        }
         return;
       case 'crossing':
         if(e.opening&&this.config.music&&!this.player){

@@ -10,9 +10,11 @@ function playbackClass(initial,rules){
     (typeof module==='undefined'?Duel:require('./duel.js').Duel);
   const oni=initial.boss==='oni'&&(rules.recallOniShots||rules.legacyOniFans||rules.waitForAllOniShots);
   const vesper=initial.boss==='vesper'&&rules.fixedWings;
+  const rail=initial.boss==='redline'&&rules.legacyRail;
   const burns=initial.mode==='standard'&&rules.standardDodge;
-  if(!oni&&!vesper&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore&&!rules.legacyRoll)return Base;
+  if(!oni&&!vesper&&!rail&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore&&!rules.legacyRoll)return Base;
   return class extends Base{
+    static legacyRail=rail;
     static legacyRoll=rules.legacyRoll;
     static recallOniShots=rules.recallOniShots;
     static waitForAllOniShots=rules.waitForAllOniShots;

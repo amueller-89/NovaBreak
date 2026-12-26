@@ -15,20 +15,22 @@ Redline unlocks after Vesper. One hand keeps `J J ·` going while the other stee
 - **Run, 24 counts.** Three counts in, six repetitions of `J J ·` in phase one or `J K ·` in Switchback, then three counts out. The first pair lands on counts 3 and 4, the last on 18 and 19.
 - **Break, 12 counts.** Aimed Fans on 0, 2 and 4. The headlight K or spike L starts its 900 ms Tell on 7.
 
-| Phase | HP | Story Crossing starts per Run | Time to reach cyan | Break |
-| --- | ---: | --- | ---: | --- |
-| Redline | 340 | 2, 8, 14 | 1.08 s | K |
-| Switchback | 515 | 1, 5, 10, 16 | 0.83–1.5 s | L |
+| Phase | HP | Story first Run Tells | Story second Run Tells | Break |
+| --- | ---: | --- | --- | --- |
+| Redline | 340 | 2, 8, 14 | 2, 5, 8, 11, 14 | K |
+| Switchback | 515 | 1, 5, 10, 16 | 1, 7, 10, 13, 16, 19 | L |
 
-Phase one cycles through middle, top, middle, bottom across Runs. In Switchback the first Run goes middle, top, bottom, then middle switching to top. The second goes middle, bottom, then middle switching back to bottom, then top. A direct two-lane move has 4¼ counts of warning. A fakeout changes the cyan track after half a second, flashes its edges and sounds a rising or falling cue. One second remains to move.
+The first Run goes middle, top, middle in phase one. In Switchback it goes middle, top, bottom, then middle switching to top. The direct two-lane move has 4¼ counts of warning. Switchback’s second Run starts with bottom switching to middle. Each fakeout changes the cyan track after half a second, flashes its edges and sounds a short chirp. One second remains before launch. Developer Tuning adds an optional **Redline fakeout whistle** at the switch. It defaults off.
 
-Keep the whole Core clear of red while the trains pass. Press Space while moving up or down to roll one lane (130 units) in 200 ms. Both J and K work mid-roll. Rolling alone cannot stop a Ring. The gold K has inward chevrons and deals the usual redirect damage.
+In both phases the second Run features a five-Crossing sweep. A double bell and five dots beside the tap strip announce top, middle, bottom, middle, top. Each Tell lasts 1¾ counts and the carriage travels for 1¼ counts. One adjacent move every second keeps the route walkable while matching each three-count pair. There are no fakeouts inside the sweep.
+
+Red marks the route of one opaque carriage per blocked track. The Core can pass ahead or behind. The sprite, contact check and Review overlay share the moving 344 × 104 rectangle. Press Space while moving up or down to roll one lane (130 units) in 200 ms. Both J and K work mid-roll. Rolling alone cannot stop a Ring. The gold K has inward chevrons and deals the usual redirect damage.
 
 ## Built-in profiles
 
 **Story** plays the fixed order above. **Standard** uses [seeded Phrase draws](../bosses/redline/patterns.js) to vary the movement against the same music. Both keep the two warmup Crossings, count-in and Ring timing.
 
-- Each Standard Run starts its first Crossing Tell on count 1, 2 or 3. Later Tells follow at six-count intervals in Redline and after four, five and six counts in Switchback. The two Runs in a Loop draw different starts.
+- Each Standard Run starts its first Crossing Tell on count 1, 2 or 3. Shift the rest of that Run’s Tells by the same amount. The two Runs in a Loop draw different starts.
 - The break draws three Fans whose gaps widen, stay steady or tighten. All three versions keep 13 shots per Fan, the same firing times and speed, and the phase’s K or L.
 
 ## Two outcomes for the same skid
@@ -43,7 +45,7 @@ The first hit that empties a health bar teaches the player what to expect on the
 ## What changed and why
 
 - **Make the taps audible.** The original 100 BPM arrangement had extra hits between taps. At 90 BPM the kick takes the first J, the snare takes the second tap, and the Rest stays clear. Rail clacks share the Ring clock and remain audible with music off.
-- **Keep the pilot readable.** Diamonds, scrolling stripes and floating parry labels competed with the next Ring. Use Oni-style cyan Rings and four markers, with at most two Rings visible. Dim passing trains. The note strip records regular parries in cyan and perfects in gold.
+- **Keep the pilot readable.** Diamonds, scrolling stripes and floating parry labels competed with the next Ring. Use Oni-style cyan Rings and four markers, with at most two Rings visible. The note strip records regular parries in cyan and perfects in gold.
 
 ## Open playtest questions
 
@@ -54,6 +56,6 @@ See the [controls](../GUIDE.md#redline-the-last-express), [art references](../AR
 
 ## Developer patterns
 
-The editable Original and earlier recordings keep the previous `J J ·` rhythm and lane order. The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Custom profiles keep the synthesized arrangement so edited tap strings drive the music, note strip, judgement and clacks together. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../GUIDE.md#pattern-editor).
+The editable Original keeps the previous `J J ·` rhythm and lane order. Older recordings retain their recorded schedules and full-track damage. The editor treats the two warmup Crossings as opening slots and preserves 40 ticks per eighth. Custom profiles keep the synthesized arrangement so edited tap strings drive the music, note strip, judgement and clacks together. Check the stage adapter against the shipped Loop when changing the score. See the [editor guide](../GUIDE.md#pattern-editor).
 
 With the 18 px Core, the two hits in the [reference clear](../ARCHITECTURE.md#health-and-scores) land three ticks and one tick later respectively. The clear time and score of 102,302 (A) stay the same.

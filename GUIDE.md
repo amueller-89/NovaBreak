@@ -131,7 +131,9 @@ Tap **J J ·** in phase one and **J K ·** in Switchback. Each Run repeats the p
 
 Use W or S to reach the cyan track. Press Space while moving up or down to roll one lane (130 units) in 200 ms. Both J and K work mid-roll. A roll alone cannot block a ring.
 
-Phase one has three Crossings per Run. Switchback has four, including a move between the outer tracks and a fakeout. When the cyan track jumps and its edges flash, you have one second to reach its new position. After two Runs, dodge or parry three Fans, then redirect the headlight in phase one or vault the spikes in Switchback.
+Each red track warns of one passing carriage. Only contact with the carriage hurts, so you can cross ahead of it or move in behind it.
+
+In the second Run of each phase, a double bell and five dots beside the Rings announce a fast sweep. Follow **top → middle → bottom → middle → top**, one track per tap pair. Switchback also has a two-track jump and fakeouts. When cyan moves and its edges flash, you have one second before the carriages launch. After two Runs, dodge or parry three Fans, then redirect the headlight in phase one or vault the spikes in Switchback.
 
 ## Dead Air, the Pirate Broadcaster
 

@@ -14,7 +14,20 @@
     {period:6,lead:4.5,lane:1,change:2},
     {period:6,lead:4.25,lane:0}
   ];
+  // One track per tap pair. Finish the fakeout before announcing the sweep.
+  const sweep=[0,1,2,1,0].map((lane,index)=>({period:3,lead:1.75,lane,index}));
+  const secondRun=[sweep,[{period:6,lead:4.5,lane:2,change:1},...sweep]];
+  function schedule(p,route){
+    const [taps,cross]=p.moves;
+    let count=Math.round(cross.at*3);
+    p.moves=[taps,...route.map(({period,lead})=>{
+      const at=count/3;
+      count+=period;
+      return {...cross,at,period,lead,repeat:1};
+    })];
+  }
   class Track extends Base{
+    get sweepRoute(){return sweep}
     express(d){
       const {tick}=this;
       this.hot=this.crossing=false;
@@ -34,6 +47,7 @@
       if(!local){
         if(!this.warmup){
           this.bar++;
+          delete this.sweep;
           this.break=!taps;
           d.markAttack(this.break?'break':'run',this.bar);
           this.combo=0;
@@ -68,8 +82,19 @@
       }
       if(cross){
         const since=((local-Math.round(cross.at*120))%(cross.period*40))/40;
-        const route=!since&&d.arrangement.id==='redline-switchback'?
-          switchback[this.crossings%switchback.length]:null;
+        let route;
+        if(!since&&!this.warmup){
+          const id=d.arrangement.id;
+          if(id==='redline-switchback')route=switchback[this.crossings%switchback.length];
+          if(id==='redline-sweep-'+this.phase){
+            if(this.bar%3===1)route=secondRun[this.phase][p.moves.indexOf(cross)-1];
+            else if(this.phase)route=switchback[p.moves.indexOf(cross)-1];
+            if(route?.index!==undefined){
+              this.sweep=route.index;
+              if(!this.sweep)d.emit('railSweep',{});
+            }
+          }
+        }
         this.cross(d,since,cross.period,cross.lead,route);
       }
     }
@@ -103,19 +128,18 @@
       }
       // Earlier public replays and the editable Original retain the J J score.
       if(version!==58516779&&version!==1914890854){
-        const phase=profile.phases[1];
-        phase.id='redline-switchback';
-        phase.slots.slice(0,2).forEach((slot,i)=>{
-          for(const p of [slot.phrase,...slot.pool]){
-            const [taps,cross]=p.moves;
-            taps.notes='JK-'.repeat(6);
-            let count=Math.round(cross.at*3);
-            p.moves=[taps,...switchback.slice(i*4,i*4+4).map(({period,lead})=>{
-              const at=count/3;
-              count+=period;
-              return {...cross,at,period,lead,repeat:1};
-            })];
-          }
+        // Pin both pre-sweep public profiles for recordings.
+        const quick=version!==2037490301&&version!==1789018754;
+        profile.phases.forEach((phase,n)=>{
+          if(!quick&&!n)return;
+          phase.id=quick?'redline-sweep-'+n:'redline-switchback';
+          phase.slots.slice(phase.opening,phase.opening+2).forEach((slot,i)=>{
+            const route=quick&&i?secondRun[n]:n?switchback.slice(i*4,i*4+4):null;
+            for(const p of [slot.phrase,...slot.pool]){
+              if(n)p.moves[0].notes='JK-'.repeat(6);
+              if(route)schedule(p,route);
+            }
+          });
         });
       }
       return P.validate('redline',0,'profile',profile);

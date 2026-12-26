@@ -76,7 +76,11 @@ function drawHitboxes(screen,d){
     const l=d.lanes,s=d.special,rail=d.stage;
     if(l)for(let i=-4;i<=4;i++)c.strokeRect(l.origin+l.spacing*i-l.width/2,0,l.width,720);
     if(rail?.crossing)RAILS.forEach((y,i)=>{
-      if(i!==rail.safe)c.strokeRect(0,y-LANE/2,1280,LANE);
+      if(d.constructor.legacyRail&&i!==rail.safe)c.strokeRect(0,y-LANE/2,1280,LANE);
+      else{
+        const car=rail.carriage(i);
+        if(car)c.strokeRect(car.x-car.w/2,car.y-car.h/2,car.w,car.h);
+      }
     });
     if(s?.kind==='redirect'){
       c.save();c.translate(s.x,s.y);c.rotate(s.angle);
