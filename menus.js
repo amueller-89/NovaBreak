@@ -217,7 +217,10 @@ function renderMenu(next,index,modal){
   } else if(next==='won'&&duel.practice){
     heading=practiceText.clear;sub=developer?practiceText.unranked:replayText.unranked;
     body='<p>'+formatText(practiceText.result,{boss:bossName(duel.boss),time:clockText(duel.elapsed)})+'</p>';
-    buttons=menuButton('retry',menu.again,'retry')+reviewButton+(developer?menuButton('practice',practiceText.select,'play'):'')+homeButton;
+    buttons=branchPoint?.tick?
+      menuButton('retry',replayText.retryCheckpoint,'retry')+
+      menuButton('restart',replayText.restart,'restart'):menuButton('retry',menu.again,'retry');
+    buttons+=reviewButton+(developer?menuButton('practice',practiceText.select,'play'):'')+homeButton;
   } else if(next==='won'&&duel.mode==='story'){
     heading=results.victory;
     sub=justUnlocked?formatText(results.unlocked,{boss:bossName(justUnlocked)}):bossName(duel.boss);
