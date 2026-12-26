@@ -65,24 +65,55 @@ test('all three TVs fire concurrently with a single Live channel in phase one',(
   assert.deepEqual(new Set(d.shots.map(a=>a.channel)),new Set([0,1,2]));
   assert.equal(new Set(d.shots.filter(a=>d.liveShot(a)).map(a=>a.channel)).size,1);
 });
-test('Tidal reverses the curl, Neon spreads straight and Volt locks three pulses before splitting',()=>{
-  const d=fight('deadair');
-  const volley=attack=>d.shots.filter(a=>a.attack==='deadair/0/'+attack);
-  step(d,21);
-  const first=volley('burst/0/0');
-  assert.equal(first.length,3);
-  const direction=shots=>shots.map(a=>[a.vx,a.vy]);
-  for(let i=0;i<34;i++)d.step(RULES.step,-1,0);
-  for(const pulse of [1,2])assert.deepEqual(direction(volley('burst/0/'+pulse)),direction(first));
-  step(d,27);
-  assert.equal(volley('burst/1/0').length,2);
-  assert.equal(volley('fan/1/0').length,15);
-  assert.ok(volley('fan/1/0').every(a=>a.curve===0));
-  for(const n of [0,1]){
-    const shots=volley('wave/'+n);
-    assert.ok(shots.length>3);
-    assert.ok(shots.every(a=>Math.sign(a.curve)===(n?1:-1)));
+test('Neon keeps every Fan including its Burn sequence when the side TVs change',()=>{
+  class Previous extends Duel{static legacyAirWaves=true}
+  for(const dodge of [15,30]){
+    const options={boss:'deadair',retry:true,practice:true,tuning:{dodge}};
+    const current=new Duel(undefined,options),previous=new Previous(undefined,options);
+    const neon=a=>a.channel===1;
+    for(let i=0;i<1600;i++){
+      for(const d of [current,previous]){
+        d.p.x=640+560*Math.sin(i/90);
+        d.shots=[];
+        d.stage.fireFans(d,i);
+      }
+      assert.deepEqual(current.shots.filter(neon),previous.shots.filter(neon));
+    }
   }
+});
+test('Tidal rotates four spreads, aims twice and reverses the next Spiral',()=>{
+  const d=fight('deadair'),spreads=[];
+  for(let i=0;i<510;i++){
+    d.shots=[];
+    d.stage.fireFans(d,i);
+    const shots=d.shots.filter(a=>a.channel===0);
+    if(!shots.length)continue;
+    assert.ok(shots.every(a=>a.curve===0));
+    const axis=shots.reduce((a,b)=>Math.abs(a.vx)<Math.abs(b.vx)?a:b);
+    spreads.push([i,axis.vx]);
+    if(i===270||i===347){
+      const target=shots.find(a=>a.r===10);
+      assert.ok(Math.abs(target.vx*(d.p.y-target.y)-target.vy*(d.p.x-target.x))<1e-8);
+      d.p.x+=150;
+    }
+  }
+  assert.deepEqual(spreads.map(([tick])=>tick),[0,39,77,116,270,347,462,501]);
+  for(let i=1;i<4;i++)assert.ok(spreads[i][1]<spreads[i-1][1]);
+  assert.ok(spreads[7][1]>spreads[6][1]);
+});
+test('Volt alternates sides in groups of three and two, aiming each Fan at release',()=>{
+  const d=fight('deadair'),fans=[];
+  for(let i=0;i<366;i++){
+    d.shots=[];
+    d.stage.fireFans(d,i);
+    const shots=d.shots.filter(a=>a.channel===2);
+    if(!shots.length)continue;
+    const target=shots.find(a=>a.r===10);
+    assert.ok(Math.abs(target.vx*(d.p.y-target.y)-target.vy*(d.p.x-target.x))<1e-8);
+    fans.push([i,target.x,shots.length]);
+    d.p.x=i%2?640:740;
+  }
+  assert.deepEqual(fans,[[20,950,3],[66,1034,5],[112,950,7],[234,1034,5],[279,950,9]]);
 });
 test('wind-up J returns one lit Orb while Burns and hollow Ghosts stay harmless',()=>{
   const d=fight('deadair'),s=d.stage;

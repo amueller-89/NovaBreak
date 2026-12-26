@@ -52,7 +52,7 @@ Let Redline loom over the pilot, then teach the cyan track with two Crossings be
 
 ### [Dead Air](design/dead-air.md)
 
-Test attention and positioning. Neon fires straight Fans, Tidal curls in waves and Volt fires Bursts down fixed lanes. Show NEXT, then cut the music on the Snap. Give the player half a second to move through Ghosts, then a second to parry lit Orbs safely. One TV goes Live in phase one and two share each Phrase in Second Set. A Snap below 30% phase HP brings all three Live for the first two seconds. The lead station sets the music and Phrase length.
+Test attention and positioning. Neon fires steady straight Fans. Tidal follows a short Spiral with two aimed Fans. Volt alternates sides in groups of three Fans and two. Show NEXT, then cut the music on the Snap. Give the player half a second to move through Ghosts, then a second to parry lit Orbs safely. One TV goes Live in phase one and two share each Phrase in Second Set. A Snap below 30% phase HP brings all three Live for the first two seconds. The lead station sets the music and Phrase length.
 
 **Playtest question** — Can the player plan a safe route through the switch? Phase two complexity is still open.
 

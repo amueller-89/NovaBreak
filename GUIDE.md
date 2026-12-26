@@ -139,7 +139,7 @@ In the second Run of each phase, a double bell and five dots beside the Rings an
 
 ## Dead Air, the Pirate Broadcaster
 
-All three TVs shoot at once. Neon fires wide, straight Fans. Tidal’s waves curl in opposite directions on alternate volleys. Volt fires three quick pulses down the same lanes, alternating between aiming at you and leaving a gap down the middle. Watch LIVE to see which TVs can hurt you. Trails and hollow outlines carry the TV color.
+All three TVs shoot at once. Neon fires wide, straight Fans. Tidal fires a short Spiral followed by two faster Fans aimed at you. Volt fires three quick Fans, pauses, then fires two more. Watch the corners of the lime TV. Each Fan comes from the opposite side and aims again. Watch LIVE to see which TVs can hurt you. Trails and hollow outlines carry the TV color.
 
 The Snap cuts the music and sends every shot into the background for half a second. Keep moving. As the radio winds up for one second, the incoming TVs’ shots light up. **Parry the lit cyan Orbs while you’re safe.** Red shots still pass through you. When LIVE returns, dodge red from every lit TV. You have 300 ms of protection to move clear.
 

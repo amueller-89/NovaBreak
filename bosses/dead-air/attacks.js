@@ -9,6 +9,10 @@ const PROGRAMS=[
 const DIAL=[1,2,0,2,1,0];
 const AIR_SOLO=[[0],[1],[2]],AIR_PAIR=[[0,2],[1,0],[2,1]],AIR_ALL=[0,1,2];
 const AIR_TRIO_TICKS=240;
+// Six emitter intervals per Phrase. Tidal opens with four rotating
+// spreads. Volt leaves a breath between three Fans and the answering two.
+const TIDAL_COUNTS=[0,.5,1,1.5,3.5,4.5];
+const VOLT_COUNTS=[0,.75,1.5,3.5,4.25];
 const AIR_EMITTERS=SCREENS.map((_,source)=>({
   kind:'emitter',source,at:source*10/120,gap:[77,67,61][source],
   spread:[.152,.18,.139][source],speed:[232,262,283][source],width:7
@@ -120,18 +124,15 @@ class Broadcast{
     for(const m of this.emitters(d)){
       const i=m.source,at=tick-Math.round(m.at*120);
       if(at<0)continue;
+      if(i!==1&&!d.constructor.legacyAirWaves)this.sidePhrase(d,m,at);
       const volt=i===2&&this.liveCount;
       const delay=at%m.gap,spacing=Math.round(m.gap*.28);
       if(delay&&(!volt||delay!==spacing&&delay!==2*spacing))continue;
       const volley=Math.floor(at/m.gap),x=SCREENS[i],y=TV_HEIGHT[i];
       const aim=Math.atan2(d.p.y-y,d.p.x-x);
       const center=Math.max(.44,Math.min(Math.PI-.44,aim));
-      if(volt){
-        this.burst(d,m,volley,delay/spacing,center);
-        continue;
-      }
-      if(i===0&&this.liveCount){
-        this.wave(d,m,volley,center);
+      if(i!==1&&this.liveCount){
+        this.originalSide(d,m,volley,delay/spacing,center);
         continue;
       }
       d.markAttack('fan',i+'/'+volley);
@@ -144,31 +145,53 @@ class Broadcast{
       }
     }
   }
-  wave(d,m,volley,center){
-    // Alternate the curl and stagger the speed across each crest.
-    const turn=volley%2?1:-1;
-    d.markAttack('wave',volley);
-    const width=Math.max(1,Math.floor(m.width/2));
+  sidePhrase(d,m,at){
+    const tidal=m.source===0,span=6*m.gap,local=at%span;
+    const counts=tidal?TIDAL_COUNTS:VOLT_COUNTS;
+    const beat=counts.findIndex(n=>Math.round(n*m.gap)===local);
+    if(beat<0)return;
+    const loop=Math.floor(at/span),spiral=tidal&&beat<4;
+    const hand=(beat+loop)%2?1:-1;
+    const x=SCREENS[m.source]+(tidal?0:hand*42),y=TV_HEIGHT[m.source];
+    const aim=Math.atan2(d.p.y-y,d.p.x-x);
+    const center=spiral?Math.PI/2+(loop%2?-1:1)*(beat-1.5)*m.spread*.8:aim;
+    const gap=m.spread*(spiral?2.75:tidal?1.5:1.25);
+    const width=spiral?Math.ceil(m.width/2):Math.min(m.width,tidal?3:[1,2,3,2,4][beat]);
+    const speed=m.speed*(spiral?.9:tidal?1.15:1);
+    d.markAttack(spiral?'spiral':tidal?'double':'crossfire',loop+'/'+beat);
+    const neon=d.orbShare;
+    d.orbShare=this.sideShare??0;
     for(let j=-width;j<=width;j++){
-      const angle=center+j*m.spread*2-turn*.40;
+      const angle=center+j*gap;
       if(angle<.07||angle>Math.PI-.07)continue;
-      const speed=m.speed*(1+.16*Math.sin(j*.9+volley*Math.PI/2));
-      d.fire(SCREENS[0],TV_HEIGHT[0],angle,speed,j?7:10,turn*.34);
-      d.shots.at(-1).channel=0;
+      d.fire(x,y,angle,speed,spiral||j?7:10);
+      d.shots.at(-1).channel=m.source;
     }
+    this.sideShare=d.orbShare;
+    d.orbShare=neon;
   }
-  burst(d,m,volley,pulse,center){
-    // Alternate a direct Burst and a split one. Lock the lanes at
-    // the first pulse so the pilot can step out of a whole Burst.
-    if(!pulse||this.burstAim===undefined)this.burstAim=center;
-    d.markAttack('burst',volley+'/'+pulse);
-    const width=Math.floor(m.width/4);
-    const edge=width&&volley%2?width-.5:width;
-    for(let lane=-edge;lane<=edge;lane++){
-      const angle=this.burstAim+lane*3*m.spread;
+  // Neon used to share the Burn sequence with both side TVs. Count
+  // their original in-bounds shots to keep every Neon Fan identical.
+  // Only historical replays actually launch these waves and bursts.
+  originalSide(d,m,volley,pulse,center){
+    const tidal=m.source===0,turn=volley%2?1:-1;
+    const width=tidal?Math.max(1,Math.floor(m.width/2)):Math.floor(m.width/4);
+    const edge=!tidal&&width&&volley%2?width-.5:width;
+    if(!tidal&&(!pulse||this.burstAim===undefined))this.burstAim=center;
+    if(d.constructor.legacyAirWaves){
+      if(tidal)d.markAttack('wave',volley);
+      else d.markAttack('burst',volley+'/'+pulse);
+    }
+    for(let j=-edge;j<=edge;j++){
+      const angle=tidal?center+j*m.spread*2-turn*.40:this.burstAim+j*3*m.spread;
       if(angle<.07||angle>Math.PI-.07)continue;
-      d.fire(SCREENS[2],TV_HEIGHT[2],angle,m.speed,lane?7:10);
-      d.shots.at(-1).channel=2;
+      if(!d.constructor.legacyAirWaves){
+        d.orbShare=(d.orbShare+d.tuning.dodge)%100;
+        continue;
+      }
+      const speed=tidal?m.speed*(1+.16*Math.sin(j*.9+volley*Math.PI/2)):m.speed;
+      d.fire(SCREENS[m.source],TV_HEIGHT[m.source],angle,speed,j?7:10,tidal?turn*.34:0);
+      d.shots.at(-1).channel=m.source;
     }
   }
 }

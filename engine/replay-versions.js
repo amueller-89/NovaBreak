@@ -12,7 +12,7 @@ const ReplayVersions=(()=>{
   add('3fcf9e0f76ad0c7da87fd281',{
     keepRedirectCooldown:true,omitDefaultLives:true,twoHearts:true,publicModes:false,
     skipVesperLead:true,standardDodge:15,fixedWings:true,recallOniShots:true,legacyOniFans:true,
-    legacyCore:21,legacyRoll:true,legacyRail:true,frozenSnap:true,legacyAirFans:true
+    legacyCore:21,legacyRoll:true,legacyRail:true,frozenSnap:true,legacyAirFans:true,legacyAirWaves:true
   });
   add('a92a101fe293b80c36407ac2',{keepRedirectCooldown:false});
   add('d289fc2ef7e936706683ae3c',{omitDefaultLives:false});
@@ -34,6 +34,7 @@ const ReplayVersions=(()=>{
   add('ec92522bbc539ae5a7e88ac7',{legacyRail:false});
   add('9e60fcbf17d2c7e56e50847f',{frozenSnap:false});
   add('4a68a8ecb990778e5be353ae',{legacyAirFans:false});
+  add('9254809411126143d8216bb9',{legacyAirWaves:false});
 
   return Object.freeze({
     ids:Object.freeze([...versions.keys()]),

@@ -13,11 +13,11 @@ When NEXT shows Volt, find a gap in its hollow lime shots while still dodging or
 
 The tuxedoed TV host floats between orbital radio towers, microphone in the left glove, right glove poised to snap. Colored spotlights pick out the TVs against a dark starfield. Each station has a distinct sound so players can hear which TV took over.
 
-| TV | Music | Live time before Snap | Volley interval |
+| TV | Music | Live time before Snap | Pattern repeats every |
 | --- | --- | ---: | ---: |
-| 01 Tidal · left · cyan | Floating 6/8 chords and echoing bells | 5.40 s | 642 ms |
+| 01 Tidal · left · cyan | Floating 6/8 chords and echoing bells | 5.40 s | 3.85 s |
 | 02 Neon · center · pink | 90 BPM, syncopated bass and offbeat electric piano | 5.33 s | 558 ms |
-| 03 Volt · right · lime | 120 BPM, four-on-the-floor kick and gated chip lead | 4.00 s | 508 ms |
+| 03 Volt · right · lime | 120 BPM, four-on-the-floor kick and gated chip lead | 4.00 s | 3.05 s |
 
 Times are rounded at full speed. Live times exclude the switch. Emitter clocks run continuously.
 
@@ -31,9 +31,9 @@ Standard uses the seeded Slot draws with one candidate ID per TV in each phase. 
 
 The lead TV supplies the music and sets the Phrase length. Each TV has a distinct pattern on its own clock. Judge J by the approaching Orb.
 
-- **Neon** keeps the original wide aimed Fan with straight trajectories.
-- **Tidal** staggers shot speeds across each crest. Alternate waves curl left and right for the first 1.6 seconds of flight. Wider gaps leave space to cross the other TV’s shots.
-- **Volt** fires three pulses 17 ticks apart. It locks aim on the first pulse and alternates three lanes aimed at the pilot with two lanes split around the pilot. Step out of the first pulse’s path to clear the whole Burst.
+- **Neon** keeps the original wide aimed Fan with straight trajectories. Its Burn sequence still accounts for how many shots the old side patterns would have fired. The new side patterns share a separate counter.
+- **Tidal** borrows [Oni-9’s Spiral into Fans](oni-9.md#story-and-original-loops). Four slow spreads rotate every 320 ms. Two faster aimed Fans follow at 2.25 and 2.89 s. The next Spiral reverses direction. All shots fly straight after release.
+- **Volt** borrows Oni-9’s three-then-two Crossfire. Aim from alternating edges of the TV at each release. The first three Fans widen from three to five to seven shots. After a second, answer with five and nine. Keep the 380 ms spacing within each group and the same shot speed so the second Fan stays distinct.
 
 1. **Tell.** The HUD shows NEXT before the Snap. In the last second the incoming TVs light up and their Ghosts brighten. The host raises the snapping glove over the final 780 ms.
 2. **Snap · 500 ms.** The glove flashes, a ring expands and the finger snap cuts the music. All shots turn hollow behind the pilot. Movement, emitters and the fight clock continue.
@@ -72,4 +72,4 @@ See the [design goals](../DESIGN.md#dead-air), [glossary](../GLOSSARY.md), [prac
 
 The editor uses six whole station slots per phase. Emitter offsets and gaps follow active ticks across station boundaries. A contextual test carries Ghosts into the selected station. Check the stage adapter whenever the public schedule changes. See the [editor guide](../GUIDE.md#pattern-editor).
 
-The [reference clear](../ARCHITECTURE.md#health-and-scores) uses the original pilot and earns 91,838 (A) with no hits. The Standard test pilot also takes wind-up parries and sidesteps diagonal Burns from overlapping TVs.
+The [reference clear](../ARCHITECTURE.md#health-and-scores) uses the original pilot and earns 89,483 (A) with one hit in Second Set. The Standard test pilot also takes wind-up parries and sidesteps diagonal Burns from overlapping TVs.
