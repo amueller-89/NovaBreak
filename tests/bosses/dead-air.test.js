@@ -25,7 +25,7 @@ test('Dead Air recovers on Neon and signs off without another Snap, shatter or s
   const events=[];
   const d=new Duel((name,e)=>events.push([e.cue??name,e.channel]),{boss:'deadair',infiniteHealth:true});
   while(d.state==='intro')d.step(RULES.step);
-  step(d,796);
+  step(d,856);
   assert.equal(d.stage.channel,2);
   const finish=()=>{
     events.length=0;
@@ -79,31 +79,54 @@ test('ghost shots pass through the pilot, never stealing a parry',()=>{
   assert.equal(d.stats.parries,1);
   assert.equal(d.p.hp,3);
 });
-test('snap holds the entire simulation for one second, then promotes existing orbs',()=>{
-  const events=[];
-  const d=new Duel((name,e)=>{
-    if(['station','snap'].includes(name))events.push([name,e.channel]);
-  },{boss:'deadair',invulnerable:true});
-  while(d.state==='intro')d.step(RULES.step);
-  step(d,640);
-  const s=d.stage;
-  assert.equal(s.channel,1);
-  const a=d.shots.find(a=>a.channel===2&&a.y<500&&a.x>200&&a.x<1080);
-  assert.ok(a&&!d.liveShot(a));
-  const snapshot=()=>JSON.stringify([d.elapsed,d.t,d.p,d.b,d.shots,d.returns,s.tick]);
-  const before=snapshot();
-  for(let i=0;i<120;i++)d.step(RULES.step,1,1);
-  assert.equal(snapshot(),before);
-  assert.equal(s.snapTicks,120);
-  assert.equal(s.channel,1);
-  assert.equal(d.act('parry'),false);
+test('Fans and pilot move throughout the Snap while both channels pass through the Core',()=>{
+  const d=fight('deadair'),s=d.stage;
+  s.age=s.tick=640;
+  const shot={x:d.p.x,y:d.p.y,vx:12,vy:0,r:8,age:0,channel:1};
+  d.shots=[shot,{...shot,channel:2,dodge:true}];
+  step(d,60);
+  assert.equal(s.held,false);
+  assert.equal(s.winding,false);
+  assert.ok(shot.x>640);
+  assert.ok(d.shots.length>2);
+  assert.ok(d.shots.every(a=>!d.liveShot(a)));
+  assert.equal(d.act('parry'),true);
   step(d,1);
-  assert.deepEqual(events,[['station',1],['snap',undefined],['station',2]]);
-  assert.ok(d.shots.includes(a)&&d.liveShot(a));
-  assert.ok(d.p.guard>.25);
+  assert.equal(s.winding,true);
+  assert.equal(s.channel,1);
+  step(d,98);
+  assert.equal(d.stats.parries,0);
+  assert.equal(d.stats.hits,0);
+  for(let i=0;i<21;i++)d.step(RULES.step,-1,0);
+  assert.ok(d.p.x<640);
+  assert.equal(s.progress,1);
+  assert.ok(d.shots.every(a=>!d.liveShot(a)));
+  assert.ok(Math.abs(d.elapsed-1.5)<1e-8);
+  step(d,1);
+  assert.equal(s.channel,2);
   assert.equal(s.snapTicks,0);
+  assert.equal(d.liveShot(shot),false);
+  assert.equal(d.liveShot(d.shots[1]),true);
+  assert.ok(d.p.guard>.28);
 });
-test('Dead Air resumes gameplay and music together one second after every Snap',()=>{
+test('Snap timing is practice-only and edits apply on the next switch',()=>{
+  const tuning={airInactive:100,airWindup:250};
+  const ranked=new Duel(undefined,{boss:'deadair',tuning,retry:true});
+  assert.equal(ranked.tuning.airInactive,500);
+  assert.equal(ranked.tuning.airWindup,1000);
+  const d=new Duel(undefined,{boss:'deadair',tuning,retry:true,infiniteHealth:true});
+  step(d,640+12);
+  assert.equal(d.stage.winding,false);
+  d.tune({airInactive:0,airWindup:0});
+  step(d,30);
+  assert.equal(d.stage.progress,1);
+  step(d,480);
+  assert.equal(d.stage.channel,2);
+  step(d,1);
+  assert.equal(d.stage.channel,0);
+  assert.equal(d.stage.switching,false);
+});
+test('Dead Air activates the new channel and music together 1.5 seconds after every Snap',()=>{
   let tick=0;
   const events=[];
   const d=new Duel((name,e)=>{
@@ -111,13 +134,13 @@ test('Dead Air resumes gameplay and music together one second after every Snap',
       events.push([tick,name,e.channel]);
     }
   },{boss:'deadair',retry:true,infiniteHealth:true});
-  for(;tick<120*19;tick++)d.step(RULES.step);
+  for(;tick<120*20;tick++)d.step(RULES.step);
   const expected=[[0,'station',1],[0,'stationBeat',1]];
   let snap=640;
   for(const [ch,length] of [[2,480],[0,648],[2,480]]){
-    expected.push([snap,'snap',undefined],[snap+96,'tuneIn',undefined],
-      [snap+120,'station',ch],[snap+120,'stationBeat',ch]);
-    snap+=120+length;
+    expected.push([snap,'snap',undefined],[snap+60,'tuneIn',undefined],
+      [snap+180,'station',ch],[snap+180,'stationBeat',ch]);
+    snap+=180+length;
   }
   assert.deepEqual(events,expected);
 });
@@ -127,7 +150,7 @@ test('a switch gives a short grace period, then only the new TV can hurt',()=>{
   d.stage.tick=640;
   const a={x:d.p.x,y:d.p.y,vx:0,vy:0,r:8,age:0,channel:1};
   d.shots=[a,{...a,channel:2}];
-  step(d,120+30);
+  step(d,180+30);
   assert.equal(d.p.hp,3);
   step(d,9);
   assert.equal(d.p.hp,2);

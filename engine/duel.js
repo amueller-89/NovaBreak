@@ -42,7 +42,7 @@ class Duel {
     return d;
   }
   resolveTuning(values){
-    return duelRules.tuneValues(this.practice?values:undefined);
+    return duelRules.tuneValues(this.practice?values:undefined,this.boss);
   }
   tune(values){
     const previous=this.tuning;

@@ -7,8 +7,10 @@ const PROGRAMS=[
   {color:'#baff54',ticks:30,steps:16}
 ];
 const DIAL=[1,2,0,2,1,0];
-const SNAP_TICKS=120;
-const TUNE_IN_TICKS=24;
+const AIR_EMITTERS=SCREENS.map((_,source)=>({
+  kind:'emitter',source,at:source*10/120,gap:[77,67,61][source],
+  spread:[.152,.18,.139][source],speed:[232,262,283][source],width:7
+}));
 // Cinematic cues run on duel time, never on a station's beat clock.
 const AIR_CUT={
   warm:[.15,.46,.77],lights:1.12,title:2.55,lock:1.9,miss:.95,
@@ -48,15 +50,22 @@ class Broadcast{
     const program=PROGRAMS[this.channel];
     return (program.ticks*program.steps-this.age)/120;
   }
-  // The cut happens before any timers, movement or collisions advance.
-  // Leave the entire field intact, including shots from the incoming TV.
+  // Latch the two lengths once. Edits during a switch affect the next Snap.
   hold(d){
     if(this.remaining>0)return false;
-    if(!this.snapTicks)d.emit('snap',{x:d.b.x+143,y:d.b.y-16});
-    if(this.snapTicks===SNAP_TICKS-TUNE_IN_TICKS)d.emit('tuneIn',{duration:TUNE_IN_TICKS/120});
-    if(this.snapTicks<SNAP_TICKS){
+    const legacy=d.tuning.airInactive===undefined;
+    if(!this.snapTicks){
+      if(!legacy){
+        this.inactive=Math.round(d.tuning.airInactive*.12);
+        this.windup=Math.round(d.tuning.airWindup*.12);
+      }
+      d.emit('snap',{x:d.b.x+143,y:d.b.y-16});
+    }
+    const inactive=legacy?96:this.inactive,windup=legacy?24:this.windup;
+    if(windup&&this.snapTicks===inactive)d.emit('tuneIn',{duration:windup/120});
+    if(this.snapTicks<inactive+windup){
       this.snapTicks++;
-      return true;
+      return legacy;
     }
     this.snapTicks=0;
     this.age=0;
@@ -65,45 +74,53 @@ class Broadcast{
     d.p.guard=Math.max(d.p.guard,.3);
     return false;
   }
-  get held(){return this.snapTicks>0}
-  liveShot(a){return a.channel===undefined||a.channel===this.channel}
+  get held(){return this.snapTicks>0&&this.inactive===undefined}
+  get switching(){return this.snapTicks>0&&!this.held}
+  get winding(){return this.switching&&this.snapTicks>this.inactive}
+  get progress(){return this.winding?(this.snapTicks-this.inactive)/this.windup:0}
+  liveShot(a){return !this.switching&&(a.channel===undefined||a.channel===this.channel)}
   prompt(){return null}
   advance(d){
-    this.broadcast(d);
+    // tick is the station schedule. Fans keep their own continuous clock,
+    // including the ticks spent between stations.
+    const emitterTick=this.tick+(this.transitionTicks||0);
+    if(this.switching){
+      this.transitionTicks=(this.transitionTicks||0)+1;
+      this.fireFans(d,emitterTick);
+      return;
+    }
+    if(d.tailTicks===undefined){
+      const ch=this.channel;
+      this.bar=this.station;
+      this.pos=this.age/PROGRAMS[ch].ticks;
+      if(!this.age)d.emit('station',{channel:ch});
+      if(!(this.age%PROGRAMS[ch].ticks))d.emit('stationBeat',{channel:ch,step:this.pos,verse:Math.floor(this.station/3)});
+      this.fireFans(d,emitterTick);
+      this.age++;
+    }
     this.tick++;
   }
-  broadcast(d){
-    const ch=this.channel,program=PROGRAMS[ch];
-    this.bar=this.station;
-    this.pos=this.age/program.ticks;
-    if(this.age===0)d.emit('station',{channel:ch});
-    if(this.age%program.ticks===0){
-      d.emit('stationBeat',{channel:ch,step:this.pos,verse:Math.floor(this.station/3)});
-    }
-    // The emitters run on their own clocks. A station change never
-    // restarts a pattern or changes a projectile's origin or velocity.
-    for(let i=0;i<3;i++){
-      const gap=[77,67,61][i],at=this.tick-i*10;
-      if(at<0||at%gap)continue;
-      d.markAttack('fan',i+'/'+at/gap);
-      const volley=at/gap,x=SCREENS[i],y=TV_HEIGHT[i];
+  emitters(){return AIR_EMITTERS}
+  fireFans(d,tick){
+    for(const m of this.emitters(d)){
+      const i=m.source,at=tick-Math.round(m.at*120);
+      if(at<0||at%m.gap)continue;
+      const volley=at/m.gap,x=SCREENS[i],y=TV_HEIGHT[i];
+      d.markAttack('fan',i+'/'+volley);
       const aim=Math.atan2(d.p.y-y,d.p.x-x);
       const center=Math.max(.44,Math.min(Math.PI-.44,aim));
-      const spread=[.152,.18,.139][i];
-      const speed=[232,262,283][i];
-      for(let j=-7;j<=7;j++){
-        const angle=center+j*spread;
+      for(let j=-m.width;j<=m.width;j++){
+        const angle=center+j*m.spread;
         if(angle<.07||angle>Math.PI-.07)continue;
-        d.fire(x,y,angle,speed+(j?26*Math.cos(j*.8+volley):0),j?7:10,
+        d.fire(x,y,angle,m.speed+(j?26*Math.cos(j*.8+volley):0),j?7:10,
           j&&i!==1?(i===0?1:-1)*.09*Math.cos(volley):0);
         d.shots.at(-1).channel=i;
       }
     }
-    this.age++;
   }
 }
 const AirFight={
-  titleAt:AIR_CUT.title,Stage:Broadcast,resultsDelay:.55,
+  emitters:AIR_EMITTERS,titleAt:AIR_CUT.title,Stage:Broadcast,resultsDelay:.55,
   entrance(d,before,t){d.stage.showCues(d,'opening',t,t-before)},
   recover(d,t,dt){d.stage.showCues(d,'recovery',t,dt)},
   finish(d){d.emit('airCue',{cue:'cut'})},

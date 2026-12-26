@@ -12,7 +12,8 @@ function playbackClass(initial,rules){
   const vesper=initial.boss==='vesper'&&rules.fixedWings;
   const rail=initial.boss==='redline'&&rules.legacyRail;
   const burns=initial.mode==='standard'&&rules.standardDodge;
-  if(!oni&&!vesper&&!rail&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore&&!rules.legacyRoll)return Base;
+  const frozenSnap=initial.boss==='deadair'&&rules.frozenSnap;
+  if(!frozenSnap&&!oni&&!vesper&&!rail&&!burns&&!rules.twoHearts&&!rules.keepRedirectCooldown&&!rules.legacyCore&&!rules.legacyRoll)return Base;
   return class extends Base{
     static legacyRail=rail;
     static legacyRoll=rules.legacyRoll;
@@ -30,6 +31,10 @@ function playbackClass(initial,rules){
     }
     resolveTuning(values){
       const t=super.resolveTuning(values);
+      if(frozenSnap){
+        delete t.airInactive;
+        delete t.airWindup;
+      }
       if(rules.legacyCore&&!this.practice)t.core=rules.legacyCore;
       if(rules.twoHearts&&(!this.practice||values?.lives===undefined))t.lives=2;
       return t;

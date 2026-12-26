@@ -52,7 +52,7 @@ Let Redline loom over the pilot, then teach the cyan track with two Crossings be
 
 ### [Dead Air](design/dead-air.md)
 
-Test attention and positioning. Three TVs fill the arena, but only one channel is dangerous. Use channel colors for trails and hollow shots. Live orbs follow the shared cyan and red cues. Show the next station, cut the music on the snap, freeze for one second, then switch the live TV, existing projectiles and soundtrack together. Give Tidal, Neon and Volt distinct musical identities. Both phases currently use the same rules.
+Test attention and positioning. Three TVs fill the arena, but only one channel is dangerous. Use channel colors for trails and hollow shots. Live orbs follow the shared cyan and red cues. Show NEXT, then cut the music on the Snap. Keep the pilot and Fans moving. All shots pass through the pilot for half a second in the background and a one-second preview of the incoming TV. Its shots go Live on the new downbeat. Give Tidal, Neon and Volt distinct musical identities. Both phases currently use the same rules.
 
 **Playtest question** — Can the player plan a safe route through the switch? Phase two complexity is still open.
 

@@ -70,6 +70,6 @@ const RESULTS = {
       "Keep parrying the rings even as you roll between tracks.",
       "Parry cyan rings and redirect gold ones. Both work during a roll."
     ],
-    deadair: { shot: "Hollow shots are harmless until their TV takes over. Watch NEXT before the snap, then parry cyan and dodge red." }
+    deadair: { shot: "Shots pass through you during the Snap and wind-up. Find a gap, then parry cyan and dodge red when LIVE returns." }
   }
 };

@@ -102,8 +102,8 @@ test('weighted choices are seeded, announced before a Snap, pinned by seek and p
   const r=roundTrip(d);
   const at=r.seek(0).stage.limit+10;
   const s=r.seek(at).stage;
-  assert.ok(s.held);
-  assert.equal(r.seek(at+120).stage.channel,s.nextChannel);
+  assert.ok(s.switching&&!s.held);
+  assert.equal(r.seek(at+180).stage.channel,s.nextChannel);
   const branch=r.branch(at);
   simulate(branch,5400-at);
   assert.deepEqual(branch.timeline.decisions,decisions);

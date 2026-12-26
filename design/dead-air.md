@@ -19,7 +19,7 @@ The tuxedoed TV host floats between orbital radio towers, microphone in the left
 | 02 Neon · center · pink | 90 BPM, syncopated bass and offbeat electric piano | 5.33 s | 558 ms |
 | 03 Volt · right · lime | 120 BPM, four-on-the-floor kick and gated chip lead | 4.00 s | 508 ms |
 
-Times are rounded at full speed and exclude the freeze.
+Times are rounded at full speed. Live times exclude the switch. Fan clocks run continuously.
 
 ### Built-in station Loops
 
@@ -32,8 +32,11 @@ Standard uses the seeded Slot draws with one candidate ID per TV in each phase. 
 All three TVs fire aimed Fans on independent clocks. Neon fires straight. Tidal and Volt bend the outer shots slightly. The station clock times the switch. Time J by the approaching Orb.
 
 1. **Tell.** The HUD shows NEXT throughout. In the last second the incoming TV lights up and its Ghosts brighten. The host raises the snapping glove over the final 780 ms.
-2. **Snap.** The finger snap cuts the music. A pause symbol fills the host's face. Movement, timers and collisions freeze for one second. Radio static swells over the last 200 ms. The snap effect is audible with music off.
-3. **Resume.** Movement, the new Live TV and its first downbeat start together. The new TV's Ghosts become solid in flight and the old TV's shots turn hollow. Fan timing and trajectories continue unchanged. The pilot gets 300 ms of protection in case a shot turns Live on the Core. With music off, the station chime still marks the switch.
+2. **Snap · 500 ms.** The glove flashes, a ring expands and the finger snap cuts the music. All shots turn hollow behind the pilot. Movement, Fans and the fight clock continue.
+3. **Wind-up · 1,000 ms.** Radio static rises. The incoming TV’s Orbs and Burns light up in flight so players can steer toward a gap. The HUD says SHOTS PASS THROUGH. Nothing can hit the Core or take a parry during either part of the switch.
+4. **Live.** The TV takes over on the first downbeat. J works on its Orbs and the pilot gets 300 ms of protection against overlap. The snap and station chime still work with music off.
+
+Developer Tuning exposes Inactive time and Wind-up time in 50 ms steps from 0 to 3,000 ms. Both values latch at the Snap. Earlier replays keep the one-second freeze.
 
 ## Phases and history
 
@@ -41,7 +44,7 @@ Phase one has **320 HP**. Phase two, **Second Set**, has **465 HP** and restarts
 
 ### On air, recovery and sign-off
 
-The host makes the same gesture three times. Watch the right glove and the face to tell whether it worked. These scenes pause combat and score time. Their cues are separate from the one-second station Snap.
+The host makes the same gesture three times. Watch the right glove and the face to tell whether it worked. These scenes pause combat and score time. Their cues are separate from the moving station Snap.
 
 - **Full entrance · 6.5 s.** The sets warm up left to right with three panned tones. The spotlights find the host, he raises the mic and the snap at 2.55 s locks the nameplate and Neon LIVE into place. Hold the pose before pulling back. A direct phase-two jump keeps the short Second Set card. Retries enter combat immediately.
 - **Recovery · 3.4 s.** Clear the field and recenter the pilot as the picture rolls. The host struggles through the static. His snap at 1.9 s restores full health, locks all three screens and brings back the opening chord for Second Set.
@@ -63,4 +66,4 @@ See the [design goals](../DESIGN.md#dead-air), [glossary](../GLOSSARY.md), [prac
 
 The editor uses six whole station slots per phase. Emitter offsets and gaps follow active ticks across station boundaries. A contextual test carries Ghosts into the selected station. Check the stage adapter whenever the public schedule changes. See the [editor guide](../GUIDE.md#pattern-editor).
 
-The [reference clear](../ARCHITECTURE.md#health-and-scores) keeps its inputs and timing after the extra heart and flat hit penalty. With no hits it earns 91,114 (A).
+The [reference clear](../ARCHITECTURE.md#health-and-scores) now counts the moving switches as fight time. The same pilot clears both phases with no hits for 88,799 (A).

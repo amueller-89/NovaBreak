@@ -64,8 +64,8 @@ for(const phase of [0,1]){
         const shots=d.shots.filter(a=>a.channel===next);
         assert.ok(shots.length);
         const clock=d.elapsed;
-        step(d,120);
-        assert.equal(d.elapsed,clock);
+        step(d,180);
+        assert.ok(Math.abs(d.elapsed-clock-1.5)<1e-8);
         assert.equal(s.channel,live);
         assert.equal(s.nextChannel,next);
         step(d,1);
@@ -80,7 +80,7 @@ for(const phase of [0,1]){
 test('Second Set discards the next Loop reserved just before a phase break',()=>{
   const d=start('standard',0,42);
   step(d,1);
-  for(let i=0;i<5;i++)step(d,d.stage.limit+120);
+  for(let i=0;i<5;i++)step(d,d.stage.limit+180);
   assert.ok(d.upcoming);
   d.returns.push({x:d.b.x,y:d.b.y,damage:d.b.hp});
   step(d,420);

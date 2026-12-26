@@ -4,7 +4,7 @@ const tuningKey='novaBreak.practice.v1';
 let preferences={};
 try{preferences=JSON.parse(gameStorage.local().getItem(tuningKey)||'{}')||{}}catch{}
 let rate=rates.includes(preferences.rate)?preferences.rate:1;
-const settings=tuneValues(preferences.settings);
+const settings=tuneValues(preferences.settings,'all');
 const storyTiming={...PatternDuel.storyTiming};
 for(const key in storyTiming){
   if(Number.isFinite(preferences.storyTiming?.[key]))storyTiming[key]=tuneValues(preferences.storyTiming)[key];
@@ -35,10 +35,11 @@ function persistTuning(){
   if(frozen&&duel?.practice)view.paint(duel);
   transport();
 }
+const airTiming=['airInactive','airWindup'];
 function tuningUnit(key){
   if(key==='lives')return '';
   const units=PRACTICE.units;
-  if(['roll','window','miss'].includes(key))return units.milliseconds;
+  if(airTiming.includes(key)||['roll','window','miss'].includes(key))return units.milliseconds;
   if(['core','reach'].includes(key))return units.pixels;
   return units.percent;
 }
@@ -61,10 +62,11 @@ function tuningPanel(){
     '<h3>'+t.sliders.dodge+' <small>'+t.red+'</small></h3>'+
     Object.keys(BOSSES).map(id=>slider('dodge',id)).join('')+
     '<h3>'+t.shared+'</h3>'+slider('lives')+
-    Object.keys(TUNING).filter(key=>key!=='dodge'&&key!=='lives').map(key=>slider(key)).join('')+
+    Object.keys(TUNING).filter(key=>key!=='dodge'&&key!=='lives'&&!airTiming.includes(key)).map(key=>slider(key)).join('')+
     '<label class="dial"><span>'+t.speed+'</span><select id="timeScale">'+rates.map(n=>'<option '+(n===rate?'selected':'')+' value="'+n+'">'+formatText(t.rate,{speed:n})+'</option>').join('')+'</select></label>'+
     '<label class="health"><input type="checkbox" id="vesperDuetBar" '+(bar?'checked':'')+'> '+t.vesperDuetBar+'</label>'+
-    '<label class="health"><input type="checkbox" id="redlineWhistle" '+(config.redlineWhistle?'checked':'')+'> '+t.redlineWhistle+'</label></div>';
+    '<label class="health"><input type="checkbox" id="redlineWhistle" '+(config.redlineWhistle?'checked':'')+'> '+t.redlineWhistle+'</label>'+
+    '<h3>'+bossName('deadair')+'</h3>'+airTiming.map(key=>slider(key)).join('')+'</div>';
 }
 function bindTuning(){
   $('invulnerable').onchange=e=>setInfiniteHealth(e.target.checked);
@@ -90,7 +92,7 @@ function bindTuning(){
   };
 }
 function resetTuning(){
-  Object.assign(settings,tuneValues());
+  Object.assign(settings,tuneValues(undefined,'all'));
   for(const mode in modeShares)for(const id in modeShares[mode])modeShares[mode][id]=defaultShare(mode);
   Object.assign(storyTiming,PatternDuel.storyTiming);
   practiceSeed=null;

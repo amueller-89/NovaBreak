@@ -56,7 +56,7 @@ Vesper's score layers slow synth chords, stereo bells and a bass pulse that quic
 
 ## Rewind and save a fight
 
-Choose **Review** from pause or results, including after a loss. Drag the timeline or enter a position in seconds. Red diamonds mark hits and gold marks the phase break. The replay clock includes intros, freezes and the Snap. The fight clock counts scored time.
+Choose **Review** from pause or results, including after a loss. Drag the timeline or enter a position in seconds. Red diamonds mark hits and gold marks the phase break. The replay clock includes intros and freezes. The fight clock counts scored time, including Dead Air’s moving Snap.
 
 The keycaps below the arena show movement and actions with [device-specific labels](#controls), including attempts during Lockout. Arrows represent movement from any control scheme. Action keys flash briefly during playback. Pause or step to see the exact input tick.
 
@@ -139,7 +139,11 @@ In the second Run of each phase, a double bell and five dots beside the Rings an
 
 ## Dead Air, the Pirate Broadcaster
 
-All three TVs shoot at once. Only the LIVE TV's shots are solid. Parry solid cyan shots, dodge solid red ones and move freely through hollow shots. Trails and hollow outlines carry the TV color. The next TV lights up a second before the host snaps. The music cuts out and the whole arena freezes for one second. A short swell of radio static leads into the switch. When movement and the new track start together, every shot from the next TV becomes live, even if it is already near you. You have 300 ms of protection to move.
+All three TVs shoot at once. Watch LIVE to see which TV can hurt you. Parry its cyan shots and dodge its red ones. Trails and hollow outlines carry the TV color. The next TV lights up a second before the host snaps.
+
+The Snap cuts the music and sends every shot into the background for half a second. Keep moving. As the radio winds up for one second, the incoming TV’s shots light up cyan and red. They still pass through you. Use the preview to find a gap. When LIVE returns on the new downbeat, you can parry again and have 300 ms of protection to move clear.
+
+In developer practice, open **Tuning → Dead Air** to adjust **Inactive time** and **Wind-up time** independently from 0 to 3,000 ms. Changes take effect on the next Snap.
 
 | Channel | Color | Sound |
 | --- | --- | --- |

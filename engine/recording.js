@@ -9,7 +9,6 @@ const Recording={
     let t;
     try{t=JSON.parse(text)}catch{throw Error('invalid')}
     const roster=typeof module==='undefined'?BOSSES:require('./registry.js').BOSSES;
-    const tuning=typeof module==='undefined'?TUNING:require('./rules.js').TUNING;
     const check=ok=>{if(!ok)throw Error('invalid')};
     const int=(n,max=0xffffffff)=>Number.isInteger(n)&&n>=0&&n<=max;
     const fields=(o,keys)=>check(o&&typeof o==='object'&&!Array.isArray(o)&&
@@ -17,6 +16,8 @@ const Recording={
     const reader=typeof module==='undefined'?Replay:require('./replay.js');
     if(!this.supports(t?.format)||!reader.compatible(t.simulation,simulation))throw Error('version');
     const rules=reader.versions.rulesFor(t.simulation);
+    const schema=typeof module==='undefined'?tuningFor:require('./rules.js').tuningFor;
+    const tuning=schema(rules.frozenSnap?null:t.initial?.boss);
     const settings=o=>{
       if(rules.omitDefaultLives&&o&&!Object.hasOwn(o,'lives'))o={...o,lives:2};
       fields(o,Object.keys(tuning).join(' '));

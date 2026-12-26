@@ -45,4 +45,4 @@ Write one symbol per count. `J J · J J · K ·` is an eight-count Call. Use spa
 
 - **Vesper** plays a **Call**. The pilot answers with an **Echo**. **Scales** fall after a miss.
 - **Redline** plays a **Run** of repeated tap pairs. A **Crossing** forces a lane change during the Run.
-- **Dead Air** has one **Live** channel. A **Ghost** is a harmless hollow shot. The **Snap** freezes the arena and switches the Live channel and music.
+- **Dead Air** has one **Live** channel. A **Ghost** is a harmless hollow shot. The **Snap** cuts the music and makes every shot harmless while the next TV winds up. Shots keep moving.

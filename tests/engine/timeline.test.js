@@ -37,7 +37,7 @@ for(const boss of ['oni','vesper','redline','deadair']){
   test(boss+' can resume the same snapshot twice with no shared state',()=>{
     const d=new Duel(undefined,{boss,retry:true,infiniteHealth:true});
     step(d,{oni:360,vesper:210,redline:630,deadair:660}[boss]);
-    if(boss==='deadair')assert.ok(d.held);
+    if(boss==='deadair')assert.ok(d.stage.switching&&!d.held);
     if(boss==='vesper')assert.ok(d.rhythm.slots);
     const snapshot=d.capture();
     for(let i=0;i<2;i++){
@@ -58,6 +58,24 @@ for(const boss of ['oni','vesper','redline','deadair']){
     }
   });
 }
+
+test('Dead Air replay preserves a wind-up when the pilot edits both timings mid-Snap',()=>{
+  const timeline=new Timeline({build,record:true});
+  const d=new Duel(undefined,{boss:'deadair',retry:true,timeline,infiniteHealth:true,
+    tuning:{airInactive:100,airWindup:300}});
+  step(d,660);
+  d.tune({airInactive:0,airWindup:500});
+  step(d,10);
+  assert.equal(d.stage.windup,36);
+  const Recording=require('../../engine/recording.js');
+  const tape=Recording.parse(JSON.stringify(timeline.tape(d)),build);
+  const copy=Timeline.replay(tape,build);
+  compare(d,copy);
+  step(copy,500);
+  assert.equal(copy.stage.inactive,0);
+  assert.equal(copy.stage.windup,60);
+  assert.ok(copy.stage.winding);
+});
 
 test('live input replay includes title dismissal, buffered rolls, clears and practice edits',()=>{
   const timeline=new Timeline({build,record:true,inspect:true});

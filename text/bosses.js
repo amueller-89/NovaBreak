@@ -68,6 +68,8 @@ const BOSS_TEXT = {
     live: "LIVE",
     next: "NEXT",
     snap: "SNAP!",
+    windup: "TUNING",
+    safe: "SHOTS PASS THROUGH",
     currentStation: "{number}   {station}",
     nextStation: "NEXT   {number}   {station}",
     hint: "PARRY CYAN / DODGE RED",

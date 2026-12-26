@@ -18,7 +18,7 @@ for(const boss of ['redline','deadair']){
   test(boss+' practice loops without accumulating shots or stalling',()=>{
     const stations=[];
     const d=new Duel((name,e)=>{if(name==='station')stations.push(e.channel)},{boss,phase:1,invulnerable:true});
-    step(d,120*(boss==='deadair'?130:110));
+    step(d,120*(boss==='deadair'?140:110));
     assert.ok(d.stage.tick>12000);
     assert.ok(d.shots.length<300);
     assert.equal(d.p.hp,3);

@@ -53,7 +53,9 @@ const PRACTICE = {
     roll: "Roll cooldown",
     move: "Movement speed",
     speed: "Orb speed",
-    damage: "Return damage"
+    damage: "Return damage",
+    airInactive: "Inactive time",
+    airWindup: "Wind-up time"
   },
   units: { percent: "%", pixels: "px", milliseconds: "ms" }
 };

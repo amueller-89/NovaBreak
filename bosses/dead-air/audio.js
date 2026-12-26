@@ -19,26 +19,28 @@ BOSSES.deadair.Track=class BroadcastTrack extends StageTrack{
         data[i]=crack+slap+.19*echo;
         peak=Math.max(peak,Math.abs(data[i]));
       }
-      for(let i=0;i<data.length;i++)data[i]*=1.48/peak;
+      for(let i=0;i<data.length;i++)data[i]*=1.92/peak;
     }
     const src=c.createBufferSource();
     src.buffer=this.mixer.snapSample;src.connect(this.out);src.start(c.currentTime);
   }
-  tuneIn(duration){
-    if(!this.config.music||!this.bed)return;
+  tuneIn(duration,progress=0){
+    if(!this.config.music||!this.bed||duration/this.rate<=.012)return;
     const c=this.ctx,t=c.currentTime,end=t+duration/this.rate;
     const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
     src.buffer=c.createBuffer(1,Math.ceil((end-t)*c.sampleRate),c.sampleRate);
     const data=src.buffer.getChannelData(0);
     for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
     filter.type='bandpass';
-    filter.frequency.setValueAtTime(360,t);
+    filter.frequency.setValueAtTime(360*(5200/360)**progress,t);
     filter.frequency.exponentialRampToValueAtTime(5200,end);
-    gain.gain.setValueAtTime(0,t);
+    gain.gain.setValueAtTime(.32*progress,t);
     gain.gain.linearRampToValueAtTime(.32,end-.012);
     gain.gain.linearRampToValueAtTime(0,end);
-    // The outgoing station is silent until the freeze ends.
+    // The outgoing station is already silent. Route the sweep separately.
     src.connect(filter).connect(gain).connect(this.bed);
+    this.sweepSource=src;
+    this.sweepRate=this.rate;
     src.start(t);
   }
   // Each station has its own meter, instruments, tempo and harmony.
@@ -112,6 +114,24 @@ BOSSES.deadair.Track=class BroadcastTrack extends StageTrack{
   }
   resumeAt(d){
     if(!d.held&&d.state==='fight')this.observe('station',{channel:d.stage.channel});
+    this.sync(d);
+  }
+  volume(){
+    super.volume();
+    if(!this.active&&this.sweepSource){
+      this.sweepSource.stop(this.ctx.currentTime);
+      this.sweepSource=null;
+    }
+  }
+  sync(d){
+    const s=d.stage;
+    if(this.sweepSource&&(!this.active||this.sweepRate!==this.rate||d.state!=='fight'||!s.snapTicks)){
+      this.sweepSource.stop(this.ctx.currentTime);
+      this.sweepSource=null;
+    }
+    if(this.active&&this.config.sound&&d.state==='fight'&&s.winding&&!this.sweepSource){
+      this.tuneIn((s.windup+s.inactive-s.snapTicks)/120,s.progress);
+    }
   }
   observe(name,e){
     // Change buses even when muted or frame-stepping over a snap.

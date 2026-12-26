@@ -99,7 +99,7 @@ function drawAnalysis(r,d){
   const ids=new Set(d.shots.filter(a=>!a.dead&&d.liveShot(a)).map(a=>a.attack));
   for(const a of [d.lanes,d.special,d.rhythm])if(a)ids.add(a.attack);
   if(d.stage?.crossing)ids.add(d.stage.crossingId);
-  if(d.held)ids.add(t.snap);
+  if(d.held||d.stage?.snapTicks)ids.add(t.snap);
   $('threats').textContent=[...ids].join(' · ')||t.none;
   const end=r.events.findLastIndex(e=>e.tick<=r.reader.tick);
   if(end===r.traceEnd)return;

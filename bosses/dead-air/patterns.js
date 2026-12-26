@@ -1,10 +1,10 @@
 'use strict';
 {
   const P=typeof module==='undefined'?Patterns:require('../../engine/patterns.js');
-  const Base=typeof module==='undefined'?Broadcast:require('./attacks.js').Stage;
+  const fight=typeof module==='undefined'?AirFight:require('./attacks.js');
   const ticks=[36,40,30];
   const standardId='standard-deadair';
-  class Station extends Base{
+  class Station extends fight.Stage{
     get nextChannel(){return this.upNext}
     get remaining(){return (this.limit-this.age)/120}
     hold(d){
@@ -14,33 +14,10 @@
       if(this.station!==prev)d.stageSlot();
       return held;
     }
-    broadcast(d){
-      if(d.tailTicks!==undefined)return;
-      // A finishing return during the last station can leave the previous
-      // phase's preselected Loop on PatternDuel. Draw Second Set's own Loop.
+    emitters(d){
+      // Keep using the outgoing slot until hold() commits the Live switch.
       if(!this.tick&&d.phase&&d.pattern.profile.id===standardId)d.upcoming=null;
-      const {p}=d.stageSlot();
-      const ch=this.channel;
-      this.bar=this.station;
-      this.pos=this.age/ticks[ch];
-      if(!this.age)d.emit('station',{channel:ch});
-      if(!(this.age%ticks[ch]))d.emit('stationBeat',{channel:ch,step:this.pos,verse:Math.floor(this.station/3)});
-      for(const m of p.moves){
-        const i=m.source,at=this.tick-Math.round(m.at*120);
-        if(at<0||at%m.gap)continue;
-        const volley=at/m.gap,x=[288,640,992][i],y=[208,262,208][i];
-        d.markAttack('fan',i+'/'+volley);
-        const aim=Math.atan2(d.p.y-y,d.p.x-x);
-        const center=Math.max(.44,Math.min(Math.PI-.44,aim));
-        for(let j=-m.width;j<=m.width;j++){
-          const angle=center+j*m.spread;
-          if(angle<.07||angle>Math.PI-.07)continue;
-          d.fire(x,y,angle,m.speed+(j?26*Math.cos(j*.8+volley):0),j?7:10,
-            j&&i!==1?(i===0?1:-1)*.09*Math.cos(volley):0);
-          d.shots.at(-1).channel=i;
-        }
-      }
-      this.age++;
+      return d.sequence[d.stageIndex].p.moves;
     }
   }
   P.adapters.deadair={
@@ -74,8 +51,7 @@
     },
     source(){
       return [1,2,0,2,1,0].map(channel=>({channel,duration:ticks[channel]*(channel?16:18)/120,
-        moves:[0,1,2].map(source=>({kind:'emitter',source,at:source*10/120,gap:[77,67,61][source],
-          spread:[.152,.18,.139][source],speed:[232,262,283][source],width:7}))}));
+        moves:structuredClone(fight.emitters)}));
     }
   };
 }

@@ -21,13 +21,22 @@ const TUNING={
   roll:[RULES.cooldown.roll*1000,250,1500,10],
   move:[100,50,175,5],
   speed:[100,50,175,5],
-  damage:[100,25,300,5]
+  damage:[100,25,300,5],
+  airInactive:[500,0,3000,50],
+  airWindup:[1000,0,3000,50]
 };
-function tuneValues(values={}){
-  return Object.fromEntries(Object.entries(TUNING).map(([key,[base,min,max,step]])=>{
+// Only Dead Air records the two station timings. Other bosses retain
+// their original tuning keys in snapshots and replay commands.
+function tuningFor(boss){
+  if(boss==='deadair'||boss==='all')return TUNING;
+  const {airInactive,airWindup,...shared}=TUNING;
+  return shared;
+}
+function tuneValues(values={},boss){
+  return Object.fromEntries(Object.entries(tuningFor(boss)).map(([key,[base,min,max,step]])=>{
     const raw=values?.[key];
     return [key,Number.isFinite(raw)?clamp(Math.round(raw/step)*step,min,max):base];
   }));
 }
 
-if(typeof module!=='undefined')module.exports={RULES,TUNING,tuneValues,clamp,TAU,smooth};
+if(typeof module!=='undefined')module.exports={RULES,TUNING,tuningFor,tuneValues,clamp,TAU,smooth};
