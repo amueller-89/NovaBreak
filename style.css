@@ -9,6 +9,9 @@ html,body,#game{width:100%;height:100%;margin:0;overflow:hidden;background:#0509
 #illustration{position:absolute;width:max(100vw,177.684vh);aspect-ratio:1672/941;top:50%;left:54%;transform:translate(-54%,-50%);background:url(assets/hero.png) center/100% 100%}
 #cover:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#02082466,transparent 11%);pointer-events:none}
 #hilt{position:absolute;left:69.5%;top:77%;width:26.3%;height:10.7%;transform:rotate(-8deg)}
+#hiltGlow{display:none;width:100%;height:100%;pointer-events:none}
+#hilt[aria-pressed=true]+#hiltGlow{display:block}
+#hiltGlow rect{filter:drop-shadow(0 0 3px #008cff) drop-shadow(0 0 6px #006aff) drop-shadow(0 0 12px #005aff)}
 #title{pointer-events:none}
 #menu{pointer-events:auto}
 #devBadge{position:absolute;top:3.8vh;left:2.6vw;background:#09152edd;padding:.35em 1em;color:var(--gold);border-left:3px solid;letter-spacing:.13em;font-size:clamp(11px,1vw,18px)}
