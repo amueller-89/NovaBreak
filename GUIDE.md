@@ -70,7 +70,9 @@ New defeat replays keep 200 ms of inputs after the final hit. The fight stays fr
 | [ or ] | Jump to the previous or next hit |
 | Esc | Return to the previous menu |
 
-Choose **Take control** before the finishing hit to try again from that point. Retry goes back to your chosen point. The original recording stays available. **Rewinding a paused fight makes it unranked**, even if you return to pause and resume. Reviewing a completed fight preserves its score and unlocks. A new Standard battle outside developer mode starts a fresh ranked attempt.
+Choose **Take control** before the finishing hit to try again from that point. After a clear, **Retry checkpoint** returns to that moment. **Restart** takes you to the beginning of the same recording and resets the retry point. Both choices keep you in practice. The original recording stays available.
+
+**Rewinding a paused fight makes it unranked**, even if you return to pause and resume. Reviewing a completed fight preserves its score and unlocks. A new Standard battle outside developer mode starts a fresh ranked attempt.
 
 Open **Replays** on the title screen for the ten most recent recordings. **Save** keeps a separate copy under Saved. To delete that copy, open it and confirm Remove. Recordings stay in this browser, and local files and the hosted game may have separate libraries. If storage is unavailable or full, use **Export** before leaving the session.
 

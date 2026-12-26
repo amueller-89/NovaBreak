@@ -295,6 +295,11 @@ function command(cmd){
     case 'tutorial':return lessonCard();
     case 'drill':return startDrill();
     case 'leaveDojo':return leaveDojo();
+    case 'restart':
+      if(ui!=='won'||!branchPoint?.tick)return;
+      captureAttempt();
+      resumeBranch({...branchPoint,tick:0,hp:null});
+      break;
     case 'retry':
       if(duel?.lesson)return startDrill();
       if(branchPoint){captureAttempt();resumeBranch(branchPoint)}

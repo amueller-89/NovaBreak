@@ -1,6 +1,8 @@
 const REPLAY_TEXT = {
   library: "Replays",
   review: "Review",
+  retryCheckpoint: "Retry checkpoint",
+  restart: "Restart",
   recent: "Recent",
   saved: "Saved",
   import: "Open .nbr",

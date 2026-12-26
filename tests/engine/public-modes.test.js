@@ -23,6 +23,26 @@ class PreviousDuel extends PatternDuel{
   static legacyOniFans=true;
 }
 
+test('a replay retry keeps its checkpoint and a restart keeps the opening draw unranked',()=>{
+  for(const mode of ['standard','story']){
+    const d=start({mode,seed:42});
+    const opening=d.sequence.map(s=>s.p.id);
+    step(d,180);
+    const reader=load(d.timeline.tape(d));
+    const later=reader.branch(120);
+    later.setBossHP(1);
+    step(later,15);
+    assert.equal(reader.branch(120).tick,120);
+    const fresh=reader.branch(0);
+    assert.deepEqual([fresh.tick,fresh.phase,fresh.mode,fresh.seed,fresh.b.hp],[0,0,mode,42,BOSSES.oni.hp[0]]);
+    assert.deepEqual(fresh.sequence.map(s=>s.p.id),opening);
+    step(fresh,240);
+    const replay=load(fresh.timeline.tape(fresh));
+    assert.equal(replay.duel.practice,true);
+    assert.equal(scoreRun(replay.duel),null);
+  }
+});
+
 test('fingerprint includes the profile engine and all public adapters',()=>{
   for(const name of ['engine/patterns','engine/pattern-duel','bosses/oni-9/patterns','bosses/vesper/patterns',
     'bosses/redline/patterns','bosses/dead-air/patterns']){

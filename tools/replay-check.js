@@ -218,6 +218,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
     },fixture);
     assert.equal(await page.evaluate(()=>ui),'defeat');
     await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#panel [data-cmd=restart]').count(),0);
     await cmd('review');await watch();
     const win=await download(id);
     assert.equal(win.t.end.state,'won');
@@ -234,6 +235,36 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
       return [first,phase,review.reader.duel.state,progress.count];
     });
     assert.deepEqual(snapshot,[0,1,'won',1]);
+    if(id==='oni'||id==='vesper'){
+      const [start,seed]=await page.evaluate(dev=>{
+        developerMode(dev);
+        const tick=review.events.findLast(e=>e.type==='hit').tick-1;
+        seekReview(tick);
+        return [tick,review.tape.initial.seed];
+      },id==='vesper');
+      await click('#takeOver');
+      const clear=async()=>{
+        assert.deepEqual(await page.evaluate(()=>[duel.tick,duel.phase,duel.practice]),[start,1,true]);
+        await page.evaluate(()=>{
+          for(let i=0;i<120&&ui==='fight';i++)nextFrame(prev+72);
+        });
+        assert.equal(await page.evaluate(()=>ui),'defeat');
+        await page.keyboard.press('Enter');
+        assert.deepEqual(await page.evaluate(()=>[ui,result,progress.count,choices[selected].dataset.cmd]),['won',null,1,'retry']);
+      };
+      await clear();
+      await screenshot(id+'-takeover-clear');
+      await page.keyboard.press('Enter');
+      await clear();
+      await cmd('restart');
+      assert.deepEqual(await page.evaluate(()=>[ui,duel.tick,duel.phase,duel.seed,duel.practice,branchPoint.tick]),
+        ['fight',0,0,seed,true,0]);
+      await page.evaluate(()=>nextFrame(prev+50));
+      await page.keyboard.press('Escape');await cmd('retry');
+      assert.equal(await page.evaluate(()=>duel.tick),0);
+      await page.keyboard.press('Escape');await cmd('title');
+      continue;
+    }
     await click('#watchBack');await page.keyboard.press('Escape');
   }
   console.log(mode,'touch, blocked storage and all four victory exports OK');
