@@ -37,6 +37,21 @@ test('classic scripts register the same complete roster in browser and Node orde
     }
   }
 });
+test('replay restart respects mode, unlocks, custom profiles and developer mode',()=>{
+  const run=load();
+  run(`
+    const progress=Object.assign(Object.create(Progression.prototype),{
+      roster:['oni','vesper'],count:1,storyCount:2
+    });
+    const initial={boss:'oni'};
+    branchPoint={reader:{tape:{initial}},tick:120};
+  `);
+  assert.equal(run('replayRestartMode()'),'standard');
+  assert.equal(run("initial.mode='standard';initial.boss='vesper';replayRestartMode()"),'practice');
+  assert.equal(run("initial.mode='story';replayRestartMode()"),'story');
+  assert.equal(run("initial.boss='oni';delete initial.mode;initial.pattern={};replayRestartMode()"),'practice');
+  assert.equal(run("delete initial.pattern;developer=true;replayRestartMode()"),'practice');
+});
 test('hit sprites survive retries and a late image load cannot replace the next boss',()=>{
   const run=load();
   run(`

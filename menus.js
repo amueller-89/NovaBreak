@@ -166,6 +166,13 @@ function battleMenu(){
   return {sub,body,buttons};
 }
 
+function retryOptions(fallback=retryButton){
+  if(!branchPoint)return fallback;
+  const mode=replayRestartMode();
+  if(!branchPoint.tick&&mode==='practice')return fallback;
+  return menuButton('retry',replayText.retryCheckpoint,'retry')+
+    menuButton('restart',replayText.restart[mode],'restart');
+}
 function renderMenu(next,index,modal){
   let heading='',sub='',body='',buttons='',wide=false,bind;
   if(next==='lesson'){
@@ -182,7 +189,7 @@ function renderMenu(next,index,modal){
   } else if(next==='pause'){
     heading=menu.paused;sub=formatText(menu.phase,{boss:bossName(duel.boss),phase:pad(duel.phase+1)});
     if(duel.practice&&!developer)sub+=' · '+replayText.unranked;
-    buttons=menuButton('resume',menu.resume,'play')+retryButton+reviewButton+guideButton+settingsButton+homeButton;
+    buttons=menuButton('resume',menu.resume,'play')+retryOptions()+reviewButton+guideButton+settingsButton+homeButton;
   } else if(next==='release'){
     wide=true;heading=practiceText.release.title;sub=practiceText.release.subtitle;
     ({body,buttons,bind}=releasePanel(editor.store));
@@ -217,9 +224,7 @@ function renderMenu(next,index,modal){
   } else if(next==='won'&&duel.practice){
     heading=practiceText.clear;sub=developer?practiceText.unranked:replayText.unranked;
     body='<p>'+formatText(practiceText.result,{boss:bossName(duel.boss),time:clockText(duel.elapsed)})+'</p>';
-    buttons=branchPoint?.tick?
-      menuButton('retry',replayText.retryCheckpoint,'retry')+
-      menuButton('restart',replayText.restart,'restart'):menuButton('retry',menu.again,'retry');
+    buttons=retryOptions(menuButton('retry',menu.again,'retry'));
     buttons+=reviewButton+(developer?menuButton('practice',practiceText.select,'play'):'')+homeButton;
   } else if(next==='won'&&duel.mode==='story'){
     heading=results.victory;
@@ -262,7 +267,7 @@ function renderMenu(next,index,modal){
       const best=offer&&board.rows.length&&result.total>board.rows[0].total;
       const label=offer?(board.qualifies(result)?formatText(results.saveAttempt,{points:points(result.total)}):results.submit):'';
       const record=offer?menuButton('record',label+(best?'<small>'+results.newBest+'</small>':''),'save'):'';
-      buttons=retryButton+record+reviewButton+guideButton+homeButton;
+      buttons=retryOptions()+record+reviewButton+guideButton+homeButton;
     }
   }
   if(duel?.mode&&!duel.lesson&&['pause','lost','won'].includes(next))sub=menu.modes[duel.mode]+' · '+sub;

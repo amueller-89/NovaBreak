@@ -27,6 +27,14 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   const screenshot=name=>page.screenshot({path:dir+'/'+mode+'-'+name+'.png'});
   const watch=()=>page.waitForFunction(()=>!!review,null,{polling:40});
   const tick=()=>page.evaluate(()=>review.reader.duel.tick);
+  const rankedRestart=async seed=>{
+    assert.equal(await page.locator('#panel [data-cmd=restart]').textContent(),'Restart ranked');
+    await cmd('restart');
+    assert.deepEqual(await page.evaluate(()=>[ui,duel.mode,duel.phase,duel.tick,duel.practice,
+      duel.inspection,branchPoint,duel.timeline.commands.length,duel.p.hp,duel.b.hp===duel.b.max]),
+      ['fight','standard',0,0,false,false,null,0,3,true]);
+    assert.notEqual(await page.evaluate(()=>duel.seed),seed);
+  };
   const checkMarkers=async()=>{
     const positions=await page.evaluate(async()=>{
       await document.fonts.ready;
@@ -85,6 +93,7 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
     delete performance.now;
   });
   assert.equal(await page.evaluate(()=>ui),'lost');
+  assert.equal(await page.locator('#panel [data-cmd=restart]').count(),0);
   await cmd('review');await watch();
   await checkMarkers();
   const {t,file}=await download('death');
@@ -120,11 +129,14 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   const start=await tick();
   await click('#takeOver');
   assert.deepEqual(await page.evaluate(()=>[duel.practice,duel.tick,ui]),[true,start,'fight']);
-  await page.evaluate(()=>{for(let i=0;i<30;i++)nextFrame(prev+41)});
   await page.keyboard.press('Escape');
+  await screenshot('checkpoint-pause');
   await page.keyboard.press('r');
   assert.equal(await page.evaluate(()=>duel.tick),start);
   await page.keyboard.press('Escape');
+  await rankedRestart(t.initial.seed);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#panel [data-cmd=restart]').count(),0);
   await cmd('title');
   await cmd('library');
   await screenshot('library');
@@ -144,8 +156,24 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
   await watch();
   assert.deepEqual(await page.evaluate(()=>review.tape.hits),t.hits);
   assert.deepEqual(await page.evaluate(()=>review.tape.afterHit),t.afterHit);
-  await click('#watchBack');
-  await page.keyboard.press('Escape');
+  await page.evaluate(()=>seekReview(review.tape.ticks-1));
+  await click('#takeOver');
+  const lose=async()=>{
+    await page.evaluate(()=>{for(let i=0;i<16;i++)nextFrame(prev+60)});
+    assert.deepEqual(await page.evaluate(()=>[ui,result,choices[selected].dataset.cmd]),['lost',null,'retry']);
+  };
+  await lose();
+  await screenshot('checkpoint-loss');
+  await page.keyboard.press('Space');
+  assert.equal(await page.evaluate(()=>duel.tick),t.ticks-1);
+  await lose();
+  await rankedRestart(t.initial.seed);
+  await page.evaluate(()=>{
+    for(let i=0;i<12000&&duel.state!=='lost';i++)duel.step(RULES.step);
+    for(let i=0;i<16;i++)nextFrame(prev+60);
+  });
+  assert.deepEqual(await page.evaluate(()=>[ui,result.scoring]),['lost',3]);
+  await cmd('title');
   await page.evaluate(()=>{developerMode(true);begin({boss:'oni',practice:true})});
   await page.evaluate(()=>{for(let i=0;i<900;i++)duel.step(RULES.step)});
   await page.keyboard.down('ArrowLeft');
@@ -256,9 +284,12 @@ browserCheck(modes.length?modes:['source','offline'],async(page,mode,dir)=>{
       await screenshot(id+'-takeover-clear');
       await page.keyboard.press('Enter');
       await clear();
-      await cmd('restart');
-      assert.deepEqual(await page.evaluate(()=>[ui,duel.tick,duel.phase,duel.seed,duel.practice,branchPoint.tick]),
-        ['fight',0,0,seed,true,0]);
+      if(id==='oni')await rankedRestart(seed);
+      else{
+        await cmd('restart');
+        assert.deepEqual(await page.evaluate(()=>[ui,duel.tick,duel.phase,duel.seed,duel.practice,branchPoint.tick]),
+          ['fight',0,0,seed,true,0]);
+      }
       await page.evaluate(()=>nextFrame(prev+50));
       await page.keyboard.press('Escape');await cmd('retry');
       assert.equal(await page.evaluate(()=>duel.tick),0);

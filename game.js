@@ -295,11 +295,15 @@ function command(cmd){
     case 'tutorial':return lessonCard();
     case 'drill':return startDrill();
     case 'leaveDojo':return leaveDojo();
-    case 'restart':
-      if(ui!=='won'||!branchPoint?.tick)return;
-      captureAttempt();
-      resumeBranch({...branchPoint,tick:0,hp:null});
+    case 'restart':{
+      if(!branchPoint||!['pause','lost','won'].includes(ui))return;
+      const mode=replayRestartMode();
+      if(mode==='practice'){
+        captureAttempt();
+        resumeBranch({...branchPoint,tick:0,hp:null});
+      }else begin({boss:duel.boss,mode},true);
       break;
+    }
     case 'retry':
       if(duel?.lesson)return startDrill();
       if(branchPoint){captureAttempt();resumeBranch(branchPoint)}

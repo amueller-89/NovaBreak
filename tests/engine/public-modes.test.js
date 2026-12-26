@@ -23,7 +23,7 @@ class PreviousDuel extends PatternDuel{
   static legacyOniFans=true;
 }
 
-test('a replay retry keeps its checkpoint and a restart keeps the opening draw unranked',()=>{
+test('a replay retry keeps its checkpoint and even a tick-zero takeover stays unranked',()=>{
   for(const mode of ['standard','story']){
     const d=start({mode,seed:42});
     const opening=d.sequence.map(s=>s.p.id);

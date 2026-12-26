@@ -137,6 +137,11 @@ function restorePose(screen,d,events){
     screen.motion.event(e.type,e,e.pose/120);
   }
 }
+function replayRestartMode(){
+  // Only a new public run can score. Legacy recordings predate the mode field.
+  const {boss,mode='standard',pattern}=branchPoint.reader.tape.initial;
+  return !developer&&!pattern&&progress.has(boss,mode)?mode:'practice';
+}
 function resumeBranch(point){
   const {reader,tick,hp,variation}=point;
   const boss=BOSSES[reader.tape.initial.boss];

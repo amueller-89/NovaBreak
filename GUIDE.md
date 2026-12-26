@@ -70,7 +70,7 @@ New defeat replays keep 200 ms of inputs after the final hit. The fight stays fr
 | [ or ] | Jump to the previous or next hit |
 | Esc | Return to the previous menu |
 
-Choose **Take control** before the finishing hit to try again from that point. After a clear, **Retry checkpoint** returns to that moment. **Restart** takes you to the beginning of the same recording and resets the retry point. Both choices keep you in practice. The original recording stays available.
+Choose **Take control** before the finishing hit to practice from that point. From pause, defeat or victory, **Retry checkpoint** returns to that moment and stays unranked. **Restart ranked** starts a fresh Standard fight in phase one with a new draw. **Restart Story** starts a normal Story Mode fight. In developer mode, with a custom profile or for a locked fight, **Restart practice** returns to the start of the recording. The original replay stays available.
 
 **Rewinding a paused fight makes it unranked**, even if you return to pause and resume. Reviewing a completed fight preserves its score and unlocks. A new Standard battle outside developer mode starts a fresh ranked attempt.
 
